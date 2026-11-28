@@ -29,7 +29,7 @@ Status as of 2026-11-28. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 - [x] **API timeouts from home to oci** (2026-11-27): tailscaled used the `cilium_host` IP (pod CIDR) as a path; it loops through Cilium VXLAN over Tailscale and stalled ~7 s every 1-2 min. etcd was fast (all lease writes < 0.4 s). Fixed with Talos rule 5190 (`talos/patches/all/04-tailscale-loop.yaml`) on all nodes. Watch k8up restarts and the apiserver lease 504 count.
 - [ ] **rbpi -> rzbl kubelet (`10.10.20.11:10250`) partly over Tailscale**, not the LAN. Looks like the route-hijack trap: check rbpi's `RoutingRuleConfig` (priority 5200, `dst 10.10.0.0/16 table main`).
-- [ ] **devil rollout hangs (cause found 2026-11-28):** a stop sends SIGTERM; systemd (PID 1 in the guest) ignores it, and the `preStop` hook (`kill -s RTMIN+3 1`) never runs: Kata cannot exec into the guest ("unable to write to a control group", systemd owns the cgroup). Fix in omni: give the devil image `STOPSIGNAL SIGRTMIN+3` (after `docker import`: `docker build` with `FROM ghcr.io/bfeitknecht/devil:latest` + `STOPSIGNAL SIGRTMIN+3`, or `--change`), push, then check one devil restart ends by itself. Until then: `ssh bf@devil sudo systemctl poweroff`.
+- [ ] **devil rollout hangs (cause found 2026-11-28):** SIGTERM to systemd (PID 1) is ignored, and the `preStop` exec cannot enter the Kata guest. Fix: image `STOPSIGNAL SIGRTMIN+3` (omni README, 8da0841); the owner rebuilds and pushes the image on anti. Check: the next devil restart ends by itself.
 - [ ] **podman on devil:** undecided (omni SOMEDAY).
 
 ## NEXT
