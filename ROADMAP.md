@@ -43,7 +43,7 @@ Status as of 2026-11-28. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ### omni (details in omni/ROADMAP.md)
 
-- [ ] Rice on anti, one piece per `nh darwin switch` (tiling, bar, borders, launcher, keys, look).
+- [ ] Rice on anti, one piece per `nh darwin switch` (tiling, bar, launcher, keys, look).
 - [ ] Rex on the phone over `ssh://bf@devil`; then delete the Tailscale node `iotar`.
 
 ## LATER
