@@ -37,7 +37,7 @@ Home-lab Talos Linux Kubernetes cluster. One control plane `oci` in cloud. Two w
 - **RAM:** 12 GB (`MemTotal` about 11.6 GiB), no swap
 - **Boot disk:** 50 GB Block Volume (`/dev/sda`, virtio, model `BlockVolume`)
 - **Network:** `eth0` (virtio). Private `10.20.20.10`, public `140.238.213.197`, tailnet `100.73.186.19` (cluster API endpoint)
-- **Role:** control-plane node, tainted. Runs no workloads except `resolver` DNS pod (clean `:53` egress; home ISP firmware hijacks DNS on LAN segment)
+- **Role:** control-plane node, tainted. Pure control plane since 2026-11-29 (no workloads; `resolver` DNS pod moved to rbpi)
 - **Talos:** 1.14.6 running (declared 1.14.6); extensions: `tailscale`; `bootloader: sd-boot` (`talos/schematic.oci.yaml`)
 - **Gotcha:** VCN security list allows only UDP 41641 (Tailscale WireGuard). No cluster ports are exposed. Manage over tailnet. Node tailscale key must never expire. Expired key takes API endpoint down.
 

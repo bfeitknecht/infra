@@ -44,11 +44,11 @@ flowchart LR
 
   subgraph oci["oci · Oracle Cloud Zurich · control plane"]
     cp[kube-apiserver, etcd, CoreDNS]
-    dns["dns: kresd + knotd (.internal)"]
   end
 
   subgraph rbpi["rbpi · Raspberry Pi 5 · edge, always on"]
     edge["Traefik (Gateway), AGH 10.10.20.153, sshmux"]
+    dns["dns: kresd + knotd (.internal)"]
     ctrl["Flux, cert-manager, Keel, tailscale operator, local-path"]
     core["forgejo, pds, atuin, ntfy"]
     web["apex + apex-tui, exhib"]
@@ -72,7 +72,7 @@ flowchart LR
   github -->|"OCI artifact per tag"| ctrl
 ```
 
-Roles: oci runs only the control plane and DNS (tainted). rbpi is the edge: if it is down, nothing
+Roles: oci runs only the control plane (tainted; pure since 2026-11-29). rbpi is the edge: if it is down, nothing
 public works anyway, so the cluster's own controllers live there too. rzbl does the heavy work;
 it boots from a USB stick, so the cluster must not need it to heal. Monitoring sits on rbpi so it
 can report a dead rzbl. Live view: `docs/web/index.html` (atlas).
@@ -177,4 +177,4 @@ All secrets are SOPS-encrypted with age (`.sops.yaml`, files `*.sops.yaml`). Flu
 
 - `kubeconfig` at repo root and `talos/talosconfig` (both gitignored).
 - Off-LAN access is over tailnet. Nodes run the Tailscale extension. rbpi advertises `10.10.10.0/24` and `10.10.20.0/24`, oci `10.20.20.0/24`, rzbl its own `/32`. The tailnet policy `autoApprovers` approves them.
-- `traefik.internal` and all `*.internal` names resolve via DNS stack: AdGuard Home `10.10.20.153` (LAN-facing) to `resolver` pod on OCI (recursion + DNSSEC, ClusterIP `10.96.0.53`) to knotd for `internal.` (wildcard to `10.10.20.128`; explicit records for LAN devices like `router.internal` to `10.10.10.1`). LAN: router DHCP DNS to `10.10.20.153`. Off-LAN via Tailscale split DNS `internal.` to `10.10.20.153` (needs MagicDNS via advertised subnet routes).
+- `traefik.internal` and all `*.internal` names resolve via DNS stack: AdGuard Home `10.10.20.153` (LAN-facing) to `resolver` pod on rbpi (recursion + DNSSEC, ClusterIP `10.96.0.53`) to knotd for `internal.` (wildcard to `10.10.20.128`; explicit records for LAN devices like `router.internal` to `10.10.10.1`). LAN: router DHCP DNS to `10.10.20.153`. Off-LAN via Tailscale split DNS `internal.` to `10.10.20.153` (needs MagicDNS via advertised subnet routes).
