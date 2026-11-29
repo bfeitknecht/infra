@@ -13,14 +13,13 @@ spec:
       labels:
         app: resolver
     spec:
-      # Only workload on control plane. DNS needs clean egress on port 53.
-      # Home router hijacks DNS. Taint stays.
+      # Runs on rbpi (edge, always on) since 2026-11-29; oci is a pure
+      # control plane now. Kresd recursion egresses via home WAN on port 53.
+      # Egress verified clean 2026-11-29 (id.server CH TXT to 1.1.1.1/9.9.9.9
+      # answered directly, a.root answered qr aa). If the ISP firmware :53
+      # hijack returns, move this pod back to oci (taint + toleration).
       nodeSelector:
-        kubernetes.io/hostname: oci
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
+        kubernetes.io/hostname: rbpi
       containers:
         # Kresd does public recursion. It validates DNSSEC. It stubs
         # internal to knotd on loopback.

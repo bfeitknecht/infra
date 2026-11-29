@@ -722,7 +722,7 @@ talos:  topf apply / topf upgrade (not Flux)</div>
         <div class="card small mono"
           style="white-space:pre-wrap">LAN client (router DHCP DNS) ─┐
 tailnet client (split DNS internal.) ─┴→ AGH 10.10.20.153 (rbpi, LB IP, blocklists, UI agh.internal)
-   → kresd 10.96.0.53 (resolver pod on oci: clean egress on 53; home ISP hijacks DNS)
+   → kresd 10.96.0.53 (resolver pod on rbpi since 2026-11-29; home WAN :53 verified clean)
       ├─ internal.  → knotd on loopback (authoritative zone applications/dns/knot/internal.zone, *.internal → 10.10.20.128)
       └─ everything else → public recursion with DNSSEC
 Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10.</div>
@@ -807,11 +807,11 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         routing:
           "Tailscale subnet router for 10.20.20.0/24. VCN allows only UDP 41641 (WireGuard). API endpoint for kubectl/talosctl via tailnet.",
         runs: [
-          "dns (knotd + kresd)",
           "CoreDNS (floats)",
           "kube-apiserver, etcd, scheduler, controller-manager",
         ],
         notes: [
+          "Pure control plane since 2026-11-29 (dns moved to rbpi).",
           "Cluster endpoint https://100.73.186.19:6443 (tailnet). Fallback: public IP + security list.",
           "Network config migrated to DHCPv4Config + SysctlConfig (2026-11-15, try mode first).",
         ],
@@ -839,6 +839,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         runs: [
           "Traefik (pinned, hostPorts)",
           "agh",
+          "dns (kresd + knotd)",
           "forgejo",
           "pds",
           "atuin",
@@ -1491,7 +1492,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         cat: "network",
         status: "live",
         exp: "cluster",
-        node: "oci",
+        node: "rbpi",
         tier: "1",
         ns: "dns",
         ks: "dns",
@@ -1502,7 +1503,8 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         deps: [],
         secrets: [],
         notes: [
-          "Only workload on the tainted control plane.",
+          "On rbpi since 2026-11-29 (oci is a pure control plane).",
+          "Needs clean home WAN :53; if the ISP hijack returns, move back to oci.",
           "Zone: applications/dns/knot/internal.zone.",
         ],
       },
@@ -1945,7 +1947,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
       ["10.96.0.1", "kubernetes API (ClusterIP)", ""],
       ["10.96.0.10", "CoreDNS", ""],
-      ["10.96.0.53", "resolver (kresd)", "AGH upstream."],
+      ["10.96.0.53", "resolver (kresd, on rbpi)", "AGH upstream."],
       ["10.244.0.0/16", "pod CIDR", "Per node /24 (oci .0, rbpi .1, rzbl .2)."],
     ];
     const PORTS = [
@@ -2779,6 +2781,10 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+      [
+        "2026-11-29",
+        "dns: resolver (kresd + knotd) moved oci -> rbpi; oci is now a pure control plane node. Home WAN :53 verified clean (id.server CH TXT) before the move.",
+      ],
       [
         "2026-11-28",
         "rzbl rebooted on Talos 1.14.7 (owner); 97 Failed cilium-operator pods from the graceful shutdown deleted; Flux back on rbpi. rzbl RAM 63 %, shm 2.5 GB.",
