@@ -49,6 +49,7 @@ flowchart LR
   subgraph rbpi["rbpi · Raspberry Pi 5 · edge, always on"]
     edge["Traefik (Gateway), AGH 10.10.20.153, sshmux"]
     dns["dns: kresd + knotd (.internal)"]
+    dhcps["dhcp: dnsmasq (hands out AGH .153)"]
     ctrl["Flux, cert-manager, Keel, tailscale operator, local-path"]
     core["forgejo, pds, atuin, ntfy"]
     web["apex + apex-tui, exhib"]
@@ -177,4 +178,4 @@ All secrets are SOPS-encrypted with age (`.sops.yaml`, files `*.sops.yaml`). Flu
 
 - `kubeconfig` at repo root and `talos/talosconfig` (both gitignored).
 - Off-LAN access is over tailnet. Nodes run the Tailscale extension. rbpi advertises `10.10.10.0/24` and `10.10.20.0/24`, oci `10.20.20.0/24`, rzbl its own `/32`. The tailnet policy `autoApprovers` approves them.
-- `traefik.internal` and all `*.internal` names resolve via DNS stack: AdGuard Home `10.10.20.153` (LAN-facing) to `resolver` pod on rbpi (recursion + DNSSEC, ClusterIP `10.96.0.53`) to knotd for `internal.` (wildcard to `10.10.20.128`; explicit records for LAN devices like `router.internal` to `10.10.10.1`). LAN: router DHCP DNS to `10.10.20.153`. Off-LAN via Tailscale split DNS `internal.` to `10.10.20.153` (needs MagicDNS via advertised subnet routes).
+- `traefik.internal` and all `*.internal` names resolve via DNS stack: AdGuard Home `10.10.20.153` (LAN-facing) to `resolver` pod on rbpi (recursion + DNSSEC, ClusterIP `10.96.0.53`) to knotd for `internal.` (wildcard to `10.10.20.128`; explicit records for LAN devices like `router.internal` to `10.10.10.1`). LAN: rbpi dnsmasq DHCP hands out `10.10.20.153` (Zyxel DHCP off; its Static DNS mode hijacks WAN :53). Off-LAN via Tailscale split DNS `internal.` to `10.10.20.153` (needs MagicDNS via advertised subnet routes).
