@@ -720,7 +720,7 @@ talos:  topf apply / topf upgrade (not Flux)</div>
         <table id="hosttable"></table>
         <h3>DNS chain</h3>
         <div class="card small mono"
-          style="white-space:pre-wrap">LAN client (router DHCP DNS) ─┐
+          style="white-space:pre-wrap">LAN client (rbpi dhcpd DNS) ─┐
 tailnet client (split DNS internal.) ─┴→ AGH 10.10.20.153 (rbpi, LB IP, blocklists, UI agh.internal)
    → kresd 10.96.0.53 (resolver pod on rbpi since 2026-11-29; home WAN :53 verified clean)
       ├─ internal.  → knotd on loopback (authoritative zone applications/dns/knot/internal.zone, *.internal → 10.10.20.128)
@@ -840,6 +840,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
           "Traefik (pinned, hostPorts)",
           "agh",
           "dns (kresd + knotd)",
+          "dhcp (dnsmasq, hostNetwork)",
           "forgejo",
           "pds",
           "atuin",
@@ -1506,6 +1507,27 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
           "On rbpi since 2026-11-29 (oci is a pure control plane).",
           "Needs clean home WAN :53; if the ISP hijack returns, move back to oci.",
           "Zone: applications/dns/knot/internal.zone.",
+        ],
+      },
+      {
+        id: "dhcp",
+        name: "dnsmasq (DHCP)",
+        cat: "network",
+        status: "live",
+        exp: "lan",
+        node: "rbpi",
+        tier: "1",
+        ns: "dhcp",
+        ks: "dhcp",
+        host: "10.10.20.10:67 (hostNetwork, end0)",
+        image: "4km3/dnsmasq:2.90-r3",
+        desc: "LAN DHCP. Hands out DNS 10.10.20.153 (AGH), router 10.10.10.1.",
+        ports: "DHCP 67/udp",
+        deps: [],
+        secrets: [],
+        notes: [
+          "Zyxel DHCP off: its Static DNS mode hijacks WAN :53 (loop).",
+          "hostNetwork on end0; pool 10.10.10.10-254, /16, 24h leases.",
         ],
       },
       {
@@ -2781,6 +2803,10 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+      [
+        "2026-11-29",
+        "dhcp: dnsmasq on rbpi (hostNetwork) serves the flat LAN and hands out AGH 10.10.20.153 as DNS; Zyxel DHCP disabled via API because its Static DNS mode redirects WAN :53 and loops kresd recursion. kresd keeps full DNSSEC recursion.",
+      ],
       [
         "2026-11-29",
         "dns: resolver (kresd + knotd) moved oci -> rbpi; oci is now a pure control plane node. Home WAN :53 verified clean (id.server CH TXT) before the move.",

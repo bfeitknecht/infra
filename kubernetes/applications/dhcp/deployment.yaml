@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dhcp
+  namespace: dhcp
+  labels:
+    app.kubernetes.io/name: dhcp
+spec:
+  replicas: 1
+  # One DHCP server per L2 segment. Recreate on update.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dhcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: dhcp
+    spec:
+      # DHCP is L2 broadcast: the pod must sit on the LAN bridge itself.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      nodeSelector:
+        kubernetes.io/hostname: rbpi
+      containers:
+        - name: dhcp
+          image: docker.io/4km3/dnsmasq:2.90-r3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: dhcp
+              containerPort: 67
+              protocol: UDP
+          securityContext:
+            capabilities:
+              add: ["NET_ADMIN", "NET_RAW"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/dnsmasq.conf
+              subPath: dnsmasq.conf
+              readOnly: true
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: config
+          configMap:
+            name: dhcp-config
