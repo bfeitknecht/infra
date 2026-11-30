@@ -1528,7 +1528,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         notes: [
           "Zyxel DHCP off: its Static DNS mode hijacks WAN :53 (loop).",
           "hostNetwork on end0; pool 10.10.10.10-254, /16, 24h leases.",
-          "dhcp-host pins: rbpi end0 -> 10.10.20.10, rzbl enp2s0 -> 10.10.20.11 (rzbl IP is Cilium's vxlan endpoint).",
+          "rbpi and rzbl are static in Talos (LinkConfig); the dhcp-host pins only reserve 10.10.20.10 and 10.10.20.11.",
         ],
       },
       {
@@ -1951,7 +1951,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
       ["10.10.10.1", "home router", "Gateway, DHCP, DNS for Talos nodes."],
       ["10.10.20.10", "rbpi", "WAN forwards land here (Traefik hostPorts)."],
-      ["10.10.20.11", "rzbl", "dhcp-host pin in dnsmasq (MAC 90:20:3a:1c:0c:b8); Cilium vxlan endpoint."],
+      ["10.10.20.11", "rzbl", "Static (Talos LinkConfig); Cilium vxlan endpoint."],
       [
         "10.20.20.10",
         "oci",
@@ -1966,7 +1966,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       [
         "10.10.20.153",
         "AdGuard Home (DNS 53)",
-        "Router DHCP and tailnet split DNS point here.",
+        "LAN DHCP (dnsmasq) and tailnet split DNS point here. L2-announced on rbpi end0.",
       ],
       ["10.96.0.1", "kubernetes API (ClusterIP)", ""],
       ["10.96.0.10", "CoreDNS", ""],
@@ -2122,6 +2122,11 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
     kata, keel, knative-operator → knative-serving, ddns, dns, authentik
     * suspended: none`;
     const TAGS = [
+      [
+        "v1.113.0",
+        "2026-11-30",
+        "Cilium l2announcements on; rbpi and rzbl static addresses (Talos)",
+      ],
       [
         "v1.109.0",
         "2026-11-28",
@@ -2805,8 +2810,12 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
       [
-        \"2026-11-30\",
-        \"outage fix: rzbl lost its pinned 10.10.20.11 when the Zyxel DHCP server went off (drifted to a dynamic 10.10.10.215), killing its vxlan tunnels - rzbl pods lost cluster DNS (activator/authentik crash loops, 18 Gatus checks down, qbittorrent gluetun stuck on a stale ip rule). Fixed by dhcp-host pins in dnsmasq.conf (v1.112.0), an rzbl re-lease, and ResolverConfig 10.10.10.1 on rbpi+rzbl so boot DNS/NTP never depends on the cluster (kubelet waits for NTP -> DNS -> AGH LB IP -> needs cilium: circular).\",
+        "2026-11-30",
+        "LAN DNS fix: Cilium l2announcements was never on, so AGH .153 answered only via Tailscale (TV had no DNS, macOS said no internet). rbpi and rzbl are static in Talos: rbpi could not lease from its own DHCP pod after a router reboot. Atlas DONE quotes repaired.",
+      ],
+      [
+        "2026-11-30",
+        "outage fix: rzbl lost its pinned 10.10.20.11 when the Zyxel DHCP server went off (drifted to a dynamic 10.10.10.215), killing its vxlan tunnels - rzbl pods lost cluster DNS (activator/authentik crash loops, 18 Gatus checks down, qbittorrent gluetun stuck on a stale ip rule). Fixed by dhcp-host pins in dnsmasq.conf (v1.112.0), an rzbl re-lease, and ResolverConfig 10.10.10.1 on rbpi+rzbl so boot DNS/NTP never depends on the cluster (kubelet waits for NTP -> DNS -> AGH LB IP -> needs cilium: circular).",
       ],
       [
         "2026-11-30",
