@@ -2805,6 +2805,10 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
       [
+        \"2026-11-30\",
+        \"outage fix: rzbl lost its pinned 10.10.20.11 when the Zyxel DHCP server went off (drifted to a dynamic 10.10.10.215), killing its vxlan tunnels - rzbl pods lost cluster DNS (activator/authentik crash loops, 18 Gatus checks down, qbittorrent gluetun stuck on a stale ip rule). Fixed by dhcp-host pins in dnsmasq.conf (v1.112.0), an rzbl re-lease, and ResolverConfig 10.10.10.1 on rbpi+rzbl so boot DNS/NTP never depends on the cluster (kubelet waits for NTP -> DNS -> AGH LB IP -> needs cilium: circular).\",
+      ],
+      [
         "2026-11-30",
         "dhcp: static leases moved into dnsmasq.conf (dhcp-host): rbpi end0 -> 10.10.20.10, rzbl enp2s0 -> 10.10.20.11. The Zyxel Static DHCP table is inert with its DHCP server off; rzbl drifting to a dynamic lease had killed its vxlan tunnels (rzbl pods lost cluster DNS, activator/authentik crash loops, Gatus down).",
       ],
