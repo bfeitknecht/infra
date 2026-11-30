@@ -1,0 +1,6 @@
+# Same as rzbl 09-boot-resilience.yaml: host DNS via the router, so a reboot
+# never waits on AGH (10.10.20.153), which needs Cilium up first.
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: 10.10.10.1
