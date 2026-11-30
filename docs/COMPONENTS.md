@@ -117,10 +117,11 @@ authentik is the IdP for every app that supports it: table in `docs/OPERATIONS.m
 Reviewed 2026-11-17. Three roles. One node failure must take down one role only.
 
 - **oci**: control plane + `dns` resolver. Taint stays. No other workloads.
-- **rbpi** (always-on edge): Traefik (pinned), AGH (L2 announce), tier-1 small-state apps (forgejo, pds, atuin), tier-2 sites. **Platform controllers prefer rbpi** (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. If rbpi is down, the edge is down anyway; the controllers then fall back to rzbl. New cluster-healing controllers get the same affinity.
+- **rbpi** (always-on edge): Traefik (pinned), AGH (L2 announce), tier-1 small-state apps (forgejo, pds, atuin), tier-2 sites. **Platform controllers prefer rbpi** (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. If rbpi is down, the edge is down anyway; the controllers then fall back to rzbl. Flux prefers oci instead. New cluster-healing controllers get the same affinity.
 - **rzbl** (heavy): GPU (jellyfin, ollama), bulk storage on `local-path-ssd`, Postgres-backed apps (authentik, immich, dawarich), the Kata VM devil (since 2026-11-23). Boots from USB stick: do not make the cluster depend on it to heal.
 - Floating is fine for stateless apps and for knative-serving.
-- Flux is installed out of tree. Its four controllers carry the same preference as a `kubectl patch` (2026-11-17). A new `flux install` drops it: re-apply the patch.
+- Flux is installed out of tree. Its four controllers prefer **oci** (with the control-plane toleration) as a `kubectl patch` (2026-12-01; rbpi before): healing does not depend on the apartment. A new `flux install` drops it: re-apply the patch.
+- CoreDNS (from Talos, out of tree): 3 replicas, required anti-affinity by hostname, so one per node (`kubectl patch`, 2026-12-01). Before, both replicas stayed on oci after an outage. A Talos `upgrade-k8s` (topf upgrade) can reset it: check with `kubectl -n kube-system get pods -l k8s-app=kube-dns -o wide`.
 
 Placement per app (target state):
 

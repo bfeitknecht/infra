@@ -61,8 +61,8 @@ One rule per kind. New resources must follow them.
 
 One node failure must take down one role only.
 
-- **oci:** control plane + `dns` resolver. The taint stays. No other workloads.
-- **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (forgejo, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner, Flux (a `kubectl patch`; a new `flux install` drops it).
+- **oci:** control plane, Flux (tolerates the taint), one CoreDNS. The taint stays. No other workloads.
+- **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (forgejo, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. Flux prefers oci (a `kubectl patch`; a new `flux install` drops it).
 - **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich), the Kata VM (devil). It boots from USB: do not make the cluster depend on it to heal.
 - Stateless apps float. Stateful apps follow their PVC (local-path PVs are node-bound).
 
