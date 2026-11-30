@@ -2815,6 +2815,10 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
       [
+        "2026-12-01",
+        "Talos machine token and bootstrap token rotated on all nodes (oci reboot: trustd reads the token only at start); old bootstrap Secret deleted.",
+      ],
+      [
         "2026-11-30",
         "LAN DNS fix: Cilium l2announcements was never on, so AGH .153 answered only via Tailscale (TV had no DNS, macOS said no internet). rbpi and rzbl are static in Talos: rbpi could not lease from its own DHCP pod after a router reboot. Atlas DONE quotes repaired.",
       ],
