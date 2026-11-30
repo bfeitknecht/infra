@@ -1,9 +1,0 @@
-# Boot resilience: host DNS via the router (10.10.10.1, DNSProxy -> ISP),
-# never via AGH 10.10.20.153. AGH is a Cilium LB IP that is unreachable until
-# kubelet+cilium are up, and kubelet waits for NTP, which needs DNS — with
-# DHCP-provided DNS (AGH) that is circular and rzbl stuck in "Waiting for
-# time sync" after the 2026-11-30 reboot.
-apiVersion: v1alpha1
-kind: ResolverConfig
-nameservers:
-  - address: 10.10.10.1
