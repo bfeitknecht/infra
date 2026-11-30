@@ -840,7 +840,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
           "Traefik (pinned, hostPorts)",
           "agh",
           "dns (kresd + knotd)",
-          "dhcp (dnsmasq, hostNetwork)",
+          "lan-dhcp + lan-dns (static pods)",
           "forgejo",
           "pds",
           "atuin",
@@ -1517,17 +1517,18 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         exp: "lan",
         node: "rbpi",
         tier: "1",
-        ns: "dhcp",
-        ks: "dhcp",
-        host: "10.10.20.10:67 (hostNetwork, end0)",
+        ns: "kube-system",
+        ks: "—",
+        host: "10.10.20.10:67 and 10.10.20.11:67 (static pods)",
         image: "4km3/dnsmasq:2.90-r3",
-        desc: "LAN DHCP. Hands out DNS 10.10.20.153 (AGH), router 10.10.10.1.",
+        desc: "LAN DHCP on both home nodes. DNS: AGH .153, then lan-dns on .11 and .10.",
         ports: "DHCP 67/udp",
         deps: [],
         secrets: [],
         notes: [
           "Zyxel DHCP off: its Static DNS mode hijacks WAN :53 (loop).",
-          "hostNetwork on end0; pool 10.10.10.10-254, /16, 24h leases.",
+          "Static pods from Talos (topf, not Flux): start without the API. Pools: rbpi 10.10.10.x, rzbl 10.10.11.x.",
+          "lan-dns on each node: AGH -> kresd -> knotd on the node IP.",
           "rbpi and rzbl are static in Talos (LinkConfig); the dhcp-host pins only reserve 10.10.20.10 and 10.10.20.11.",
         ],
       },
@@ -2122,6 +2123,11 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
     kata, keel, knative-operator → knative-serving, ddns, dns, authentik
     * suspended: none`;
     const TAGS = [
+      [
+        "v1.114.0",
+        "2026-12-01",
+        "Flux app dhcp removed (static pods on rbpi and rzbl, topf)",
+      ],
       [
         "v1.113.1",
         "2026-12-01",
@@ -2814,6 +2820,10 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+      [
+        "2026-12-01",
+        "LAN core: DHCP and DNS (AGH, kresd, knotd) as Talos static pods on rbpi and rzbl. They start without the API. Split DHCP pools, boot time-sync timeout 2 min.",
+      ],
       [
         "2026-12-01",
         "Talos machine token and bootstrap token rotated on all nodes (oci reboot: trustd reads the token only at start); old bootstrap Secret deleted.",
