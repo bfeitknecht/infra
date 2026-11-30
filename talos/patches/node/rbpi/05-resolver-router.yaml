@@ -1,5 +1,0 @@
-# Same as rzbl 09-resolver-router.yaml.
-apiVersion: v1alpha1
-kind: ResolverConfig
-nameservers:
-  - address: 10.10.10.1

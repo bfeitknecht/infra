@@ -1,7 +1,0 @@
-# Host DNS via the router (DNSProxy -> ISP), never via DHCP/AGH 10.10.20.153:
-# that LB IP needs Cilium up, and kubelet waits for NTP/DNS - circular boot
-# dependency (rzbl stuck "Waiting for time sync", 2026-11-30).
-apiVersion: v1alpha1
-kind: ResolverConfig
-nameservers:
-  - address: 10.10.10.1

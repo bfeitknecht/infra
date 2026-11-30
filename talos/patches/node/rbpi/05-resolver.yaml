@@ -1,0 +1,6 @@
+# Host DNS via the router, not via DHCP (AGH 10.10.20.153): that LB IP is
+# unreachable until Cilium is up, and kubelet waits for NTP/DNS - circular.
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: 10.10.10.1
