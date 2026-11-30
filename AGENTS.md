@@ -126,6 +126,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Binary files:** Flux drops `*.png`, `*.jpg`, `*.gif`, `*.zip` (and more) twice: `flux push artifact` and the source-controller ignore list of the OCIRepository (out of tree). `just check` does not see it. Ship PNGs as `binaryData` in a plain ConfigMap YAML (`*-branding-png.yaml`: forgejo, jellyfin, immich). v1.95.0 broke media and immich this way.
 - **YAML:** quote `"0xbf"` (unquoted it is the number 191).
 - **Talos:** `topf.yaml` `kubernetesVersion` must match the cluster, or `topf apply` rolls it back. A new schematic needs `--submit-to-factory` once. topf has no reboot mode: use auto, then `talosctl reboot`.
+- **Talos token rotation:** apply oci, reboot oci (trustd reads the machine token only at start), then apply the workers. Never print rendered configs.
 - **Backups:** Garage is a shared-in NAS: when its tailnet IP changes, update the relay forwarder (`egress/tailscale/relay.yaml`). Never rotate the restic repo password (`k8up-secrets` `password`).
 
 ## Secrets
