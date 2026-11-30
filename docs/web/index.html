@@ -1528,6 +1528,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         notes: [
           "Zyxel DHCP off: its Static DNS mode hijacks WAN :53 (loop).",
           "hostNetwork on end0; pool 10.10.10.10-254, /16, 24h leases.",
+          "dhcp-host pins: rbpi end0 -> 10.10.20.10, rzbl enp2s0 -> 10.10.20.11 (rzbl IP is Cilium's vxlan endpoint).",
         ],
       },
       {
@@ -1950,7 +1951,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
       ["10.10.10.1", "home router", "Gateway, DHCP, DNS for Talos nodes."],
       ["10.10.20.10", "rbpi", "WAN forwards land here (Traefik hostPorts)."],
-      ["10.10.20.11", "rzbl", "Static DHCP lease (MAC 90:20:3a:1c:0c:b8)."],
+      ["10.10.20.11", "rzbl", "dhcp-host pin in dnsmasq (MAC 90:20:3a:1c:0c:b8); Cilium vxlan endpoint."],
       [
         "10.20.20.10",
         "oci",
@@ -2803,6 +2804,10 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+      [
+        "2026-11-30",
+        "dhcp: static leases moved into dnsmasq.conf (dhcp-host): rbpi end0 -> 10.10.20.10, rzbl enp2s0 -> 10.10.20.11. The Zyxel Static DHCP table is inert with its DHCP server off; rzbl drifting to a dynamic lease had killed its vxlan tunnels (rzbl pods lost cluster DNS, activator/authentik crash loops, Gatus down).",
+      ],
       [
         "2026-11-29",
         "dhcp: dnsmasq on rbpi (hostNetwork) serves the flat LAN and hands out AGH 10.10.20.153 as DNS; Zyxel DHCP disabled via API because its Static DNS mode redirects WAN :53 and loops kresd recursion. kresd keeps full DNSSEC recursion.",
