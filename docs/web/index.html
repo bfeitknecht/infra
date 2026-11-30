@@ -811,7 +811,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
           "kube-apiserver, etcd, scheduler, controller-manager",
         ],
         notes: [
-          "Pure control plane since 2026-11-29 (dns moved to rbpi).",
+          "Control plane, Flux and one CoreDNS since 2026-12-01.",
           "Cluster endpoint https://100.73.186.19:6443 (tailnet). Fallback: public IP + security list.",
           "Network config migrated to DHCPv4Config + SysctlConfig (2026-11-15, try mode first).",
         ],
@@ -2820,6 +2820,10 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+      [
+        "2026-12-01",
+        "Placement: Flux prefers oci, CoreDNS one per node (kubectl patch, out of tree).",
+      ],
       [
         "2026-12-01",
         "LAN core: DHCP and DNS (AGH, kresd, knotd) as Talos static pods on rbpi and rzbl. They start without the API. Split DHCP pools, boot time-sync timeout 2 min.",
