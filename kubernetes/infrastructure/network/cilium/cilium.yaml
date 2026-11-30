@@ -41,6 +41,11 @@ spec:
     gatewayAPI:
       enabled: false
 
+    # Load-bearing: without it CiliumL2AnnouncementPolicy does nothing, and
+    # no one answers ARP for the LB IPs (AGH .153) on the LAN.
+    l2announcements:
+      enabled: true
+
     prometheus:
       enabled: true
       serviceMonitor:

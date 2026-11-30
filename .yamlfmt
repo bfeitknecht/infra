@@ -8,6 +8,8 @@ include:
   - talos/**/*.yaml
 exclude:
   - "**/*.sops.yaml"
+  # Rendered machine configs (gitignored): lint diffs would print secrets.
+  - talos/output/**
 formatter:
   type: basic
   indent: 2
