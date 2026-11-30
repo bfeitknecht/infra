@@ -50,6 +50,17 @@ check:
     [ "$bad" = 0 ] || exit 1
     echo "all CRD tags match their charts"
 
+    # The LAN core static pods (topf) mirror the Flux DNS apps: same images, same zone records.
+    lan=talos/patches/worker/01-lan-core.yaml.tpl
+    for image in $(grep -hoE 'docker.io/(adguard/adguardhome|cznic/knot|cznic/knot-resolver):[^ ]+' kubernetes/applications/agh/deployment.yaml kubernetes/applications/dns/resolver.yaml); do
+        grep -qF "$image" "$lan" || { echo "check: ${lan} does not use ${image}" >&2; bad=1; }
+    done
+    a="$(grep -E '[[:space:]]IN[[:space:]]+A[[:space:]]' kubernetes/applications/dns/knot/internal.zone | awk '{print $1,$4}' | sort)"
+    b="$(grep -E '[[:space:]]IN[[:space:]]+A[[:space:]]' "$lan" | awk '{print $1,$4}' | sort)"
+    [ "$a" = "$b" ] || { echo "check: the zone in ${lan} differs from internal.zone" >&2; bad=1; }
+    [ "$bad" = 0 ] || exit 1
+    echo "LAN core matches the DNS apps"
+
 # Format the YAML tree and the justfile. `just fmt --check` only reports. Sops files excluded.
 fmt *args:
     #!/usr/bin/env sh

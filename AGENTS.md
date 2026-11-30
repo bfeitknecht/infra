@@ -107,7 +107,8 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Internal CA:** name-constrained to `.internal`; `internal-hosts` lists explicit names (no `*.internal`). After a CA re-issue, delete Secret `internal-hosts-tls` and re-install the CA on devices.
 - **Tailscale operator:** do not rename Secret `operator-oauth`. OAuth client tags are fixed at creation.
 - **Tailscale nodes:** an extra home node needs `--accept-routes --advertise-routes=<ip>/32` plus `RoutingRuleConfig` priority 5200 `dst 10.10.0.0/16 table main`, or rbpi's route hijacks LAN traffic. Keep rule 5190 (`talos/patches/all/04-tailscale-loop.yaml`): without it tailscaled picks the cilium_host IP as a path, loops through VXLAN and stalls the API every 1-2 min.
-- **Home node IP:** rbpi/rzbl are static (`LinkConfig`), never DHCP: the DHCP server is a pod on rbpi, so a link loss strands both nodes (2026-11-30).
+- **Home node IP:** rbpi/rzbl are static (`LinkConfig`), never DHCP: the DHCP servers are pods on these nodes, so a link loss strands both (2026-11-30).
+- **LAN core:** DHCP and DNS are static pods on rbpi and rzbl (`talos/patches/worker/01-lan-core.yaml.tpl`, topf, not Flux). Change one node at a time. An image or zone change there goes with `applications/agh` and `applications/dns` (`just check`).
 - **L2 announce:** keep Cilium `l2announcements.enabled: true`, or LB IPs answer only via Tailscale. Test with Tailscale off.
 - **Home node DNS:** rbpi/rzbl must resolve via the router, not DHCP/AGH: `ResolverConfig` `10.10.10.1` in `talos/patches/node/*/05-resolver.yaml`. AGH `10.10.20.153` is a Cilium LB IP that needs kubelet+cilium up; kubelet waits for NTP which needs DNS — circular, the node never boots (rzbl stuck "Waiting for time sync", 2026-11-30).
 - **Tagged nodes cannot reach shared-in machines.** Use the untagged `tailscale-relay` (ns `egress`) for shared targets (Garage).

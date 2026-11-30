@@ -49,7 +49,7 @@ flowchart LR
   subgraph rbpi["rbpi · Raspberry Pi 5 · edge, always on"]
     edge["Traefik (Gateway), AGH 10.10.20.153, sshmux"]
     dns["dns: kresd + knotd (.internal)"]
-    dhcps["dhcp: dnsmasq (hands out AGH .153)"]
+    dhcps["lan-dhcp: dnsmasq on rbpi and rzbl (static pods)"]
     ctrl["Flux, cert-manager, Keel, tailscale operator, local-path"]
     core["forgejo, pds, atuin, ntfy"]
     web["apex + apex-tui, exhib"]
