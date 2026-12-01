@@ -90,6 +90,24 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  # The talos.dev ServiceAccount CRD comes from Talos.
+  name: etcd-backup
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: storage
+    - name: k8up-crds
+  interval: 10m0s
+  path: ./kubernetes/infrastructure/backup/etcd
+  prune: true
+  wait: false
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: egress-tailscale
   namespace: flux-system
 spec:

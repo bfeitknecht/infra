@@ -17,6 +17,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: immich-db
   namespace: immich
+  annotations:
+    # Dumped (db) or rebuildable (cache): not in the backup.
+    k8up.io/backup: "false"
 spec:
   accessModes:
     - ReadWriteOnce
@@ -30,6 +33,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: immich-cache
   namespace: immich
+  annotations:
+    # Dumped (db) or rebuildable (cache): not in the backup.
+    k8up.io/backup: "false"
 spec:
   accessModes:
     - ReadWriteOnce

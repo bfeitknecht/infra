@@ -273,6 +273,7 @@ spec:
   dependsOn:
     - name: storage
     - name: traefik
+    - name: k8up-crds
   interval: 10m0s
   path: ./kubernetes/applications/immich
   prune: true

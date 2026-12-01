@@ -1,0 +1,51 @@
+# Writes one etcd snapshot. k8up copies it off-site after that
+# (backup-schedule.yaml). The snapshot holds all cluster Secrets.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-backup
+  namespace: etcd-backup
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Europe/Zurich
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: rbpi
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          containers:
+            - name: talosctl
+              image: ghcr.io/siderolabs/talosctl:v1.14.7
+              args: ["--nodes", "10.20.20.10", "etcd", "snapshot", "/data/etcd.snapshot"]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: talos
+                  mountPath: /var/run/secrets/talos.dev
+                  readOnly: true
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: etcd-backup-data
+            - name: talos
+              secret:
+                secretName: etcd-backup

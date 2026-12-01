@@ -1,0 +1,10 @@
+# Pods in namespace etcd-backup can get a Talos client that may only take
+# etcd snapshots (kubernetes/infrastructure/backup/etcd).
+machine:
+  features:
+    kubernetesTalosAPIAccess:
+      enabled: true
+      allowedRoles:
+        - os:etcd:backup
+      allowedKubernetesNamespaces:
+        - etcd-backup
