@@ -1236,7 +1236,7 @@ Talos nodes resolve via router 10.10.10.1 (never AGH). Pods resolve via CoreDNS 
    DATA — Current as of 2026-11-28 (v1.109.0)
    ============================================================ */
 const ASOF = "2026-12-01";
-const INFRA_TAG = "v1.116.0";
+const INFRA_TAG = "v1.117.0";
 
 const NODES = [
   {
@@ -1778,15 +1778,20 @@ const SERVICES = [
 ];
 
 const NEEDS = [
-  { id: "devil-resume", prio: 1, cat: "manual", t: "Resume devil Kustomization", d: "rzbl rebooted onto Talos 1.14.7 with Kata default_memory=1024. Run `flux resume kustomization devil` from anti so devil boots with busybox 1.38 and page_reporting_order=5.", svc: "devil" },
-  { id: "backup-drill", prio: 1, cat: "gate", t: "Forgejo restore drill + bulk k8up Schedules", d: "Nightlies are green for atuin, authentik, forgejo, pds. Prove a restore works and add k8up Schedules for immich, copyparty, samba, exhib. Gate before moving real family data.", svc: "k8up" },
+  { id: "tv-check", prio: 1, cat: "manual", t: "Check the LG TV", d: "Turn it off and on, then test the internet. If it fails, send the agent its IP and DNS from the network screen.", svc: "dhcp" },
+  { id: "ntfy-phone", prio: 1, cat: "manual", t: "ntfy app: move to ntfy.internal", d: "Tailscale on, internal CA installed. Server https://ntfy.internal, user bf, topics alerts and alerts-media. Delete the notify.0xbf.ch server. The URL must match exactly, or iOS gets no instant push.", svc: "ntfy" },
+  { id: "renovate-mend", prio: 1, cat: "manual", t: "Renovate: find out why it never opened a PR", d: "developer.mend.io: check that apex, exhib, glob and infra are active and interactive, not silent. Then expect a Dependency Dashboard issue in each repo.", svc: null },
+  { id: "docs-look", prio: 1, cat: "manual", t: "Look at the new atlas, journey and deck", d: "They are only syntax-checked. Open docs/web/index.html and journey.html; run presenterm docs/presentation/slides.md. Tell the agent what looks wrong.", svc: null },
+  { id: "power-tests", prio: 1, cat: "gate", t: "Failure tests, at home, with the agent", d: "Tell the agent before each: router reboot; rbpi off 5 min; rzbl off 5 min; power cut to everything; cold start with the WAN cable out. Emergency: DHCP on in the Zyxel. Not during a Time Machine run.", svc: "dhcp" },
+  { id: "restore-drill", prio: 1, cat: "gate", t: "Restore drill: forgejo, then etcd", d: "Nightlies are green for atuin, authentik, etcd, forgejo, immich, pds. No restore is proven. Do it with the agent before real photos go into immich.", svc: "k8up" },
+  { id: "etcd-snapshot", prio: 2, cat: "security", t: "Delete the manual etcd snapshot", d: ".private/etcd-20261201-pre-token-rotation.snapshot holds cluster secrets. The nightly etcd backup replaces it.", svc: "k8up" },
+  { id: "devil-check", prio: 2, cat: "manual", t: "devil: check the tools after the switch", d: "omni master removed claude-code and nix-ld from devil, and opencode is 2.3.0 (2.4.0 before). If you miss one, tell the agent.", svc: "devil" },
+  { id: "immich-limit", prio: 2, cat: "decision", t: "Off-site space: 1 TB in total", d: "immich photos go to the friend NAS and may grow to 1 TiB. Time Machine stays local. Set a limit before a large import.", svc: "immich" },
   { id: "age-backup", prio: 1, cat: "security", t: "Back up age private key off anti", d: "The age key decrypts infra and omni secrets (talosconfig & kubeconfig regenerate from it). Store an offline backup.", svc: null },
   { id: "cli-logins", prio: 1, cat: "manual", t: "Log in forge CLIs on devil & anti", d: "By hand: `gh auth login`, `tea login add`, `glab auth login` on devil and anti so agents can operate.", svc: "devil" },
   { id: "omni-ssh", prio: 2, cat: "manual", t: "omni ssh.nix: 0xbf.ch port 2222 + ~/.ssh/github", d: "IdentitiesOnly currently offers no key on port 2222 so sshmux prompts for a password. Add host block and `nh darwin switch`.", svc: "sshmux" },
   { id: "pg-cleanup", prio: 2, cat: "manual", t: "After 2026-12-05: clean up upgrade rollback dumps", d: "Remove old Postgres pgdata/ + SQL dumps (authentik PG17, immich PG14) and Forgejo 16 / Prowlarr 2 SQLite backups once burn-in passes.", svc: "authentik" },
   { id: "dawarich-phone", prio: 2, cat: "manual", t: "Dawarich: connect phone app & disable password login", d: "Paste API key from locations.0xbf.ch into phone app; once points arrive, set ALLOW_EMAIL_PASSWORD_LOGIN=false.", svc: "dawarich" },
-  { id: "timemachine-mac", prio: 2, cat: "manual", t: "Time Machine: add smb://10.10.20.145/TimeMachine on anti", d: "Connect via Finder using timemachine password from SOPS, run first backup on LAN.", svc: "timemachine" },
-  { id: "thyme-universe", prio: 2, cat: "manual", t: "thyme 0.2.0 Universe PR #6496 → tag glob 0.1.8", d: "Wait for typst/packages#6496 merge, then tag glob 0.1.8.", svc: "glob" },
   { id: "nas-decisions", prio: 3, cat: "decision", t: "Off-site media NAS: check upload speed, disk budget & remote power", d: "Three open questions before buying Aoostar WTR MAX (or DIY N355): family upload bandwidth, 6×8 TB vs 6×10 TB budget, and human IPMI.", svc: null },
   { id: "rzbl-ram", prio: 3, cat: "hardware", t: "Upgrade rzbl RAM 16 → 32 GB (< 100 CHF)", d: "2× 16 GB DDR4-2667 SODIMM gives immediate Kata + Postgres headroom until the media NAS arrives.", svc: null },
   { id: "invites", prio: 3, cat: "manual", t: "Invite family & friends via authentik", d: "Admin > Directory > Invitations (flow invite), assign family or friends group.", svc: "authentik" },
@@ -2042,6 +2047,11 @@ const NAS_CANDIDATES = [
 ];
 
 const TAGS = [
+  [
+    "v1.117.0",
+    "2026-12-01",
+    "TalosConfigDrift alert; CoreDNS and Flux placement in git",
+  ],
   [
     "v1.116.0",
     "2026-12-01",
@@ -2751,6 +2761,10 @@ const SECRETS = [ // every *.sops.yaml in the repo (git ls-files); all live
     ];
 
 const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+  [
+    "2026-12-01",
+    "Talos drift alert (node fingerprint, no credentials in the cluster); CoreDNS and Flux placement declared. READMEs merged in all repos; omni karabiner and Vorssaint on master, anti and devil in sync. Time Machine: first full backup of anti.",
+  ],
   [
     "2026-12-01",
     "Backups: etcd (daily snapshot, scoped Talos role) and immich (files, pg_dump). README rewritten. Renovate covers lan-core images, talosctl, yamlfmt.",

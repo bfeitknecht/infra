@@ -62,7 +62,7 @@ One rule per kind. New resources must follow them.
 One node failure must take down one role only.
 
 - **oci:** control plane, Flux (tolerates the taint), one CoreDNS. The taint stays. No other workloads.
-- **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (forgejo, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. Flux prefers oci (a `kubectl patch`; a new `flux install` drops it).
+- **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (forgejo, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. Flux prefers oci and CoreDNS runs one per node (`infrastructure/placement`).
 - **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich), the Kata VM (devil). It boots from USB: do not make the cluster depend on it to heal.
 - Stateless apps float. Stateful apps follow their PVC (local-path PVs are node-bound).
 
@@ -127,6 +127,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Binary files:** Flux drops `*.png`, `*.jpg`, `*.gif`, `*.zip` (and more) twice: `flux push artifact` and the source-controller ignore list of the OCIRepository (out of tree). `just check` does not see it. Ship PNGs as `binaryData` in a plain ConfigMap YAML (`*-branding-png.yaml`: forgejo, jellyfin, immich). v1.95.0 broke media and immich this way.
 - **YAML:** quote `"0xbf"` (unquoted it is the number 191).
 - **Talos:** `topf.yaml` `kubernetesVersion` must match the cluster, or `topf apply` rolls it back. A new schematic needs `--submit-to-factory` once. topf has no reboot mode: use auto, then `talosctl reboot`.
+- **Talos change:** edit `talos/`, `just talos-rev`, commit, `topf apply` one node at a time, then release. Wait out a `try` apply before the real one: while `try` is active topf sees no change.
 - **Talos token rotation:** apply oci, reboot oci (trustd reads the machine token only at start), then apply the workers. Never print rendered configs.
 - **Backups:** Garage is a shared-in NAS: when its tailnet IP changes, update the relay forwarder (`egress/tailscale/relay.yaml`). Never rotate the restic repo password (`k8up-secrets` `password`).
 

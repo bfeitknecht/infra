@@ -86,6 +86,26 @@ fmt *args:
         ;;
     esac
 
+# Write the fingerprint of talos/ into the node annotation and the drift alert. `--check` only compares.
+talos-rev *flags:
+    #!/usr/bin/env sh
+    set -eu
+    out=talos/patches/all/05-revision.yaml
+    rule=kubernetes/infrastructure/monitoring/talos-drift.yaml
+    rev="$(git ls-files -co --exclude-standard talos | grep -vxF "$out" | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | cut -c1-12)"
+    case "{{ flags }}" in
+      "")
+        sed -i.bak -E "s/(talos-rev: )\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$out"
+        sed -i.bak -E "s/(annotation_0xbf_ch_talos_rev=)\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$rule"
+        rm -f "$out.bak" "$rule.bak"
+        echo "talos-rev: ${rev}"
+        ;;
+      "--check")
+        grep -qF "\"${rev}\"" "$out" && grep -qF "\"${rev}\"" "$rule" \
+          || { echo "talos-rev: talos/ changed; run 'just talos-rev', commit, then topf apply" >&2; exit 1; }
+        ;;
+    esac
+
 # Tag vX.Y.Z and push. `--check` validates only. Never commits: tags a clean tree.
 release version *flags:
     #!/usr/bin/env sh
@@ -106,6 +126,7 @@ release version *flags:
       || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
 
     just check
+    just talos-rev --check
     just fmt --check
     case "$flags" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
 

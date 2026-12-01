@@ -1,0 +1,6 @@
+# Fingerprint of talos/ (`just talos-rev`). The node carries it as an annotation.
+# Prometheus alerts when a node has another one (TalosConfigDrift).
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+annotations:
+  0xbf.ch/talos-rev: "2c563973d27a"
