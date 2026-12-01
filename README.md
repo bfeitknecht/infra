@@ -70,6 +70,7 @@ just release X.Y.Z  # check, tag, push
 | 3 | any | `kn` in namespace `whimsy`, not in this repository |
 
 Talos machine config does not go through Flux. `topf` applies it from `talos/`.
+The alert `TalosConfigDrift` reports a node that did not get the last change.
 
 ## DNS on the LAN
 

@@ -47,6 +47,9 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: rbpi
     kube-state-metrics:
+      # For the alert TalosConfigDrift (talos-drift.yaml).
+      metricAnnotationsAllowList:
+        - nodes=[0xbf.ch/talos-rev]
       nodeSelector:
         kubernetes.io/hostname: rbpi
     prometheus-node-exporter:
