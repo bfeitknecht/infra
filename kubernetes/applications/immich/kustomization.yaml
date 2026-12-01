@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - middleware.yaml
   - pvc.yaml
+  - backup-schedule.yaml
   - db.yaml
   - redis.yaml
   - server.yaml

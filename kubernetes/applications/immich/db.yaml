@@ -16,6 +16,10 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: immich-db
+      # k8up backs up a pg_dump stream, not the live data files.
+      annotations:
+        k8up.io/backupcommand: sh -c 'pg_dump -U postgres immich'
+        k8up.io/file-extension: .sql
     spec:
       nodeSelector:
         kubernetes.io/hostname: rzbl

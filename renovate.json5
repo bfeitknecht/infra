@@ -48,6 +48,23 @@
       depNameTemplate: "postfinance/topf",
       extractVersionTemplate: "^v(?<version>.*)$",
     },
+    {
+      // LAN core static pods (topf template, not read by the kubernetes
+      // manager). Same image names as the Flux apps, so one PR moves both
+      // and `just check` stays green.
+      customType: "regex",
+      managerFilePatterns: ["/^talos/patches/.+\\.tpl$/"],
+      matchStrings: ["image: (?<depName>\\S+?):(?<currentValue>[^\\s@]+)"],
+      datasourceTemplate: "docker",
+    },
+    {
+      // yamlfmt, installed with `go install` in CI.
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      matchStrings: ["github\\.com/google/yamlfmt/cmd/yamlfmt@(?<currentValue>v[0-9.]+)"],
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "google/yamlfmt",
+    },
   ],
   packageRules: [
     // The pinned CRD GitRepository tags (cluster/crds.yaml) carry the chart
@@ -99,6 +116,12 @@
       matchPackageNames: ["gcr.io/knative-releases/knative.dev/operator/cmd/operator", "knative/operator", "knative/serving"],
     },
     {
+      // LAN DNS and DHCP. The static pods change only with topf apply, one
+      // node at a time: keep them out of the patch group.
+      groupName: "lan core",
+      matchPackageNames: ["docker.io/adguard/adguardhome", "docker.io/cznic/knot", "docker.io/cznic/knot-resolver", "docker.io/4km3/dnsmasq"],
+    },
+    {
       matchPackageNames: ["postfinance/topf"],
       dependencyDashboardApproval: true,
     },
@@ -120,7 +143,7 @@
     },
     {
       groupName: "talos and kubernetes",
-      matchPackageNames: ["siderolabs/talos", "kubernetes/kubernetes"],
+      matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talosctl", "kubernetes/kubernetes"],
       // One minor at a time, after a etcd snapshot: see the debugging playbook.
       separateMinorPatch: true,
     },

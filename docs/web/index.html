@@ -1236,7 +1236,7 @@ Talos nodes resolve via router 10.10.10.1 (never AGH). Pods resolve via CoreDNS 
    DATA — Current as of 2026-11-28 (v1.109.0)
    ============================================================ */
 const ASOF = "2026-12-01";
-const INFRA_TAG = "v1.115.0";
+const INFRA_TAG = "v1.116.0";
 
 const NODES = [
   {
@@ -2043,6 +2043,11 @@ const NAS_CANDIDATES = [
 
 const TAGS = [
   [
+    "v1.116.0",
+    "2026-12-01",
+    "etcd and immich backups; Renovate reads the static pods and yamlfmt",
+  ],
+  [
     "v1.115.0",
     "2026-12-01",
     "ntfy internal only; Gatus checks for the lan-dns resolvers",
@@ -2746,6 +2751,10 @@ const SECRETS = [ // every *.sops.yaml in the repo (git ls-files); all live
     ];
 
 const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+  [
+    "2026-12-01",
+    "Backups: etcd (daily snapshot, scoped Talos role) and immich (files, pg_dump). README rewritten. Renovate covers lan-core images, talosctl, yamlfmt.",
+  ],
   [
     "2026-12-01",
     "Docs redesign merged (PR 71): atlas, journey, presenterm deck; data current to v1.115.0.",
