@@ -1,5 +1,6 @@
 # The mux is sshpiper (username-routed SSH reverse proxy), pinned chart.
-# The routes are Pipe objects (pipes.yaml); sshpiper watches its namespace.
+# The routes are in routes.lua. The Lua plugin is in the "full" image only, and
+# only it can log a client in without a prompt (the kubernetes plugin cannot).
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata:
@@ -25,7 +26,7 @@ spec:
         name: sshpiper
         namespace: flux-system
   targetNamespace: sshmux
-  # CRDs come from cluster/crds.yaml (sshpiper-crds), same chart tag.
+  # The Pipe CRD is not used.
   # Retries: on the switch from the old sshmux Deployment, Flux prunes the
   # old Deployment/Service after this release first tries to install.
   install:
@@ -34,12 +35,36 @@ spec:
       retries: 5
   upgrade:
     crds: Skip
+  # The chart has no value for extra volumes.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: sshmux
+            patch: |
+              - op: add
+                path: /spec/template/spec/volumes/-
+                value:
+                  name: routes
+                  configMap:
+                    name: sshmux-config
+              - op: add
+                path: /spec/template/spec/containers/0/volumeMounts/-
+                value:
+                  name: routes
+                  mountPath: /routes
+                  readOnly: true
   values:
     # Service and Deployment keep the name sshmux (the TCPRoute backend).
     fullnameOverride: sshmux
     # No failtoban: behind the Traefik TCPRoute every client arrives from
     # Traefik's pod IP, so a ban would lock out everyone.
     sshpiper:
+      argsOverride:
+        - /sshpiperd/plugins/lua
+        - --script
+        - /routes/routes.lua
       # The old mux host key: clients keep their known_hosts entry. (The RSA
       # host key is gone: sshpiper serves one key.)
       ssh_host_key:
@@ -47,6 +72,14 @@ spec:
           enabled: true
           secret_name: sshmux-keys
           secret_key: host_ed25519
+    # Keep the version equal to the chart appVersion.
+    image:
+      tag: full-v1.6.1
+    # The Lua plugin does not use the Kubernetes API.
+    rbac:
+      create: false
+    podAnnotations:
+      0xbf.ch/config-rev: "1"
     service:
       port: 22
     nodeSelector:

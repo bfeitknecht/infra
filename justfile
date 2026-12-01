@@ -44,7 +44,6 @@ check:
     traefik-crds v kubernetes/infrastructure/ingress/traefik/traefik.yaml
     prometheus-crds kube-prometheus-stack- kubernetes/infrastructure/monitoring/kube-prometheus-stack.yaml
     k8up-crds k8up- kubernetes/infrastructure/backup/k8up/k8up.yaml
-    sshpiper-crds sshpiper- kubernetes/applications/sshmux/sshpiper.yaml
     knative-operator-crds knative-v kubernetes/infrastructure/knative/operator/operator.yaml
     PAIRS
     [ "$bad" = 0 ] || exit 1
