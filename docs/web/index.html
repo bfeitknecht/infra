@@ -1351,7 +1351,7 @@ const SERVICES = [
     desc: "Interactive Ratatui portfolio over SSH, routed behind sshmux.",
     ports: "WAN 2222 → Traefik muxssh → sshmux → apex-tui:2222", deps: ["sshmux"],
     secrets: ["apex/apex-ssh-host-key.sops.yaml"], repo: "apex",
-    notes: ["Any username (someone, apex, guest — press Enter) or owner key bf."],
+    notes: ["Any username, no prompt."],
   },
   {
     id: "glob", name: "glob", cat: "web", status: "live", exp: "public", node: "any", tier: "2",
@@ -1649,13 +1649,13 @@ const SERVICES = [
   {
     id: "sshmux", name: "sshmux (sshpiper)", cat: "platform", status: "live", exp: "public", node: "rbpi", tier: "1",
     ns: "sshmux", ks: "sshmux", host: "0xbf.ch:2222 (WAN)",
-    image: "farmer1992/sshpiperd v1.6.1 (chart 0.6.0)",
-    desc: "Username-based SSH router on WAN :2222 using Kubernetes Pipe CRDs.",
-    ports: "TCP 2222 → apex-tui:2222", deps: ["traefik", "sshpiper-crds"],
+    image: "farmer1992/sshpiperd full-v1.6.1 (chart 0.6.0)",
+    desc: "Username-based SSH router on WAN :2222 (sshpiper Lua plugin).",
+    ports: "TCP 2222 → apex-tui:2222", deps: ["traefik"],
     secrets: ["sshmux/sshmux-keys.sops.yaml"],
     notes: [
-      "Pipe `owner` (user bf) trusts authorized_keys + GitHub keys; Pipe `apex` accepts someone/apex/guest.",
-      "New SSH TUI = new Pipe CR, never a new WAN port. Git stays directly on WAN :22.",
+      "Any username goes to apex, no prompt. routes.lua maps names to other apps.",
+      "New SSH TUI = a name in routes.lua, never a new WAN port. Git stays directly on WAN :22.",
     ],
   },
   {
@@ -1789,7 +1789,6 @@ const NEEDS = [
   { id: "immich-limit", prio: 2, cat: "decision", t: "Off-site space: 1 TB in total", d: "immich photos go to the friend NAS and may grow to 1 TiB. Time Machine stays local. Set a limit before a large import.", svc: "immich" },
   { id: "age-backup", prio: 1, cat: "security", t: "Back up age private key off anti", d: "The age key decrypts infra and omni secrets (talosconfig & kubeconfig regenerate from it). Store an offline backup.", svc: null },
   { id: "cli-logins", prio: 1, cat: "manual", t: "Log in forge CLIs on devil & anti", d: "By hand: `gh auth login`, `tea login add`, `glab auth login` on devil and anti so agents can operate.", svc: "devil" },
-  { id: "omni-ssh", prio: 2, cat: "manual", t: "omni ssh.nix: 0xbf.ch port 2222 + ~/.ssh/github", d: "IdentitiesOnly currently offers no key on port 2222 so sshmux prompts for a password. Add host block and `nh darwin switch`.", svc: "sshmux" },
   { id: "pg-cleanup", prio: 2, cat: "manual", t: "After 2026-12-05: clean up upgrade rollback dumps", d: "Remove old Postgres pgdata/ + SQL dumps (authentik PG17, immich PG14) and Forgejo 16 / Prowlarr 2 SQLite backups once burn-in passes.", svc: "authentik" },
   { id: "dawarich-phone", prio: 2, cat: "manual", t: "Dawarich: connect phone app & disable password login", d: "Paste API key from locations.0xbf.ch into phone app; once points arrive, set ALLOW_EMAIL_PASSWORD_LOGIN=false.", svc: "dawarich" },
   { id: "nas-decisions", prio: 3, cat: "decision", t: "Off-site media NAS: check upload speed, disk budget & remote power", d: "Three open questions before buying Aoostar WTR MAX (or DIY N355): family upload bandwidth, 6×8 TB vs 6×10 TB budget, and human IPMI.", svc: null },
@@ -1897,7 +1896,7 @@ const PVS = [
 const KS_TREE = `cluster/crds.yaml  (pinned upstream GitRepositories, prune: false)
   gateway-api-crds (v1.7.0) · traefik-crds (v43.0.0, Hub CRDs stripped)
   prometheus-crds (94.2.0)  · k8up-crds (4.10.1)
-  knative-operator-crds (v1.24.1) · sshpiper-crds (0.6.0)
+  knative-operator-crds (v1.24.1)
        │
        ▼
 cluster/infrastructure.yaml
@@ -1912,7 +1911,7 @@ cluster/infrastructure.yaml
        ▼
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
   dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil (+kata)
-  sshmux (+traefik, +sshpiper-crds) · authentik (+k8up-crds)
+  sshmux (+traefik) · authentik (+k8up-crds)
   apex · glob · exhib · forgejo · pds · atuin · immich · dawarich · copyparty · samba · ntfy · ddns`;
 
 const REQUEST_PATHS = [
@@ -1963,12 +1962,12 @@ const REQUEST_PATHS = [
   {
     id: "sshmux", label: "SSH Mux (:2222)",
     hops: [
-      { n: "01", t: "ssh -p 2222 0xbf.ch", d: "User connects as bf (key) or someone/apex/guest (empty password)" },
+      { n: "01", t: "ssh -p 2222 0xbf.ch", d: "Any username, no prompt" },
       { n: "02", t: "Traefik muxssh", d: "Gateway API TCPRoute forwards WAN :2222 to sshmux" },
-      { n: "03", t: "sshpiper v1.6.1", d: "Matches Kubernetes Pipe CRDs (`owner` trusts GitHub keys; `apex` regex)" },
+      { n: "03", t: "sshpiper v1.6.1", d: "routes.lua: a listed name goes to its app, every other name to apex" },
       { n: "04", t: "apex-tui (rbpi)", d: "Ratatui interactive SSH portfolio (no exec, no SFTP)" },
     ],
-    note: "Adding another SSH TUI only requires a new Pipe CRD in applications/sshmux/pipes.yaml — never another WAN port.",
+    note: "Adding another SSH TUI only requires a name in applications/sshmux/routes.lua — never another WAN port.",
   },
   {
     id: "backup", label: "Backup Relay (k8up)",
@@ -2766,6 +2765,10 @@ const SECRETS = [ // every *.sops.yaml in the repo (git ls-files); all live
     ];
 
 const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+  [
+    "2026-12-01",
+    "sshmux: Lua plugin instead of Pipes. Any username reaches apex on 2222, no prompt; routes.lua maps names to future apps.",
+  ],
   [
     "2026-12-01",
     "ntfy: *arr topic alerts-media is now media; publisher tokens for alertmanager and gatus rotated.",

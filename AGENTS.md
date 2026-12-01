@@ -87,7 +87,7 @@ keel, gpu, kata: no dependencies
 apps: most depend on storage and traefik
 agh +dns; media, ollama +gpu; devil +kata
 qbittorrent +media; authentik +k8up-crds
-sshmux +traefik, sshpiper-crds
+sshmux +traefik
 ```
 
 Dry-run validates all manifests in a Kustomization before apply. A CR without its CRD fails the dry-run, and then nothing in that Kustomization applies (also not the HelmRelease that would make the CRD). So:
@@ -123,7 +123,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Services:** a Service named like an app can inject `<NAME>_PORT` env and break images (pds, atuin): use `enableServiceLinks: false` or another name.
 - **authentik:** rename blueprint objects in the blueprint, never in the GUI (a GUI rename ends in a duplicate).
 - **Header trust:** apps that trust `X-authentik-*` (navidrome, copyparty, exhib upload) need a CNP that admits only Traefik.
-- **sshmux:** a new SSH TUI = a new `Pipe`, never a new WAN port. Git is not on the mux.
+- **sshmux:** any username goes to apex, no prompt; a new SSH TUI = a name in `routes.lua`, never a new WAN port. The apps must be public. Git is not on the mux.
 - **Binary files:** Flux drops `*.png`, `*.jpg`, `*.gif`, `*.zip` (and more) twice: `flux push artifact` and the source-controller ignore list of the OCIRepository (out of tree). `just check` does not see it. Ship PNGs as `binaryData` in a plain ConfigMap YAML (`*-branding-png.yaml`: forgejo, jellyfin, immich). v1.95.0 broke media and immich this way.
 - **YAML:** quote `"0xbf"` (unquoted it is the number 191).
 - **Talos:** `topf.yaml` `kubernetesVersion` must match the cluster, or `topf apply` rolls it back. A new schematic needs `--submit-to-factory` once. topf has no reboot mode: use auto, then `talosctl reboot`.

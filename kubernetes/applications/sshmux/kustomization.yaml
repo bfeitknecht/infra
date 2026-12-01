@@ -4,5 +4,12 @@ resources:
   - namespace.yaml
   - sshmux-keys.sops.yaml
   - sshpiper.yaml
-  - pipes.yaml
   - tcproute.yaml
+# No hash suffix: the HelmRelease names the ConfigMap.
+configMapGenerator:
+  - name: sshmux-config
+    namespace: sshmux
+    files:
+      - routes.lua
+    options:
+      disableNameSuffixHash: true
