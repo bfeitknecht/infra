@@ -1236,7 +1236,7 @@ Talos nodes resolve via router 10.10.10.1 (never AGH). Pods resolve via CoreDNS 
    DATA — Current as of 2026-11-28 (v1.109.0)
    ============================================================ */
 const ASOF = "2026-12-01";
-const INFRA_TAG = "v1.117.0";
+const INFRA_TAG = "v1.117.1";
 
 const NODES = [
   {
@@ -1442,7 +1442,7 @@ const SERVICES = [
     desc: "TV series automation behind authentik forward auth.",
     ports: "HTTP 8989", deps: ["storage"], secrets: [],
     storage: "sonarr-data 2Gi, media-files at /data",
-    notes: ["Quality profile 4: 1080p else 720p, upgrades to WEB 1080p. Pushes alerts to ntfy alerts-media."],
+    notes: ["Quality profile 4: 1080p else 720p, upgrades to WEB 1080p. Pushes to ntfy topic media."],
   },
   {
     id: "radarr", name: "Radarr", cat: "media", status: "live", exp: "internal", node: "rzbl", tier: "1",
@@ -1779,7 +1779,7 @@ const SERVICES = [
 
 const NEEDS = [
   { id: "tv-check", prio: 1, cat: "manual", t: "Check the LG TV", d: "Turn it off and on, then test the internet. If it fails, send the agent its IP and DNS from the network screen.", svc: "dhcp" },
-  { id: "ntfy-phone", prio: 1, cat: "manual", t: "ntfy app: move to ntfy.internal", d: "Tailscale on, internal CA installed. Server https://ntfy.internal, user bf, topics alerts and alerts-media. Delete the notify.0xbf.ch server. The URL must match exactly, or iOS gets no instant push.", svc: "ntfy" },
+  { id: "ntfy-phone", prio: 1, cat: "manual", t: "ntfy app: move to ntfy.internal", d: "Tailscale on, internal CA installed. Server https://ntfy.internal, user bf, topics alerts and media. Delete the notify.0xbf.ch server and alerts-media. The URL must match exactly, or iOS gets no instant push.", svc: "ntfy" },
   { id: "renovate-mend", prio: 1, cat: "manual", t: "Renovate: find out why it never opened a PR", d: "developer.mend.io: check that apex, exhib, glob and infra are active and interactive, not silent. Then expect a Dependency Dashboard issue in each repo.", svc: null },
   { id: "docs-look", prio: 1, cat: "manual", t: "Look at the new atlas, journey and deck", d: "They are only syntax-checked. Open docs/web/index.html and journey.html; run presenterm docs/presentation/slides.md. Tell the agent what looks wrong.", svc: null },
   { id: "power-tests", prio: 1, cat: "gate", t: "Failure tests, at home, with the agent", d: "Tell the agent before each: router reboot; rbpi off 5 min; rzbl off 5 min; power cut to everything; cold start with the WAN cable out. Emergency: DHCP on in the Zyxel. Not during a Time Machine run.", svc: "dhcp" },
@@ -2047,6 +2047,11 @@ const NAS_CANDIDATES = [
 ];
 
 const TAGS = [
+  [
+    "v1.117.1",
+    "2026-12-01",
+    "ntfy topic media; publisher tokens alertmanager and gatus rotated",
+  ],
   [
     "v1.117.0",
     "2026-12-01",
@@ -2761,6 +2766,10 @@ const SECRETS = [ // every *.sops.yaml in the repo (git ls-files); all live
     ];
 
 const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+  [
+    "2026-12-01",
+    "ntfy: *arr topic alerts-media is now media; publisher tokens for alertmanager and gatus rotated.",
+  ],
   [
     "2026-12-01",
     "Talos drift alert (node fingerprint, no credentials in the cluster); CoreDNS and Flux placement declared. READMEs merged in all repos; omni karabiner and Vorssaint on master, anti and devil in sync. Time Machine: first full backup of anti.",
