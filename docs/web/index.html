@@ -1445,12 +1445,12 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         name: "ntfy",
         cat: "platform",
         status: "live",
-        exp: "public",
+        exp: "internal",
         node: "rbpi",
         tier: "1",
         ns: "ntfy",
         ks: "ntfy",
-        host: "https://notify.0xbf.ch · https://ntfy.internal",
+        host: "https://ntfy.internal",
         image: "binwiederhier/ntfy:v2.38.1",
         desc:
           "Push notifications. Topic alerts gets Alertmanager and Gatus alerts.",
@@ -1464,7 +1464,7 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
         storage: "ntfy-data 1Gi (rbpi nvme)",
         notes: [
           "deny-all; users bf (admin) and publisher (write-only alerts*), provisioned in server.yml.",
-          "Phone: ntfy app, server notify.0xbf.ch, login bf (password in .private/ntfy-bf.sops.yaml), subscribe to alerts.",
+          "Phone: ntfy app, server ntfy.internal (Tailscale on), login bf (password in .private/ntfy-bf.sops.yaml), subscribe to alerts.",
           "iOS instant push via upstream ntfy.sh (sees only a message-id hash).",
         ],
       },
@@ -1996,7 +1996,6 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ["pds.0xbf.ch, *.pds.0xbf.ch", "public", "PDS + handles"],
       ["atuin.0xbf.ch", "public", "atuin"],
       ["auth.0xbf.ch", "public", "authentik"],
-      ["notify.0xbf.ch", "public", "ntfy"],
       ["<ksvc>.0xbf.ch", "public", "Knative whims"],
       ["agh.internal", "internal", "AdGuard UI"],
       ["grafana.internal", "internal", "Grafana (home: 0xbf)"],
@@ -2123,6 +2122,11 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
     kata, keel, knative-operator → knative-serving, ddns, dns, authentik
     * suspended: none`;
     const TAGS = [
+      [
+        "v1.115.0",
+        "2026-12-01",
+        "ntfy internal only; Gatus checks for the lan-dns resolvers",
+      ],
       [
         "v1.114.0",
         "2026-12-01",
@@ -2820,6 +2824,10 @@ Talos nodes resolve via router 10.10.10.1 (not AGH). Pods use CoreDNS 10.96.0.10
       ],
     ];
     const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+      [
+        "2026-12-01",
+        "ntfy: public route notify.0xbf.ch removed, phone uses ntfy.internal. Gatus checks lan-dns on rbpi and rzbl.",
+      ],
       [
         "2026-12-01",
         "Placement: Flux prefers oci, CoreDNS one per node (kubectl patch, out of tree).",

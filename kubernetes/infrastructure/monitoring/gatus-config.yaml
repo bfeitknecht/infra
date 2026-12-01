@@ -37,7 +37,6 @@ endpoints:
   - {!!merge <<: *public, name: atuin, url: 'https://atuin.0xbf.ch/healthz'}
   - {!!merge <<: *public, name: auth, url: 'https://auth.0xbf.ch/-/health/live/'}
   - {!!merge <<: *public, name: videos, url: 'https://videos.0xbf.ch/health'}
-  - {!!merge <<: *public, name: notify, url: 'https://notify.0xbf.ch/v1/health'}
   - {!!merge <<: *public, name: photos, url: 'https://photos.0xbf.ch/api/server/ping'}
   - {!!merge <<: *public, name: locations, url: 'https://locations.0xbf.ch/api/v1/health'}
   # copyparty answers 401/403 without login; any non-5xx is up.
@@ -119,6 +118,9 @@ endpoints:
     conditions: ["[DNS_RCODE] == NOERROR"]
   # Edge resolver: AGH forwards to kresd.
   - {!!merge <<: *dns, name: dns edge, url: 10.10.20.153}
+  # LAN fallback resolvers (static pods lan-dns).
+  - {!!merge <<: *dns, name: dns lan rbpi, url: 10.10.20.10}
+  - {!!merge <<: *dns, name: dns lan rzbl, url: 10.10.20.11}
   - {!!merge <<: *internal, name: ntfy, group: platform, url: 'http://ntfy.ntfy.svc.cluster.local/v1/health'}
   - {!!merge <<: *internal, name: grafana, group: platform, url: 'http://monitoring-kube-prometheus-stack-grafana.monitoring.svc.cluster.local/api/health'}
   - {!!merge <<: *internal, name: prometheus, group: platform, url: 'http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090/-/healthy'}

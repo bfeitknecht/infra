@@ -54,7 +54,7 @@ TOTP and backup codes).
    tailscale on nodes).
 4. **Immich admin:** sign up first at `https://immich.internal` (LAN or tailnet). The first
    account becomes admin; `photos.0xbf.ch` blocks admin sign-up on purpose.
-5. **ntfy on the phone:** server `https://notify.0xbf.ch`, user `bf`, topic `alerts`.
+5. **ntfy on the phone:** server `https://ntfy.internal` (Tailscale on, internal CA installed), user `bf`, topic `alerts`.
    Password: `sops -d .private/ntfy-bf.sops.yaml`.
 6. **Dawarich:** log in with the rotated demo admin (`.private/dawarich-admin.sops.yaml`) and
    change the email.
