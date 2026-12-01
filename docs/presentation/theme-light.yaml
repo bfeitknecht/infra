@@ -1,0 +1,231 @@
+# Claude Code warm-paper light palette for presenterm (bright projector rooms).
+extends: light
+
+palette:
+  colors:
+    bg: "faf9f5"
+    surface: "f4f3ec"
+    elevated: "eeede5"
+    ink: "141413"
+    stone: "5c5b56"
+    muted: "8c8a82"
+    terracotta: "c6613f"
+    clay: "d97757"
+    sage: "3e6b47"
+    sky: "4a7ba7"
+    ochre: "9e6a1e"
+    coral: "b84237"
+    plum: "755599"
+    verdigris: "2f7d7a"
+  classes:
+    accent:
+      foreground: palette:terracotta
+    muted:
+      foreground: palette:stone
+    dim:
+      foreground: palette:muted
+    sage:
+      foreground: palette:sage
+    sky:
+      foreground: palette:sky
+    ochre:
+      foreground: palette:ochre
+    coral:
+      foreground: palette:coral
+    plum:
+      foreground: palette:plum
+    badge:
+      foreground: palette:terracotta
+      background: palette:elevated
+    pill_live:
+      foreground: palette:sage
+      background: palette:surface
+    pill_plan:
+      foreground: palette:ochre
+      background: palette:surface
+
+default:
+  margin:
+    percent: 7
+  colors:
+    foreground: palette:ink
+    background: palette:bg
+
+column_layout:
+  margin:
+    fixed: 4
+
+slide_title:
+  alignment: left
+  padding_top: 1
+  padding_bottom: 1
+  separator: true
+  bold: true
+  font_size: 2
+  colors:
+    foreground: palette:terracotta
+
+intro_slide:
+  title:
+    alignment: left
+    margin:
+      percent: 8
+    font_size: 3
+    colors:
+      foreground: palette:ink
+  subtitle:
+    alignment: left
+    margin:
+      percent: 8
+    colors:
+      foreground: palette:terracotta
+  event:
+    alignment: left
+    margin:
+      percent: 8
+    colors:
+      foreground: palette:stone
+  location:
+    alignment: left
+    margin:
+      percent: 8
+    colors:
+      foreground: palette:muted
+  date:
+    alignment: left
+    margin:
+      percent: 8
+    colors:
+      foreground: palette:muted
+  author:
+    alignment: left
+    margin:
+      percent: 8
+    positioning: page_bottom
+    colors:
+      foreground: palette:stone
+  footer: false
+
+headings:
+  h1:
+    prefix: "✳ "
+    bold: true
+    colors:
+      foreground: palette:terracotta
+  h2:
+    prefix: "▸ "
+    bold: true
+    colors:
+      foreground: palette:terracotta
+  h3:
+    prefix: "· "
+    bold: true
+    colors:
+      foreground: palette:sky
+  h4:
+    prefix: ""
+    colors:
+      foreground: palette:stone
+  h5:
+    prefix: ""
+    colors:
+      foreground: palette:muted
+  h6:
+    prefix: ""
+    colors:
+      foreground: palette:muted
+
+bold:
+  colors:
+    foreground: palette:ink
+
+italics:
+  colors:
+    foreground: palette:stone
+
+code:
+  alignment: left
+  margin:
+    fixed: 0
+  theme_name: InspiredGitHub
+  padding:
+    horizontal: 2
+    vertical: 1
+
+execution_output:
+  colors:
+    foreground: palette:ink
+    background: palette:surface
+  status:
+    running:
+      foreground: palette:sky
+    success:
+      foreground: palette:sage
+    failure:
+      foreground: palette:coral
+    not_started:
+      foreground: palette:ochre
+  padding:
+    horizontal: 2
+    vertical: 1
+
+pty_output:
+  colors:
+    foreground: palette:ink
+    background: palette:surface
+  cursor:
+    highlight_colors:
+      foreground: palette:bg
+      background: palette:ink
+
+inline_code:
+  colors:
+    foreground: palette:terracotta
+    background: palette:elevated
+
+block_quote:
+  prefix: "▍ "
+  colors:
+    foreground: palette:stone
+    background: palette:surface
+    prefix: palette:terracotta
+
+alert:
+  prefix: "▍ "
+  base_colors:
+    foreground: palette:ink
+    background: palette:surface
+  styles:
+    note:
+      color: palette:sky
+    tip:
+      color: palette:sage
+    important:
+      color: palette:terracotta
+    warning:
+      color: palette:ochre
+    caution:
+      color: palette:coral
+
+typst:
+  colors:
+    foreground: palette:ink
+    background: palette:surface
+
+footer:
+  style: template
+  left: '<span class="accent">✳</span> <span class="muted">0xbf · overkill infra</span>'
+  center: '<span class="dim">Talos 1.14.7 · K8s 1.37.3 · v1.109.0</span>'
+  right: '<span class="muted">{current_slide} / {total_slides}</span>'
+  height: 2
+
+modals:
+  selection_colors:
+    foreground: palette:terracotta
+
+mermaid:
+  background: transparent
+  theme: default
+
+layout_grid:
+  color: palette:muted
