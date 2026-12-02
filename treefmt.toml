@@ -1,0 +1,38 @@
+# One formatter per file type. `nix fmt`, `just fmt`, CI and Zed (format on
+# save, .zed/settings.json) all run treefmt with this file: the same output.
+excludes = ["*.sops.*", "flake.lock", "talos/output/*", "docs/web/journey.html"]
+
+[formatter.nix]
+command = "nixfmt"
+includes = ["*.nix"]
+
+[formatter.yamlfmt]
+# the cluster tree; the style is in .yamlfmt
+command = "yamlfmt"
+includes = ["kubernetes/**/*.yaml", "talos/**/*.yaml"]
+
+[formatter.prettier]
+command = "prettier"
+options = ["--write"]
+includes = ["*.md", "*.css", "*.html", "*.js", "*.json", "*.json5", "*.yaml", "*.yml"]
+excludes = ["kubernetes/**/*.yaml", "talos/**/*.yaml"]
+
+[formatter.ruff]
+command = "ruff"
+options = ["format"]
+includes = ["*.py"]
+
+[formatter.stylua]
+command = "stylua"
+options = ["--indent-type", "Spaces", "--indent-width", "2"]
+includes = ["*.lua"]
+
+[formatter.shfmt]
+command = "shfmt"
+options = ["--write", "--indent", "2"]
+includes = ["*.sh"]
+
+[formatter.just]
+command = "just"
+options = ["--fmt", "--justfile"]
+includes = ["justfile"]

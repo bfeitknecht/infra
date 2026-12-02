@@ -60,30 +60,9 @@ check:
     [ "$bad" = 0 ] || exit 1
     echo "LAN core matches the DNS apps"
 
-# Format the YAML tree and the justfile. `just fmt --check` only reports. Sops files excluded.
-fmt *args:
-    #!/usr/bin/env sh
-    set -eu
-    # `.yamlfmt` (repo root) holds the style and the exclusions. yamlfmt has
-    # only single-dash flags, so the recipe owns them and takes just `--check`.
-    if ! command -v yamlfmt >/dev/null 2>&1; then
-        echo "yamlfmt not found: use the dev shell (direnv allow, or nix develop)" >&2
-        exit 1
-    fi
-    case "{{ args }}" in
-      "")
-        yamlfmt
-        just --fmt
-        ;;
-      "--check")
-        yamlfmt -lint
-        just --fmt --check
-        ;;
-      *)
-        echo "fmt: unknown flag {{ args }} (known: --check)" >&2
-        exit 1
-        ;;
-    esac
+# Format every file (treefmt.toml). `just fmt --check` only reports (CI uses it).
+fmt *flags:
+    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
 
 # Write the fingerprint of talos/ into the node annotation and the drift alert. `--check` only compares.
 talos-rev *flags:

@@ -1,7 +1,6 @@
 # Format and build gate. Same two checks as `just release`: the tree must be
-# canonically formatted (yamlfmt, `.yamlfmt`) and every Flux Kustomization
-# path must build. yamlfmt is pinned: the brew formula moves, and the repo
-# style must not.
+# canonically formatted (treefmt.toml; yamlfmt with `.yamlfmt` for the cluster
+# tree) and every Flux Kustomization path must build.
 name: CI
 
 on:
@@ -23,14 +22,11 @@ jobs:
       - name: Install just
         uses: extractions/setup-just@v4
 
-      - name: Install yamlfmt (pinned)
-        run: |
-          set -eu
-          go install github.com/google/yamlfmt/cmd/yamlfmt@v0.21.0
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-
+      # treefmt from the flake (yamlfmt and the rest pinned by flake.lock): the
+      # same formatters as `just fmt` and Zed
+      - uses: cachix/install-nix-action@v32
       - name: Format check
-        run: just fmt --check
+        run: nix fmt -- --ci
 
       - name: Build all Kustomizations, CRD tags match their charts
         run: just check
