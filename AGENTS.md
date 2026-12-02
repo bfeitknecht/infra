@@ -28,7 +28,7 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 ## Layout
 
 ```
-flake.nix             dev shell (direnv): topf (nix/topf.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, yamlfmt
+flake.nix             dev shell (direnv): topf (nix/topf.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, treefmt (all formatters)
 talos/                topf config, schematics, node patches (talos/patches/node/<node>/)
 docs/                 COMPONENTS.md (full notes), OPERATIONS.md (runbook), GUIDE.md, journey.md, web/ (atlas)
 kubernetes/
@@ -156,7 +156,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 
 ## Conventions
 
-- YAML style is `just fmt` (yamlfmt 0.21.0, `.yamlfmt`): 2-space indent, comments and key order kept. Sops files are excluded.
+- Format with `just fmt` (treefmt, `treefmt.toml`; also `nix fmt` and Zed's format on save). Cluster YAML: yamlfmt with `.yamlfmt` (2-space indent, comments and key order kept). Markdown, other YAML, JSON, CSS, HTML: prettier. Sops files and the generated `docs/web/journey.html` are excluded.
 - Use Gateway API for all routing. The Traefik dashboard IngressRoute is the only exception.
 - Do not vendor manifests. Operators and charts are pinned.
 - Keep YAML comments only for load-bearing facts.

@@ -190,12 +190,12 @@ decided.
 
 ### Candidates
 
-| Machine | CPU / iGPU (transcode) | 3.5" bays + NVMe | RAM | Network | Power (measured by reviewers) | Price (barebone) |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Aoostar WTR MAX** (suggested) | Ryzen 7 PRO 8845HS, Radeon 780M (VAAPI/AMF) | 6 + 5 M.2 | up to 128 GB, ECC | 2x 10GbE SFP+, 2x 2.5GbE | ~18 W idle (no HDDs), 73-89 W all busy | ~559-699 USD |
-| Minisforum N5 Pro | Ryzen AI 9 HX PRO 370, Radeon 890M | 5 (hot-swap) + M.2 | ECC | 10GbE + 5GbE | n/a | ~899-1039 USD |
-| UGREEN DXP6800 Pro | Core i5-1235U, Iris Xe (Quick Sync) | 6 + 2 M.2 | non-ECC | 2x 10GbE | n/a | ~1100 USD |
-| DIY: Jonsbo N3/N4 + CWWK N355 (or N150) Mini-ITX | Intel N355, UHD (Quick Sync) | 6 SATA on board | one DDR5 SODIMM, non-ECC | 2.5GbE | ~9-10 W idle with SSDs, 30-40 W under load | ~290 USD board + case + PSU |
+| Machine                                          | CPU / iGPU (transcode)                      | 3.5" bays + NVMe   | RAM                      | Network                  | Power (measured by reviewers)              | Price (barebone)            |
+| ------------------------------------------------ | ------------------------------------------- | ------------------ | ------------------------ | ------------------------ | ------------------------------------------ | --------------------------- |
+| **Aoostar WTR MAX** (suggested)                  | Ryzen 7 PRO 8845HS, Radeon 780M (VAAPI/AMF) | 6 + 5 M.2          | up to 128 GB, ECC        | 2x 10GbE SFP+, 2x 2.5GbE | ~18 W idle (no HDDs), 73-89 W all busy     | ~559-699 USD                |
+| Minisforum N5 Pro                                | Ryzen AI 9 HX PRO 370, Radeon 890M          | 5 (hot-swap) + M.2 | ECC                      | 10GbE + 5GbE             | n/a                                        | ~899-1039 USD               |
+| UGREEN DXP6800 Pro                               | Core i5-1235U, Iris Xe (Quick Sync)         | 6 + 2 M.2          | non-ECC                  | 2x 10GbE                 | n/a                                        | ~1100 USD                   |
+| DIY: Jonsbo N3/N4 + CWWK N355 (or N150) Mini-ITX | Intel N355, UHD (Quick Sync)                | 6 SATA on board    | one DDR5 SODIMM, non-ECC | 2.5GbE                   | ~9-10 W idle with SSDs, 30-40 W under load | ~290 USD board + case + PSU |
 
 Notes:
 

@@ -32,7 +32,9 @@
     {
       // KnativeServing spec.version: the operator installs this Serving.
       customType: "regex",
-      managerFilePatterns: ["/^kubernetes/infrastructure/knative/serving/kserving\\.yaml$/"],
+      managerFilePatterns: [
+        "/^kubernetes/infrastructure/knative/serving/kserving\\.yaml$/",
+      ],
       matchStrings: ['version: "(?<currentValue>[0-9.]+)"'],
       datasourceTemplate: "github-tags",
       depNameTemplate: "knative/serving",
@@ -61,7 +63,9 @@
       // yamlfmt, installed with `go install` in CI.
       customType: "regex",
       managerFilePatterns: ["/^\\.github/workflows/.+\\.ya?ml$/"],
-      matchStrings: ["github\\.com/google/yamlfmt/cmd/yamlfmt@(?<currentValue>v[0-9.]+)"],
+      matchStrings: [
+        "github\\.com/google/yamlfmt/cmd/yamlfmt@(?<currentValue>v[0-9.]+)",
+      ],
       datasourceTemplate: "github-releases",
       depNameTemplate: "google/yamlfmt",
     },
@@ -88,7 +92,10 @@
     // (AGENTS.md): one group each, for every update type.
     {
       groupName: "kube-prometheus-stack",
-      matchPackageNames: ["kube-prometheus-stack", "prometheus-community/helm-charts"],
+      matchPackageNames: [
+        "kube-prometheus-stack",
+        "prometheus-community/helm-charts",
+      ],
     },
     {
       groupName: "traefik",
@@ -104,13 +111,22 @@
     },
     {
       groupName: "knative",
-      matchPackageNames: ["gcr.io/knative-releases/knative.dev/operator/cmd/operator", "knative/operator", "knative/serving"],
+      matchPackageNames: [
+        "gcr.io/knative-releases/knative.dev/operator/cmd/operator",
+        "knative/operator",
+        "knative/serving",
+      ],
     },
     {
       // LAN DNS and DHCP. The static pods change only with topf apply, one
       // node at a time: keep them out of the patch group.
       groupName: "lan core",
-      matchPackageNames: ["docker.io/adguard/adguardhome", "docker.io/cznic/knot", "docker.io/cznic/knot-resolver", "docker.io/4km3/dnsmasq"],
+      matchPackageNames: [
+        "docker.io/adguard/adguardhome",
+        "docker.io/cznic/knot",
+        "docker.io/cznic/knot-resolver",
+        "docker.io/4km3/dnsmasq",
+      ],
     },
     {
       matchPackageNames: ["postfinance/topf"],
@@ -119,7 +135,11 @@
     {
       // Database majors need a dump and restore (or pg_upgrade): by hand.
       matchDatasources: ["docker"],
-      matchPackageNames: ["docker.io/library/postgres", "ghcr.io/immich-app/postgres", "docker.io/valkey/valkey"],
+      matchPackageNames: [
+        "docker.io/library/postgres",
+        "ghcr.io/immich-app/postgres",
+        "docker.io/valkey/valkey",
+      ],
       matchUpdateTypes: ["major"],
       dependencyDashboardApproval: true,
     },
@@ -134,7 +154,11 @@
     },
     {
       groupName: "talos and kubernetes",
-      matchPackageNames: ["siderolabs/talos", "ghcr.io/siderolabs/talosctl", "kubernetes/kubernetes"],
+      matchPackageNames: [
+        "siderolabs/talos",
+        "ghcr.io/siderolabs/talosctl",
+        "kubernetes/kubernetes",
+      ],
       // One minor at a time, after a etcd snapshot: see the debugging playbook.
       separateMinorPatch: true,
     },

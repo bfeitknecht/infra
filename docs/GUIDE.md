@@ -18,16 +18,16 @@ or "Sign in with authentik".
 ### Passkey trouble: get back in and make it solid
 
 1. One-time login link, valid 30 minutes (on a Mac with the kubeconfig):
-    ```nu
-    $env.KUBECONFIG = "kubeconfig"
-    kubectl -n authentik exec deploy/authentik-server -- ak create_recovery_key 30 bf
-    ```
-    Open `https://auth.0xbf.ch` + the printed path.
+   ```nu
+   $env.KUBECONFIG = "kubeconfig"
+   kubectl -n authentik exec deploy/authentik-server -- ak create_recovery_key 30 bf
+   ```
+   Open `https://auth.0xbf.ch` + the printed path.
 2. In authentik: avatar > Settings > MFA Devices. Delete the old "Apple Passwords" passkey.
    Enroll a new passkey and give it a clear name (e.g. `apple-passwords-2026-11`).
 3. Make it solid with a second way in:
-    - **TOTP**: enroll an authenticator app (Proton Pass or Apple Passwords codes).
-    - **Static recovery codes**: enroll "Static tokens" and keep them in Proton Pass.
+   - **TOTP**: enroll an authenticator app (Proton Pass or Apple Passwords codes).
+   - **Static recovery codes**: enroll "Static tokens" and keep them in Proton Pass.
 4. In the Passwords app: search `0xbf`. For `auth.0xbf.ch` keep the password and the _new_ passkey
    only. For `git.0xbf.ch` you may delete the passkey (you sign in through authentik); keep the
    Forgejo password as a break-glass entry, ideally in Proton Pass.

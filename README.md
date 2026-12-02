@@ -3,11 +3,11 @@
 One Kubernetes cluster on three machines. This repository declares it: Talos
 Linux for the nodes, Flux for the cluster state.
 
-| Node | Machine | Place | Job |
-| --- | --- | --- | --- |
-| `oci` | Ampere A1, 2 OCPU, 12 GB | Oracle Cloud Zurich | control plane, Flux |
-| `rbpi` | Raspberry Pi 5, 16 GB | home | edge, DNS, small apps, monitoring |
-| `rzbl` | Razer Blade 15, 16 GB, GTX 1660 Ti | home | GPU, bulk storage, databases |
+| Node   | Machine                            | Place               | Job                               |
+| ------ | ---------------------------------- | ------------------- | --------------------------------- |
+| `oci`  | Ampere A1, 2 OCPU, 12 GB           | Oracle Cloud Zurich | control plane, Flux               |
+| `rbpi` | Raspberry Pi 5, 16 GB              | home                | edge, DNS, small apps, monitoring |
+| `rzbl` | Razer Blade 15, 16 GB, GTX 1660 Ti | home                | GPU, bulk storage, databases      |
 
 ## Topology
 
@@ -59,15 +59,15 @@ flowchart LR
 
 ```sh
 just check          # build every Kustomization, compare pinned versions
-just fmt            # format YAML and the justfile
+just fmt            # format every file (treefmt.toml)
 just release X.Y.Z  # check, tag, push
 ```
 
-| Tier | Image | Deploy |
-| --- | --- | --- |
-| 1 | pinned | tag this repository |
-| 2 | `:latest` | Keel follows the digest (apex, glob, exhib) |
-| 3 | any | `kn` in namespace `whimsy`, not in this repository |
+| Tier | Image     | Deploy                                             |
+| ---- | --------- | -------------------------------------------------- |
+| 1    | pinned    | tag this repository                                |
+| 2    | `:latest` | Keel follows the digest (apex, glob, exhib)        |
+| 3    | any       | `kn` in namespace `whimsy`, not in this repository |
 
 Talos machine config does not go through Flux. `topf` applies it from `talos/`.
 The alert `TalosConfigDrift` reports a node that did not get the last change.
@@ -104,10 +104,10 @@ docs/                      documentation
 is infrastructure, zone 20 is the nodes. Load balancer addresses are in
 `10.10.20.128/25`: the last octet is `100 + (port mod 100)`.
 
-| Name | Certificate |
-| --- | --- |
-| `0xbf.ch`, `*.0xbf.ch` | Let's Encrypt, DNS-01 |
-| `*.internal` | internal CA, limited to `.internal` |
+| Name                   | Certificate                         |
+| ---------------------- | ----------------------------------- |
+| `0xbf.ch`, `*.0xbf.ch` | Let's Encrypt, DNS-01               |
+| `*.internal`           | internal CA, limited to `.internal` |
 
 ## Backups
 
@@ -120,13 +120,13 @@ SOPS with age. Files match `*.sops.yaml`. Flux decrypts them in the cluster.
 
 ## Documentation
 
-| File | Content |
-| --- | --- |
-| [AGENTS.md](AGENTS.md) | rules and traps; read before a change |
-| [docs/COMPONENTS.md](docs/COMPONENTS.md) | notes per component |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md) | owner runbook |
-| [docs/GUIDE.md](docs/GUIDE.md) | daily use |
-| [docs/HARDWARE.md](docs/HARDWARE.md) | machines and parts |
-| [docs/web/index.html](docs/web/index.html) | interactive atlas |
-| [docs/presentation](docs/presentation/README.md) | slide deck |
-| [ROADMAP.md](ROADMAP.md) | open work |
+| File                                             | Content                               |
+| ------------------------------------------------ | ------------------------------------- |
+| [AGENTS.md](AGENTS.md)                           | rules and traps; read before a change |
+| [docs/COMPONENTS.md](docs/COMPONENTS.md)         | notes per component                   |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md)         | owner runbook                         |
+| [docs/GUIDE.md](docs/GUIDE.md)                   | daily use                             |
+| [docs/HARDWARE.md](docs/HARDWARE.md)             | machines and parts                    |
+| [docs/web/index.html](docs/web/index.html)       | interactive atlas                     |
+| [docs/presentation](docs/presentation/README.md) | slide deck                            |
+| [ROADMAP.md](ROADMAP.md)                         | open work                             |
