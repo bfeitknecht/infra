@@ -127,12 +127,12 @@ Reviewed 2026-11-17. Three roles. One node failure must take down one role only.
 
 Placement per app (target state):
 
-| Node     | Role                            | Apps                                                                                                                                                                                     |
-| -------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| oci      | control plane, DNS              | kube-apiserver/etcd, `dns` (kresd + knotd), CoreDNS                                                                                                                                      |
-| rbpi     | edge, always-on core, observers | Traefik, AGH, cert-manager, Flux, Keel, tailscale operator, local-path; forgejo, pds, atuin, apex, glob, exhib; Prometheus, Alertmanager, Grafana, Gatus                                 |
-| rzbl     | heavy, GPU, bulk storage        | jellyfin, *arr, qbittorrent, ollama, immich (+ ML on GPU), copyparty, Time Machine, dawarich, authentik (+ Postgres), devil (Kata VM), GPU exporter                          |
-| floating | stateless, cheap                | knative-serving, metrics-server, ddns, tailscale-relay                                                                                                                                   |
+| Node     | Role                            | Apps                                                                                                                                                     |
+| -------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| oci      | control plane, DNS              | kube-apiserver/etcd, `dns` (kresd + knotd), CoreDNS                                                                                                      |
+| rbpi     | edge, always-on core, observers | Traefik, AGH, cert-manager, Flux, Keel, tailscale operator, local-path; forgejo, pds, atuin, apex, glob, exhib; Prometheus, Alertmanager, Grafana, Gatus |
+| rzbl     | heavy, GPU, bulk storage        | jellyfin, *arr, qbittorrent, ollama, immich (+ ML on GPU), copyparty, Time Machine, dawarich, authentik (+ Postgres), devil (Kata VM), GPU exporter      |
+| floating | stateless, cheap                | knative-serving, metrics-server, ddns, tailscale-relay                                                                                                   |
 
 Monitoring sits on rbpi so it can report a failing rzbl. Authentik stays on rzbl (Postgres on NVMe, RAM); if rzbl is down, SSO is down but local logins (Forgejo admin, Grafana admin) still work.
 
@@ -197,11 +197,11 @@ One rule per kind. New resources must follow them. Exceptions are listed below; 
 - **Namespace = app directory name** (`applications/<app>/`). Platform parts use their component name (`ingress`, `egress`, `gpu`).
 - **Workload and Service = `<app>`** for the main component. Helpers are `<app>-<role>`: `<app>-db` (Postgres), `<app>-redis` (Redis or Valkey), `<app>-<component>` otherwise (`immich-server`, `immich-machine-learning`). File names match the role: `db.yaml`, `redis.yaml`.
 - **PVC = `<app>-<role>`**, role is one of:
-    - `data`: app state, config, SQLite (`forgejo-data`, `jellyfin-data`).
-    - `db`: Postgres data directory (`authentik-db`).
-    - `files`: bulk user content: media, photos, uploads, backups (`media-files`, `immich-files`, `timemachine-files`).
-    - `cache`: can be rebuilt or re-downloaded (`ollama-cache`, `immich-cache`).
-    - Shared volumes use the namespace as `<app>` (`media-files` is shared by jellyfin and the *arr apps).
+  - `data`: app state, config, SQLite (`forgejo-data`, `jellyfin-data`).
+  - `db`: Postgres data directory (`authentik-db`).
+  - `files`: bulk user content: media, photos, uploads, backups (`media-files`, `immich-files`, `timemachine-files`).
+  - `cache`: can be rebuilt or re-downloaded (`ollama-cache`, `immich-cache`).
+  - Shared volumes use the namespace as `<app>` (`media-files` is shared by jellyfin and the *arr apps).
 - **StorageClass by role:** `data`/`db`/`cache` on `local-path-nvme`, `files` on `local-path-ssd` (rzbl). rbpi apps use `local-path`.
 - **Secret = `<app>-secrets`** (env-style keys) or `<app>-config` (the whole value is a config file). **File name = `<secret-name>.sops.yaml`.** Exception by design: GHCR pull secret `dockerconfigjson` in `ghcr.sops.yaml`.
 - **ConfigMap = `<app>-config`** (from `configMapGenerator`, hash suffix).
@@ -232,7 +232,7 @@ No PVC exceptions left. Rename method without copying: set PV `Retain`, suspend 
 
 ## Conventions
 
-- YAML style is `just fmt` (yamlfmt 0.21.0, config `.yamlfmt` at the repo root): 2-space indent, comments and key order preserved, one newline at EOF. Sops files are excluded: sops owns their layout. `just fmt --check` only reports. CI runs it. `just check` builds every Kustomization. `just release X.Y.Z` gates on both before it tags.
+- Formatting is `just fmt` (treefmt, `treefmt.toml`: also `nix fmt`, CI and Zed's format on save). YAML style in `kubernetes/` and `talos/` is yamlfmt (config `.yamlfmt` at the repo root): 2-space indent, comments and key order preserved, one newline at EOF. Sops files are excluded: sops owns their layout. `just fmt --check` only reports. CI runs it. `just check` builds every Kustomization. `just release X.Y.Z` gates on both before it tags.
 - Use Gateway API for all routing. Traefik dashboard IngressRoute is the only exception.
 - Do not vendor manifests. Knative Serving uses Knative Operator (`infrastructure/knative/`): operator Deployment pinned to v1.23.1, `KnativeServing` CR (`kserving.yaml`) pinned to Serving 1.23.0. It creates CRDs, control plane, and net-gateway-api ingress at runtime. This follows Cilium pattern. Operator CRDs `KnativeServing`/`KnativeEventing` are NOT operator-created. They come from pinned upstream GitRepository in `cluster/crds.yaml` (knative/operator `knative-v1.23.1`, path `config/crd`). Without them, operator cannot watch CRs and dry-run fails. Operator Deployment has no probes. Upstream has none; it serves metrics on `9090`. Disable Istio plugin in CR (`spec.ingress.istio.enabled: false`). Without disable, install fails on missing Istio Gateway CRD. Keep all Knative config in CR `spec.config` block. Operator overwrites raw ConfigMap edits.
 - CRDs come from pinned upstream GitRepository, from Helm charts, or from operator runtime. Do not vendor YAML files.

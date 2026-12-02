@@ -3,12 +3,12 @@ title: "GENESIS: a homelab journey"
 sub_title: "From one Pi to a three-node Talos cluster, in 76 days"
 author: Basil Feitknecht
 theme:
-    override:
-        intro_slide:
-            title:
-                font_size: 3
-        slide_title:
-            font_size: 2
+  override:
+    intro_slide:
+      title:
+        font_size: 3
+    slide_title:
+      font_size: 2
 ---
 
 <!--

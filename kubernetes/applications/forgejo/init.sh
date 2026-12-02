@@ -14,7 +14,7 @@ if [ ! -f /data/gitea/conf/app.ini ]; then
     echo 'INSTALL_LOCK = true'
     echo "SECRET_KEY = $(cat /seed-secrets/secret-key)"
     echo "INTERNAL_TOKEN = $(cat /seed-secrets/internal-token)"
-  } >> /data/gitea/conf/app.ini
+  } >>/data/gitea/conf/app.ini
   # Forgejo runs as git (uid/gid 1000) inside the image; the seed and the
   # whole tree must be owned by it.
   chown -R 1000:1000 /data

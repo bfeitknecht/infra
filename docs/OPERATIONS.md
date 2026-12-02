@@ -131,12 +131,12 @@ SOPS + age; Flux decrypts. Rules: `AGENTS.md`, Secrets. Full list: `docs/COMPONE
 
 - Read one value (example): `sops -d <file> | from yaml | get data.<KEY> | decode base64 | decode`.
 - A new secret from a value you have (never echoed):
-    ```nu
-    let v = (input -s "value: ")
-    let f = "kubernetes/applications/<app>/<app>-secrets.sops.yaml"
-    kubectl create secret generic <app>-secrets -n <app> --from-literal=$"KEY=($v)" --dry-run=client -o yaml
-      | sops --encrypt --filename-override $f --input-type yaml --output-type yaml /dev/stdin | save -f $f
-    ```
+  ```nu
+  let v = (input -s "value: ")
+  let f = "kubernetes/applications/<app>/<app>-secrets.sops.yaml"
+  kubectl create secret generic <app>-secrets -n <app> --from-literal=$"KEY=($v)" --dry-run=client -o yaml
+    | sops --encrypt --filename-override $f --input-type yaml --output-type yaml /dev/stdin | save -f $f
+  ```
 - Random values: the agent seeds them straight into sops (allowed since 2026-11-17).
 
 ## 8. Favicons look wrong

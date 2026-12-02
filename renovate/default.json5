@@ -29,7 +29,9 @@
     // Typst Universe: one index for all packages.
     typst: {
       defaultRegistryUrlTemplate: "https://packages.typst.org/preview/index.json",
-      transformTemplates: ['{"releases": $[name = "{{packageName}}"].{"version": version}}'],
+      transformTemplates: [
+        '{"releases": $[name = "{{packageName}}"].{"version": version}}',
+      ],
     },
   },
   customManagers: [
@@ -37,7 +39,9 @@
       // Typst package imports: #import "@preview/name:1.2.3"
       customType: "regex",
       managerFilePatterns: ["/\\.typ$/"],
-      matchStrings: ['"@preview/(?<depName>[a-z0-9-]+):(?<currentValue>\\d+\\.\\d+\\.\\d+)"'],
+      matchStrings: [
+        '"@preview/(?<depName>[a-z0-9-]+):(?<currentValue>\\d+\\.\\d+\\.\\d+)"',
+      ],
       datasourceTemplate: "custom.typst",
       versioningTemplate: "semver",
     },

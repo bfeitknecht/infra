@@ -63,7 +63,7 @@ A personal platform I own **end to end**:
 ```
 
 <span class="muted">Repo:</span> `github.com/bfeitknecht/infra`
-<span class="muted">Tag:</span>  `v1.115.0` · `2026-12-01`
+<span class="muted">Tag:</span> `v1.115.0` · `2026-12-01`
 
 <!-- end_slide -->
 
@@ -75,23 +75,23 @@ By the numbers
 <!-- column_layout: [1, 1] -->
 <!-- column: 0 -->
 
-| Metric | Count |
-| --- | ---: |
-| Active / calendar days | **47** / 76 |
-| Repositories | **6** (`infra`, `apex`, `exhib`, `glob`, `thyme`, `omni`) |
-| Commits (+ merged PRs) | **720+** (+123 PRs) |
-| Releases / tags | **258** (`infra` at `v1.109.0`) |
-| Lines touched | **+195k / −131k** |
+| Metric                 |                                                     Count |
+| ---------------------- | --------------------------------------------------------: |
+| Active / calendar days |                                               **47** / 76 |
+| Repositories           | **6** (`infra`, `apex`, `exhib`, `glob`, `thyme`, `omni`) |
+| Commits (+ merged PRs) |                                       **720+** (+123 PRs) |
+| Releases / tags        |                           **258** (`infra` at `v1.109.0`) |
+| Lines touched          |                                         **+195k / −131k** |
 
 <!-- column: 1 -->
 
-| Cluster today | Count |
-| --- | ---: |
-| Nodes | **3** active (+ **1** NAS planned) |
-| Live services | **30+** apps & platform layers |
-| Public `*.0xbf.ch` routes | **13** + Knative whims |
-| SOPS-encrypted secrets | **27** (`*.sops.yaml`, age) |
-| Peak single day | **66 commits** (Nov 9) |
+| Cluster today             |                              Count |
+| ------------------------- | ---------------------------------: |
+| Nodes                     | **3** active (+ **1** NAS planned) |
+| Live services             |     **30+** apps & platform layers |
+| Public `*.0xbf.ch` routes |             **13** + Knative whims |
+| SOPS-encrypted secrets    |        **27** (`*.sops.yaml`, age) |
+| Peak single day           |             **66 commits** (Nov 9) |
 
 <!-- reset_layout -->
 
@@ -183,7 +183,7 @@ clusterName: infra
 clusterEndpoint: https://100.73.186.19:6443
 kubernetesVersion: 1.37.3
 talosVersion: 1.14.7
-patchesDir: patches   # all/ -> role/ -> node/
+patchesDir: patches # all/ -> role/ -> node/
 
 nodes:
   - host: oci
@@ -388,11 +388,11 @@ Three tiers of application delivery
 
 Not everything deserves a git tag in `infra`.
 
-| Tier | Release trigger | How it updates | Examples |
-| --- | --- | --- | --- |
-| **Tier 1** <span class="sky">Pinned</span> | `just release X.Y.Z` in `infra` | Pinned image tags; Renovate PR → merge → tag | Forgejo, authentik, Immich, Jellyfin, `*arr`, PDS, Atuin, ntfy |
-| **Tier 2** <span class="sage">Keel</span> | Tag in app repo → `:latest` | **Keel** polls registry digest & rolls Deployment; Flux `spec.ignore` on image | `apex` (`0xbf.ch`), `glob` (`blog`), `exhib` (`gallery`) |
-| **Tier 3** <span class="accent">Whims</span> | `kn service create` | **Knative Serving** in `whimsy` ns (outside Flux!), scale-to-zero, zero git manifests | Instant `https://<name>.0xbf.ch` experiments |
+| Tier                                         | Release trigger                 | How it updates                                                                        | Examples                                                       |
+| -------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Tier 1** <span class="sky">Pinned</span>   | `just release X.Y.Z` in `infra` | Pinned image tags; Renovate PR → merge → tag                                          | Forgejo, authentik, Immich, Jellyfin, `*arr`, PDS, Atuin, ntfy |
+| **Tier 2** <span class="sage">Keel</span>    | Tag in app repo → `:latest`     | **Keel** polls registry digest & rolls Deployment; Flux `spec.ignore` on image        | `apex` (`0xbf.ch`), `glob` (`blog`), `exhib` (`gallery`)       |
+| **Tier 3** <span class="accent">Whims</span> | `kn service create`             | **Knative Serving** in `whimsy` ns (outside Flux!), scale-to-zero, zero git manifests | Instant `https://<name>.0xbf.ch` experiments                   |
 
 <!-- pause -->
 
@@ -423,17 +423,17 @@ Networking: decade subnets, Cilium eBPF & Tailscale
 
 ## Addressing: `10.<loc>.<fn>.<host>`
 
-| Zone | Home (`10`) | OCI (`20`) | Purpose |
-| :---: | --- | --- | --- |
-| `10` | `10.10.10.0/24` | `10.20.10.0/24` | Infra, router, DNS |
-| `20` | `10.10.20.0/24` | `10.20.20.0/24` | K8s nodes & LBs |
-| `30` | `10.10.30.0/24` | `10.20.30.0/24` | Storage / internal |
-| `40–60` | `10.10.40–60` | — | LAN, IoT, DMZ |
+|  Zone   | Home (`10`)     | OCI (`20`)      | Purpose            |
+| :-----: | --------------- | --------------- | ------------------ |
+|  `10`   | `10.10.10.0/24` | `10.20.10.0/24` | Infra, router, DNS |
+|  `20`   | `10.10.20.0/24` | `10.20.20.0/24` | K8s nodes & LBs    |
+|  `30`   | `10.10.30.0/24` | `10.20.30.0/24` | Storage / internal |
+| `40–60` | `10.10.40–60`   | —               | LAN, IoT, DMZ      |
 
 ### Cilium eBPF (`1.20.5`)
 
 - `kubeProxyReplacement: true`
-- `socketLB.hostNamespaceOnly: true` *(for Kata VMs)*
+- `socketLB.hostNamespaceOnly: true` _(for Kata VMs)_
 - LB-IPAM pool `10.10.20.128/25`, L2 on `rbpi end0`
 - **LB IP rule:** `100 + (port mod 100)`
   `DNS :53 → .153` · `SMB :445 → .145` · `GW → .128`
@@ -443,6 +443,7 @@ Networking: decade subnets, Cilium eBPF & Tailscale
 ## Two load-bearing kernel rules
 
 ### 1. Rule `5200` on `rzbl` (LAN hijack fix)
+
 `rbpi` advertises `10.10.20.0/24`; VXLAN through `rbpi` SNAT broke.
 `rzbl` advertises its own `/32` + routes `10.10.0.0/16` via `table main`.
 
@@ -455,8 +456,8 @@ kind: RoutingRuleConfig
 name: "5190"
 dst: 10.244.0.0/16
 iifName: lo
-fwMark: 524288      # 0x80000 (tailscaled)
-fwMask: 16711680    # 0xff0000
+fwMark: 524288 # 0x80000 (tailscaled)
+fwMask: 16711680 # 0xff0000
 action: unreachable
 ```
 
@@ -602,6 +603,7 @@ Secrets, identity & zero-trust boundaries
 - **Groups:** `family`, `friends`, `developers`, `authentik Admins`
 
 ### Header-trust defense
+
 Apps trusting `X-authentik-*` (`copyparty`, `navidrome`, `exhib`) enforce **Cilium NetworkPolicies** admitting **only Traefik**, plus `strip-identity` middleware on public `/shr/` share links.
 
 <!--
@@ -659,7 +661,7 @@ What actually runs: the application catalog
   Per-user `/u/` + `/shared` + `/shr/`
 - **Ollama** (cluster-only)
   `qwen2.5-coder:7b` on GTX 1660 Ti
-  *(GPU time-sliced into **4 slots**)*
+  _(GPU time-sliced into **4 slots**)_
 - **ntfy** `ntfy.internal`
   iPhone push for Alertmanager + Gatus
 
@@ -714,7 +716,7 @@ spec:
   automountServiceAccountToken: false
   resources:
     requests: { cpu: "1", memory: 3Gi }
-    limits:   { cpu: "6", memory: 5Gi }
+    limits: { cpu: "6", memory: 5Gi }
 ```
 
 > "The cheapest isolation wall is the one you do not run."
@@ -786,13 +788,13 @@ speaker_note: |
 The path: 76 days from one Pi to `v1.109.0`
 ===
 
-| Era | Dates | What happened |
-| --- | --- | --- |
-| **1. Foundation** | Sep 13–30 | Talos + Flux OCI (`v1.0.0`), Flannel → Cilium, Gateway API, DNS → OCI; **60 tags in 15 days** |
-| **2. Dev box & Nix** | Oct | `devil` Kata VM, `tailscale-relay`, `atuin`, `omni` Nix flake, `apex` begins |
-| **3. Sites & 2nd node** | Nov 8–16 | `thyme` on Universe, `glob`, `exhib`, `apex` live; **66 commits on Nov 9**; `rzbl` joins (GPU + 4 TB) |
-| **4. Identity & scale** | Nov 17–20 | authentik SSO, Grafana v2, Immich, copyparty, K8s `1.35→1.36→1.37` in one night, port `22`/`2222` cutover |
-| **5. Real use & ghosts** | Nov 21–26 | `devil` → `rzbl`, ghost VM exorcism, `sshpiper`, `echo` → `anti` Mac migration, backups turn green |
+| Era                      | Dates     | What happened                                                                                                                                                 |
+| ------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Foundation**        | Sep 13–30 | Talos + Flux OCI (`v1.0.0`), Flannel → Cilium, Gateway API, DNS → OCI; **60 tags in 15 days**                                                                 |
+| **2. Dev box & Nix**     | Oct       | `devil` Kata VM, `tailscale-relay`, `atuin`, `omni` Nix flake, `apex` begins                                                                                  |
+| **3. Sites & 2nd node**  | Nov 8–16  | `thyme` on Universe, `glob`, `exhib`, `apex` live; **66 commits on Nov 9**; `rzbl` joins (GPU + 4 TB)                                                         |
+| **4. Identity & scale**  | Nov 17–20 | authentik SSO, Grafana v2, Immich, copyparty, K8s `1.35→1.36→1.37` in one night, port `22`/`2222` cutover                                                     |
+| **5. Real use & ghosts** | Nov 21–26 | `devil` → `rzbl`, ghost VM exorcism, `sshpiper`, `echo` → `anti` Mac migration, backups turn green                                                            |
 | **6. The great upgrade** | Nov 27–28 | Retire isolated `opencode` VM & Forgejo runner, GitHub primary + Renovate App, **~45 upgrades** (`v1.103→v1.109`, PG 17→19 & 14→16, Talos 1.14.7, K8s 1.37.3) |
 
 <!-- pause -->
@@ -865,12 +867,12 @@ Next chapter: planned off-site media NAS (~30 TB)
 
 ### Hardware shortlist (barebone)
 
-| Candidate | CPU / iGPU | Bays | ECC | Net | Est. |
-| --- | --- | :---: | :---: | --- | ---: |
-| **Aoostar WTR MAX** <span class="accent">★</span> | R7 PRO 8845HS (780M) | 6 + 5 M.2 | **Yes** | 2×10G SFP+ | ~$600 |
-| Minisforum N5 Pro | AI 9 HX PRO 370 | 5 + M.2 | **Yes** | 10G + 5G | ~$950 |
-| UGREEN DXP6800 Pro | i5-1235U (Quick Sync) | 6 + 2 M.2 | No | 2×10G | ~$1100 |
-| DIY Jonsbo + N355 | Intel N355 (Quick Sync) | 6 SATA | No | 2.5G | ~$290 |
+| Candidate                                         | CPU / iGPU              |   Bays    |   ECC   | Net        |   Est. |
+| ------------------------------------------------- | ----------------------- | :-------: | :-----: | ---------- | -----: |
+| **Aoostar WTR MAX** <span class="accent">★</span> | R7 PRO 8845HS (780M)    | 6 + 5 M.2 | **Yes** | 2×10G SFP+ |  ~$600 |
+| Minisforum N5 Pro                                 | AI 9 HX PRO 370         |  5 + M.2  | **Yes** | 10G + 5G   |  ~$950 |
+| UGREEN DXP6800 Pro                                | i5-1235U (Quick Sync)   | 6 + 2 M.2 |   No    | 2×10G      | ~$1100 |
+| DIY Jonsbo + N355                                 | Intel N355 (Quick Sync) |  6 SATA   |   No    | 2.5G       |  ~$290 |
 
 <!-- reset_layout -->
 
@@ -905,7 +907,7 @@ customization:
     officialExtensions:
       - siderolabs/tailscale
       - siderolabs/zfs
-      - siderolabs/amdgpu   # or siderolabs/i915
+      - siderolabs/amdgpu # or siderolabs/i915
       - siderolabs/amd-ucode
 ```
 
@@ -948,7 +950,7 @@ What's next & future overkill
 
 ## Immediate (`NOW`)
 
-- [ ] **Backup restore drill** (`forgejo`) + bulk k8up Schedules *(gate for real photos & files)*
+- [ ] **Backup restore drill** (`forgejo`) + bulk k8up Schedules _(gate for real photos & files)_
 - [ ] **Age key** off-machine backup
 - [ ] **`rzbl` RAM** `16 → 32 GB` (< 100 CHF)
 - [ ] **Dawarich** phone app + disable password login
@@ -984,13 +986,13 @@ Demo & questions
 
 <!-- new_line -->
 
-| Where | Link / command |
-| --- | --- |
-| Portfolio & TUI | `https://0xbf.ch` · `ssh -p 2222 0xbf.ch` |
-| Blog & Gallery | `https://blog.0xbf.ch` · `https://gallery.0xbf.ch` |
-| Git & Mirrors | `https://github.com/bfeitknecht/infra` · `https://git.0xbf.ch` |
-| Interactive Atlas | `docs/web/index.html` |
-| Interactive Journey | `docs/web/journey.html` |
+| Where               | Link / command                                                 |
+| ------------------- | -------------------------------------------------------------- |
+| Portfolio & TUI     | `https://0xbf.ch` · `ssh -p 2222 0xbf.ch`                      |
+| Blog & Gallery      | `https://blog.0xbf.ch` · `https://gallery.0xbf.ch`             |
+| Git & Mirrors       | `https://github.com/bfeitknecht/infra` · `https://git.0xbf.ch` |
+| Interactive Atlas   | `docs/web/index.html`                                          |
+| Interactive Journey | `docs/web/journey.html`                                        |
 
 <!-- new_line -->
 

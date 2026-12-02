@@ -37,11 +37,11 @@ in `slides.md`'s front matter (hot-reloads automatically).
 
 ## Pacing (~25–30 min)
 
-| Section | Slides | Target |
-| --- | --- | --- |
-| Premise, numbers & hardware | 1–4 | 5 min |
-| Immutable OS, placement, gitless GitOps, DAG, 3 tiers | 5–9 | 8 min |
-| Networking, DNS hijack, Gateway/TLS/SSH, SSO/SOPS | 10–13 | 7 min |
-| Apps, `devil` Kata VM, monitoring & `k8up` relay | 14–16 | 5 min |
-| 76-day path, war stories & planned off-site NAS | 17–20 | 6 min |
-| Live demo & Q&A | 21 | open |
+| Section                                               | Slides | Target |
+| ----------------------------------------------------- | ------ | ------ |
+| Premise, numbers & hardware                           | 1–4    | 5 min  |
+| Immutable OS, placement, gitless GitOps, DAG, 3 tiers | 5–9    | 8 min  |
+| Networking, DNS hijack, Gateway/TLS/SSH, SSO/SOPS     | 10–13  | 7 min  |
+| Apps, `devil` Kata VM, monitoring & `k8up` relay      | 14–16  | 5 min  |
+| 76-day path, war stories & planned off-site NAS       | 17–20  | 6 min  |
+| Live demo & Q&A                                       | 21     | open   |
