@@ -2675,7 +2675,7 @@ const SECRETS = [ // every *.sops.yaml in the repo (git ls-files); all live
         "applications/sshmux/sshmux-keys.sops.yaml",
         "sshmux",
         "exists",
-        "mux host keys (port 2222 known_hosts), owner authorized_keys",
+        "mux host key (port 2222 known_hosts)",
       ],
       [
         "applications/devil/ghcr.sops.yaml",
@@ -2765,6 +2765,10 @@ const SECRETS = [ // every *.sops.yaml in the repo (git ls-files); all live
     ];
 
 const DONE = [ // every completed task: [date, what], newest first. Add one line per finished task.
+  [
+    "2026-12-02",
+    "sshmux-keys: the unused owner authorized_keys (GitHub keys) and RSA host key removed; only the ed25519 host key stays.",
+  ],
   [
     "2026-12-02",
     "Favicons and app icons are the rounded-square mark (Forgejo, Jellyfin, Immich); logos stay round.",
