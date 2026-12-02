@@ -548,7 +548,7 @@ data:
         model: authentik_brands.brand
         attrs:
           branding_title: "0xbf"
-          branding_logo: https://0xbf.ch/assets/favicon.svg
+          branding_logo: https://0xbf.ch/assets/mark.svg
           branding_favicon: https://0xbf.ch/assets/favicon.svg
           branding_custom_css: |
               /* 0xbf: monochrome, same palette as Forgejo, exhib and glob (oklch, zero chroma). */
