@@ -16,6 +16,23 @@
         "aarch64-darwin"
       ];
       pkgsFor = system: nixpkgs.legacyPackages.${system};
+      # One formatter per file type (treefmt.toml). `nix fmt`, `just fmt`, CI
+      # and Zed's format on save all run this, so the output is the same.
+      treefmt =
+        pkgs:
+        pkgs.writeShellApplication {
+          name = "treefmt";
+          runtimeInputs = [
+            pkgs.yamlfmt
+            pkgs.nixfmt
+            pkgs.prettier
+            pkgs.ruff
+            pkgs.stylua
+            pkgs.shfmt
+            pkgs.just
+          ];
+          text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
+        };
     in
     {
       packages = forAllSystems (system: {
@@ -32,6 +49,7 @@
             packages = [
               # Talos and Kubernetes
               self.packages.${system}.topf
+              (treefmt pkgs)
               pkgs.talosctl
               pkgs.kubectl
               pkgs.fluxcd
@@ -56,6 +74,6 @@
         }
       );
 
-      formatter = forAllSystems (system: (pkgsFor system).nixfmt);
+      formatter = forAllSystems (system: treefmt (pkgsFor system));
     };
 }
