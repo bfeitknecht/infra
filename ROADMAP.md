@@ -1,28 +1,30 @@
 # Roadmap
 
-Status as of 2026-11-28. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you"; day-to-day use: `docs/GUIDE.md`; where things run: `README.md`.
+Status as of 2026-12-03. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you"; day-to-day use: `docs/GUIDE.md`; where things run: `README.md`.
 
 ## Where things stand
 
-- **Cluster:** 3 nodes, K8s 1.37.3; Talos 1.14.7 on oci and rbpi, staged on rzbl (applies at its next reboot). Infra tag `v1.109.0`; every dependency on its newest release (2026-11-28): Traefik 3.8, kube-prometheus-stack 94, Forgejo 17, AGH 1.0, Prowlarr 3, authentik Postgres 19, immich Postgres 16. Load: rbpi ~29 % RAM, rzbl ~75 % (devil's Kata VM), oci ~37 %. opencode server gone (v1.98.0), Forgejo runner gone (v1.99.0).
-- **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme) since 2026-11-28: push, CI, GHCR, Typst releases. Forgejo `git.0xbf.ch` keeps pull mirrors (1 h) as a backup. Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`).
-- **Machines:** anti (MacBook, nix-darwin) is the daily driver since 2026-11-25; echo is retired. devil (Kata NixOS VM on rzbl) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there.
-- **Public:** apex `0xbf.ch` (0.1.25), glob `blog.0xbf.ch` (0.1.7; 0.1.8 waits for thyme 0.2.0 on Universe), exhib `gallery.0xbf.ch` (0.7.1), forgejo (SSO only), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `locations`, ntfy, authentik.
-- **Internal:** AGH, knot/kresd, devil, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
-- **Backup:** works since 2026-11-25 (NAS on a new tailnet IP, v1.93.0). Nightly (green since 2026-11-26): atuin, authentik, forgejo, pds. Restore drill not done.
-- **thyme:** 0.2.0 waits in Universe PR typst/packages#6496; then glob 0.1.8.
+- **Cluster:** 3 nodes, Talos 1.14.7 and K8s 1.37.3 on all of them. Infra tag `v1.119.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
+- **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme): push, CI, GHCR, Typst releases. Forgejo `git.0xbf.ch` keeps pull mirrors (1 h) as a backup. Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`); it has opened no PR yet. One formatter for every file: treefmt (`just fmt`, CI gate).
+- **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (Kata NixOS VM on rzbl) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
+- **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), forgejo (SSO only), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `locations`, authentik. sshmux on WAN 2222: any username reaches apex.
+- **Internal:** AGH, knot/kresd, ntfy (`ntfy.internal` only since v1.115.0), devil, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
+- **Backup:** nightly k8up to Garage for atuin, authentik, etcd, forgejo, immich, pds. Restore drill not done.
 
 ## NOW
 
-- [ ] **Resume devil:** `flux resume kustomization devil` (rzbl rebooted on Talos 1.14.7 and default_memory 1024 is live, 2026-11-28; the resume restarts devil with busybox 1.38 and `page_reporting_order=5`).
 - [ ] **After 2026-12-05:** delete the Postgres rollbacks: authentik-db `pgdata/` + `dump-pg17-20261128.sql`, immich-db `pgdata/` + `dump-pg14-20261128.sql`; Forgejo `forgejo-16.0.7-20261128.db`, Prowlarr `prowlarr-2.7.0-20261128.db`.
-- [ ] **Renovate:** the first Dependency Dashboard issue on apex, exhib, glob, infra; then the agent reviews every PR it opens.
-- [ ] **Backup path:** nightlies green since 2026-11-26 (atuin, authentik, forgejo, pds). Left: restore drill (forgejo), k8up Schedules for immich, copyparty, samba, exhib and the app databases. **Gate for real data.**
+- [ ] **Renovate:** no PR and no Dependency Dashboard issue on apex, exhib, glob, infra (checked 2026-12-03). Owner checks developer.mend.io (atlas `renovate-mend`); then the agent reviews every PR it opens.
+- [ ] **Backup path:** restore drill (forgejo, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
 - [ ] **Age key backup** off the Mac (omni NOW). It decrypts omni and infra; `talos/talosconfig` and `kubeconfig` regenerate from it.
-- [ ] **CLI logins** by hand: `gh`, `tea`, `glab` on devil; `gh`, `tea` on anti (atlas `cli-logins`).
+- [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
 - [ ] **Dawarich phone setup:** app on `locations.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
-- [ ] **Time Machine on anti:** add the disk (atlas `timemachine-mac`).
-- [ ] **thyme 0.2.0:** wait for Universe PR typst/packages#6496, then tag glob 0.1.8.
+- [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
+- [x] **Resume devil** (2026-11-28): rzbl on Talos 1.14.7, devil runs with `default_memory` 1024 and `page_reporting_order=5`.
+- [x] **CLI logins** (2026-12-03): `gh`, `tea`, `glab` on devil and anti.
+- [x] **Time Machine on anti** (2026-12-01): first full backup done.
+- [x] **thyme 0.2.0** on Universe (merged 2026-11-30); thyme is at 0.6.0, glob at 0.1.10.
+- [x] **LG TV** online again after the LAN core move (2026-12-03).
 
 ## Audit findings (2026-11-25)
 
@@ -51,6 +53,10 @@ Status as of 2026-11-28. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## Done (recent)
 
+- [x] 2026-12-03 Atlas and journey in the 0xbf grey palette, monospace, flat; ROADMAP current. topf built in `flake.nix`.
+- [x] 2026-12-02 treefmt for every file type (CI uses the flake); favicons are the rounded-square mark (v1.119.0); sshmux owner keys dropped.
+- [x] 2026-12-01 LAN core: DHCP and DNS as static pods on rbpi and rzbl, Flux app `dhcp` removed (v1.114.0); ntfy internal only (v1.115.0); etcd and immich backups (v1.116.0); Talos drift alert, CoreDNS and Flux placement in git (v1.117.0); ntfy topic `media` (v1.117.1); sshmux Lua routes (v1.118.0); docs redesign (PR 71).
+- [x] 2026-11-30 rzbl outage fixed: static node addresses, boot DNS via the router, Cilium `l2announcements` (v1.113.0); Talos machine and bootstrap token rotated.
 - [x] 2026-11-28 All upgrades (v1.103.0 to v1.109.0, apex 0.1.25, exhib 0.7.1, glob master): ~45 infra updates in 4 batches, chart+CRD groups, Traefik 43/3.8 (TCPRoute v1, gateway-api 1.7), kps 94, Forgejo 17 (authorized_keys fix), AGH 1.0, Prowlarr 3, GPU exporter 2 (NVML), authentik Postgres 17 -> 19 and immich 14 -> 16 (dump/restore, rollbacks kept), Talos 1.14.7 (oci, rbpi; rzbl staged), K8s 1.37.3, CI on ubuntu-26.04. Pretty Little Liars: profile 720p/1080p, dead torrents blocklisted. sshmux owner trusts the GitHub keys. rzbl memory: devil VM shm, fix staged.
 - [x] 2026-11-28 opencode leftovers gone (GHCR packages opencode, sshmux, browser absent; Forgejo users renovate and opencode deleted). Old GitHub tokens revoked, Renovate App installed (owner).
 - [x] 2026-11-28 GitHub primary, Forgejo pull mirrors (1 h) as backup; Renovate moves from the in-cluster CronJob (Forgejo bot) to the Mend GitHub App with a shared preset (no PR limits, actions pinned, lock files, Typst imports, Dockerfile ARGs, Knative Serving, topf) (v1.102.0).

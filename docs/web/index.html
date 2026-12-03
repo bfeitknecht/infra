@@ -5,141 +5,161 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>0xbf infra — Atlas</title>
     <style>
-      /* ============================================================
-   Claude Code Editorial Design System — Warm Alabaster & Obsidian
-   ============================================================ */
+      /* 0xbf palette: one grey scale (apex brand/palette.json). Monospace, flat. */
       :root {
-        --bg: #faf9f5;
-        --sidebar: #f4f3ec;
-        --surface: #ffffff;
-        --surface-2: #f0efe7;
-        --surface-3: #e6e4da;
-        --border: #e5e4dc;
-        --border-strong: #d2d0c5;
-        --fg: #141413;
-        --fg-2: #3d3d3a;
-        --muted: #6b6a63;
-        --dim: #929088;
-        --accent: #d97757;
-        --accent-hover: #c6613f;
-        --accent-soft: rgba(217, 119, 87, 0.12);
-        --accent-border: rgba(217, 119, 87, 0.36);
-
-        --live: #3e6b47;
-        --live-bg: rgba(62, 107, 71, 0.11);
-        --prep: #a66e1b;
-        --prep-bg: rgba(166, 110, 27, 0.12);
-        --broken: #b84237;
-        --broken-bg: rgba(184, 66, 55, 0.11);
-        --off: #7a7870;
-        --off-bg: rgba(122, 120, 112, 0.12);
-
-        --public: #755599;
-        --public-bg: rgba(117, 85, 153, 0.11);
-        --internal: #3f6f9b;
-        --internal-bg: rgba(63, 111, 155, 0.11);
-        --lan: #2a7a76;
-        --lan-bg: rgba(42, 122, 118, 0.11);
-        --cluster: #6e6c64;
-        --cluster-bg: rgba(110, 108, 100, 0.11);
-        --tailnet: #7e5fa3;
-
-        --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04);
-        --shadow-md: 0 10px 30px rgba(20, 20, 19, 0.08);
-        --shadow-lg: 0 24px 64px rgba(20, 20, 19, 0.16);
-        --r: 12px;
-        --r-sm: 8px;
-        --serif:
-          Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
-          ui-serif, serif;
-        --sans:
-          system-ui, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI",
-          sans-serif;
-        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        color-scheme: light;
+        --bg: #f2f2f2;
+        --sidebar: #eaeaea;
+        --surface: #f7f7f7;
+        --surface-2: #e4e4e4;
+        --surface-3: #d6d6d6;
+        --border: #d4d4d4;
+        --border-strong: #a8a8a8;
+        --grid: #e0e0e0;
+        --fg: #181818;
+        --fg-2: #303030;
+        --muted: #5b5b5b;
+        --dim: #8a8a8a;
+        --accent: #181818;
+        --accent-hover: #303030;
+        --accent-soft: rgba(24, 24, 24, 0.07);
+        --accent-border: rgba(24, 24, 24, 0.4);
+        --live: #181818;
+        --live-bg: rgba(24, 24, 24, 0.08);
+        --prep: #5b5b5b;
+        --prep-bg: rgba(24, 24, 24, 0.05);
+        --broken: #f2f2f2;
+        --broken-bg: #181818;
+        --off: #8a8a8a;
+        --off-bg: transparent;
+        --public: #181818;
+        --public-bg: rgba(24, 24, 24, 0.1);
+        --internal: #404040;
+        --internal-bg: rgba(24, 24, 24, 0.06);
+        --lan: #5b5b5b;
+        --lan-bg: rgba(24, 24, 24, 0.04);
+        --cluster: #8a8a8a;
+        --cluster-bg: transparent;
+        --tailnet: #404040;
+        --s1: #181818;
+        --s2: #3c3c3c;
+        --s3: #5b5b5b;
+        --s4: #7a7a7a;
+        --s5: #9a9a9a;
+        --s6: #bababa;
+        --q1: #e4e4e4;
+        --q2: #c4c4c4;
+        --q3: #a0a0a0;
+        --q4: #787878;
+        --q5: #4c4c4c;
+        --q6: #181818;
+        --shadow-sm: none;
+        --shadow-md: 0 0 0 1px var(--border-strong);
+        --shadow-lg: 0 0 0 1px var(--border-strong);
+        --r: 4px;
+        --r-sm: 3px;
+        --mono:
+          ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+        --serif: var(--mono);
+        --sans: var(--mono);
       }
-
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) {
-          --bg: #141413;
-          --sidebar: #191917;
-          --surface: #1f1e1b;
-          --surface-2: #262521;
-          --surface-3: #302f2a;
-          --border: #2e2d28;
-          --border-strong: #424039;
-          --fg: #faf9f5;
-          --fg-2: #d8d6cd;
-          --muted: #9e9c93;
-          --dim: #6e6c64;
-          --accent: #d97757;
-          --accent-hover: #e58c6f;
-          --accent-soft: rgba(217, 119, 87, 0.15);
-          --accent-border: rgba(217, 119, 87, 0.44);
-
-          --live: #7db383;
-          --live-bg: rgba(125, 179, 131, 0.14);
-          --prep: #dfac54;
-          --prep-bg: rgba(223, 172, 84, 0.14);
-          --broken: #e06c60;
-          --broken-bg: rgba(224, 108, 96, 0.14);
-          --off: #94928a;
-          --off-bg: rgba(148, 146, 138, 0.14);
-
-          --public: #b59ad8;
-          --public-bg: rgba(181, 154, 216, 0.14);
-          --internal: #7da8d4;
-          --internal-bg: rgba(125, 168, 212, 0.14);
-          --lan: #5bb3ae;
-          --lan-bg: rgba(91, 179, 174, 0.14);
-          --cluster: #9e9c93;
-          --cluster-bg: rgba(158, 156, 147, 0.14);
-          --tailnet: #b59ad8;
-
-          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-          --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
-          --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+          color-scheme: dark;
+          --bg: #0f0f0f;
+          --sidebar: #141414;
+          --surface: #181818;
+          --surface-2: #262626;
+          --surface-3: #303030;
+          --border: #2a2a2a;
+          --border-strong: #4a4a4a;
+          --grid: #222222;
+          --fg: #eeeeee;
+          --fg-2: #cfcfcf;
+          --muted: #9e9e9e;
+          --dim: #6a6a6a;
+          --accent: #eeeeee;
+          --accent-hover: #ffffff;
+          --accent-soft: rgba(238, 238, 238, 0.08);
+          --accent-border: rgba(238, 238, 238, 0.4);
+          --live: #eeeeee;
+          --live-bg: rgba(238, 238, 238, 0.1);
+          --prep: #9e9e9e;
+          --prep-bg: rgba(238, 238, 238, 0.05);
+          --broken: #0f0f0f;
+          --broken-bg: #eeeeee;
+          --off: #6a6a6a;
+          --off-bg: transparent;
+          --public: #eeeeee;
+          --public-bg: rgba(238, 238, 238, 0.12);
+          --internal: #c4c4c4;
+          --internal-bg: rgba(238, 238, 238, 0.07);
+          --lan: #9e9e9e;
+          --lan-bg: rgba(238, 238, 238, 0.04);
+          --cluster: #6a6a6a;
+          --cluster-bg: transparent;
+          --tailnet: #c4c4c4;
+          --s1: #eeeeee;
+          --s2: #c8c8c8;
+          --s3: #a2a2a2;
+          --s4: #7e7e7e;
+          --s5: #5e5e5e;
+          --s6: #444444;
+          --q1: #262626;
+          --q2: #3c3c3c;
+          --q3: #5a5a5a;
+          --q4: #808080;
+          --q5: #b0b0b0;
+          --q6: #eeeeee;
         }
       }
-
       :root[data-theme="dark"] {
-        --bg: #141413;
-        --sidebar: #191917;
-        --surface: #1f1e1b;
-        --surface-2: #262521;
-        --surface-3: #302f2a;
-        --border: #2e2d28;
-        --border-strong: #424039;
-        --fg: #faf9f5;
-        --fg-2: #d8d6cd;
-        --muted: #9e9c93;
-        --dim: #6e6c64;
-        --accent: #d97757;
-        --accent-hover: #e58c6f;
-        --accent-soft: rgba(217, 119, 87, 0.15);
-        --accent-border: rgba(217, 119, 87, 0.44);
-
-        --live: #7db383;
-        --live-bg: rgba(125, 179, 131, 0.14);
-        --prep: #dfac54;
-        --prep-bg: rgba(223, 172, 84, 0.14);
-        --broken: #e06c60;
-        --broken-bg: rgba(224, 108, 96, 0.14);
-        --off: #94928a;
-        --off-bg: rgba(148, 146, 138, 0.14);
-
-        --public: #b59ad8;
-        --public-bg: rgba(181, 154, 216, 0.14);
-        --internal: #7da8d4;
-        --internal-bg: rgba(125, 168, 212, 0.14);
-        --lan: #5bb3ae;
-        --lan-bg: rgba(91, 179, 174, 0.14);
-        --cluster: #9e9c93;
-        --cluster-bg: rgba(158, 156, 147, 0.14);
-        --tailnet: #b59ad8;
-
-        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-        --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
-        --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+        color-scheme: dark;
+        --bg: #0f0f0f;
+        --sidebar: #141414;
+        --surface: #181818;
+        --surface-2: #262626;
+        --surface-3: #303030;
+        --border: #2a2a2a;
+        --border-strong: #4a4a4a;
+        --grid: #222222;
+        --fg: #eeeeee;
+        --fg-2: #cfcfcf;
+        --muted: #9e9e9e;
+        --dim: #6a6a6a;
+        --accent: #eeeeee;
+        --accent-hover: #ffffff;
+        --accent-soft: rgba(238, 238, 238, 0.08);
+        --accent-border: rgba(238, 238, 238, 0.4);
+        --live: #eeeeee;
+        --live-bg: rgba(238, 238, 238, 0.1);
+        --prep: #9e9e9e;
+        --prep-bg: rgba(238, 238, 238, 0.05);
+        --broken: #0f0f0f;
+        --broken-bg: #eeeeee;
+        --off: #6a6a6a;
+        --off-bg: transparent;
+        --public: #eeeeee;
+        --public-bg: rgba(238, 238, 238, 0.12);
+        --internal: #c4c4c4;
+        --internal-bg: rgba(238, 238, 238, 0.07);
+        --lan: #9e9e9e;
+        --lan-bg: rgba(238, 238, 238, 0.04);
+        --cluster: #6a6a6a;
+        --cluster-bg: transparent;
+        --tailnet: #c4c4c4;
+        --s1: #eeeeee;
+        --s2: #c8c8c8;
+        --s3: #a2a2a2;
+        --s4: #7e7e7e;
+        --s5: #5e5e5e;
+        --s6: #444444;
+        --q1: #262626;
+        --q2: #3c3c3c;
+        --q3: #5a5a5a;
+        --q4: #808080;
+        --q5: #b0b0b0;
+        --q6: #eeeeee;
       }
 
       * {
@@ -313,7 +333,7 @@
       }
       .nav-link.active .badge {
         background: var(--accent);
-        color: #ffffff;
+        color: var(--bg);
       }
       .nav-link .badge.plan {
         background: var(--accent-soft);
@@ -367,7 +387,7 @@
       .btn.primary {
         background: var(--accent);
         border-color: var(--accent);
-        color: #ffffff;
+        color: var(--bg);
       }
       .btn.primary:hover {
         background: var(--accent-hover);
@@ -1128,7 +1148,7 @@
       .backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(20, 20, 19, 0.36);
+        background: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(2px);
         opacity: 0;
         pointer-events: none;
@@ -1191,7 +1211,7 @@
       .palette-wrap {
         position: fixed;
         inset: 0;
-        background: rgba(20, 20, 19, 0.42);
+        background: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(3px);
         display: none;
         align-items: flex-start;
@@ -1303,6 +1323,66 @@
           grid-template-columns: 1fr;
         }
       }
+      /* 0xbf: terminal look */
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+      body {
+        font-size: 13px;
+      }
+      h1,
+      h2,
+      h3,
+      .brand-title,
+      .tile .n,
+      .ch-kpi .v {
+        letter-spacing: 0 !important;
+        font-weight: 600 !important;
+      }
+      h1::before {
+        content: "# ";
+        color: var(--dim);
+      }
+      h2::before {
+        content: "## ";
+        color: var(--dim);
+      }
+      h3::before {
+        content: "### ";
+        color: var(--dim);
+      }
+      .chip,
+      .pill,
+      .badge,
+      .nav-link .badge {
+        border-radius: 3px !important;
+      }
+      .btn.primary,
+      .nav-link.active .badge {
+        color: var(--bg) !important;
+      }
+      .nav-link.active {
+        background: var(--surface-2) !important;
+        color: var(--fg) !important;
+        box-shadow: inset 2px 0 0 var(--fg);
+      }
+      .palette-wrap,
+      .modal-wrap {
+        backdrop-filter: none !important;
+      }
+      .brand-mark {
+        background: none !important;
+        border: 0 !important;
+        color: var(--fg) !important;
+      }
+      ::selection {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      a {
+        text-underline-offset: 2px;
+      }
     </style>
   </head>
   <body>
@@ -1315,23 +1395,26 @@
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-          >
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="currentColor" />
             <path
-              d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"
+              transform="matrix(1 0 0 -1 3.8 22.75)"
+              fill="var(--bg)"
+              d="M 1.577 7.182h 1.634l 2.489 4.693l 2.489 -4.693h 1.634l -3.211 6.118h -1.824Z"
             />
+            <g transform="translate(15.2 9.45)">
+              <path fill="var(--bg)" d="M 0 0v 13.3h 11.4v -13.3Z" />
+              <path
+                transform="matrix(1 0 0 -1 0 13.3)"
+                fill="currentColor"
+                d="M 6.916 2.47c 0.874 0 1.634 0.437 2.147 1.178h 0.076l -0.057 -1.064h 1.387l 0.285 5.453c 0.152 2.812 -1.539 4.693 -4.237 4.693c -3.401 0 -5.966 -3.021 -5.966 -7.011c 0 -3.895 2.451 -6.669 5.909 -6.669c 1.482 0 2.793 0.513 3.705 1.463l -0.874 0.874c -0.646 -0.665 -1.691 -1.064 -2.793 -1.064c -2.679 0 -4.579 2.261 -4.579 5.415c 0 3.249 1.995 5.738 4.598 5.738c 1.862 0 3.021 -1.254 2.945 -3.135h -0.057c -0.437 0.817 -1.178 1.292 -2.109 1.292c -1.729 0 -3.078 -1.653 -3.078 -3.781c 0 -1.957 1.14 -3.382 2.698 -3.382Z m 0.437 1.273c -0.969 0 -1.672 0.912 -1.672 2.147c 0 1.349 0.855 2.451 1.919 2.451c 0.969 0 1.653 -0.912 1.653 -2.166c 0 -1.349 -0.836 -2.432 -1.9 -2.432Z"
+              />
+            </g>
           </svg>
         </div>
         <div>
           <div class="brand-title">0xbf infra</div>
-          <div class="brand-sub" id="sideVersion">v1.109.0 · Talos 1.14.7</div>
+          <div class="brand-sub" id="sideVersion">v1.119.0 · Talos 1.14.7</div>
         </div>
       </div>
 
@@ -1372,7 +1455,7 @@
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
             <span class="pill s-live">Talos 1.14.7 · K8s 1.37.3</span>
-            <span class="tag accent" id="heroTag">v1.109.0</span>
+            <span class="tag accent" id="heroTag">v1.119.0</span>
           </div>
         </div>
 
@@ -1848,7 +1931,9 @@
     >
       <div class="palette">
         <div class="palette-head">
-          <span style="color: var(--accent); font-family: var(--mono)">✳</span>
+          <span style="color: var(--accent); font-family: var(--mono)"
+            >&gt;</span
+          >
           <input
             id="palIn"
             placeholder="Jump to service, node, section, hostname, or Journey…"
@@ -1862,10 +1947,10 @@
 
     <script>
       /* ============================================================
-   DATA — Current as of 2026-11-28 (v1.109.0)
+   DATA — Current as of 2026-12-03 (v1.119.0)
    ============================================================ */
-      const ASOF = "2026-12-01";
-      const INFRA_TAG = "v1.117.1";
+      const ASOF = "2026-12-03";
+      const INFRA_TAG = "v1.119.0";
 
       const NODES = [
         {
@@ -2633,7 +2718,7 @@
           secrets: ["devil/ghcr.sops.yaml"],
           storage: "devil-data 20Gi (rzbl nvme0: /nix + /home)",
           notes: [
-            "/nix lives on PVC so `nh os switch` survives pod restarts. Hosts opencode & Claude Code.",
+            "/nix lives on PVC so `nh os switch` survives pod restarts. Hosts the coding agents (opencode).",
             "Uses page_reporting_order=5 + Kata default_memory=1024 to return freed guest pages to rzbl /dev/shm.",
             "Suspended until `flux resume kustomization devil` after rzbl's Talos 1.14.7 reboot.",
           ],
@@ -2950,14 +3035,6 @@
 
       const NEEDS = [
         {
-          id: "tv-check",
-          prio: 1,
-          cat: "manual",
-          t: "Check the LG TV",
-          d: "Turn it off and on, then test the internet. If it fails, send the agent its IP and DNS from the network screen.",
-          svc: "dhcp",
-        },
-        {
           id: "ntfy-phone",
           prio: 1,
           cat: "manual",
@@ -2998,14 +3075,6 @@
           svc: "k8up",
         },
         {
-          id: "etcd-snapshot",
-          prio: 2,
-          cat: "security",
-          t: "Delete the manual etcd snapshot",
-          d: ".private/etcd-20261201-pre-token-rotation.snapshot holds cluster secrets. The nightly etcd backup replaces it.",
-          svc: "k8up",
-        },
-        {
           id: "devil-check",
           prio: 2,
           cat: "manual",
@@ -3028,14 +3097,6 @@
           t: "Back up age private key off anti",
           d: "The age key decrypts infra and omni secrets (talosconfig & kubeconfig regenerate from it). Store an offline backup.",
           svc: null,
-        },
-        {
-          id: "cli-logins",
-          prio: 1,
-          cat: "manual",
-          t: "Log in forge CLIs on devil & anti",
-          d: "By hand: `gh auth login`, `tea login add`, `glab auth login` on devil and anti so agents can operate.",
-          svc: "devil",
         },
         {
           id: "pg-cleanup",
@@ -3721,6 +3782,12 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const TAGS = [
+        [
+          "v1.119.0",
+          "2026-12-02",
+          "Favicons and app icons: the rounded-square mark; authentik logo round",
+        ],
+        ["v1.118.0", "2026-12-01", "sshmux: any username reaches apex on 2222"],
         [
           "v1.117.1",
           "2026-12-01",
@@ -4442,6 +4509,18 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-03",
+          "Atlas and journey restyled: the 0xbf grey palette (apex brand/palette.json), monospace, flat, the 0xbf mark. ROADMAP current.",
+        ],
+        [
+          "2026-12-03",
+          "LG TV back online after the LAN core move (owner check). Forge CLIs logged in on devil and anti (gh, tea, glab).",
+        ],
+        [
+          "2026-12-03",
+          "Manual etcd snapshot (.private, pre token rotation) deleted; the nightly etcd backup replaces it.",
+        ],
         [
           "2026-12-03",
           "topf build moved from nix/topf.nix into flake.nix; Renovate reads the version there.",
