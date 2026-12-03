@@ -41,11 +41,13 @@
       extractVersionTemplate: "^knative-v(?<version>.*)$",
     },
     {
-      // topf, built from source in nix/topf.nix. A bump also needs the two
+      // topf, built from source in flake.nix. A bump also needs the two
       // hashes (see the file): approve in the dashboard, then fix by hand.
       customType: "regex",
-      managerFilePatterns: ["/^nix/topf\\.nix$/"],
-      matchStrings: ['version = "(?<currentValue>[0-9.]+)";'],
+      managerFilePatterns: ["/^flake\\.nix$/"],
+      matchStrings: [
+        'pname = "topf";\\s+version = "(?<currentValue>[0-9.]+)";',
+      ],
       datasourceTemplate: "github-releases",
       depNameTemplate: "postfinance/topf",
       extractVersionTemplate: "^v(?<version>.*)$",
