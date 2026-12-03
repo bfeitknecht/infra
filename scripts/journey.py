@@ -758,6 +758,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* 0xbf: terminal look */
 * { animation: none !important; transition: none !important; }
 body { font-size: 13px; }
+button, input, select, textarea { font-family: var(--mono); }
 h1, h2, h3, .brand-title, .tile .n, .ch-kpi .v { letter-spacing: 0 !important; font-weight: 600 !important; }
 h1::before { content: "# "; color: var(--dim); }
 h2::before { content: "## "; color: var(--dim); }
