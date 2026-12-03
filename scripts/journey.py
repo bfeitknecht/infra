@@ -135,143 +135,162 @@ TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>0xbf infra — GENESIS Journey</title>
 <style>
-/* ============================================================
-   Claude Code Editorial Design System — Warm Alabaster & Obsidian
-   ============================================================ */
+/* 0xbf palette: one grey scale (apex brand/palette.json). Monospace, flat. */
 :root {
-  --bg: #FAF9F5;
-  --sidebar: #F4F3EC;
-  --surface: #FFFFFF;
-  --surface-2: #F0EFE7;
-  --surface-3: #E6E4DA;
-  --border: #E5E4DC;
-  --border-strong: #D2D0C5;
-  --grid: #EBE9E0;
-  --fg: #141413;
-  --fg-2: #3D3D3A;
-  --muted: #6B6A63;
-  --dim: #929088;
-  --accent: #D97757;
-  --accent-hover: #C6613F;
-  --accent-soft: rgba(217, 119, 87, 0.12);
-  --accent-border: rgba(217, 119, 87, 0.38);
-
-  --live: #3E6B47;
-  --live-bg: rgba(62, 107, 71, 0.11);
-  --prep: #A66E1B;
-  --prep-bg: rgba(166, 110, 27, 0.12);
-
-  /* Editorial repository palette (high contrast, warm-harmonized) */
-  --s1: #D97757; /* infra — terracotta */
-  --s2: #3F6F9B; /* apex — slate blue */
-  --s3: #3E7B57; /* exhib — sage green */
-  --s4: #B88628; /* glob — warm ochre */
-  --s5: #8E5B9A; /* thyme — plum */
-  --s6: #2A7A76; /* omni — deep teal */
-
-  /* Terracotta sequential heatmap scale */
-  --q1: #F6E6DD;
-  --q2: #EFC7B4;
-  --q3: #E6A386;
-  --q4: #DC8260;
-  --q5: #C8633F;
-  --q6: #9E4325;
-
-  --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.04);
-  --shadow-md: 0 10px 30px rgba(20, 20, 19, 0.08);
-  --shadow-lg: 0 24px 64px rgba(20, 20, 19, 0.16);
-  --r: 12px;
-  --r-sm: 8px;
-  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", ui-serif, serif;
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+  --bg: #f2f2f2;
+  --sidebar: #eaeaea;
+  --surface: #f7f7f7;
+  --surface-2: #e4e4e4;
+  --surface-3: #d6d6d6;
+  --border: #d4d4d4;
+  --border-strong: #a8a8a8;
+  --grid: #e0e0e0;
+  --fg: #181818;
+  --fg-2: #303030;
+  --muted: #5b5b5b;
+  --dim: #8a8a8a;
+  --accent: #181818;
+  --accent-hover: #303030;
+  --accent-soft: rgba(24, 24, 24, 0.07);
+  --accent-border: rgba(24, 24, 24, 0.4);
+  --live: #181818;
+  --live-bg: rgba(24, 24, 24, 0.08);
+  --prep: #5b5b5b;
+  --prep-bg: rgba(24, 24, 24, 0.05);
+  --broken: #f2f2f2;
+  --broken-bg: #181818;
+  --off: #8a8a8a;
+  --off-bg: transparent;
+  --public: #181818;
+  --public-bg: rgba(24, 24, 24, 0.1);
+  --internal: #404040;
+  --internal-bg: rgba(24, 24, 24, 0.06);
+  --lan: #5b5b5b;
+  --lan-bg: rgba(24, 24, 24, 0.04);
+  --cluster: #8a8a8a;
+  --cluster-bg: transparent;
+  --tailnet: #404040;
+  --s1: #181818;
+  --s2: #3c3c3c;
+  --s3: #5b5b5b;
+  --s4: #7a7a7a;
+  --s5: #9a9a9a;
+  --s6: #bababa;
+  --q1: #e4e4e4;
+  --q2: #c4c4c4;
+  --q3: #a0a0a0;
+  --q4: #787878;
+  --q5: #4c4c4c;
+  --q6: #181818;
+  --shadow-sm: none;
+  --shadow-md: 0 0 0 1px var(--border-strong);
+  --shadow-lg: 0 0 0 1px var(--border-strong);
+  --r: 4px;
+  --r-sm: 3px;
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  --serif: var(--mono);
+  --sans: var(--mono);
 }
-
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #141413;
-    --sidebar: #191917;
-    --surface: #1F1E1B;
-    --surface-2: #262521;
-    --surface-3: #302F2A;
-    --border: #2E2D28;
-    --border-strong: #424039;
-    --grid: #292823;
-    --fg: #FAF9F5;
-    --fg-2: #D8D6CD;
-    --muted: #9E9C93;
-    --dim: #6E6C64;
-    --accent: #D97757;
-    --accent-hover: #E58C6F;
-    --accent-soft: rgba(217, 119, 87, 0.15);
-    --accent-border: rgba(217, 119, 87, 0.44);
-
-    --live: #7DB383;
-    --live-bg: rgba(125, 179, 131, 0.14);
-    --prep: #DFAC54;
-    --prep-bg: rgba(223, 172, 84, 0.14);
-
-    --s1: #E08262;
-    --s2: #76A7D4;
-    --s3: #76B88C;
-    --s4: #E0B25A;
-    --s5: #BD93C9;
-    --s6: #5BB3AE;
-
-    --q1: #2F231E;
-    --q2: #4A2F24;
-    --q3: #6D402F;
-    --q4: #99553B;
-    --q5: #C46B4A;
-    --q6: #E78C6A;
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
-  }
+:root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --bg: #0f0f0f;
+  --sidebar: #141414;
+  --surface: #181818;
+  --surface-2: #262626;
+  --surface-3: #303030;
+  --border: #2a2a2a;
+  --border-strong: #4a4a4a;
+  --grid: #222222;
+  --fg: #eeeeee;
+  --fg-2: #cfcfcf;
+  --muted: #9e9e9e;
+  --dim: #6a6a6a;
+  --accent: #eeeeee;
+  --accent-hover: #ffffff;
+  --accent-soft: rgba(238, 238, 238, 0.08);
+  --accent-border: rgba(238, 238, 238, 0.4);
+  --live: #eeeeee;
+  --live-bg: rgba(238, 238, 238, 0.1);
+  --prep: #9e9e9e;
+  --prep-bg: rgba(238, 238, 238, 0.05);
+  --broken: #0f0f0f;
+  --broken-bg: #eeeeee;
+  --off: #6a6a6a;
+  --off-bg: transparent;
+  --public: #eeeeee;
+  --public-bg: rgba(238, 238, 238, 0.12);
+  --internal: #c4c4c4;
+  --internal-bg: rgba(238, 238, 238, 0.07);
+  --lan: #9e9e9e;
+  --lan-bg: rgba(238, 238, 238, 0.04);
+  --cluster: #6a6a6a;
+  --cluster-bg: transparent;
+  --tailnet: #c4c4c4;
+  --s1: #eeeeee;
+  --s2: #c8c8c8;
+  --s3: #a2a2a2;
+  --s4: #7e7e7e;
+  --s5: #5e5e5e;
+  --s6: #444444;
+  --q1: #262626;
+  --q2: #3c3c3c;
+  --q3: #5a5a5a;
+  --q4: #808080;
+  --q5: #b0b0b0;
+  --q6: #eeeeee;
 }
-
+}
 :root[data-theme="dark"] {
-  --bg: #141413;
-  --sidebar: #191917;
-  --surface: #1F1E1B;
-  --surface-2: #262521;
-  --surface-3: #302F2A;
-  --border: #2E2D28;
-  --border-strong: #424039;
-  --grid: #292823;
-  --fg: #FAF9F5;
-  --fg-2: #D8D6CD;
-  --muted: #9E9C93;
-  --dim: #6E6C64;
-  --accent: #D97757;
-  --accent-hover: #E58C6F;
-  --accent-soft: rgba(217, 119, 87, 0.15);
-  --accent-border: rgba(217, 119, 87, 0.44);
-
-  --live: #7DB383;
-  --live-bg: rgba(125, 179, 131, 0.14);
-  --prep: #DFAC54;
-  --prep-bg: rgba(223, 172, 84, 0.14);
-
-  --s1: #E08262;
-  --s2: #76A7D4;
-  --s3: #76B88C;
-  --s4: #E0B25A;
-  --s5: #BD93C9;
-  --s6: #5BB3AE;
-
-  --q1: #2F231E;
-  --q2: #4A2F24;
-  --q3: #6D402F;
-  --q4: #99553B;
-  --q5: #C46B4A;
-  --q6: #E78C6A;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+  --bg: #0f0f0f;
+  --sidebar: #141414;
+  --surface: #181818;
+  --surface-2: #262626;
+  --surface-3: #303030;
+  --border: #2a2a2a;
+  --border-strong: #4a4a4a;
+  --grid: #222222;
+  --fg: #eeeeee;
+  --fg-2: #cfcfcf;
+  --muted: #9e9e9e;
+  --dim: #6a6a6a;
+  --accent: #eeeeee;
+  --accent-hover: #ffffff;
+  --accent-soft: rgba(238, 238, 238, 0.08);
+  --accent-border: rgba(238, 238, 238, 0.4);
+  --live: #eeeeee;
+  --live-bg: rgba(238, 238, 238, 0.1);
+  --prep: #9e9e9e;
+  --prep-bg: rgba(238, 238, 238, 0.05);
+  --broken: #0f0f0f;
+  --broken-bg: #eeeeee;
+  --off: #6a6a6a;
+  --off-bg: transparent;
+  --public: #eeeeee;
+  --public-bg: rgba(238, 238, 238, 0.12);
+  --internal: #c4c4c4;
+  --internal-bg: rgba(238, 238, 238, 0.07);
+  --lan: #9e9e9e;
+  --lan-bg: rgba(238, 238, 238, 0.04);
+  --cluster: #6a6a6a;
+  --cluster-bg: transparent;
+  --tailnet: #c4c4c4;
+  --s1: #eeeeee;
+  --s2: #c8c8c8;
+  --s3: #a2a2a2;
+  --s4: #7e7e7e;
+  --s5: #5e5e5e;
+  --s6: #444444;
+  --q1: #262626;
+  --q2: #3c3c3c;
+  --q3: #5a5a5a;
+  --q4: #808080;
+  --q5: #b0b0b0;
+  --q6: #eeeeee;
 }
+
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -401,7 +420,7 @@ aside.sidebar {
   background: var(--surface-2);
   color: var(--muted);
 }
-.nav-link.active .badge { background: var(--accent); color: #FFFFFF; }
+.nav-link.active .badge { background: var(--accent); color: var(--bg); }
 
 .side-foot {
   margin-top: auto;
@@ -431,7 +450,7 @@ aside.sidebar {
   transition: border-color 0.14s, background 0.14s, color 0.14s;
 }
 .btn:hover { border-color: var(--border-strong); background: var(--surface-2); color: var(--fg); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn[aria-pressed="true"], .btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
@@ -689,7 +708,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .palette-wrap {
   position: fixed;
   inset: 0;
-  background: rgba(20, 20, 19, 0.42);
+  background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(3px);
   display: none;
   align-items: flex-start;
@@ -736,6 +755,21 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .chapter-rail { max-height: 230px; }
   .two { grid-template-columns: 1fr; }
 }
+/* 0xbf: terminal look */
+* { animation: none !important; transition: none !important; }
+body { font-size: 13px; }
+h1, h2, h3, .brand-title, .tile .n, .ch-kpi .v { letter-spacing: 0 !important; font-weight: 600 !important; }
+h1::before { content: "# "; color: var(--dim); }
+h2::before { content: "## "; color: var(--dim); }
+h3::before { content: "### "; color: var(--dim); }
+.chip, .pill, .badge, .nav-link .badge { border-radius: 3px !important; }
+.btn.primary, .nav-link.active .badge { color: var(--bg) !important; }
+.nav-link.active { background: var(--surface-2) !important; color: var(--fg) !important; box-shadow: inset 2px 0 0 var(--fg); }
+.palette-wrap, .modal-wrap { backdrop-filter: none !important; }
+.brand-mark { background: none !important; border: 0 !important; color: var(--fg) !important; }
+::selection { background: var(--fg); color: var(--bg); }
+a { text-underline-offset: 2px; }
+
 </style>
 </head>
 <body>
@@ -748,10 +782,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 <aside class="sidebar" id="sidebar">
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
-      </svg>
+    <div class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="currentColor"/><path transform="matrix(1 0 0 -1 3.8 22.75)" fill="var(--bg)" d="M 1.577 7.182h 1.634l 2.489 4.693l 2.489 -4.693h 1.634l -3.211 6.118h -1.824Z"/><g transform="translate(15.2 9.45)"><path fill="var(--bg)" d="M 0 0v 13.3h 11.4v -13.3Z"/><path transform="matrix(1 0 0 -1 0 13.3)" fill="currentColor" d="M 6.916 2.47c 0.874 0 1.634 0.437 2.147 1.178h 0.076l -0.057 -1.064h 1.387l 0.285 5.453c 0.152 2.812 -1.539 4.693 -4.237 4.693c -3.401 0 -5.966 -3.021 -5.966 -7.011c 0 -3.895 2.451 -6.669 5.909 -6.669c 1.482 0 2.793 0.513 3.705 1.463l -0.874 0.874c -0.646 -0.665 -1.691 -1.064 -2.793 -1.064c -2.679 0 -4.579 2.261 -4.579 5.415c 0 3.249 1.995 5.738 4.598 5.738c 1.862 0 3.021 -1.254 2.945 -3.135h -0.057c -0.437 0.817 -1.178 1.292 -2.109 1.292c -1.729 0 -3.078 -1.653 -3.078 -3.781c 0 -1.957 1.14 -3.382 2.698 -3.382Z m 0.437 1.273c -0.969 0 -1.672 0.912 -1.672 2.147c 0 1.349 0.855 2.451 1.919 2.451c 0.969 0 1.653 -0.912 1.653 -2.166c 0 -1.349 -0.836 -2.432 -1.9 -2.432Z"/></g></svg>
     </div>
     <div>
       <div class="brand-title">GENESIS Journey</div>
@@ -773,7 +804,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     <div class="nav-group">
       <div class="nav-group-label">Narrative</div>
       <a class="nav-link active" href="#summary"><span>Overview</span><span class="badge" id="nbCommits"></span></a>
-      <a class="nav-link" href="#chapters"><span>12 Story Chapters</span><span class="badge">12</span></a>
+      <a class="nav-link" href="#chapters"><span>13 Story Chapters</span><span class="badge">13</span></a>
       <a class="nav-link" href="#lessons"><span>War Stories</span><span class="badge">8</span></a>
     </div>
     <div class="nav-group">
@@ -807,7 +838,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="btn" href="index.html">Open Cluster Atlas →</a>
-        <a class="btn primary" href="#chapters">Read 12 Chapters</a>
+        <a class="btn primary" href="#chapters">Read 13 Chapters</a>
       </div>
     </div>
     <div class="tiles" id="tiles"></div>
@@ -815,7 +846,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
   <!-- ==================== 12 STORY CHAPTERS ==================== -->
   <section class="block" id="chapters">
-    <h2>Evolution in 12 Chapters</h2>
+    <h2>Evolution in 13 Chapters</h2>
     <p class="lead">From a single Raspberry Pi and free-tier Oracle Cloud VM to a 3-node hybrid Talos cluster, gitless OCI GitOps, Kata NixOS agents, and an upcoming 30 TB off-site ZFS media node. Click any chapter to inspect its exact commit window.</p>
     <div class="chapter-shell">
       <div class="chapter-rail" id="chapterRail"></div>
@@ -938,7 +969,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 <div class="palette-wrap" id="palWrap" role="dialog" aria-modal="true" aria-label="Command palette">
   <div class="palette">
     <div class="palette-head">
-      <span style="color:var(--accent);font-family:var(--mono)">✳</span>
+      <span style="color:var(--accent);font-family:var(--mono)">&gt;</span>
       <input id="palIn" placeholder="Jump to chapter, war story, section, repo, or Atlas…" autocomplete="off">
       <span class="kbd">Esc</span>
     </div>
@@ -1067,13 +1098,24 @@ const CHAPTERS = [
     bullets: [
       "Upgraded `adguardhome` 1.0.0, `prowlarr` 3.1.0, `forgejo` 17.0.2, `traefik` chart 43.0.0 (stripping 15 Hub CRDs).",
       "Shared Renovate preset (`renovate/default.json5`) manages `infra`, `apex`, `glob`, and `exhib`.",
-      "Authored full `presenterm` architecture deck and rebuilt Atlas & Journey in Claude Code style.",
+      "Authored the `presenterm` architecture deck and rebuilt the Atlas and Journey pages.",
     ],
     atlasLink: "index.html#flux",
   },
   {
-    num: "12", era: "Planned Horizon", title: "Off-Site 30 TB ZFS Media NAS",
-    start: "2026-11-28", end: "2026-12-31", planned: true,
+    num: "12", era: "Hardening", title: "LAN Core, Token Rotation & etcd Backups",
+    start: "2026-11-29", end: "2026-12-03",
+    summary: "An rzbl outage (DHCP address drift, circular boot DNS) moved DHCP and DNS into Talos static pods on both home nodes, made the node addresses static, and rotated the Talos machine token. Backups grew to etcd and immich.",
+    bullets: [
+      "rbpi and rzbl: static `LinkConfig`, boot DNS via the router (`ResolverConfig 10.10.10.1`), Cilium `l2announcements` on.",
+      "LAN core: dnsmasq and knot/kresd as static pods (topf, not Flux); Flux app `dhcp` removed.",
+      "Nightly etcd snapshot and immich backups; Talos drift alert; sshmux Lua routes; treefmt for every file type.",
+    ],
+    atlasLink: "index.html#network",
+  },
+  {
+    num: "13", era: "Planned Horizon", title: "Off-Site 30 TB ZFS Media NAS",
+    start: "2026-12-04", end: "2026-12-31", planned: true,
     summary: "Researched a dedicated 4th Talos worker at a family location (~32–40 TB usable ZFS RAIDZ2 via `siderolabs/zfs`) to absorb the entire media stack and 4 TB library, leaving `rzbl` dedicated to GPU AI, Postgres, and `devil`.",
     bullets: [
       "Front-runner hardware: Aoostar WTR MAX (Ryzen 7 PRO 8845HS, ECC RAM, 6× 3.5\" + 5× M.2, 2× 10GbE SFP+).",
