@@ -33,10 +33,43 @@
           ];
           text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
         };
+      # topf (Talos orchestrator by PostFinance) is not in nixpkgs: built from
+      # the release tag. Bump: version, then the two hashes (build once with
+      # lib.fakeHash to get each).
+      topf =
+        pkgs:
+        pkgs.buildGoModule (finalAttrs: {
+          pname = "topf";
+          version = "0.6.2";
+
+          src = pkgs.fetchFromGitHub {
+            owner = "postfinance";
+            repo = "topf";
+            tag = "v${finalAttrs.version}";
+            hash = "sha256-frUyZtpA0iyFwHxlN5SqZ0WFfU4sMalmdkHtulg+B3I=";
+          };
+
+          vendorHash = "sha256-VLZLPM1/a1Lf5ggk4pwB/AL+Drrdfmm3f9DYjvpBKcA=";
+
+          subPackages = [ "cmd/topf" ];
+          env.CGO_ENABLED = 0;
+          ldflags = [
+            "-s"
+            "-w"
+            "-X main.version=${finalAttrs.version}"
+          ];
+
+          meta = {
+            description = "Talos orchestrator by PostFinance";
+            homepage = "https://github.com/postfinance/topf";
+            license = pkgs.lib.licenses.mit;
+            mainProgram = "topf";
+          };
+        });
     in
     {
       packages = forAllSystems (system: {
-        topf = (pkgsFor system).callPackage ./nix/topf.nix { };
+        topf = topf (pkgsFor system);
       });
 
       devShells = forAllSystems (
