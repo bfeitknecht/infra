@@ -1331,6 +1331,18 @@
       body {
         font-size: 13px;
       }
+      button,
+      input,
+      select,
+      textarea {
+        font-family: var(--mono);
+      }
+      svg text {
+        font-size: 11px;
+      }
+      svg .sub {
+        font-size: 9.5px;
+      }
       h1,
       h2,
       h3,
@@ -3046,8 +3058,8 @@
           id: "renovate-mend",
           prio: 1,
           cat: "manual",
-          t: "Renovate: find out why it never opened a PR",
-          d: "developer.mend.io: check that apex, exhib, glob and infra are active and interactive, not silent. Then expect a Dependency Dashboard issue in each repo.",
+          t: "Renovate: push the mode fix, then expect PRs",
+          d: "The Mend job log shows mode silent (scan only, no PR, no issue). The shared preset now sets mode full. After the push, the next job opens a Dependency Dashboard and about 12 PRs in infra. If not, set the mode to full in the Mend org settings.",
           svc: null,
         },
         {
@@ -4510,6 +4522,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
+          "2026-12-04",
+          "Atlas: stray 'null' under the service filters fixed; topology current (kresd/knotd and AGH on rbpi, Flux and CoreDNS placement, lan-dhcp/lan-dns static pods); buttons monospace; backups tile shows 6 schedules.",
+        ],
+        [
           "2026-12-03",
           "Atlas and journey restyled: the 0xbf grey palette (apex brand/palette.json), monospace, flat, the 0xbf mark. ROADMAP current.",
         ],
@@ -5738,7 +5754,12 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
             "GTX 1660 Ti (Jellyfin, ML, Ollama)",
             "nodes",
           ],
-          ["Nightly Backups", "4 / 4", "k8up → Garage S3 green", "storage"],
+          [
+            "Nightly Backups",
+            "6",
+            "atuin authentik etcd forgejo immich pds",
+            "storage",
+          ],
           ["SOPS Secrets", SECRETS.length, "age-encrypted in git", "secrets"],
           ["Needs You", openNeeds, "open owner actions", "needs"],
           ["Planned NAS", "~32 TB", "6-bay ZFS RAIDZ2", "nas"],
@@ -6009,7 +6030,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
                   },
                   "× Reset",
                 )
-              : null,
+              : "",
           );
           $("#expchips").replaceChildren(
             ...["public", "internal", "lan", "tailnet", "cluster"].map((ex) =>
@@ -6990,7 +7011,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         [
           "rbpi",
           "rbpi",
-          "Pi 5 · 10.10.20.10 · Talos 1.14.7",
+          "Pi 5 · 10.10.20.10 · static pods lan-dhcp, lan-dns",
           30,
           260,
           585,
@@ -7008,34 +7029,35 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["sshmux", "sshmux", "sshpiper :2222", 240, 305, 115, "sshmux"],
         ["forgejo", "Forgejo", "git.0xbf.ch :22", 370, 305, 115, "forgejo"],
         ["pds", "PDS", "pds.0xbf.ch", 498, 305, 98, "pds"],
-        ["apex", "apex + TUI", "0xbf.ch · Anubis", 50, 368, 130, "apex"],
-        ["exhib", "exhib", "gallery.0xbf.ch", 192, 368, 115, "exhib"],
-        ["glob", "glob", "blog.0xbf.ch", 319, 368, 100, "glob"],
-        ["atuin", "Atuin", "atuin.0xbf.ch", 431, 368, 80, "atuin"],
-        ["ntfy", "ntfy", "ntfy.internal", 522, 368, 74, "ntfy"],
+        ["apex", "apex + TUI", "0xbf.ch · Anubis", 50, 368, 112, "apex"],
+        ["exhib", "exhib", "gallery.0xbf.ch", 170, 368, 110, "exhib"],
+        ["glob", "glob", "blog.0xbf.ch", 288, 368, 100, "glob"],
+        ["atuin", "Atuin", "atuin.0xbf.ch", 396, 368, 95, "atuin"],
+        ["ntfy", "ntfy", "ntfy.internal", 499, 368, 97, "ntfy"],
         [
           "mon",
-          "Prometheus · Grafana · Gatus",
-          "0xbf home · alerts → ntfy",
+          "Prom · Grafana · Gatus",
+          "alerts → ntfy",
           50,
           431,
-          230,
+          175,
           "monitoring",
         ],
         [
           "ctl",
-          "Flux · cert-manager · Keel · ts-op",
-          "preferred on rbpi",
-          292,
+          "cert-mgr · Keel",
+          "ts-operator · prefer rbpi",
+          237,
           431,
-          210,
+          175,
           "cert-manager",
         ],
-        ["aghpod", "AGH", "nvme0", 514, 431, 82, "agh"],
+        ["aghpod", "AGH", "nvme0", 424, 431, 62, "agh"],
+        ["resolver", "kresd+knotd", "10.96.0.53", 498, 431, 98, "dns"],
         [
           "rzbl",
           "rzbl",
-          "Razer Blade · 10.10.20.11 · GTX 1660 Ti",
+          "Razer Blade · 10.10.20.11 · static pods lan-dhcp, lan-dns",
           645,
           260,
           695,
@@ -7075,7 +7097,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         [
           "oci",
           "oci (Oracle Cloud Zurich)",
-          "control plane · 10.20.20.10 · UDP 41641 only",
+          "control plane · 10.20.20.10 · tainted",
           30,
           560,
           680,
@@ -7090,16 +7112,8 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           200,
           null,
         ],
-        [
-          "resolver",
-          "kresd + knotd",
-          "10.96.0.53 (.internal)",
-          268,
-          608,
-          195,
-          "dns",
-        ],
-        ["coredns", "CoreDNS", "10.96.0.10", 482, 608, 130, null],
+        ["flux", "Flux", "4 controllers", 268, 608, 195, null],
+        ["coredns", "CoreDNS", "1 per node · 10.96.0.10", 482, 608, 210, null],
       ];
 
       const TN_NAS = [
@@ -7150,7 +7164,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["inet", "zy", "wan"],
         ["cf", "zy", "wan"],
         ["zy", "traefik", "wan"],
-        ["ghcr", "ctl", "wan"],
+        ["ghcr", "flux", "wan"],
         ["ctl", "le", "wan"],
         ["ddns", "cf", "wan"],
         ["anti", "tsc", "tail"],
@@ -7179,7 +7193,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["gpu", "jelly", "in"],
         ["gpu", "ollama", "in"],
         ["gpu", "immich", "in"],
-        ["aghpod", "resolver", "tail"],
+        ["aghpod", "resolver", "in"],
         ["k8up", "relay", "in"],
         ["relay", "friendnas", "tail"],
         ["rbpi", "oci", "tail"],
@@ -7189,6 +7203,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["tsc", "rzbl", "tail"],
         ["tsc", "oci", "tail"],
         ["tsc", "devil", "tail"],
+        ["flux", "api", "in"],
         ["ctl", "api", "in"],
       ];
       const TE_NAS = [

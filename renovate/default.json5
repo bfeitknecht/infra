@@ -17,6 +17,9 @@
     "customManagers:dockerfileVersions",
   ],
   timezone: "Europe/Zurich",
+  // The Mend app defaults to mode "silent": it scans, but opens no PR and no
+  // Dependency Dashboard (found 2026-12-04). "full" makes it act.
+  mode: "full",
   // Track everything, hold nothing back: no PR rate limits.
   prConcurrentLimit: 0,
   prHourlyLimit: 0,
