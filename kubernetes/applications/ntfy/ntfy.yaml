@@ -26,7 +26,7 @@ spec:
         app.kubernetes.io/name: ntfy
       annotations:
         # bump after a change to ntfy-config (the Secret does not roll the pod)
-        0xbf.ch/config-rev: "4"
+        0xbf.ch/config-rev: "5"
     spec:
       nodeSelector:
         kubernetes.io/hostname: rbpi
