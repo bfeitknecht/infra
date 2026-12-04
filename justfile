@@ -60,28 +60,45 @@ check:
     [ "$bad" = 0 ] || exit 1
     echo "LAN core matches the DNS apps"
 
-# Format every file (treefmt.toml). `just fmt --check` only reports (CI uses it).
+# Format every file (treefmt.toml) and update the talos/ fingerprint. `just fmt --check` only reports.
 fmt *flags:
-    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
+    @treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
+    @just fingerprint {{ if flags == "--check" { "--check" } else { "" } }}
 
-# Write the fingerprint of talos/ into the node annotation and the drift alert. `--check` only compares.
-talos-rev *flags:
+# The fingerprint of talos/ goes into the node annotation (topf apply sets it)
+# and into the TalosConfigDrift alert, so Prometheus sees a node that missed
+# an apply without Talos credentials in the cluster. `just fmt` runs it.
+[private]
+fingerprint *flags:
     #!/usr/bin/env sh
     set -eu
     out=talos/patches/all/05-revision.yaml
     rule=kubernetes/infrastructure/monitoring/talos-drift.yaml
     rev="$(git ls-files -co --exclude-standard talos | grep -vxF "$out" | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)"
+    if grep -qF "\"${rev}\"" "$out" && grep -qF "\"${rev}\"" "$rule"; then exit 0; fi
     case "{{ flags }}" in
-      "")
-        sed -i.bak -E "s/(talos-rev: )\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$out"
-        sed -i.bak -E "s/(annotation_0xbf_ch_talos_rev=)\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$rule"
-        rm -f "$out.bak" "$rule.bak"
-        echo "talos-rev: ${rev}"
+      --check)
+        echo "fingerprint: talos/ changed; run 'just fmt', commit, then topf apply on each node" >&2
+        exit 1
         ;;
-      "--check")
-        grep -qF "\"${rev}\"" "$out" && grep -qF "\"${rev}\"" "$rule" \
-          || { echo "talos-rev: talos/ changed; run 'just talos-rev', commit, then topf apply" >&2; exit 1; }
-        ;;
+    esac
+    sed -i.bak -E "s/(talos-rev: )\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$out"
+    sed -i.bak -E "s/(annotation_0xbf_ch_talos_rev=)\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$rule"
+    rm -f "$out.bak" "$rule.bak"
+    echo "fingerprint: ${rev}: commit, then topf apply on each node"
+
+# The docs site in docs/web: `--build` (default) writes docs/web/dist from the docs and git; `--serve [port]` previews it on 127.0.0.1:4000 and rebuilds on change; `--check` type-checks.
+web *flags:
+    #!/usr/bin/env sh
+    set -eu
+    cd docs/web
+    bun install --frozen-lockfile --silent
+    set -- {{ flags }}
+    case "${1:---build}" in
+      --build) bun run build.ts ;;
+      --serve) bun run serve.ts ${2:-} ;;
+      --check) bunx tsc --noEmit -p . ;;
+      *) echo "web: use --build, --serve [port] or --check" >&2; exit 1 ;;
     esac
 
 # Tag vX.Y.Z and push. `--check` validates only. Never commits: tags a clean tree.
@@ -104,7 +121,6 @@ release version *flags:
       || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
 
     just check
-    just talos-rev --check
     just fmt --check
     case "$flags" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
 

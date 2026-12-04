@@ -1,7 +1,7 @@
 # Operations: the owner's runbook
 
 Everything a person does by hand. Rules and traps are in `AGENTS.md`, the full
-notes per component in `docs/COMPONENTS.md`; open tasks are in `ROADMAP.md` and the atlas (`docs/web/index.html`,
+notes per component in `docs/COMPONENTS.md`; open tasks are in `ROADMAP.md` and the atlas (`just web --serve`, source `docs/web/pages/atlas.html`,
 "Needs you").
 
 Commands are nushell. Run them from the infra repo root with

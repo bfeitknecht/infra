@@ -123,7 +123,7 @@ Reviewed 2026-11-17. Three roles. One node failure must take down one role only.
 - **rzbl** (heavy): GPU (jellyfin, ollama), bulk storage on `local-path-ssd`, Postgres-backed apps (authentik, immich, dawarich), the Kata VM devil (since 2026-11-23). Boots from USB stick: do not make the cluster depend on it to heal.
 - Floating is fine for stateless apps and for knative-serving.
 - **placement** (`infrastructure/placement/`, `prune: false`): server-side apply of a few fields on Deployments that others own. Flux (`flux install`): prefers oci, tolerates the control-plane taint. CoreDNS (Talos): 3 replicas, required anti-affinity by hostname, one per node. Flux corrects a reset by `flux install` or a Kubernetes upgrade.
-- **Talos drift:** `just talos-rev` writes a fingerprint of `talos/` into the node annotation `0xbf.ch/talos-rev` (`talos/patches/all/05-revision.yaml`) and into the alert `TalosConfigDrift` (`monitoring/talos-drift.yaml`). `just release` refuses a stale fingerprint. A node that did not get the last `topf apply` raises the alert after 30 min. It does not see a change made on a node by hand, only a missing apply. No Talos credentials in the cluster (owner choice, 2026-12-01).
+- **Talos drift:** `just fmt` (hidden recipe `fingerprint`, also a CI step) writes a fingerprint of `talos/` into the node annotation `0xbf.ch/talos-rev` (`talos/patches/all/05-revision.yaml`) and into the alert `TalosConfigDrift` (`monitoring/talos-drift.yaml`). `just release` refuses a stale fingerprint. A node that did not get the last `topf apply` raises the alert after 30 min. It does not see a change made on a node by hand, only a missing apply. No Talos credentials in the cluster (owner choice, 2026-12-01).
 
 Placement per app (target state):
 

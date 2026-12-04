@@ -1,4 +1,4 @@
-# Fingerprint of talos/ (`just talos-rev`). The node carries it as an annotation.
+# Fingerprint of talos/ (`just fmt` writes it). The node carries it as an annotation.
 # Prometheus alerts when a node has another one (TalosConfigDrift).
 apiVersion: v1alpha1
 kind: KubeNodeConfig

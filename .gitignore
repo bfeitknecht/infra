@@ -4,6 +4,7 @@ kubeconfig
 talos/talosconfig
 /talosconfig
 talos/output
-__pycache__/
+docs/web/dist
+docs/web/node_modules
 result
 result-*

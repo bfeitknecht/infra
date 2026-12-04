@@ -95,7 +95,7 @@ By the numbers
 
 <!-- reset_layout -->
 
-<span class="dim">Interactive companions in this repo:</span> `docs/web/index.html` <span class="muted">(Atlas)</span> · `docs/web/journey.html` <span class="muted">(Journey)</span>
+<span class="dim">Interactive companions in this repo:</span> `just web --serve` <span class="muted">(Atlas, Journey and every doc)</span>
 
 <!--
 speaker_note: |
@@ -799,7 +799,7 @@ The path: 76 days from one Pi to `v1.109.0`
 
 <!-- pause -->
 
-<span class="muted">Explore every commit, tag, and roadmap curve interactively:</span> `docs/web/journey.html`
+<span class="muted">Explore every commit, tag, and roadmap curve interactively:</span> `just web --serve` (Journey)
 
 <!--
 speaker_note: |
@@ -991,8 +991,8 @@ Demo & questions
 | Portfolio & TUI     | `https://0xbf.ch` · `ssh -p 2222 0xbf.ch`                      |
 | Blog & Gallery      | `https://blog.0xbf.ch` · `https://gallery.0xbf.ch`             |
 | Git & Mirrors       | `https://github.com/bfeitknecht/infra` · `https://git.0xbf.ch` |
-| Interactive Atlas   | `docs/web/index.html`                                          |
-| Interactive Journey | `docs/web/journey.html`                                        |
+| Interactive Atlas   | `just web --serve`, page Atlas                                 |
+| Interactive Journey | `just web --serve`, page Journey                               |
 
 <!-- new_line -->
 
@@ -1003,7 +1003,7 @@ speaker_note: |
   Open floor for Q&A!
   Good live demos ready to go:
   1. `ssh -p 2222 0xbf.ch` (Ratatui SSH portfolio over sshpiper)
-  2. Open `docs/web/index.html` (Topology + Planned NAS toggle + Request Path Tracer)
-  3. Open `docs/web/journey.html` (Phase scrubber + commit heatmap)
+  2. `just web --serve`, open Atlas (Topology + Planned NAS toggle + Request Path Tracer)
+  3. Open Journey (Phase scrubber + commit heatmap)
   4. `flux get kustomizations` and `kubectl get nodes -o wide`
 -->

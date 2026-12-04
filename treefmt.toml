@@ -1,6 +1,6 @@
 # One formatter per file type. `nix fmt`, `just fmt`, CI and Zed (format on
 # save, .zed/settings.json) all run treefmt with this file: the same output.
-excludes = ["*.sops.*", "flake.lock", "talos/output/*", "docs/web/journey.html"]
+excludes = ["*.sops.*", "flake.lock", "talos/output/*", "docs/web/bun.lock"]
 
 [formatter.nix]
 command = "nixfmt"
@@ -14,13 +14,8 @@ includes = ["kubernetes/**/*.yaml", "talos/**/*.yaml"]
 [formatter.prettier]
 command = "prettier"
 options = ["--write"]
-includes = ["*.md", "*.css", "*.html", "*.js", "*.json", "*.json5", "*.yaml", "*.yml"]
+includes = ["*.md", "*.css", "*.html", "*.js", "*.ts", "*.json", "*.json5", "*.yaml", "*.yml"]
 excludes = ["kubernetes/**/*.yaml", "talos/**/*.yaml"]
-
-[formatter.ruff]
-command = "ruff"
-options = ["format"]
-includes = ["*.py"]
 
 [formatter.stylua]
 command = "stylua"
