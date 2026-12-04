@@ -1855,9 +1855,9 @@
           <div>
             <h2>Secrets (SOPS + age)</h2>
             <p class="lead">
-              All 27 encrypted manifests live safely in git. Encrypted to
-              <code>anti</code> and <code>devil</code>; Flux decrypts in-cluster
-              with <code>sops-age</code>.
+              27 encrypted files in git, post-quantum age only
+              (<code>age1pq1</code>): <code>anti</code>, <code>devil</code> and
+              a Flux-only key in <code>sops-age</code>.
             </p>
           </div>
         </div>
@@ -3101,14 +3101,6 @@
           t: "Off-site space: 1 TB in total",
           d: "immich photos go to the friend NAS and may grow to 1 TiB. Time Machine stays local. Set a limit before a large import.",
           svc: "immich",
-        },
-        {
-          id: "age-backup",
-          prio: 1,
-          cat: "security",
-          t: "Back up age private key off anti",
-          d: "The age key decrypts infra and omni secrets (talosconfig & kubeconfig regenerate from it). Store an offline backup.",
-          svc: null,
         },
         {
           id: "pg-cleanup",
@@ -4521,6 +4513,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-04",
+          "Post-quantum sops: all 27 files re-keyed to age1pq1 recipients (anti, devil, a new Flux-only key in sops-age) with new data keys. qBittorrent loop fixed (gluetun stale ip rules, 535 restarts since 2026-11-30). 11 Renovate PRs merged (Mend app was in silent mode, now mode full).",
+        ],
         [
           "2026-12-04",
           "Atlas: stray 'null' under the service filters fixed; topology current (kresd/knotd and AGH on rbpi, Flux and CoreDNS placement, lan-dhcp/lan-dns static pods); buttons monospace; backups tile shows 6 schedules.",
