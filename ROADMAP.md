@@ -32,14 +32,19 @@ All 27 sops files are post-quantum now (v1.120.0): `age1pq1` recipients only (an
 
 Agent (random values, no third party):
 
-- [ ] `authentik-secrets`: `AUTHENTIK_SECRET_KEY` (sessions end), `AUTHENTIK_POSTGRESQL__PASSWORD` (also `ALTER ROLE` in authentik-db), `AUTHENTIK_BOOTSTRAP_PASSWORD`, `IMMICH_OIDC_CLIENT_SECRET` + `immich-config`, `JELLYFIN_OIDC_CLIENT_SECRET` + `jellyfin-sso-config` (each pair together).
-- [ ] `dawarich-secrets`: `POSTGRES_PASSWORD` (+ `ALTER ROLE`). **Not** `SECRET_KEY_BASE` blind: dawarich derives its Active Record encryption keys from it (2FA secrets, service and instance settings, trip sources); first pin `OTP_ENCRYPTION_PRIMARY_KEY` and `OTP_ENCRYPTION_DETERMINISTIC_KEY` to the derived old values.
-- [ ] `immich-secrets` `DB_PASSWORD` (+ `ALTER ROLE`): new value in v1.120.2.
-- [ ] `forgejo-secrets`: `internal-token`, `admin-password`. **Not** `secret-key` blind: it encrypts 2FA and OAuth secrets in the DB; check what uses it first.
-- [ ] `pds-secrets`: `PDS_JWT_SECRET` (sessions end), `PDS_ADMIN_PASSWORD`. `PDS_PLC_ROTATION_KEY…`: new key via a PLC operation signed by the old one; plan it separately.
-- [ ] ntfy: `ntfy-config` users and tokens with `alertmanager-secrets` and `gatus-secrets` in one tag.
-- [ ] `grafana-credentials`, `copyparty-config`, `agh-config` (admin/user passwords), `timemachine-secrets` (anti re-enters the password).
-- [ ] SSH host keys: `apex-ssh-host-key`, `sshmux-keys`: new keys in v1.120.2. New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once. sshpiper does not check apex's key (no `known_hosts_data`).
+- [x] `authentik-secrets` (v1.120.3): secret key, DB password (`ALTER ROLE`), bootstrap password, Immich and Jellyfin OIDC client secrets with `immich-config` and the live Jellyfin `SSO-Auth.xml`. Blueprints re-applied by hand (`ak apply_blueprint`): an `!Env` change does not re-run them.
+- [x] `dawarich-secrets` `POSTGRES_PASSWORD` (v1.120.3, `ALTER ROLE`).
+- [ ] dawarich `SECRET_KEY_BASE`: dawarich derives its Active Record encryption keys from it (2FA secrets, service and instance settings, trip sources); first pin `OTP_ENCRYPTION_PRIMARY_KEY` and `OTP_ENCRYPTION_DETERMINISTIC_KEY` to the derived old values.
+- [x] `immich-secrets` `DB_PASSWORD` (v1.120.2, `ALTER ROLE`).
+- [x] `forgejo-secrets` `internal-token` (live `app.ini` too), `admin-password` (`change-password`) (v1.120.3).
+- [ ] forgejo `secret-key`: it encrypts 2FA and OAuth secrets in the DB; check what uses it first.
+- [x] `pds-secrets` `PDS_JWT_SECRET`, `PDS_ADMIN_PASSWORD` (v1.120.3; sessions ended).
+- [ ] pds `PDS_PLC_ROTATION_KEY…`: new key via a PLC operation signed by the old one; plan it separately.
+- [x] ntfy publisher tokens alertmanager and gatus (v1.120.3, both tested).
+- [ ] ntfy `bf` password and phone token (owner: not in use yet, rotate with the move to `ntfy.internal`); `media` token (lives in the *arr apps).
+- [x] `grafana-credentials` (reset in the pod, login tested), `copyparty-config` admin (v1.120.3). `agh-config` has no users.
+- [ ] `timemachine-secrets` (anti re-enters the password).
+- [x] SSH host keys `apex-ssh-host-key`, `sshmux-keys` (v1.120.2). New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once.
 
 Owner (third-party tokens; make a new one, the agent swaps it, revoke the old one):
 
