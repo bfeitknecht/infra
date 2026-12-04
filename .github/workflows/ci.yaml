@@ -15,16 +15,16 @@ jobs:
   check:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # The action that just's README names. install.sh asked the GitHub API
       # without a token and hit its rate limit (2 of 8 runs, 2026-11-26/27).
       - name: Install just
-        uses: extractions/setup-just@v4
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
 
       # treefmt from the flake (yamlfmt and the rest pinned by flake.lock): the
       # same formatters as `just fmt` and Zed
-      - uses: cachix/install-nix-action@v32
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
       - name: Format check
         run: nix fmt -- --ci
 
