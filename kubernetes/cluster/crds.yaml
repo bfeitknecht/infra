@@ -128,7 +128,7 @@ spec:
   interval: 1h
   url: https://github.com/knative/operator
   ref:
-    tag: knative-v1.24.1
+    tag: knative-v1.24.2
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
