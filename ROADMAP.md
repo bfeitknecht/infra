@@ -28,17 +28,18 @@ Status as of 2026-12-04. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## PQ rotation (since 2026-12-04)
 
-All 27 sops files are post-quantum now (v1.120.0): `age1pq1` recipients only (anti, devil, a Flux-only key), new data keys, Flux holds only `pq.agekey`. Git history still holds every older value under the old X25519 keys: a future quantum attacker who has the history reads them. Rotate each value to close that. omni: atuin and devil password done (owner). One commit per group; seed random values with the AGENTS recipe.
+All 27 sops files are post-quantum now (v1.120.0): `age1pq1` recipients only (anti, devil, a Flux-only key), new data keys, Flux holds only `pq.agekey`. Git history still holds every older value under the old X25519 keys: a future quantum attacker who has the history reads them. Rotate each value to close that. omni: atuin and devil password done (owner). One commit per group; seed random values with the AGENTS recipe. Files that mix agent and owner values need a decrypt: the agent has no sops key since the re-key (2026-12-04), so those wait for an owner decision.
 
 Agent (random values, no third party):
 
 - [ ] `authentik-secrets`: `AUTHENTIK_SECRET_KEY` (sessions end), `AUTHENTIK_POSTGRESQL__PASSWORD` (also `ALTER ROLE` in authentik-db), `AUTHENTIK_BOOTSTRAP_PASSWORD`, `IMMICH_OIDC_CLIENT_SECRET` + `immich-config`, `JELLYFIN_OIDC_CLIENT_SECRET` + `jellyfin-sso-config` (each pair together).
-- [ ] `dawarich-secrets` (`POSTGRES_PASSWORD` + `ALTER ROLE`, `SECRET_KEY_BASE`), `immich-secrets` `DB_PASSWORD` (+ `ALTER ROLE`).
+- [ ] `dawarich-secrets`: `POSTGRES_PASSWORD` (+ `ALTER ROLE`). **Not** `SECRET_KEY_BASE` blind: dawarich derives its Active Record encryption keys from it (2FA secrets, service and instance settings, trip sources); first pin `OTP_ENCRYPTION_PRIMARY_KEY` and `OTP_ENCRYPTION_DETERMINISTIC_KEY` to the derived old values.
+- [ ] `immich-secrets` `DB_PASSWORD` (+ `ALTER ROLE`): new value in v1.120.2.
 - [ ] `forgejo-secrets`: `internal-token`, `admin-password`. **Not** `secret-key` blind: it encrypts 2FA and OAuth secrets in the DB; check what uses it first.
 - [ ] `pds-secrets`: `PDS_JWT_SECRET` (sessions end), `PDS_ADMIN_PASSWORD`. `PDS_PLC_ROTATION_KEY…`: new key via a PLC operation signed by the old one; plan it separately.
 - [ ] ntfy: `ntfy-config` users and tokens with `alertmanager-secrets` and `gatus-secrets` in one tag.
 - [ ] `grafana-credentials`, `copyparty-config`, `agh-config` (admin/user passwords), `timemachine-secrets` (anti re-enters the password).
-- [ ] SSH host keys: `apex-ssh-host-key`, `sshmux-keys` (clients see a changed host key once; say so on apex).
+- [ ] SSH host keys: `apex-ssh-host-key`, `sshmux-keys`: new keys in v1.120.2. New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once. sshpiper does not check apex's key (no `known_hosts_data`).
 
 Owner (third-party tokens; make a new one, the agent swaps it, revoke the old one):
 

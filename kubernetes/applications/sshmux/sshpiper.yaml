@@ -79,7 +79,7 @@ spec:
     rbac:
       create: false
     podAnnotations:
-      0xbf.ch/config-rev: "1"
+      0xbf.ch/config-rev: "2"
     service:
       port: 22
     nodeSelector:
