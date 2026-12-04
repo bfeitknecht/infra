@@ -1104,19 +1104,20 @@ const CHAPTERS = [
     atlasLink: "index.html#flux",
   },
   {
-    num: "12", era: "Hardening", title: "LAN Core, Token Rotation & etcd Backups",
-    start: "2026-11-29", end: "2026-12-03",
+    num: "12", era: "Hardening", title: "LAN Core, Post-Quantum Secrets & Backups",
+    start: "2026-11-29", end: "2026-12-04",
     summary: "An rzbl outage (DHCP address drift, circular boot DNS) moved DHCP and DNS into Talos static pods on both home nodes, made the node addresses static, and rotated the Talos machine token. Backups grew to etcd and immich.",
     bullets: [
       "rbpi and rzbl: static `LinkConfig`, boot DNS via the router (`ResolverConfig 10.10.10.1`), Cilium `l2announcements` on.",
       "LAN core: dnsmasq and knot/kresd as static pods (topf, not Flux); Flux app `dhcp` removed.",
       "Nightly etcd snapshot and immich backups; Talos drift alert; sshmux Lua routes; treefmt for every file type.",
+      "Post-quantum sops: every file re-keyed to `age1pq1` recipients with a Flux-only key, then the agent-owned values rotated (git history holds the old ones under X25519).",
     ],
     atlasLink: "index.html#network",
   },
   {
     num: "13", era: "Planned Horizon", title: "Off-Site 30 TB ZFS Media NAS",
-    start: "2026-12-04", end: "2026-12-31", planned: true,
+    start: "2026-12-05", end: "2026-12-31", planned: true,
     summary: "Researched a dedicated 4th Talos worker at a family location (~32–40 TB usable ZFS RAIDZ2 via `siderolabs/zfs`) to absorb the entire media stack and 4 TB library, leaving `rzbl` dedicated to GPU AI, Postgres, and `devil`.",
     bullets: [
       "Front-runner hardware: Aoostar WTR MAX (Ryzen 7 PRO 8845HS, ECC RAM, 6× 3.5\" + 5× M.2, 2× 10GbE SFP+).",
