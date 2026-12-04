@@ -1,10 +1,10 @@
 # Roadmap
 
-Status as of 2026-12-03. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you"; day-to-day use: `docs/GUIDE.md`; where things run: `README.md`.
+Status as of 2026-12-04. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you"; day-to-day use: `docs/GUIDE.md`; where things run: `README.md`.
 
 ## Where things stand
 
-- **Cluster:** 3 nodes, Talos 1.14.7 and K8s 1.37.3 on all of them. Infra tag `v1.119.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
+- **Cluster:** 3 nodes, Talos 1.14.7 and K8s 1.37.3 on all of them. Infra tag `v1.120.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
 - **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme): push, CI, GHCR, Typst releases. Forgejo `git.0xbf.ch` keeps pull mirrors (1 h) as a backup. Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`); it has opened no PR yet. One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (Kata NixOS VM on rzbl) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), forgejo (SSO only), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `locations`, authentik. sshmux on WAN 2222: any username reaches apex.
@@ -26,7 +26,36 @@ Status as of 2026-12-03. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [x] **thyme 0.2.0** on Universe (merged 2026-11-30); thyme is at 0.6.0, glob at 0.1.10.
 - [x] **LG TV** online again after the LAN core move (2026-12-03).
 
+## PQ rotation (since 2026-12-04)
+
+All 27 sops files are post-quantum now (v1.120.0): `age1pq1` recipients only (anti, devil, a Flux-only key), new data keys, Flux holds only `pq.agekey`. Git history still holds every older value under the old X25519 keys: a future quantum attacker who has the history reads them. Rotate each value to close that. omni: atuin and devil password done (owner). One commit per group; seed random values with the AGENTS recipe.
+
+Agent (random values, no third party):
+
+- [ ] `authentik-secrets`: `AUTHENTIK_SECRET_KEY` (sessions end), `AUTHENTIK_POSTGRESQL__PASSWORD` (also `ALTER ROLE` in authentik-db), `AUTHENTIK_BOOTSTRAP_PASSWORD`, `IMMICH_OIDC_CLIENT_SECRET` + `immich-config`, `JELLYFIN_OIDC_CLIENT_SECRET` + `jellyfin-sso-config` (each pair together).
+- [ ] `dawarich-secrets` (`POSTGRES_PASSWORD` + `ALTER ROLE`, `SECRET_KEY_BASE`), `immich-secrets` `DB_PASSWORD` (+ `ALTER ROLE`).
+- [ ] `forgejo-secrets`: `internal-token`, `admin-password`. **Not** `secret-key` blind: it encrypts 2FA and OAuth secrets in the DB; check what uses it first.
+- [ ] `pds-secrets`: `PDS_JWT_SECRET` (sessions end), `PDS_ADMIN_PASSWORD`. `PDS_PLC_ROTATION_KEY…`: new key via a PLC operation signed by the old one; plan it separately.
+- [ ] ntfy: `ntfy-config` users and tokens with `alertmanager-secrets` and `gatus-secrets` in one tag.
+- [ ] `grafana-credentials`, `copyparty-config`, `agh-config` (admin/user passwords), `timemachine-secrets` (anti re-enters the password).
+- [ ] SSH host keys: `apex-ssh-host-key`, `sshmux-keys` (clients see a changed host key once; say so on apex).
+
+Owner (third-party tokens; make a new one, the agent swaps it, revoke the old one):
+
+- [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`.
+- [ ] GHCR PATs: `cluster/ghcr-pat`, `devil/ghcr`, `knative/operator/ghcr`.
+- [ ] Tailscale: `operator-oauth` (new OAuth client, same tags), `tailscale-relay-secrets`, Talos `02-tailscale` auth key (topf apply).
+- [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, forgejo `mailer-password`, `PDS_EMAIL_SMTP_URL`), Proton WireGuard key (`qbittorrent-secrets`).
+- [ ] Garage S3 keys in `k8up-secrets` (`access-key-id`, `secret-access-key`; friend's NAS).
+
+Decide (heavy or forbidden):
+
+- [ ] `k8up-secrets` `password` (restic repo): never rotate in place (AGENTS). Only a new restic repo with a fresh full backup helps; the old repo stays readable with the old password.
+- [ ] `talos/secrets.sops.yaml`: Talos and Kubernetes CAs (`talosctl rotate-ca`), bootstrap token and secretbox key; the etcd CA has no rotation path. Accept, or plan a rotation window.
+
 ## Audit findings (2026-11-25)
+
+- [ ] **UDP from rzbl pods to rbpi's node IP is lost (2026-12-04).** DNS to `lan-dns` on 10.10.20.10:53 from any pod on rzbl (devil, sonarr) times out; AGH logs the query (client 10.10.20.11) and answers in < 10 ms, so the reply is lost on the way back. TCP on the same path works; rbpi pods -> rzbl UDP works; LAN clients (anti) get answers from both nodes; not AGH 1.0.1 (both nodes run it, only one direction fails). rbpi routing rules send 10.10.20.11 to `main` (LAN). Likely related to the item below. No effect today: pods use CoreDNS/kresd.
 
 - [x] **API timeouts from home to oci** (2026-11-27): tailscaled used the `cilium_host` IP (pod CIDR) as a path; it loops through Cilium VXLAN over Tailscale and stalled ~7 s every 1-2 min. etcd was fast (all lease writes < 0.4 s). Fixed with Talos rule 5190 (`talos/patches/all/04-tailscale-loop.yaml`) on all nodes. Watch k8up restarts and the apiserver lease 504 count.
 - [ ] **rbpi -> rzbl kubelet (`10.10.20.11:10250`) partly over Tailscale**, not the LAN. Looks like the route-hijack trap: check rbpi's `RoutingRuleConfig` (priority 5200, `dst 10.10.0.0/16 table main`).
@@ -53,6 +82,7 @@ Status as of 2026-12-03. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## Done (recent)
 
+- [x] 2026-12-04 Post-quantum sops (v1.120.0): 27 files re-keyed to `age1pq1` (anti, devil, Flux-only key) with new data keys; Flux decrypts with `pq.agekey` only, old key removed from `sops-age`. qBittorrent loop fixed (gluetun stale ip rules, 535 restarts since 2026-11-30). Renovate in mode full; 11 PRs merged (kps 94.4.1, tailscale 1.106.3, knative operator 1.24.2 (Serving stays 1.24.0: the operator has no 1.24.1, and v1.120.0 failed on it; Renovate now skips Serving patches), AGH 1.0.1 incl. LAN core, navidrome 0.65.0, dawarich 1.24.0, atuin 18.26.0, actions pinned). `talos-rev` uses `sha256sum` (devil has no `shasum`).
 - [x] 2026-12-03 Atlas and journey in the 0xbf grey palette, monospace, flat; ROADMAP current. topf built in `flake.nix`.
 - [x] 2026-12-02 treefmt for every file type (CI uses the flake); favicons are the rounded-square mark (v1.119.0); sshmux owner keys dropped.
 - [x] 2026-12-01 LAN core: DHCP and DNS as static pods on rbpi and rzbl, Flux app `dhcp` removed (v1.114.0); ntfy internal only (v1.115.0); etcd and immich backups (v1.116.0); Talos drift alert, CoreDNS and Flux placement in git (v1.117.0); ntfy topic `media` (v1.117.1); sshmux Lua routes (v1.118.0); docs redesign (PR 71).

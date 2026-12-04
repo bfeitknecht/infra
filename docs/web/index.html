@@ -1426,7 +1426,7 @@
         </div>
         <div>
           <div class="brand-title">0xbf infra</div>
-          <div class="brand-sub" id="sideVersion">v1.119.0 · Talos 1.14.7</div>
+          <div class="brand-sub" id="sideVersion">v1.120.0 · Talos 1.14.7</div>
         </div>
       </div>
 
@@ -1467,7 +1467,7 @@
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
             <span class="pill s-live">Talos 1.14.7 · K8s 1.37.3</span>
-            <span class="tag accent" id="heroTag">v1.119.0</span>
+            <span class="tag accent" id="heroTag">v1.120.0</span>
           </div>
         </div>
 
@@ -1959,10 +1959,10 @@
 
     <script>
       /* ============================================================
-   DATA — Current as of 2026-12-03 (v1.119.0)
+   DATA — Current as of 2026-12-04 (v1.120.0)
    ============================================================ */
-      const ASOF = "2026-12-03";
-      const INFRA_TAG = "v1.119.0";
+      const ASOF = "2026-12-04";
+      const INFRA_TAG = "v1.120.0";
 
       const NODES = [
         {
@@ -3055,11 +3055,11 @@
           svc: "ntfy",
         },
         {
-          id: "renovate-mend",
-          prio: 1,
-          cat: "manual",
-          t: "Renovate: push the mode fix, then expect PRs",
-          d: "The Mend job log shows mode silent (scan only, no PR, no issue). The shared preset now sets mode full. After the push, the next job opens a Dependency Dashboard and about 12 PRs in infra. If not, set the mode to full in the Mend org settings.",
+          id: "pq-tokens",
+          prio: 2,
+          cat: "security",
+          t: "Rotate third-party tokens (post-quantum)",
+          d: "Git history holds them under the old X25519 keys. Make new ones, the agent swaps them, then revoke the old: Cloudflare (ddns, cert-manager), 3 GHCR PATs, Tailscale (operator OAuth, relay, Talos auth key), Proton SMTP and WireGuard, Garage S3 keys. List: ROADMAP 'PQ rotation'.",
           svc: null,
         },
         {
@@ -3786,6 +3786,11 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const TAGS = [
+        [
+          "v1.120.0",
+          "2026-12-04",
+          "Post-quantum sops (age1pq1, Flux-only key); qBittorrent gluetun stale-rule fix; 11 Renovate PRs; AGH 1.0.1 incl. LAN core",
+        ],
         [
           "v1.119.0",
           "2026-12-02",
