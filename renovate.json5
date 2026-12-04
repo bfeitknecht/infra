@@ -120,6 +120,14 @@
       ],
     },
     {
+      // The operator bundles one Serving per minor (x.y.0 so far): operator
+      // 1.24.2 has no Serving 1.24.1 and the install fails (2026-12-04).
+      // Serving moves only with an operator minor.
+      matchPackageNames: ["knative/serving"],
+      matchUpdateTypes: ["patch"],
+      enabled: false,
+    },
+    {
       // LAN DNS and DHCP. The static pods change only with topf apply, one
       // node at a time: keep them out of the patch group.
       groupName: "lan core",
