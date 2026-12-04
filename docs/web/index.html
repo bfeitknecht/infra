@@ -1426,7 +1426,7 @@
         </div>
         <div>
           <div class="brand-title">0xbf infra</div>
-          <div class="brand-sub" id="sideVersion">v1.120.0 · Talos 1.14.7</div>
+          <div class="brand-sub" id="sideVersion">v1.120.3 · Talos 1.14.7</div>
         </div>
       </div>
 
@@ -1467,7 +1467,7 @@
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
             <span class="pill s-live">Talos 1.14.7 · K8s 1.37.3</span>
-            <span class="tag accent" id="heroTag">v1.120.0</span>
+            <span class="tag accent" id="heroTag">v1.120.3</span>
           </div>
         </div>
 
@@ -1959,10 +1959,10 @@
 
     <script>
       /* ============================================================
-   DATA — Current as of 2026-12-04 (v1.120.0)
+   DATA — Current as of 2026-12-04 (v1.120.3)
    ============================================================ */
       const ASOF = "2026-12-04";
-      const INFRA_TAG = "v1.120.0";
+      const INFRA_TAG = "v1.120.3";
 
       const NODES = [
         {
@@ -2238,7 +2238,7 @@
           ns: "pds",
           ks: "pds",
           host: "https://pds.0xbf.ch · *.pds.0xbf.ch",
-          image: "ghcr.io/bluesky-social/pds:0.4.5065",
+          image: "ghcr.io/bluesky-social/pds:0.4.5069",
           desc: "Bluesky/ATProto personal data server with second-level wildcard handle routing.",
           ports: "HTTP 3000 (Service pds-http)",
           deps: ["traefik", "storage"],
@@ -2260,7 +2260,7 @@
           ns: "atuin",
           ks: "atuin",
           host: "https://atuin.0xbf.ch",
-          image: "ghcr.io/atuinsh/atuin:18.25.1",
+          image: "ghcr.io/atuinsh/atuin:18.26.0",
           desc: "Client-side encrypted shell history sync (SQLite).",
           ports: "HTTP 8888",
           deps: ["traefik", "storage"],
@@ -2451,7 +2451,7 @@
           ns: "media",
           ks: "media",
           host: "https://music.0xbf.ch",
-          image: "deluan/navidrome:0.64.2",
+          image: "deluan/navidrome:0.65.0",
           desc: "Music streaming (Subsonic API). Reads /data/media/music read-only.",
           ports: "HTTP 4533",
           deps: ["storage", "traefik"],
@@ -2566,7 +2566,7 @@
           ns: "dawarich",
           ks: "dawarich",
           host: "https://locations.0xbf.ch",
-          image: "freikin/dawarich:1.23.0 + postgis 17 + redis 8",
+          image: "freikin/dawarich:1.24.0 + postgis 17 + redis 8",
           desc: "Self-hosted location history with Immich photo GPS integration.",
           ports: "HTTP 3000",
           deps: ["traefik", "storage"],
@@ -2658,14 +2658,14 @@
           ns: "agh",
           ks: "agh",
           host: "10.10.20.153 (DNS) · https://agh.internal",
-          image: "adguard/adguardhome:v1.0.0",
+          image: "adguard/adguardhome:v1.0.1",
           desc: "LAN & tailnet DNS edge with ad-blocking, forwarding upstream to kresd on rbpi.",
           ports: "DNS 53 (LB .153), UI 80",
           deps: ["dns", "storage"],
           secrets: ["agh/agh-config.sops.yaml"],
           storage: "agh-data 1Gi (rbpi nvme0)",
           notes: [
-            "Upgraded to v1.0.0 on 2026-11-28. lan-dhcp and Tailscale split DNS point to .153.",
+            "v1.0.1 since 2026-12-04 (also the lan-dns static pods). lan-dhcp and Tailscale split DNS point to .153.",
           ],
         },
         {
@@ -2849,7 +2849,7 @@
           ns: "tailscale",
           ks: "tailscale",
           host: "—",
-          image: "tailscale operator 1.104.7",
+          image: "tailscale operator 1.106.3",
           desc: "Manages tailnet proxy pods (tag:k8s) via OAuth.",
           ports: "—",
           deps: ["traefik"],
@@ -2869,7 +2869,7 @@
           ns: "egress",
           ks: "egress-tailscale",
           host: "tailscale-relay.egress.svc:3900 → 100.101.234.110:3900",
-          image: "tailscale v1.104.7 + socat 1.8.1.3",
+          image: "tailscale v1.106.3 + socat 1.8.1.3",
           desc: "Untagged user-owned Tailscale bridge reaching friend's shared-in Garage S3 NAS.",
           ports: "TCP 3900",
           deps: ["storage"],
@@ -2950,7 +2950,7 @@
           ns: "knative-serving",
           ks: "knative-serving",
           host: "https://<ksvc>.0xbf.ch (whimsy ns)",
-          image: "operator v1.24.1 · serving 1.24.0",
+          image: "operator v1.24.2 · serving 1.24.0",
           desc: "Tier-3 scale-to-zero whims via `kn` + net-gateway-api on Traefik Gateway.",
           ports: "—",
           deps: ["knative-operator"],
@@ -2970,7 +2970,7 @@
           ns: "local-path-storage",
           ks: "storage",
           host: "—",
-          image: "rancher/local-path-provisioner v0.0.37",
+          image: "rancher/local-path-provisioner v0.0.38",
           desc: "Node-local PV provisioning across local-path, local-path-nvme, and local-path-ssd.",
           ports: "—",
           deps: [],
@@ -3011,7 +3011,7 @@
           ks: "monitoring",
           host: "https://grafana.internal · https://gatus.internal",
           image:
-            "kube-prometheus-stack 94.2.0 · gatus v5.38.0 · gpu-exporter 2.0.0",
+            "kube-prometheus-stack 94.4.1 · gatus v5.38.0 · gpu-exporter 2.0.0",
           desc: "Curated observability stack on rbpi with custom 0xbf home dashboard & ntfy alerts.",
           ports: "—",
           deps: ["prometheus-crds", "traefik"],
@@ -3433,8 +3433,8 @@
 
       const KS_TREE = `cluster/crds.yaml  (pinned upstream GitRepositories, prune: false)
   gateway-api-crds (v1.7.0) · traefik-crds (v43.0.0, Hub CRDs stripped)
-  prometheus-crds (94.2.0)  · k8up-crds (4.10.1)
-  knative-operator-crds (v1.24.1)
+  prometheus-crds (94.4.1)  · k8up-crds (4.10.1)
+  knative-operator-crds (v1.24.2)
        │
        ▼
 cluster/infrastructure.yaml
@@ -3786,6 +3786,21 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const TAGS = [
+        [
+          "v1.120.3",
+          "2026-12-04",
+          "PQ rotation batch 2: authentik keys and OIDC clients, dawarich DB, pds, forgejo seeds, grafana, copyparty, ntfy publisher tokens",
+        ],
+        [
+          "v1.120.2",
+          "2026-12-04",
+          "PQ rotation batch 1: immich DB password, apex and sshmux SSH host keys",
+        ],
+        [
+          "v1.120.1",
+          "2026-12-04",
+          "knative Serving back to 1.24.0 (operator 1.24.2 has no 1.24.1); Renovate skips Serving patches",
+        ],
         [
           "v1.120.0",
           "2026-12-04",
@@ -4518,6 +4533,14 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-04",
+          "PQ rotation of agent-owned values (v1.120.2, v1.120.3): immich, authentik and dawarich DB passwords (ALTER ROLE), authentik secret key and both OIDC client secrets (blueprints re-applied by hand), pds JWT and admin, forgejo internal token and bf password, grafana and copyparty admin, ntfy publisher tokens, apex and sshmux host keys. Each app checked; sessions ended.",
+        ],
+        [
+          "2026-12-04",
+          "knative Serving 1.24.1 from Renovate failed (the operator ships only 1.24.0): back to 1.24.0, Renovate skips Serving patches (v1.120.1).",
+        ],
         [
           "2026-12-04",
           "Post-quantum sops: all 27 files re-keyed to age1pq1 recipients (anti, devil, a new Flux-only key in sops-age) with new data keys. qBittorrent loop fixed (gluetun stale ip rules, 535 restarts since 2026-11-30). 11 Renovate PRs merged (Mend app was in silent mode, now mode full).",
