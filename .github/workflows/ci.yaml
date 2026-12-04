@@ -27,6 +27,10 @@ jobs:
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
       - name: Format check
         run: nix fmt -- --ci
+      # The talos/ fingerprint in the node annotation and the drift alert
+      # (`just fmt` writes it).
+      - name: Talos fingerprint
+        run: just fingerprint --check
 
       - name: Build all Kustomizations, CRD tags match their charts
         run: just check

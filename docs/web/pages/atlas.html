@@ -1430,10 +1430,7 @@
         </div>
       </div>
 
-      <div class="mode-switch" role="navigation" aria-label="Workspace views">
-        <a href="index.html" class="current">Atlas</a>
-        <a href="journey.html">Journey</a>
-      </div>
+      <!-- NAV -->
 
       <button class="cmd-trigger" id="cmdBtn" title="Quick jump (Cmd/Ctrl + K)">
         <span>Search cluster…</span>
@@ -3067,7 +3064,7 @@
           prio: 1,
           cat: "manual",
           t: "Look at the new atlas, journey and deck",
-          d: "They are only syntax-checked. Open docs/web/index.html and journey.html; run presenterm docs/presentation/slides.md. Tell the agent what looks wrong.",
+          d: "They are only syntax-checked. Run just web --serve and open Atlas, Journey and Deck; or presenterm docs/presentation/slides.md. Tell the agent what looks wrong.",
           svc: null,
         },
         {
@@ -5500,8 +5497,8 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "Presenter guide (nushell commands, speaker notes, light/dark themes, pacing)",
         ],
         [
-          "docs/web/journey.html",
-          "Interactive 76-day journey: 12 chapters, commit heatmap, roadmap curve, war stories",
+          "docs/web (just web --serve)",
+          "Docs site: this atlas, the journey from git (chapters, heatmap, roadmap curve, war stories) and every doc as a page",
         ],
         [
           "AGENTS.md",
@@ -7571,7 +7568,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         {
           kind: "Page",
           t: "GENESIS Journey",
-          s: "Open docs/web/journey.html (76-day commit history & chapters)",
+          s: "Open the Journey page (commit history & chapters)",
           go: () => {
             location.href = "journey.html";
           },

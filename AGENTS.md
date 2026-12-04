@@ -22,15 +22,15 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 - Do not run `kubectl apply`. Dry-run is allowed.
 - OCIRepository tracks `semver >=1.0.0`. Re-tagging the same commit does nothing. Check tag content with `git show <tag>:<path>`.
 - A broken tag breaks reconcile until the next tag. `just release X.Y.Z` gates on `just fmt --check` and `just check`.
-- `docs/web/index.html` is the interactive atlas (open in a browser, no build). When you change cluster state, update its DATA block (NODES, SERVICES, NEEDS, TAGS, SECRETS) in the same PR. Add every finished task as one line to `DONE` (`[date, what]`, newest first).
+- The docs site is `docs/web` (bun): `just web --serve` previews it on 127.0.0.1:4000, `just web` builds `docs/web/dist` (gitignored) from the docs and git. The atlas source is `docs/web/pages/atlas.html`; every Markdown doc is a page (list in `docs/web/build.ts`). When you change cluster state, update its DATA block (NODES, SERVICES, NEEDS, TAGS, SECRETS) in the same PR. Add every finished task as one line to `DONE` (`[date, what]`, newest first).
 - Owner runs nushell. Write all owner-facing commands in nushell (`let`, `$env.X` only for export, `http get`, `from json`, quoted `"@nameserver"` args).
 
 ## Layout
 
 ```
-flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, treefmt (all formatters)
+flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, bun, treefmt (all formatters)
 talos/                topf config, schematics, node patches (talos/patches/node/<node>/)
-docs/                 COMPONENTS.md (full notes), OPERATIONS.md (runbook), GUIDE.md, journey.md, web/ (atlas)
+docs/                 COMPONENTS.md (full notes), OPERATIONS.md (runbook), GUIDE.md, HARDWARE.md, journey.md, presentation/, web/ (docs site: pages/, build.ts, serve.ts)
 kubernetes/
 ├── flux/             source.yaml (OCIRepository), sync.yaml (root Kustomization)
 ├── cluster/          root Kustomizations: crds.yaml (pinned CRD sources), infrastructure.yaml, applications.yaml
@@ -127,7 +127,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Binary files:** Flux drops `*.png`, `*.jpg`, `*.gif`, `*.zip` (and more) twice: `flux push artifact` and the source-controller ignore list of the OCIRepository (out of tree). `just check` does not see it. Ship PNGs as `binaryData` in a plain ConfigMap YAML (`*-branding-png.yaml`: forgejo, jellyfin, immich). v1.95.0 broke media and immich this way.
 - **YAML:** quote `"0xbf"` (unquoted it is the number 191).
 - **Talos:** `topf.yaml` `kubernetesVersion` must match the cluster, or `topf apply` rolls it back. A new schematic needs `--submit-to-factory` once. topf has no reboot mode: use auto, then `talosctl reboot`.
-- **Talos change:** edit `talos/`, `just talos-rev`, commit, `topf apply` one node at a time, then release. Wait out a `try` apply before the real one: while `try` is active topf sees no change.
+- **Talos change:** edit `talos/`, `just fmt` (it updates the fingerprint), commit, `topf apply` one node at a time, then release. Wait out a `try` apply before the real one: while `try` is active topf sees no change.
 - **Talos token rotation:** apply oci, reboot oci (trustd reads the machine token only at start), then apply the workers. Never print rendered configs.
 - **Backups:** Garage is a shared-in NAS: when its tailnet IP changes, update the relay forwarder (`egress/tailscale/relay.yaml`). Never rotate the restic repo password (`k8up-secrets` `password`).
 
@@ -156,7 +156,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 
 ## Conventions
 
-- Format with `just fmt` (treefmt, `treefmt.toml`; also `nix fmt` and Zed's format on save). Cluster YAML: yamlfmt with `.yamlfmt` (2-space indent, comments and key order kept). Markdown, other YAML, JSON, CSS, HTML: prettier. Sops files and the generated `docs/web/journey.html` are excluded.
+- Format with `just fmt` (treefmt, `treefmt.toml`, plus the talos/ fingerprint; also `nix fmt` and Zed's format on save). Cluster YAML: yamlfmt with `.yamlfmt` (2-space indent, comments and key order kept). Markdown, other YAML, JSON, CSS, HTML, TypeScript: prettier. Sops files and `docs/web/bun.lock` are excluded.
 - Use Gateway API for all routing. The Traefik dashboard IngressRoute is the only exception.
 - Do not vendor manifests. Operators and charts are pinned.
 - Keep YAML comments only for load-bearing facts.
