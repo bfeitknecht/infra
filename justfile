@@ -70,7 +70,7 @@ talos-rev *flags:
     set -eu
     out=talos/patches/all/05-revision.yaml
     rule=kubernetes/infrastructure/monitoring/talos-drift.yaml
-    rev="$(git ls-files -co --exclude-standard talos | grep -vxF "$out" | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | cut -c1-12)"
+    rev="$(git ls-files -co --exclude-standard talos | grep -vxF "$out" | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)"
     case "{{ flags }}" in
       "")
         sed -i.bak -E "s/(talos-rev: )\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$out"
