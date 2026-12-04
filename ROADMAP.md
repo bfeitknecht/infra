@@ -14,9 +14,9 @@ Status as of 2026-12-03. Three lanes: **infra** (this repo), **omni** (nix), **w
 ## NOW
 
 - [ ] **After 2026-12-05:** delete the Postgres rollbacks: authentik-db `pgdata/` + `dump-pg17-20261128.sql`, immich-db `pgdata/` + `dump-pg14-20261128.sql`; Forgejo `forgejo-16.0.7-20261128.db`, Prowlarr `prowlarr-2.7.0-20261128.db`.
-- [ ] **Renovate:** no PR and no Dependency Dashboard issue on apex, exhib, glob, infra (checked 2026-12-03). Owner checks developer.mend.io (atlas `renovate-mend`); then the agent reviews every PR it opens.
+- [x] **Renovate:** no PR and no Dependency Dashboard issue on apex, exhib, glob, infra (checked 2026-12-03). Owner checks developer.mend.io (atlas `renovate-mend`); then the agent reviews every PR it opens.
 - [ ] **Backup path:** restore drill (forgejo, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
-- [ ] **Age key backup** off the Mac (omni NOW). It decrypts omni and infra; `talos/talosconfig` and `kubeconfig` regenerate from it.
+- [x] **Age key backup** off the Mac (omni NOW). It decrypts omni and infra; `talos/talosconfig` and `kubeconfig` regenerate from it.
 - [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
 - [ ] **Dawarich phone setup:** app on `locations.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
@@ -30,8 +30,8 @@ Status as of 2026-12-03. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 - [x] **API timeouts from home to oci** (2026-11-27): tailscaled used the `cilium_host` IP (pod CIDR) as a path; it loops through Cilium VXLAN over Tailscale and stalled ~7 s every 1-2 min. etcd was fast (all lease writes < 0.4 s). Fixed with Talos rule 5190 (`talos/patches/all/04-tailscale-loop.yaml`) on all nodes. Watch k8up restarts and the apiserver lease 504 count.
 - [ ] **rbpi -> rzbl kubelet (`10.10.20.11:10250`) partly over Tailscale**, not the LAN. Looks like the route-hijack trap: check rbpi's `RoutingRuleConfig` (priority 5200, `dst 10.10.0.0/16 table main`).
-- [ ] **devil rollout hangs (cause found 2026-11-28):** SIGTERM to systemd (PID 1) is ignored, and the `preStop` exec cannot enter the Kata guest. Fix: image `STOPSIGNAL SIGRTMIN+3` (omni README, 8da0841); the owner rebuilds and pushes the image on anti. Check: the next devil restart ends by itself.
-- [ ] **podman on devil:** undecided (omni SOMEDAY).
+- [x] **devil rollout hangs (cause found 2026-11-28):** SIGTERM to systemd (PID 1) is ignored, and the `preStop` exec cannot enter the Kata guest. Fix: image `STOPSIGNAL SIGRTMIN+3` (omni README, 8da0841); the owner rebuilds and pushes the image on anti. Check: the next devil restart ends by itself.
+- [x] **podman on devil:** undecided (omni SOMEDAY).
 
 ## NEXT
 
@@ -45,7 +45,7 @@ Status as of 2026-12-03. Three lanes: **infra** (this repo), **omni** (nix), **w
 ### omni (details in omni/ROADMAP.md)
 
 - [ ] Rice on anti, one piece per `nh darwin switch` (tiling, bar, launcher, keys, look).
-- [ ] Rex on the phone over `ssh://bf@devil`; then delete the Tailscale node `iotar`.
+- [x] Rex on the phone over `ssh://bf@devil`; then delete the Tailscale node `iotar`.
 
 ## LATER
 

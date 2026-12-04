@@ -42,6 +42,18 @@ spec:
         - name: gluetun
           image: docker.io/qmcgaw/gluetun:v3.41.3
           restartPolicy: Always
+          # A container restart keeps the pod netns and gluetun's ip rules.
+          # The new gluetun then fails on "ip rule 101 ... file exists" and the
+          # VPN never comes up (534 restarts, 2026-11-30 to 2026-12-04). Drop
+          # the stale rules before start.
+          command:
+            - sh
+            - -c
+            - |
+              for v in -4 -6; do
+                while ip $v rule del table 51820 2>/dev/null; do :; done
+              done
+              exec /gluetun-entrypoint
           env:
             - name: VPN_SERVICE_PROVIDER
               value: protonvpn
