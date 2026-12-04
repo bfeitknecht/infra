@@ -75,7 +75,7 @@ machine:
         priority: 2000001000
         containers:
           - name: agh
-            image: docker.io/adguard/adguardhome:v1.0.0
+            image: docker.io/adguard/adguardhome:v1.0.1
             imagePullPolicy: IfNotPresent
             command:
               - sh
