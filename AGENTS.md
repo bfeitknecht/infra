@@ -28,7 +28,7 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 ## Layout
 
 ```
-flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, bun, treefmt (all formatters)
+flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, bun (docs site only), python3 + uv (scripts), treefmt (all formatters)
 talos/                topf config, schematics, node patches (talos/patches/node/<node>/)
 docs/                 COMPONENTS.md (full notes), OPERATIONS.md (runbook), GUIDE.md, HARDWARE.md, journey.md, presentation/, web/ (docs site: pages/, build.ts, serve.ts)
 kubernetes/

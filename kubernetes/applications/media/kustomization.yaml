@@ -20,7 +20,7 @@ resources:
   # Public videos.0xbf.ch (wizard done 2026-11-16).
   - httproute-public.yaml
 configMapGenerator:
-  # Jellyfin branding: branding.xml (logo, monochrome CSS, login note; UI
+  # Jellyfin branding: branding.xml (Jellyfish imports, logo, login; UI
   # edits are overwritten on every start) and the web client patch (icons,
   # manifest, login.css; initContainer `web`).
   - name: jellyfin-branding

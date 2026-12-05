@@ -83,6 +83,13 @@ spec:
         #   IntroSkipper: finds intros and credits (chromaprint in
         #     jellyfin-ffmpeg) and writes Jellyfin's native media segments; the
         #     skip button is a per-client playback setting.
+        #   FileTransformation: lets the two below change the web client.
+        #   MediaBar: hero slideshow on the home page. HomeScreenSections: the
+        #     home rows (Continue Watching, Next Up, Recently Added, ...).
+        # Theme: Jellyfish (CSS only), pinned to one commit, each file
+        # sha256-checked, CDN URLs rewritten to /web/0xbf/jellyfish (initContainer
+        # `web` copies it there): no browser loads a CDN. Dropped: the Druidblack
+        # provider icons and the Jelly Blue import (the Coal palette follows).
         - name: plugins
           image: docker.io/library/alpine:3.24
           command:
@@ -104,7 +111,44 @@ spec:
               SSO-Auth 5.1.1 https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v5.1.1/sso-authentication_5.1.1.zip db126b4763bda3a3754fa2103232fc03ef1bf929cfeda35f2e9af39c875233b1
               JellyfinEnhanced 12.16.0.0 https://github.com/n00bcodr/Jellyfin-Enhanced/releases/download/12.16.0.0/Jellyfin.Plugin.JellyfinEnhanced_12.0.0.zip 2598d53fef00aa5c234c602cf0ee99ad216b83058d0d8e1d6531405479b9db2c
               IntroSkipper 12.0.8.0 https://github.com/intro-skipper/intro-skipper/releases/download/12.0/v12.0.8.0/intro-skipper-v12.0.8.0.zip a898f2e451a5421e02d09efb9c11d7fe3226ea122605260a3c57811ce01963ff
+              FileTransformation 3.0.3.0 https://github.com/IAmParadox27/jellyfin-plugin-file-transformation/releases/download/3.0.3.0/Release-12.4.0.zip c608b2ccf802a2cd5fa48632565488a3f0d3ac52cbb51a9ea0c1b8849f8819e9
+              MediaBar 3.0.2.0 https://github.com/IAmParadox27/jellyfin-plugin-media-bar/releases/download/3.0.2.0/Release-12.4.0.zip 39a58e2644cc513a6bacb17ab48dea062ab288d4e9d5e460d5429ef5f6bbe79d
+              HomeScreenSections 3.0.4.0 https://github.com/IAmParadox27/jellyfin-plugin-home-sections/releases/download/3.0.4.0/Release-12.4.0.zip 4159d80ec83bc36dc9ab018ae805ef7919a5c113b3ee8ad160d9fb8525844ca8
               EOF
+              ref=06d56fd5cff7fe98f41895f5227d87b8c043cfb7
+              t=/config/theme/jellyfish
+              if [ "$(cat "$t/.0xbf-ref" 2>/dev/null)" != "$ref" ]; then
+                rm -rf "$t"
+                while read -r f sha; do
+                  [ -n "$f" ] || continue
+                  mkdir -p "$t/$(dirname "$f")"
+                  wget -q -O "$t/$f" "https://raw.githubusercontent.com/n00bcodr/Jellyfish/${ref}/${f}"
+                  echo "${sha}  $t/$f" | sha256sum -c -
+                done <<'EOF'
+              theme.css 2b36b4a970ae9c0fa614a5b0e0dcefadd72e7c15835da3d018b4a59694bd108f
+              loginpage.css 071c79daca6e8078a7519a6af35a443e46a243a9de2dc6310280aaa5349b96b6
+              colors/coal.css 84dec4aac26ebd0bf25712bd1a0d794f4b2708d2bffd8b1799fa618638c3e100
+              colors/images/coal.jpg 79c689f6e8b0d6d8183bb81c2d976bae6bdae989c57da64fad48e925cd322d75
+              fonts/quicksand.css 131ec1adee93b0c82b44f3ef3f27a4c0f1b633e7ec7de5ff0f53e70596292d70
+              fonts/Quicksand-vietnamese.woff2 602d23d1e2cb8d416e336f184720c07d06497674c2876d05821f7839bba3e6c8
+              fonts/Quicksand-latin-ext.woff2 b5a37861949c4489894ff1e76d3657819830e91316b40effa16c5a6923bc0928
+              fonts/Quicksand-latin.woff2 2add7d60b1cd2ab84c9967e23d5ec08eb3fc9635c46855b17d59404dec6b410e
+              fonts/materialSymbolsRounded.css 3642685cf5f8098aa1c6cf87fea766a2ffc66a4d57e45fba70d4498d1722488d
+              fonts/MaterialSymbolsRounded.woff2 69ab06a48e669a4586d7ae9688c67c43e6c7f19658ad7cc4c16086361780fa3f
+              slideshow.css b553d9d507658604470b9ddf7c3a1a053df8f2f70697026187ede93036fb6465
+              jellyfin-enhanced.css eb5009c511c586c7bb95f181e1f4d631a355fede5bac33132662696efcaf9849
+              progress_bar.css 47330db7aa4ea697976a25994cc4acc214f0f8a169c05906753d74952a5fb418
+              EOF
+                find "$t" -name '*.css' | while read -r f; do
+                  sed -i -E \
+                    -e '/Druidblack\/jellyfin-icon-metadata|colors\/jellyblue\.css/d' \
+                    -e 's#https://cdn\.jsdelivr\.net/gh/n00bcodr/[Jj]ellyfish(@[^/]*)?/#/web/0xbf/jellyfish/#g' \
+                    -e 's#/web/0xbf/jellyfish/logos/jellyfish\.png#/web/0xbf/favicon.svg#g' \
+                    -e 's#https://i\.imgur\.com/Ewk3Pqw\.png#/web/0xbf/jellyfish/colors/images/coal.jpg#g' \
+                    "$f"
+                done
+                echo "$ref" > "$t/.0xbf-ref"
+              fi
               mkdir -p /config/plugins/configurations
               grep -q '<string>authentik</string>' /config/plugins/configurations/SSO-Auth.xml 2>/dev/null || cp /sso/SSO-Auth.xml /config/plugins/configurations/SSO-Auth.xml
           securityContext:
@@ -137,6 +181,11 @@ spec:
               done
               : > 0xbf/empty.css
               cp /branding/manifest.json manifest.json
+              if [ -f /config/theme/jellyfish/.0xbf-ref ]; then
+                cp -R /config/theme/jellyfish 0xbf/jellyfish
+              else
+                echo "web: no Jellyfish theme in /config/theme; Jellyfin starts unthemed" >&2
+              fi
               sed -i \
                 -e 's|<title>[^<]*</title>|<title>0xbf videos</title><meta name="description" content="Films and series. Invite only.">|' \
                 -e 's|<meta name="application-name" content="[^"]*">|<meta name="application-name" content="0xbf videos">|' \
@@ -154,6 +203,9 @@ spec:
               mountPath: /web
             - name: branding
               mountPath: /branding
+              readOnly: true
+            - name: config
+              mountPath: /config
               readOnly: true
       containers:
         - name: jellyfin

@@ -17,6 +17,11 @@ options = ["--write"]
 includes = ["*.md", "*.css", "*.html", "*.js", "*.ts", "*.json", "*.json5", "*.yaml", "*.yml"]
 excludes = ["kubernetes/**/*.yaml", "talos/**/*.yaml"]
 
+[formatter.ruff]
+command = "ruff"
+options = ["format"]
+includes = ["*.py"]
+
 [formatter.stylua]
 command = "stylua"
 options = ["--indent-type", "Spaces", "--indent-width", "2"]

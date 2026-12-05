@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <BrandingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <LoginDisclaimer>&lt;h1 class="oxbf-title"&gt;0xbf videos&lt;/h1&gt;&lt;a href="/sso/OID/start/authentik" class="raised emby-button button-submit block oxbf-signin"&gt;Sign in with 0xbf&lt;/a&gt;&lt;p&gt;Invite only.&lt;/p&gt;&lt;p&gt;TV or phone app? Choose Quick Connect there. Then sign in here and enter the code under Quick Connect in your user menu.&lt;/p&gt;</LoginDisclaimer>
-  <CustomCss>/* 0xbf branding: monochrome palette of exhib and glob (dark values). */
+  <CustomCss>/* Jellyfish theme (n00bcodr/Jellyfish), served from this server (initContainer
+   `plugins` pins and fetches it): Coal palette, Media Bar slideshow, Jellyfin
+   Enhanced add-on, floating progress bar. Then the 0xbf logo and login. */
+@import url(&quot;/web/0xbf/jellyfish/theme.css&quot;);
+@import url(&quot;/web/0xbf/jellyfish/colors/coal.css&quot;);
+@import url(&quot;/web/0xbf/jellyfish/slideshow.css&quot;);
+@import url(&quot;/web/0xbf/jellyfish/jellyfin-enhanced.css&quot;);
+@import url(&quot;/web/0xbf/jellyfish/progress_bar.css&quot;);
 :root {
   --0xbf-bg: oklch(17% 0 0);
   --0xbf-fg: oklch(95% 0 0);
   --0xbf-muted: oklch(70% 0 0);
-}
-html, body, .backgroundContainer, .skinHeader, .mainDrawer, .dialog, .formDialogHeader, .formDialogFooter {
-  background-color: var(--0xbf-bg) !important;
+  --logo: url(&quot;/web/0xbf/favicon.svg&quot;);
+  --footer-message: &quot;&quot;;
 }
 /* Logo: header, drawer, login. */
 .pageTitleWithDefaultLogo {
@@ -20,46 +26,8 @@ html, body, .backgroundContainer, .skinHeader, .mainDrawer, .dialog, .formDialog
 .adminDrawerLogo img, img.imgLogoIcon, .loginPage .loginLogo, .headerLeft img {
   content: url(&quot;data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzIgMzIiIHdpZHRoPSIzMnB0IiBoZWlnaHQ9IjMycHQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOmg1PSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIj48cGF0aCBmaWxsPSIjMDAwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik0gMCAwbSAwIDE2YyAwIC04LjgyODU0NCA3LjE3MTQ1NiAtMTYgMTYgLTE2YyA4LjgyODU0NCAwIDE2IDcuMTcxNDU2IDE2IDE2YyAwIDguODI4NTQ0IC03LjE3MTQ1NiAxNiAtMTYgMTZjIC04LjgyODU0NCAwIC0xNiAtNy4xNzE0NTYgLTE2IC0xNiIvPjxnIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDMuOCAyMi43NSkiPjx1c2UgeGxpbms6aHJlZj0iI2c5QzEwREI0Mzc4ODA4NDdEMDNFRTk5RTFENzI1QzMyOSIgeD0iMCIgeT0iMCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1LjIgOS40NSkiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGZpbGwtcnVsZT0ibm9uemVybyIgZD0iTSAwIDB2IDEzLjNoIDExLjR2IC0xMy4zWiAiLz48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAtMSAwIDEzLjMpIj48dXNlIHhsaW5rOmhyZWY9IiNnMTc3QzE5RDZBQUUxRUY0QjFENjBERTI3RDNFQ0JCOTgiIHg9IjAiIHk9IjAiIGZpbGw9IiMwMDAwMDAiIGZpbGwtcnVsZT0ibm9uemVybyIvPjwvZz48L2c+PGRlZnM+PHN5bWJvbCBpZD0iZzlDMTBEQjQzNzg4MDg0N0QwM0VFOTlFMUQ3MjVDMzI5IiBvdmVyZmxvdz0idmlzaWJsZSI+PHBhdGggZD0iTSAwIDBtIDEuNTc3IDcuMTgyaCAxLjYzNGwgMi40ODkgNC42OTNsIDIuNDg5IC00LjY5M2ggMS42MzRsIC0zLjIxMSA2LjExOGggLTEuODI0WiAiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJnMTc3QzE5RDZBQUUxRUY0QjFENjBERTI3RDNFQ0JCOTgiIG92ZXJmbG93PSJ2aXNpYmxlIj48cGF0aCBkPSJNIDAgMG0gNi45MTYgMi40N2MgMC44NzQgMCAxLjYzNCAwLjQzNyAyLjE0NyAxLjE3OGggMC4wNzZsIC0wLjA1NyAtMS4wNjRoIDEuMzg3bCAwLjI4NSA1LjQ1M2MgMC4xNTIgMi44MTIgLTEuNTM5IDQuNjkzIC00LjIzNyA0LjY5M2MgLTMuNDAxIDAgLTUuOTY2IC0zLjAyMSAtNS45NjYgLTcuMDExYyAwIC0zLjg5NSAyLjQ1MSAtNi42NjkgNS45MDkgLTYuNjY5YyAxLjQ4MiAwIDIuNzkzIDAuNTEzIDMuNzA1IDEuNDYzbCAtMC44NzQgMC44NzRjIC0wLjY0NiAtMC42NjUgLTEuNjkxIC0xLjA2NCAtMi43OTMgLTEuMDY0YyAtMi42NzkgMCAtNC41NzkgMi4yNjEgLTQuNTc5IDUuNDE1YyAwIDMuMjQ5IDEuOTk1IDUuNzM4IDQuNTk4IDUuNzM4YyAxLjg2MiAwIDMuMDIxIC0xLjI1NCAyLjk0NSAtMy4xMzVoIC0wLjA1N2MgLTAuNDM3IDAuODE3IC0xLjE3OCAxLjI5MiAtMi4xMDkgMS4yOTJjIC0xLjcyOSAwIC0zLjA3OCAtMS42NTMgLTMuMDc4IC0zLjc4MWMgMCAtMS45NTcgMS4xNCAtMy4zODIgMi42OTggLTMuMzgyWiBtIDAuNDM3IDEuMjczYyAtMC45NjkgMCAtMS42NzIgMC45MTIgLTEuNjcyIDIuMTQ3YyAwIDEuMzQ5IDAuODU1IDIuNDUxIDEuOTE5IDIuNDUxYyAwLjk2OSAwIDEuNjUzIC0wLjkxMiAxLjY1MyAtMi4xNjZjIDAgLTEuMzQ5IC0wLjgzNiAtMi40MzIgLTEuOSAtMi40MzJaICIvPjwvc3ltYm9sPjwvZGVmcz48L3N2Zz4=&quot;) !important;
 }
-/* Accent: no Jellyfin blue. */
-.button-submit:not(.button-flat), .raised.button-submit, .emby-button.button-submit {
-  background: var(--0xbf-fg) !important;
-  color: var(--0xbf-bg) !important;
-}
-.emby-checkbox:checked + span + .checkboxOutline {
-  background-color: var(--0xbf-fg) !important;
-  border-color: var(--0xbf-fg) !important;
-}
-.emby-input:focus, .emby-textarea:focus, .emby-select-withcolor:focus {
-  border-color: var(--0xbf-fg) !important;
-}
-.itemProgressBarForeground, .mdl-slider-background-lower, .sliderBubble, .playedIndicator, .countIndicator {
-  background-color: var(--0xbf-fg) !important;
-  color: var(--0xbf-bg) !important;
-}
-.emby-tab-button-active, .emby-tab-button:focus, a:hover, .button-link {
-  color: var(--0xbf-fg) !important;
-}
-.emby-tab-button-active { border-color: var(--0xbf-fg) !important; }
-.headerTabs .emby-tab-button-active::after { background: var(--0xbf-fg) !important; }
-/* Jellyfin 12 web (MUI): header logo and accents. */
 .MuiButton-startIcon &gt; img {
   content: url(&quot;data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzIgMzIiIHdpZHRoPSIzMnB0IiBoZWlnaHQ9IjMycHQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOmg1PSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIj48cGF0aCBmaWxsPSIjMDAwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik0gMCAwbSAwIDE2YyAwIC04LjgyODU0NCA3LjE3MTQ1NiAtMTYgMTYgLTE2YyA4LjgyODU0NCAwIDE2IDcuMTcxNDU2IDE2IDE2YyAwIDguODI4NTQ0IC03LjE3MTQ1NiAxNiAtMTYgMTZjIC04LjgyODU0NCAwIC0xNiAtNy4xNzE0NTYgLTE2IC0xNiIvPjxnIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDMuOCAyMi43NSkiPjx1c2UgeGxpbms6aHJlZj0iI2c5QzEwREI0Mzc4ODA4NDdEMDNFRTk5RTFENzI1QzMyOSIgeD0iMCIgeT0iMCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1LjIgOS40NSkiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGZpbGwtcnVsZT0ibm9uemVybyIgZD0iTSAwIDB2IDEzLjNoIDExLjR2IC0xMy4zWiAiLz48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAtMSAwIDEzLjMpIj48dXNlIHhsaW5rOmhyZWY9IiNnMTc3QzE5RDZBQUUxRUY0QjFENjBERTI3RDNFQ0JCOTgiIHg9IjAiIHk9IjAiIGZpbGw9IiMwMDAwMDAiIGZpbGwtcnVsZT0ibm9uemVybyIvPjwvZz48L2c+PGRlZnM+PHN5bWJvbCBpZD0iZzlDMTBEQjQzNzg4MDg0N0QwM0VFOTlFMUQ3MjVDMzI5IiBvdmVyZmxvdz0idmlzaWJsZSI+PHBhdGggZD0iTSAwIDBtIDEuNTc3IDcuMTgyaCAxLjYzNGwgMi40ODkgNC42OTNsIDIuNDg5IC00LjY5M2ggMS42MzRsIC0zLjIxMSA2LjExOGggLTEuODI0WiAiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJnMTc3QzE5RDZBQUUxRUY0QjFENjBERTI3RDNFQ0JCOTgiIG92ZXJmbG93PSJ2aXNpYmxlIj48cGF0aCBkPSJNIDAgMG0gNi45MTYgMi40N2MgMC44NzQgMCAxLjYzNCAwLjQzNyAyLjE0NyAxLjE3OGggMC4wNzZsIC0wLjA1NyAtMS4wNjRoIDEuMzg3bCAwLjI4NSA1LjQ1M2MgMC4xNTIgMi44MTIgLTEuNTM5IDQuNjkzIC00LjIzNyA0LjY5M2MgLTMuNDAxIDAgLTUuOTY2IC0zLjAyMSAtNS45NjYgLTcuMDExYyAwIC0zLjg5NSAyLjQ1MSAtNi42NjkgNS45MDkgLTYuNjY5YyAxLjQ4MiAwIDIuNzkzIDAuNTEzIDMuNzA1IDEuNDYzbCAtMC44NzQgMC44NzRjIC0wLjY0NiAtMC42NjUgLTEuNjkxIC0xLjA2NCAtMi43OTMgLTEuMDY0YyAtMi42NzkgMCAtNC41NzkgMi4yNjEgLTQuNTc5IDUuNDE1YyAwIDMuMjQ5IDEuOTk1IDUuNzM4IDQuNTk4IDUuNzM4YyAxLjg2MiAwIDMuMDIxIC0xLjI1NCAyLjk0NSAtMy4xMzVoIC0wLjA1N2MgLTAuNDM3IDAuODE3IC0xLjE3OCAxLjI5MiAtMi4xMDkgMS4yOTJjIC0xLjcyOSAwIC0zLjA3OCAtMS42NTMgLTMuMDc4IC0zLjc4MWMgMCAtMS45NTcgMS4xNCAtMy4zODIgMi42OTggLTMuMzgyWiBtIDAuNDM3IDEuMjczYyAtMC45NjkgMCAtMS42NzIgMC45MTIgLTEuNjcyIDIuMTQ3YyAwIDEuMzQ5IDAuODU1IDIuNDUxIDEuOTE5IDIuNDUxYyAwLjk2OSAwIDEuNjUzIC0wLjkxMiAxLjY1MyAtMi4xNjZjIDAgLTEuMzQ5IC0wLjgzNiAtMi40MzIgLTEuOSAtMi40MzJaICIvPjwvc3ltYm9sPjwvZGVmcz48L3N2Zz4=&quot;) !important;
-}
-.inputLabelFocused, .inputLabel-float.inputLabelFocused {
-  color: var(--0xbf-fg) !important;
-}
-.MuiButton-containedPrimary, .MuiFab-primary {
-  background-color: var(--0xbf-fg) !important;
-  color: var(--0xbf-bg) !important;
-}
-.MuiButton-textPrimary, .MuiButton-outlinedPrimary, .Mui-checked, .MuiTab-root.Mui-selected, .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root {
-  color: var(--0xbf-fg) !important;
-}
-.MuiTabs-indicator, .MuiLinearProgress-bar, .MuiSlider-track, .MuiSlider-thumb, .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
-  background-color: var(--0xbf-fg) !important;
-}
-.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: var(--0xbf-fg) !important;
 }
 /* Login. The 0xbf sign-in first, Quick Connect under it. The password
    form is hidden on videos.0xbf.ch only (web client login.css). */
