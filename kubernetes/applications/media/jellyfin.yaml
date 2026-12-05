@@ -18,7 +18,7 @@ spec:
         app.kubernetes.io/name: jellyfin
       annotations:
         # Bump after a jellyfin-sso-config change (Secret has no hash suffix).
-        0xbf.ch/config-rev: "2026-11-19b"
+        0xbf.ch/config-rev: "2026-12-04"
     spec:
       nodeSelector:
         kubernetes.io/hostname: rzbl
@@ -34,9 +34,10 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # Git owns branding.xml (logo, CSS, login note) and the server name
-        # (tab title, name in the apps): both are written on every start.
-        - name: branding
+        # Git owns branding.xml (logo, CSS, login note), the server name (tab
+        # title, name in the apps) and the Trickplay settings: written on every
+        # start, so dashboard edits to them do not last.
+        - name: settings
           image: docker.io/library/busybox:1.38.0
           command:
             - sh
@@ -46,8 +47,19 @@ spec:
               mkdir -p /config/config
               cp /branding/branding.xml /config/config/branding.xml
               if [ -f /config/config/system.xml ]; then
-                sed -i 's|<ServerName>[^<]*</ServerName>|<ServerName>0xbf videos</ServerName>|' /config/config/system.xml
+                sed -i \
+                  -e 's|<ServerName>[^<]*</ServerName>|<ServerName>0xbf videos</ServerName>|' \
+                  -e '/<TrickplayOptions>/,/<\/TrickplayOptions>/{s|<EnableHwAcceleration>[^<]*<|<EnableHwAcceleration>true<|;s|<EnableHwEncoding>[^<]*<|<EnableHwEncoding>true<|}' \
+                  /config/config/system.xml
               fi
+              # Trickplay (seek-bar previews) in every library, made during the scan.
+              for f in /config/root/default/*/options.xml; do
+                [ -f "$f" ] || continue
+                sed -i \
+                  -e 's|<EnableTrickplayImageExtraction>[^<]*<|<EnableTrickplayImageExtraction>true<|' \
+                  -e 's|<ExtractTrickplayImagesDuringLibraryScan>[^<]*<|<ExtractTrickplayImagesDuringLibraryScan>true<|' \
+                  "$f"
+              done
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -58,33 +70,41 @@ spec:
             - name: branding
               mountPath: /branding
               readOnly: true
-        # SSO plugin (K0lin fork of 9p4/jellyfin-plugin-sso, Jellyfin 12):
-        # pinned release, sha256-checked, unpacked once per version. The
-        # plugin config SSO-Auth.xml is seeded only while it has no `authentik`
-        # provider: the plugin stores its account links in the same file. To
-        # re-seed, delete /config/plugins/configurations/SSO-Auth.xml. Format:
-        # per-provider element is <PluginConfiguration>, not <OidConfig>
-        # (written by the plugin API; Jellyfin silently resets an unreadable file).
-        - name: sso-plugin
+        # Plugins: one line each (directory name, version, release zip, sha256).
+        # A plugin is unpacked once per version; a new version replaces the old
+        # directory. Plugin settings live in /config/plugins/configurations.
+        #   SSO-Auth: K0lin fork of 9p4/jellyfin-plugin-sso (9p4 is archived).
+        #     SSO-Auth.xml is seeded only while it has no `authentik` provider:
+        #     the plugin stores its account links in the same file. To re-seed,
+        #     delete it. Per-provider element is <PluginConfiguration>, not
+        #     <OidConfig> (Jellyfin silently resets an unreadable file).
+        #   JellyfinEnhanced: requests from Jellyfin search (Seerr in the
+        #     background), display extras; settings in the dashboard.
+        #   IntroSkipper: finds intros and credits (chromaprint in
+        #     jellyfin-ffmpeg) and writes Jellyfin's native media segments; the
+        #     skip button is a per-client playback setting.
+        - name: plugins
           image: docker.io/library/alpine:3.24
-          env:
-            - name: VERSION
-              value: "5.1.1"
-            - name: SHA256
-              value: db126b4763bda3a3754fa2103232fc03ef1bf929cfeda35f2e9af39c875233b1
           command:
             - sh
             - -c
             - |
               set -eu
-              dir=/config/plugins/SSO-Auth_${VERSION}
-              if [ ! -f "$dir/SSO-Auth.dll" ]; then
-                wget -q -O /tmp/sso.zip "https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v${VERSION}/sso-authentication_${VERSION}.zip"
-                echo "${SHA256}  /tmp/sso.zip" | sha256sum -c -
-                rm -rf /config/plugins/SSO-Auth_*
+              while read -r name version url sha; do
+                [ -n "$name" ] || continue
+                dir="/config/plugins/${name}_${version}"
+                [ -f "$dir/.0xbf-ok" ] && continue
+                wget -q -O /tmp/p.zip "$url"
+                echo "${sha}  /tmp/p.zip" | sha256sum -c -
+                rm -rf "/config/plugins/${name}_"*
                 mkdir -p "$dir"
-                unzip -o -q /tmp/sso.zip -d "$dir"
-              fi
+                unzip -o -q /tmp/p.zip -d "$dir"
+                touch "$dir/.0xbf-ok"
+              done <<'EOF'
+              SSO-Auth 5.1.1 https://github.com/K0lin/jellyfin-plugin-sso/releases/download/v5.1.1/sso-authentication_5.1.1.zip db126b4763bda3a3754fa2103232fc03ef1bf929cfeda35f2e9af39c875233b1
+              JellyfinEnhanced 12.16.0.0 https://github.com/n00bcodr/Jellyfin-Enhanced/releases/download/12.16.0.0/Jellyfin.Plugin.JellyfinEnhanced_12.0.0.zip 2598d53fef00aa5c234c602cf0ee99ad216b83058d0d8e1d6531405479b9db2c
+              IntroSkipper 12.0.8.0 https://github.com/intro-skipper/intro-skipper/releases/download/12.0/v12.0.8.0/intro-skipper-v12.0.8.0.zip a898f2e451a5421e02d09efb9c11d7fe3226ea122605260a3c57811ce01963ff
+              EOF
               mkdir -p /config/plugins/configurations
               grep -q '<string>authentik</string>' /config/plugins/configurations/SSO-Auth.xml 2>/dev/null || cp /sso/SSO-Auth.xml /config/plugins/configurations/SSO-Auth.xml
           securityContext:
@@ -97,37 +117,6 @@ spec:
             - name: sso
               mountPath: /sso
               readOnly: true
-        # Jellyfin Enhanced: requests from Jellyfin search (Seerr in the
-        # background, users already signed in through authentik), plus
-        # display extras. Pinned + sha256 like the SSO plugin. Its settings
-        # live in the Jellyfin dashboard (Plugins > Jellyfin Enhanced).
-        - name: enhanced-plugin
-          image: docker.io/library/alpine:3.24
-          env:
-            - name: VERSION
-              value: "12.16.0.0"
-            - name: SHA256
-              value: 2598d53fef00aa5c234c602cf0ee99ad216b83058d0d8e1d6531405479b9db2c
-          command:
-            - sh
-            - -c
-            - |
-              set -eu
-              dir=/config/plugins/JellyfinEnhanced_${VERSION}
-              if [ ! -f "$dir/Jellyfin.Plugin.JellyfinEnhanced.dll" ]; then
-                wget -q -O /tmp/je.zip "https://github.com/n00bcodr/Jellyfin-Enhanced/releases/download/${VERSION}/Jellyfin.Plugin.JellyfinEnhanced_12.0.0.zip"
-                echo "${SHA256}  /tmp/je.zip" | sha256sum -c -
-                rm -rf /config/plugins/JellyfinEnhanced_*
-                mkdir -p "$dir"
-                unzip -o -q /tmp/je.zip -d "$dir"
-              fi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: [ALL]
-          volumeMounts:
-            - name: config
-              mountPath: /config
         # The web client, patched: tab title, description, 0xbf icons, app
         # manifest, and login.css (hides the password form). A copy of the
         # image's own jellyfin-web, so it follows every Jellyfin upgrade. Same
