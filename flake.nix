@@ -26,6 +26,7 @@
             pkgs.yamlfmt
             pkgs.nixfmt
             pkgs.prettier
+            pkgs.ruff
             pkgs.stylua
             pkgs.shfmt
             pkgs.just
@@ -99,8 +100,11 @@
               # backups (k8up's restic repository), the oci control plane
               pkgs.restic
               pkgs.oci-cli
-              # the docs site (docs/web, `just web`)
+              # the docs site (docs/web, `just web`): TypeScript only there
               pkgs.bun
+              # scripts: Python with uv (`uv run`), formatted by ruff
+              pkgs.python3
+              pkgs.uv
             ];
           };
         }
