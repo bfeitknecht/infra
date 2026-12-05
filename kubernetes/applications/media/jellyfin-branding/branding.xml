@@ -61,6 +61,20 @@
   font-size: 1.05em;
 }
 .btnQuick { order: 1; }
+/* Jellyfish relabels the login buttons with jokes and emoji: Jellyfin's own
+   labels stay. The 0xbf sign-in is the primary button (Coal accent). */
+#loginPage button.emby-button[type=&quot;button&quot;].btnQuick span {
+  font-size: inherit !important;
+}
+#loginPage button.emby-button[type=&quot;button&quot;].btnQuick span::after {
+  content: none !important;
+}
+#loginPage .oxbf-signin {
+  background: var(--primary-accent-color) !important;
+  color: var(--text-color) !important;
+  font-weight: 600;
+  border-radius: 14px;
+}
 </CustomCss>
   <SplashscreenEnabled>false</SplashscreenEnabled>
 </BrandingOptions>
