@@ -16,6 +16,11 @@
   --logo: url(&quot;/web/0xbf/favicon.svg&quot;);
   --footer-message: &quot;&quot;;
 }
+/* Media Bar: no per-user slideshow settings (the gear); the admin config
+   in the plugin decides. */
+.ss-settings-toggle {
+  display: none !important;
+}
 /* Logo. The header logo is Jellyfish's own (--logo above); these two places
    are outside the theme. */
 .adminDrawerLogo img, .loginPage .loginLogo {
