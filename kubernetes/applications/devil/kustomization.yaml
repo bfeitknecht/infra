@@ -6,4 +6,5 @@ resources:
   - deployment.yaml
   - pvc.yaml
   - rbac.yaml
+  - opencode-internal.yaml
   - ghcr.sops.yaml
