@@ -55,11 +55,14 @@ spec:
     prometheus-node-exporter:
       prometheus:
         monitor:
-          # instance = node name (rbpi, rzbl, oci), not IP:port.
+          # instance = node name (rbpi, rzbl, oci), not IP:port. The node
+          # name comes from the Endpoints object: pod_node_name needs the pod
+          # in Prometheus' pod cache, and after the 2026-11-30 outage it missed
+          # the new oci pod, so oci showed as 10.20.20.10:9100.
           relabelings:
-            - sourceLabels: [__meta_kubernetes_pod_node_name]
+            - sourceLabels: [__meta_kubernetes_endpoint_node_name]
               targetLabel: instance
-            - sourceLabels: [__meta_kubernetes_pod_node_name]
+            - sourceLabels: [__meta_kubernetes_endpoint_node_name]
               targetLabel: node
     prometheus:
       prometheusSpec:

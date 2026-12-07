@@ -75,6 +75,11 @@ spec:
               value: "8080"
             - name: TZ
               value: Europe/Zurich
+            # Loading the malicious-hosts block list peaks over the 256Mi
+            # limit at start (steady state ~40 MiB): OOMKilled in a loop since
+            # 2026-12-06. qBittorrent does not need DNS filtering.
+            - name: BLOCK_MALICIOUS
+              value: "off"
             - name: WIREGUARD_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:

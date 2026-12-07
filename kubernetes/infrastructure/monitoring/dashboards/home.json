@@ -273,7 +273,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "round(sum(increase(kube_pod_container_status_restarts_total[1h])))",
+          "expr": "round(sum(increase(kube_pod_container_status_restarts_total[1h])) + sum(increase(kube_pod_init_container_status_restarts_total[1h])))",
           "legendFormat": ""
         }
       ],
