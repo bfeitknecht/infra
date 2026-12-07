@@ -1,36 +1,7 @@
-# opencode.internal: ai's `opencode serve` in the devil pod (Kata VM on rzbl),
-# via Traefik. DNS needs no record: the internal. zone wildcard points at the
-# resolver, and the websecure-internal listener terminates *.internal with the
-# internal CA (certificates.yaml, add the name there too). The backend is the
-# devil pod itself; its IP changes on restart, so a selector Service, not a
-# hard-coded Endpoints IP. opencode serve inside the VM binds 0.0.0.0:49376.
-# Middleware must be in the route namespace: copy of the ingress one (same as
-# media/middleware.yaml).
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: internal-allowlist
-  namespace: devil
-spec:
-  ipAllowList:
-    sourceRange:
-      - 10.10.0.0/16
-      - 100.64.0.0/10
-      - 10.244.0.0/16 # TEMP: test only
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: opencode
-  namespace: devil
-spec:
-  selector:
-    app: devil
-  ports:
-    - name: http
-      port: 49376
-      targetPort: 49376
----
+# opencode.internal: a redirect only, to ai's `opencode serve` behind
+# Tailscale Serve in devil (omni hosts/devil.nix, tailnet only, valid cert).
+# devil has no Service and no backend route: Tailscale is the one way in.
+# The name is in the internal-hosts certificate.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -45,11 +16,9 @@ spec:
     - opencode.internal
   rules:
     - filters:
-        - type: ExtensionRef
-          extensionRef:
-            group: traefik.io
-            kind: Middleware
-            name: internal-allowlist
-      backendRefs:
-        - name: opencode
-          port: 49376
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: devil.tailac5960.ts.net
+            port: 443
+            statusCode: 302

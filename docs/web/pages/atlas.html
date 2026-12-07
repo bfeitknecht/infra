@@ -2722,7 +2722,7 @@
           image: "ghcr.io/bfeitknecht/devil:latest (omni NixOS VM, kata-qemu)",
           desc: "Persistent NixOS dev VM & coding-agent host inside a Kata QEMU pod.",
           ports:
-            "Tailscale SSH only (tag:devil) — no sshd, no Service, no route",
+            "Tailscale SSH only (tag:devil) — no sshd, no Service, no backend route; opencode.internal redirects to Tailscale Serve (devil.tailac5960.ts.net)",
           deps: ["kata", "storage"],
           secrets: ["devil/ghcr.sops.yaml"],
           storage: "devil-data 20Gi (rzbl nvme0: /nix + /home)",
@@ -4530,6 +4530,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-07",
+          "opencode.internal: Traefik backend route to devil removed (broke the devil rule, LAN-wide agent); now a 302 to Tailscale Serve devil.tailac5960.ts.net. omni: opencode serve on 127.0.0.1, devil uids pinned (bf 1000, ai 1001; a restart had swapped them).",
+        ],
         [
           "2026-12-07",
           "devil: ClusterRole ai-operate: ai patches Flux objects (reconcile) and workloads (rollout restart); no create, no delete, no Secrets.",
