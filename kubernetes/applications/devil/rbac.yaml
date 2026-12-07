@@ -1,0 +1,47 @@
+# ai, the account of the coding agents on devil (omni docs/SOC.md, phase 4).
+# ai reads the cluster with a long-lived token (Secret ai-token; delete the
+# Secret to revoke it). Admin only on demand: the owner makes a short token
+# for ai-admin (`kubectl create token ai-admin -n devil --duration 8h`).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ai
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ai-token
+  annotations:
+    kubernetes.io/service-account.name: ai
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ai-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: ai
+    namespace: devil
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ai-admin
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ai-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: ai-admin
+    namespace: devil

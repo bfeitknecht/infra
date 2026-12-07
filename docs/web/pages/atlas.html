@@ -4531,6 +4531,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
+          "2026-12-07",
+          "devil: ServiceAccounts for ai, the agents' account (omni SOC phase 4): ai reads the cluster (ClusterRole view, token Secret ai-token), ai-admin (cluster-admin) only with short tokens from the owner.",
+        ],
+        [
           "2026-12-04",
           "PQ rotation of agent-owned values (v1.120.2, v1.120.3): immich, authentik and dawarich DB passwords (ALTER ROLE), authentik secret key and both OIDC client secrets (blueprints re-applied by hand), pds JWT and admin, forgejo internal token and bf password, grafana and copyparty admin, ntfy publisher tokens, apex and sshmux host keys. Each app checked; sessions ended.",
         ],
