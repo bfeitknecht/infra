@@ -1,4 +1,4 @@
-# opencode.internal: a redirect only, to ai's `opencode serve` behind
+# opencode.internal: a redirect only, to ai's opencode service behind
 # Tailscale Serve in devil (omni hosts/devil.nix, tailnet only, valid cert).
 # devil has no Service and no backend route: Tailscale is the one way in.
 # The name is in the internal-hosts certificate.
