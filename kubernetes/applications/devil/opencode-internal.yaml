@@ -3,6 +3,19 @@
 # resolver, and the websecure-internal listener terminates *.internal with the
 # internal CA (certificates.yaml, add the name there too). The service has no
 # selector: the backend is the host's LAN address.
+# Middleware must be in the route namespace: copy of the ingress one (same as
+# media/middleware.yaml).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: internal-allowlist
+  namespace: devil
+spec:
+  ipAllowList:
+    sourceRange:
+      - 10.10.0.0/16
+      - 100.64.0.0/10
+---
 apiVersion: v1
 kind: Service
 metadata:
