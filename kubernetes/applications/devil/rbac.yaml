@@ -1,7 +1,9 @@
 # ai, the account of the coding agents on devil (omni docs/SOC.md, phase 4).
 # ai reads the cluster with a long-lived token (Secret ai-token; delete the
-# Secret to revoke it). Admin only on demand: the owner makes a short token
-# for ai-admin (`kubectl create token ai-admin -n devil --duration 8h`).
+# Secret to revoke it). ai may also operate (ai-operate): patch Flux objects
+# (`flux reconcile`) and workloads (`kubectl rollout restart`); no create, no
+# delete, no Secrets. Admin only on demand: the owner makes a short token for
+# ai-admin (`kubectl create token ai-admin -n devil --duration 8h`).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -58,6 +60,37 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: ai-view-cluster
+subjects:
+  - kind: ServiceAccount
+    name: ai
+    namespace: devil
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ai-operate
+rules:
+  - apiGroups: [kustomize.toolkit.fluxcd.io]
+    resources: [kustomizations]
+    verbs: [patch]
+  - apiGroups: [helm.toolkit.fluxcd.io]
+    resources: [helmreleases]
+    verbs: [patch]
+  - apiGroups: [source.toolkit.fluxcd.io]
+    resources: [gitrepositories, ocirepositories, helmrepositories, helmcharts]
+    verbs: [patch]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ai-operate
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ai-operate
 subjects:
   - kind: ServiceAccount
     name: ai
