@@ -914,6 +914,30 @@
         margin-top: 2px;
         line-height: 1.45;
       }
+      .rm-group {
+        font: 600 10.5px var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        padding: 10px 16px 2px;
+      }
+      .rm-mark {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+        white-space: pre;
+      }
+      .todo.rm .d {
+        color: var(--fg-2);
+        font-size: 13px;
+        margin-top: 0;
+      }
+      .todo.rm.done .d {
+        color: var(--dim);
+      }
+      .todo.rm .chips {
+        margin-top: 6px;
+      }
       .prio {
         font-family: var(--mono);
         font-size: 10.5px;
@@ -1866,6 +1890,26 @@
           />
         </div>
         <div class="table-wrap"><table id="sectable"></table></div>
+      </section>
+
+      <!-- ==================== ROADMAP ==================== -->
+      <section id="roadmap">
+        <div class="page-head">
+          <div>
+            <h2>Roadmap</h2>
+            <p class="lead" id="rmlead"></p>
+          </div>
+          <a class="link small" href="roadmap.html">Full roadmap →</a>
+        </div>
+        <div class="two-col">
+          <div id="rmsections"></div>
+          <div>
+            <h3>Needs you</h3>
+            <div class="card flush" id="rmneeds"></div>
+            <h3>Recently done</h3>
+            <div class="card flush" id="rmdone"></div>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== NEEDS ==================== -->
@@ -3041,6 +3085,9 @@
           notes: [],
         },
       ];
+
+      // ROADMAP.md as data: build.ts fills it in at build time.
+      const ROADMAP = __ROADMAP__;
 
       const NEEDS = [
         {
@@ -4532,6 +4579,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
           "2026-12-08",
+          "atlas: Roadmap view (NOW, NEXT, audit, needs you, recently done) generated from ROADMAP.md at build time; open items show on their service and node.",
+        ],
+        [
+          "2026-12-08",
           "devil: hostPort 41641/udp + omni TS_DEBUG_PRETENDPOINT 10.10.20.11:41641, so anti reaches devil directly, not via DERP fra.",
         ],
         [
@@ -5643,6 +5694,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
         store[id] = v;
         localStorage.setItem("atlas-done", JSON.stringify(store));
         renderNeeds();
+        renderRoadmap();
         renderOverview();
         renderNav();
         drawServices();
@@ -5651,6 +5703,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
         for (const k in store) delete store[k];
         localStorage.removeItem("atlas-done");
         renderNeeds();
+        renderRoadmap();
         renderOverview();
         renderNav();
         drawServices();
@@ -5684,6 +5737,11 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
         {
           label: "Operations",
           items: [
+            [
+              "roadmap",
+              "Roadmap",
+              () => RM_ITEMS.filter((it) => !it.done).length,
+            ],
             [
               "needs",
               "Needs you",
@@ -5960,6 +6018,143 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
       }
 
       /* ============================================================
+   ROADMAP (ROADMAP.md, filled in by build.ts)
+   ============================================================ */
+      const isDoneSec = (title) => /^Done/.test(title);
+      const RM_ITEMS = ROADMAP.sections.flatMap((s) =>
+        s.items.map((it) => Object.assign(it, { sec: s.title })),
+      );
+      // Words that name a service or node in a roadmap line, besides its id.
+      const RM_ALIAS = { k8up: ["backup", "restore"] };
+      const RM_TARGETS = [...SERVICES, ...NODES].map((x) => ({
+        id: x.id,
+        name: x.name,
+        re: [x.id, ...(RM_ALIAS[x.id] || [])].map(
+          (w) =>
+            new RegExp(
+              `(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`,
+              "i",
+            ),
+        ),
+      }));
+      for (const it of RM_ITEMS)
+        it.on = RM_TARGETS.filter((t) => t.re.some((r) => r.test(it.text)));
+      const rmOpen = (id) =>
+        RM_ITEMS.filter((it) => !it.done && it.on.some((t) => t.id === id));
+      const rmNotes = (id) =>
+        rmOpen(id).map((it) =>
+          h(
+            "div",
+            { class: "note", style: "margin-top:8px" },
+            h("span", { class: "tag", style: "margin-right:6px" }, it.sec),
+            h("span", { html: it.html }),
+          ),
+        );
+
+      function rmRow(it) {
+        return h(
+          "div",
+          { class: "todo rm" + (it.done ? " done" : "") },
+          h("span", { class: "rm-mark" }, it.done ? "[x]" : "[ ]"),
+          h(
+            "div",
+            { style: "flex:1;min-width:0" },
+            h(
+              "div",
+              { class: "d" },
+              it.date ? h("span", { class: "mono" }, it.date + " ") : null,
+              h("span", { html: it.html }),
+            ),
+            it.on.length && !it.done
+              ? h(
+                  "div",
+                  { class: "chips" },
+                  ...it.on.map((t) =>
+                    h(
+                      "button",
+                      { class: "chip", onclick: () => openDrawer(t.id) },
+                      t.name,
+                    ),
+                  ),
+                )
+              : null,
+          ),
+        );
+      }
+
+      function renderRoadmap() {
+        const open = RM_ITEMS.filter((it) => !it.done);
+        $("#rmlead").textContent =
+          `Generated from ROADMAP.md at build time, status as of ${ROADMAP.asof}: ${open.length} open items. ` +
+          "An open item also shows on the service or node it names.";
+        $("#rmsections").replaceChildren(
+          ...ROADMAP.sections
+            .filter((s) => !isDoneSec(s.title))
+            .map((s) => {
+              const rows = [];
+              let g = "";
+              for (const it of s.items) {
+                if (it.group !== g) {
+                  g = it.group;
+                  if (g) rows.push(h("div", { class: "rm-group" }, g));
+                }
+                rows.push(rmRow(it));
+              }
+              return h(
+                "div",
+                {},
+                h(
+                  "div",
+                  {
+                    style:
+                      "display:flex;justify-content:space-between;align-items:baseline",
+                  },
+                  h("h3", {}, s.title),
+                  h(
+                    "a",
+                    { class: "link small", href: "roadmap.html#" + s.id },
+                    `${s.items.filter((it) => !it.done).length} open →`,
+                  ),
+                ),
+                h("div", { class: "card flush" }, ...rows),
+              );
+            }),
+        );
+        const needIds = new Set(NEEDS.map((n) => n.id));
+        const owner = open.filter(
+          (it) => it.owner && !needIds.has(it.need) && !isDoneSec(it.sec),
+        );
+        $("#rmneeds").replaceChildren(
+          ...NEEDS.filter((n) => !isDone(n.id))
+            .sort((a, b) => a.prio - b.prio)
+            .map(needRow),
+          ...(owner.length
+            ? [
+                h("div", { class: "rm-group" }, "Owner items in the roadmap"),
+                ...owner.map(rmRow),
+              ]
+            : []),
+        );
+        const done = ROADMAP.sections.find((s) => isDoneSec(s.title));
+        $("#rmdone").replaceChildren(
+          ...(done
+            ? [
+                ...done.items.slice(0, 8).map(rmRow),
+                h(
+                  "div",
+                  { class: "todo" },
+                  h(
+                    "a",
+                    { class: "link small", href: "roadmap.html#" + done.id },
+                    `All ${done.items.length} on the roadmap page →`,
+                  ),
+                ),
+              ]
+            : []),
+        );
+      }
+
+      /* ============================================================
    SERVICES
    ============================================================ */
       const F = {
@@ -6158,6 +6353,13 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
                   openN
                     ? h("span", { class: "tag accent" }, `${openN} open`)
                     : null,
+                  rmOpen(s.id).length
+                    ? h(
+                        "span",
+                        { class: "tag" },
+                        `${rmOpen(s.id).length} roadmap`,
+                      )
+                    : null,
                 ),
               );
             }),
@@ -6333,6 +6535,12 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
               ),
             );
           }
+          const rm = rmNotes(s.id);
+          if (rm.length)
+            body.append(
+              h("h3", { style: "margin-top:16px" }, "Roadmap"),
+              ...rm,
+            );
           if ((s.notes || []).length) {
             body.append(
               h("h3", { style: "margin-top:16px" }, "Notes"),
@@ -6484,6 +6692,14 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
           ...(n.notes || []).map((x) =>
             h("div", { class: "note", style: "margin-top:10px" }, x),
           ),
+          rmOpen(n.id).length
+            ? h(
+                "div",
+                { class: "small", style: "margin:12px 0 0" },
+                `Roadmap (${rmOpen(n.id).length} open)`,
+              )
+            : null,
+          ...rmNotes(n.id),
         );
       }
       function renderNodes() {
@@ -7625,6 +7841,14 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
             location.hash = "needs";
           },
         })),
+        ...RM_ITEMS.filter((it) => !it.done).map((it) => ({
+          kind: "Roadmap",
+          t: it.text,
+          s: it.sec,
+          go: () => {
+            location.hash = "roadmap";
+          },
+        })),
         ...SECRETS.map((s) => ({
           kind: "Secret",
           t: s[0],
@@ -7740,6 +7964,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       renderNav();
       renderOverview();
       renderNeeds();
+      renderRoadmap();
       initServiceFilters();
       drawServices();
       renderNodes();
