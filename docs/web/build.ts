@@ -217,75 +217,6 @@ function renderDoc(page: Page, template: string): string {
     .replace("__CONTENT__", () => html);
 }
 
-type RoadmapItem = {
-  done: boolean;
-  group: string;
-  date: string;
-  html: string;
-  text: string;
-  owner: boolean;
-  need: string;
-};
-
-// ROADMAP.md as data for the atlas: every "## " section with checkbox items.
-// A line "Word (...):" or a "### Word" heading starts a group in a section.
-function roadmap() {
-  const md = read(join(INFRA, "ROADMAP.md"));
-  const anchors = new Map(
-    [
-      ...Bun.markdown
-        .html(md, { headings: { ids: true } })
-        .matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g),
-    ].map(([, id, t]) => [strip(t!), id!]),
-  );
-  const sections: {
-    title: string;
-    id: string;
-    items: RoadmapItem[];
-  }[] = [];
-  let group = "";
-  for (const line of md.split("\n")) {
-    const head = line.match(/^(##|###) (.+)$/);
-    if (head) {
-      group = head[1] === "###" ? head[2]!.split(" ")[0]! : "";
-      if (head[1] === "##") {
-        const title = strip(Bun.markdown.html(head[2]!)).trim();
-        sections.push({ title, id: anchors.get(title) ?? "", items: [] });
-      }
-      continue;
-    }
-    const lead = line.match(/^(\w+) \([^)]*\):$/);
-    if (lead) group = lead[1]!;
-    const item = line.match(/^- \[( |x)\] (.+)$/);
-    const sec = sections.at(-1);
-    if (!item || !sec) continue;
-    let src = item[2]!;
-    const date = src.match(/^(\d{4}-\d{2}-\d{2}) /)?.[1] ?? "";
-    if (date) src = src.slice(date.length + 1);
-    const html = rewriteLinks(
-      Bun.markdown
-        .html(src)
-        .trim()
-        .replace(/^<p>([\s\S]*)<\/p>$/, "$1"),
-      "ROADMAP.md",
-    );
-    const text = strip(html);
-    sec.items.push({
-      done: item[1] === "x",
-      group,
-      date,
-      html,
-      text,
-      owner: ["Owner", "Decide"].includes(group) || /\bowner\b/i.test(text),
-      need: src.match(/\(atlas `([a-z0-9-]+)`\)/)?.[1] ?? "",
-    });
-  }
-  return {
-    asof: md.match(/Status as of (\d{4}-\d{2}-\d{2})/)?.[1] ?? "",
-    sections: sections.filter((s) => s.items.length),
-  };
-}
-
 const RELOAD = `<script>(()=>{let v;setInterval(async()=>{try{const r=await fetch("/__build");const n=await r.text();if(v&&n!==v)location.reload();v=n}catch{}},1000)})()</script>`;
 
 export function build(opts: { reload?: boolean } = {}) {
@@ -297,16 +228,10 @@ export function build(opts: { reload?: boolean } = {}) {
     if (opts.reload) html = html.replace("</body>", () => RELOAD + "</body>");
     writeFileSync(join(DIST, `${slug}.html`), html);
   };
-  // "<" escaped: a commit subject must not close the <script>.
-  const js = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c");
-  finish(
-    "index",
-    read(join(WEB, "pages", "atlas.html")).replace("__ROADMAP__", () =>
-      js(roadmap()),
-    ),
-  );
+  finish("index", read(join(WEB, "pages", "atlas.html")));
   const data = collect();
-  const json = js(data);
+  // "<" escaped: a commit subject must not close the <script>.
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
   finish(
     "journey",
     read(join(WEB, "pages", "journey.html")).replace("__DATA__", () => json),
