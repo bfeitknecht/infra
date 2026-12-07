@@ -1,7 +1,7 @@
 $ORIGIN internal.
 $TTL 1h
 @       IN SOA  ns.internal. hostmaster.internal. (
-                2026102401  ; serial
+                2026120701  ; serial
                 6h          ; refresh
                 1h          ; retry
                 1w          ; expire
@@ -17,3 +17,7 @@ ns      IN A    10.10.20.128
 ; use them for non-cluster LAN devices that must answer on their own IP
 ; (no Traefik, no internal CA — the device serves its own certificate).
 router  IN A    10.10.10.1
+; opencode web UI: ai's `opencode serve` on devil, exposed by Tailscale Serve.
+; Serve listens on the tailnet IP only, so this record is for tailnet devices;
+; the TLS cert is for devil.tailac5960.ts.net, browsers warn on this name.
+opencode IN A   100.115.11.6
