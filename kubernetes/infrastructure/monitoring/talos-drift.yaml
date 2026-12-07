@@ -10,7 +10,7 @@ spec:
     - name: talos-drift
       rules:
         - alert: TalosConfigDrift
-          expr: kube_node_info unless on (node) kube_node_annotations{annotation_0xbf_ch_talos_rev="f53c15d54f2a"}
+          expr: kube_node_info unless on (node) kube_node_annotations{annotation_0xbf_ch_talos_rev="d2556519c400"}
           for: 30m
           labels:
             severity: warning
