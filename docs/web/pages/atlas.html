@@ -2722,7 +2722,7 @@
           image: "ghcr.io/bfeitknecht/devil:latest (omni NixOS VM, kata-qemu)",
           desc: "Persistent NixOS dev VM & coding-agent host inside a Kata QEMU pod.",
           ports:
-            "Tailscale SSH only (tag:devil) — no sshd, no Service, no backend route; opencode.internal redirects to Tailscale Serve (devil.tailac5960.ts.net)",
+            "Tailscale SSH only (tag:devil) — no sshd, no Service, no backend route; hostPort 41641/udp WireGuard for a direct LAN path; opencode.internal redirects to Tailscale Serve (devil.tailac5960.ts.net)",
           deps: ["kata", "storage"],
           secrets: ["devil/ghcr.sops.yaml"],
           storage: "devil-data 20Gi (rzbl nvme0: /nix + /home)",
@@ -3179,7 +3179,7 @@
         [
           "10.10.20.10",
           "rbpi",
-          "Pi 5 edge; WAN 80/443/22/2222 land here (Traefik hostPorts). Static; lan-dns :53, lan-dhcp :67.",
+          "Pi 5 edge; WAN 80/443/22/2222 land here (Traefik hostPorts). Static; lan-dns :53, lan-dhcp :67; rule 5200.",
         ],
         [
           "10.10.20.11",
@@ -3308,7 +3308,7 @@
           "rbpi",
           "100.123.51.123",
           "tag:infra",
-          "Advertises 10.10.10.0/24, 10.10.20.0/24; rule 5190",
+          "Advertises 10.10.10.0/24, 10.10.20.0/24; rules 5190 & 5200",
         ],
         [
           "rzbl",
@@ -4530,6 +4530,14 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-08",
+          "devil: hostPort 41641/udp + omni TS_DEBUG_PRETENDPOINT 10.10.20.11:41641, so anti reaches devil directly, not via DERP fra.",
+        ],
+        [
+          "2026-12-08",
+          "Talos rule 5200 (LAN via main) on rbpi too (worker patch): rbpi sent all traffic to rzbl, Cilium VXLAN included, through WireGuard via rzbl's advertised /32. Applied to all nodes (no reboot).",
+        ],
         [
           "2026-12-07",
           "opencode.internal: Traefik backend route to devil removed (broke the devil rule, LAN-wide agent); now a 302 to Tailscale Serve devil.tailac5960.ts.net. omni: opencode serve on 127.0.0.1, devil uids pinned (bf 1000, ai 1001; a restart had swapped them).",

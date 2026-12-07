@@ -104,6 +104,15 @@ spec:
             # NixOS stage 2 checks $container. Set it to docker.
             - name: container
               value: docker
+          # tailscaled WireGuard on the node IP: LAN peers reach devil
+          # directly, not via DERP. omni devil.nix offers 10.10.20.11:41641 as
+          # an endpoint (TS_DEBUG_PRETENDPOINT); it follows the nodeSelector.
+          # Not a Service: only WireGuard, Tailscale SSH stays the way in.
+          ports:
+            - name: wireguard
+              containerPort: 41641
+              hostPort: 41641
+              protocol: UDP
           # TTY provides /dev/console. Without TTY logs do not reach kubectl logs.
           tty: true
           volumeMounts:
