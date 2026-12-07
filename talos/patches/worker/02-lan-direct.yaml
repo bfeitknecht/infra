@@ -1,0 +1,11 @@
+# LAN stays on the LAN, on both home nodes. With --accept-routes, Tailscale
+# rule 5270 (table 52) holds the peers' LAN routes: rbpi's 10.10.10.0/24 and
+# 10.10.20.0/24 on rzbl, rzbl's 10.10.20.11/32 on rbpi. Priority 5200 runs
+# first. Until 2026-12-08 only rzbl had it: rbpi sent all traffic to rzbl
+# (Cilium VXLAN, forwarded LAN clients) through WireGuard.
+apiVersion: v1alpha1
+kind: RoutingRuleConfig
+name: "5200"
+dst: 10.10.0.0/16
+table: main
+action: unicast
