@@ -2,33 +2,46 @@
 
 The case for the rbpi node: Pi 5 + 52Pi B12 + Seeed dual M.2 HAT + Radxa Penta
 SATA HAT (4× 2.5" SSD), two Noctua NF-A4x20 on a two-funnel duct, ZY12PDN 12 V
-trigger. Parts list and wiring: [HARDWARE.md](HARDWARE.md). Later this case goes
-into a small self-built rack (see [Rack](#rack-interface)).
+trigger, 4-pin PWM Y-splitter. Parts list and wiring: [HARDWARE.md](HARDWARE.md).
+Later this case goes into a small self-built rack (see
+[Rack](#rack-interface)).
 
-Status (2026-12-08): **v3 modelled, not printed.** The design is complete:
+Status (2026-12-08): **v4 modelled, not printed.** The design is complete:
 parts, exports and renders are in `hardware/rbpi/`. See
 [Open items](#open-items).
 
 ## Files
 
-| Path                                     | What                                              |
-| :--------------------------------------- | :------------------------------------------------ |
-| `hardware/rbpi/rbpi-case.sc`             | SolidCraft design (v3, saved without cache)       |
-| `hardware/rbpi/parts/`                   | part STEP of the stack (input, do not edit)       |
-| `hardware/rbpi/build/stage*.py`          | generators of the v3 batch steps, in order        |
-| `hardware/rbpi/export/*.3mf`             | one print file per part, laid on its print face   |
-| `hardware/rbpi/export/acrylic-panel.dxf` | laser cut path of the acrylic panel               |
-| `hardware/rbpi/export/rbpi-case.step`    | case and cooling bodies                           |
-| `hardware/rbpi/renders/`                 | iso, front, back, top, acrylic, exploded, section |
+| Path                                     | What                                                     |
+| :--------------------------------------- | :------------------------------------------------------- |
+| `hardware/rbpi/rbpi-case.sc`             | SolidCraft design (v4, saved without cache)              |
+| `hardware/rbpi/parts/`                   | part STEP of the stack (input, do not edit)              |
+| `hardware/rbpi/build/stage1.py`, `2`     | generators: parameters, parts clean-up, cooling parts    |
+| `hardware/rbpi/build/v4.py`              | generator of the v4 enclosure, hardware, looks           |
+| `hardware/rbpi/export/*.3mf`             | one print file per part, laid on its print face          |
+| `hardware/rbpi/export/acrylic-panel.dxf` | laser cut path of the acrylic panel                      |
+| `hardware/rbpi/export/rbpi-case.step`    | case, splitter and cooling bodies (no rods: stock parts) |
+| `hardware/rbpi/renders/`                 | iso, front, back, top, acrylic, exploded, usbc, grille   |
 
 `git diff` on the `.sc` file needs the textconv driver (`.gitattributes`):
 `git config diff.solidcraft.textconv "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli textconv"`.
 
-To rebuild from scratch: `python3 hardware/rbpi/build/stageN.py <dir>` writes
-`v3_stageN.json` into `<dir>`. Run the files in order as SolidCraft batches.
-Before stage 1: `file.new`, `file.insert_step` of `parts/rbpi-parts.step`
-(name `rbpi-parts`), `file.save_as`. Stage 1 unlocks it and removes the old
-shroud and heatsink bodies.
+To rebuild from scratch:
+
+1. `file.new`, `file.insert_step` of `parts/rbpi-parts.step` (name
+   `rbpi-parts`), `file.save_as`.
+2. `python3 hardware/rbpi/build/stage1.py <dir>` and `stage2.py <dir>` write
+   `v3_stage1.json` and `v3_stage2.json`. Run them as SolidCraft batches.
+3. `python3 hardware/rbpi/build/v4.py <dir> --fresh` writes
+   `v4_stage0.json` … `v4_stage7.json`. Run them in order: 0, 3, 4, 5, 6, 6b, 7.
+4. Export: one `file.export_3mf` per printed body with
+   `lay_on_print_faces: true`, `sketch.export_dxf` of `AcrylicCutPath`,
+   `file.export_step`.
+
+The modelled threads (stage 6b) make every full rebuild take about 5 min. For
+edits, suppress the 12 `Thread*` features first and turn them on at the end.
+Render from a copy saved with `cache: true`, or each render rebuilds the
+threads.
 
 ## Requirements (owner, 2026-12-08)
 
@@ -44,6 +57,17 @@ shroud and heatsink bodies.
 
 No organic or generative parts.
 
+v4 feedback (owner, 2026-12-08), all done in v4:
+
+- Shield the fans. Put the fan cables and the Y-splitter inside.
+- No vents in the +X side: that side is mostly blocked. Pull air in through the
+  top and the bottom.
+- No cut-out for the Penta power plug: the 12 V cable goes to it from inside.
+- The ZY12PDN board must not stick out of the case.
+- No slits in the back of the funnels: all air must come through the case.
+- Less "simple box": USB-C in the base, stands under the base.
+- Threaded rods, cut to the correct length.
+
 ## Axes and reference
 
 World axes come from the part STEP (`parts/rbpi-parts.step`), so the parts need
@@ -54,120 +78,155 @@ HAT pins), +X = cable side (GPIO).
 | :------------------------- | :----------------------------------- |
 | Rods (Pi holes), x         | -23.688 / 25.312                     |
 | Rods, y                    | -18.205 / 39.795                     |
-| Leg bottom (floor top)     | z -34.0                              |
-| Rod top                    | z 141.3                              |
+| Base top (`z_floor`)       | z -34.0                              |
 | Pi PCB                     | z -8.1 … -6.7, y -41.7 … 43.3        |
 | Port faces (USB, Ethernet) | y -45.0                              |
 | B12 PCB underside          | z 5.5 (gap above Pi: 12.2)           |
 | Seeed HAT PCB              | z -13.5 … -12.1 (SSDs hang below it) |
+| Penta HAT front edge       | y -43.74                             |
 | 2.5" drives                | z 29.3 … 129.8, y -28.0 … 41.9       |
 | Stack x extent             | -28.8 … 28.8                         |
 
 The STEP has no Penta HAT PCB body (only its standoffs and SATA plugs) and old
-3 mm NVMe heatsinks. v3 removes the old heatsinks and the owner's shroud bodies
-(feature `RemoveOldShroudsAndHeatsinks`).
+3 mm NVMe heatsinks. Stage 1 removes the old heatsinks and the owner's shroud
+bodies. Stage 6 removes the STEP's plain rods (`RemoveStepRods`).
 
 ## Architecture
 
-**Rods carry floor and lid. Walls slide into grooves between them.**
+**The rods carry base and lid. All walls slide into grooves between them. The
+fan chamber at the back is closed: duct side walls plus a grille.**
 
-| Part          | Make  | Size (mm)              | Volume (cm³) | Print face        |
-| :------------ | :---- | :--------------------- | -----------: | :---------------- |
-| Floor         | print | 74.1 × 95.2 × 4        |         25.9 | underside         |
-| Lid           | print | 74.1 × 95.2 × 4        |         26.3 | top               |
-| Front panel   | print | 70.1 × 169.2 (+ rails) |         19.1 | outer face        |
-| Side panel +X | print | 86.1 × 169.2 × 2.4     |         21.5 | outer face        |
-| Fan duct      | print | 70.1 × 169.2 × 27.8    |         30.9 | flange front face |
-| Acrylic -X    | laser | 86.1 × 169.2 × 3       |            — | —                 |
+| Part          | Make  | Size (mm)           | Volume (cm³) | Print face        |
+| :------------ | :---- | :------------------ | -----------: | :---------------- |
+| Base          | print | 74.1 × 146 × 16     |         92.4 | top (upside down) |
+| Lid           | print | 74.1 × 146 × 4      |         34.3 | top (upside down) |
+| Front panel   | print | 70.1 × 169.7 × 2.4  |         19.7 | outer face        |
+| Side panel +X | print | 86.1 × 169.7 × 2.4  |         35.1 | outer face        |
+| Fan duct      | print | 70.1 × 169.7 × 50.7 |         83.6 | flange front face |
+| Grille        | print | 70.1 × 169.7 × 2.4  |         24.8 | outer face        |
+| Acrylic -X    | laser | 86.1 × 169.7 × 3    |            — | —                 |
 
-Outside: 74.1 wide, 173.5 high (floor underside to lid top), 118.6 deep without
-fans, 139.7 with fans. Printed total ≈ 124 cm³ (≈ 160 g PETG solid, less with
+Outside: 74.1 wide, 146 deep, 186 high (stand bottom to lid top), 188.5 with
+the rod ends. Printed total ≈ 290 cm³ (≈ 370 g PETG solid, much less with
 infill).
 
-- **Floor**: plate under the rod legs. Rod holes with a counterbore from below
-  (`d_cb`) for an M2.5 nut or screw head. Perimeter groove for the walls. 4× M3
-  heat-set inserts underneath for the rack (`ins_in` from the wall faces).
+- **Base**: 10 mm plate (`base_t`) under the rod legs, on four stands
+  (`foot_s` square, `foot_h` high). Rod holes with a counterbore from below for
+  a nut. Grooves for every wall, full length. A pocket for the ZY12PDN at the
+  front: the board drops in from above, the bottom edge of the front panel holds
+  it down. The USB-C port sits in a 12.6 × 7 opening (`usbc_ow`, `usbc_oh`) in
+  the base front face, 1.3 mm back from it. Vent slots behind and next to the
+  board. An M3 insert in each stand (rack).
 - **Lid**: plate on the rods, held by a nut below and a nut above. The same
-  groove underneath.
-- **Front panel**: port cut-outs (RJ45, both USB stacks, Penta HAT connectors,
-  USB-C). Vent slots above the HAT connectors. Two rails on the inner face hold
-  the ZY12PDN board; the USB-C face is flush with the outer face.
-- **Side panel +X**: vent slots over the full height.
+  grooves underneath. Vent slots over the stack.
+- **Front panel**: port cut-outs for RJ45 and both USB stacks only. Vent slots
+  above them. A pocket in the inner face (`PentaRelief`) clears the Penta HAT
+  front edge. No HAT cut-out: the Molex power socket is fed from inside, the
+  eSATA port is covered.
+- **Side panel +X**: plain, no vents.
 - **Acrylic panel -X**: plain sheet in the grooves, no holes, no screws.
-- **Fan duct**: the back wall. A flange in the grooves with two mouths. The
-  mouths split the inner section in two halves. Each half goes through a lofted
-  funnel to a 40 mm fan plate (`fan_s` 32 screw pattern, bore `fan_bore`). The
-  funnel slope is 45° (`duct_l` follows from the section), so it prints
-  flange-down without supports. A cable hole (`d_cable`) on the +X side of each
-  funnel. The fans sit on their Noctua anti-vibration pads (`fan_gap`).
+- **Fan duct**: a flange in the grooves at `y_bi` with two mouths, two lofted
+  funnels to the 40 mm fan plates, and two side walls (`ChamberWallN` in the
+  acrylic groove, `ChamberWallP` at +X) up to the grille. Funnel slope 45°, so
+  it prints flange-down without supports. No openings in the funnel walls. A
+  sleeve between the funnels holds the Y-splitter. A cable hole (`d_cable`)
+  through the flange next to it takes the splitter lead to the Pi fan header.
+- **Grille**: the back wall at `y_go`, `fan_air` behind the fans. One slot field
+  per fan.
+- **Hardware**: 4 M2.5 threaded rods in two parts each (arm above the stack,
+  leg below it), modelled threads, 16 M2.5 nuts.
 - **Cooling parts** (reference, not printed): Pi 5 copper pin-fin cooler, 2×
   NVMe pin-fin heatsinks, all parametric.
 
-Airflow: the fans pull. Air comes in through the front and +X slots, passes the
-boards and drives, and leaves through the two funnels.
+Airflow: the fans pull. Air comes in through the base slots, the lid slots and
+the front slots, passes the boards and drives, goes through the two funnels and
+the fans, and leaves through the grille. The +X side and the fan chamber have no
+other openings.
+
+Wiring inside: fan leads → Y-splitter (in its sleeve) → splitter lead through
+the flange hole → Pi fan header. ZY12PDN 12 V output → Penta Molex socket (from
+inside).
 
 Design language: one corner radius `r` for every corner in plan view (plates,
 cut-outs, slot ends: `slot_w` = 2 `r` + 0.4). One wall `wall`, one plate
 thickness `plate_t`, one groove depth `groove_d`, one fit clearance `clr`. Port
 cut-outs grow by `port_m`, so a square port clears the `r` corners.
 
-Appearances in the design: graphite PETG `#2b2d30`, clear acrylic, copper.
-Exploded view: `Assembly`.
+Appearances in the design: graphite PETG `#2b2d30`, clear acrylic, brass rods,
+steel nuts, copper cooling parts. Exploded view: `Exploded`.
 
 ## Assembly
 
-Target: 10 minutes, one screwdriver, one 5 mm nut driver.
+Target: 15 minutes, one 5 mm nut driver, a soldering iron for the inserts.
 
-1. Build the stack on the rods. Slide the ZY12PDN into the front panel rails
-   from behind.
-2. Push the front panel over the ports.
-3. Lower stack + front panel onto the floor: legs on the rod holes, panel in the
-   front groove. 4 nuts or screws from below.
-4. Screw the fans to the duct (pads between). Slide the +X panel, the acrylic
-   and the fan duct into the floor grooves.
-5. Set the 4 lower lid nuts at `z_lid`, drop the lid on (the grooves catch all
+1. Press 4 M3 inserts into the stands (rack mount, optional).
+2. Drop the ZY12PDN into the base pocket, USB-C into the opening. Connect its
+   12 V lead to the Penta Molex socket.
+3. Build the stack on the rods. Put the legs through the base: one nut in each
+   counterbore below, one nut on the base top.
+4. Slide the front panel into the front groove, over the ports. Its bottom edge
+   holds the ZY12PDN.
+5. Screw the fans to the duct (pads between). Put the Y-splitter in its sleeve,
+   plug in the fans, route its lead through the flange hole. Slide the duct into
+   the base grooves and plug the lead into the Pi fan header.
+6. Slide the grille, the +X panel and the acrylic into the base grooves.
+7. Set the 4 lower lid nuts at `z_lid`, drop the lid on (the grooves catch all
    walls), 4 nuts on top.
 
 ## Bill of materials (case only)
 
-| Qty | Part                                                  |
-| --: | :---------------------------------------------------- |
-|  12 | M2.5 hex nut (4 floor, 8 lid)                         |
-|   4 | M3 heat-set insert, short (3 mm), rack mount          |
-|   8 | fan screws (Noctua box) or M3 self-tapping, pilot 2.8 |
-|   1 | acrylic 3 mm, 86.1 × 169.2, laser cut (DXF)           |
-|   — | PETG ≈ 160 g                                          |
+| Qty | Part                                                   |
+| --: | :----------------------------------------------------- |
+|   4 | M2.5 threaded rod, 107.2 mm (arm, `arm_z1` - `arm_z0`) |
+|   4 | M2.5 threaded rod, 29.5 mm (leg, `leg_z1` - `leg_z0`)  |
+|  16 | M2.5 hex nut (8 base, 8 lid)                           |
+|   4 | M3 heat-set insert, short (3 mm), rack mount           |
+|   8 | fan screws (Noctua box) or M3 self-tapping, pilot 2.8  |
+|   1 | 4-pin PWM Y-splitter (≤ 12 × 22 × 7 body)              |
+|   1 | acrylic 3 mm, 86.1 × 169.7, laser cut (DXF)            |
+|   — | PETG ≈ 370 g solid (less with infill)                  |
+
+The rod lengths replace the STEP rods. The legs end in the L0 standoffs, the
+arms start on the L4 standoffs.
 
 ## Parameters
 
 Change a value in SolidCraft (Parameters) or with `parameters.change`. All
 features follow. Main parameters:
 
-| Name                               | Value        | Meaning                                       |
-| :--------------------------------- | :----------- | :-------------------------------------------- |
-| `r`                                | 2            | the one corner radius                         |
-| `wall`                             | 2.4          | printed wall and panel thickness              |
-| `plate_t`                          | 4            | floor and lid thickness                       |
-| `groove_d`                         | 2            | groove depth in floor and lid                 |
-| `clr`                              | 0.3          | fit clearance (grooves, cut-outs, slides)     |
-| `rim`                              | 2            | plate border outside the walls                |
-| `t_acr`                            | 3            | acrylic thickness (2–5)                       |
-| `in_xn`, `in_xp`                   | 30.5 / 34.2  | inner faces -X / +X                           |
-| `y_port`                           | -45          | port faces = front panel outer face           |
-| `y_bi`                             | 43.8         | duct flange front face (`y_pcb` + 0.5)        |
-| `z_floor`                          | -34          | floor top = leg bottom                        |
-| `z_lid`                            | 131.5        | lid underside (`z_drive` + 1.7)               |
-| `fan`, `fan_s`, `fan_t`            | 40 / 32 / 20 | fan size, screw spacing, depth                |
-| `fan_pt`, `fan_bore`, `fan_gap`    | 4 / 38 / 0.5 | fan plate, bore, pad gap                      |
-| `duct_l`                           | 25.4         | flange to fan plate (derived: 45° funnels)    |
-| `slot_w`, `slot_l`, `slot_p`       | 4.4 / 24 / 7 | vent slot width, length, pitch                |
-| `vent_m`                           | 6            | vent field margin; slot counts are derived    |
-| `d_rod`, `nut_af`, `nut_h`         | 2.9 / 5 / 2  | M2.5 rod hole and nut                         |
-| `d_insert`, `l_insert`             | 4 / 3        | M3 heat-set insert hole                       |
-| `pd_*`, `usbc_in`                  | —            | ZY12PDN board, rails, USB-C inset (0 = flush) |
-| `eth_*`, `usb_*`, `hat_*`, `pdc_*` | —            | port cut-out edges                            |
-| `nv_*`                             | 67 / 16 / 6  | NVMe heatsink L / W / H                       |
-| `cool_*`                           | —            | Pi cooler (see below)                         |
+| Name                            | Value        | Meaning                                         |
+| :------------------------------ | :----------- | :---------------------------------------------- |
+| `r`                             | 2            | the one corner radius                           |
+| `wall`                          | 2.4          | printed wall and panel thickness                |
+| `plate_t`                       | 4            | lid thickness                                   |
+| `base_t`                        | 10           | base thickness (holds the ZY12PDN)              |
+| `foot_h`, `foot_s`              | 6 / 14       | stand height and size                           |
+| `groove_d`                      | 2            | groove depth in base and lid                    |
+| `clr`                           | 0.3          | fit clearance (grooves, cut-outs, slides)       |
+| `rim`                           | 2            | plate border outside the walls                  |
+| `t_acr`                         | 3            | acrylic thickness (2–5)                         |
+| `in_xn`, `in_xp`                | 30.5 / 34.2  | inner faces -X / +X                             |
+| `y_port`                        | -45          | port faces = front panel outer face             |
+| `y_bi`                          | 43.8         | duct flange front face (`y_pcb` + 0.5)          |
+| `y_gi`                          | 94.6         | grille inner face (fans + `fan_air` 3)          |
+| `z_floor`                       | -34          | base top = leg seat                             |
+| `z_lid`                         | 132          | lid underside (`z_drive` + 2.2, room for nuts)  |
+| `mid_s`                         | 12           | band between the funnels (splitter sleeve)      |
+| `fan`, `fan_s`, `fan_t`         | 40 / 32 / 20 | fan size, screw spacing, depth                  |
+| `fan_pt`, `fan_bore`, `fan_gap` | 4 / 38 / 0.5 | fan plate, bore, pad gap                        |
+| `duct_l`                        | 24.9         | flange to fan plate (derived: 45° funnels)      |
+| `sp_w`, `sp_h`, `sp_l`          | 12.6/7.6/24  | splitter pocket                                 |
+| `d_cable`                       | 5.5          | splitter lead hole in the flange                |
+| `slot_w`, `slot_l`, `slot_p`    | 4.4 / 24 / 7 | vent slot width, length, pitch                  |
+| `vent_m`                        | 6            | vent field margin; slot counts are derived      |
+| `d_rod`, `nut_af`, `nut_h`      | 2.9 / 5 / 2  | M2.5 rod hole and nut                           |
+| `rod_d`, `rod_over`             | 2.5 / 0.5    | rod, rod end past the top nut                   |
+| `arm_z0`, `leg_z1`              | —            | rod ends at the stack standoffs (from the STEP) |
+| `d_insert`, `l_insert`          | 4 / 3        | M3 heat-set insert hole                         |
+| `pd_*`, `usbc_*`                | —            | ZY12PDN pocket, USB-C opening and inset         |
+| `eth_*`, `usb_*`, `pen_*`       | —            | port cut-outs, Penta HAT relief                 |
+| `nv_*`                          | 67 / 16 / 6  | NVMe heatsink L / W / H                         |
+| `cool_*`                        | —            | Pi cooler (see below)                           |
 
 ## Cooling parts (research 2026-12-08)
 
@@ -183,23 +242,29 @@ features follow. Main parameters:
 
 ## Checks (2026-12-08)
 
-- Interference: every case part against every other body (stack, fans, cooling
-  parts, other case parts): 0.
-- All sketches at 0 degrees of freedom.
-- All five printed parts have a print face; the 3MF files lie on it.
+- Interference: every case part, rod, nut and the splitter against every other
+  body: 0. The 22 overlaps left are inside the vendor STEP models (Pi, Penta,
+  ZY12PDN parts touching each other).
+- All 46 sketches at 0 degrees of freedom.
+- All six printed parts have a print face; the 3MF files lie on it.
+- Fan duct is one closed body (83.6 cm³), funnels open from mouth to fan.
+
+The generator `build/v4.py` holds the fixes made during the build (inner lofts,
+Penta relief, `usbc_in`, `z_lid`). It was not replayed on an empty design.
 
 ## Open items
 
 - **Owner: measure the Pi cooler** with calipers (footprint, base, pin height)
   and set `cool_*`. Confirm the NVMe heatsink height (`nv_h`).
-- Test print one corner of floor + panel first to check `clr` on the MK4S.
-- The +X slots let some air bypass the drives. If the drives run warm, lower the
-  side vent field top (`sv_z1`) or close the slots.
-- The rods stand 5.8 mm above the lid. Shorten them, or use cap nuts.
+- Measure the Y-splitter body. If it is larger than 12 × 22 × 7, change `sp_*`.
+- Test print one corner of base + panel first to check `clr` on the MK4S.
+- The eSATA port on the Penta is covered. Open a cut-out if it is ever needed.
+- The base is solid 10 mm. Print it with low infill.
 
 ## Rack interface
 
-Height 173.5, below 4U (177.8). 4× M3 inserts in the floor underside. The rack
+Height 186 (188.5 with rod ends): more than 4U (177.8). 4× M3 inserts in the
+stands. To fit 4U, lower `foot_h` and `base_t`, or plan the rack at 5U. The rack
 (Zyxel AX7501, Razer Blade, Hue bridge, switch) is not designed yet.
 
 ## History
@@ -209,4 +274,8 @@ Height 173.5, below 4U (177.8). 4× M3 inserts in the floor underside. The rack
 - 2026-12-08: v2. Inner box + edge-bar cage + organic fan arms. Rejected: gaps
   next to the shrouds, unclear assembly, USB-C sticks out, organic parts.
 - 2026-12-08: v3. New parametric design: floor and lid on the rods, walls in
-  grooves, two-funnel fan duct, modelled cooling parts.
+  grooves, two-funnel fan duct, modelled cooling parts. Rejected: open fans,
+  side vents, slits in the funnels, ZY12PDN board out of the front.
+- 2026-12-08: v4. Closed fan chamber with grille, splitter in the duct, base
+  with stands and the USB-C port, vents in base and lid, threaded rods cut to
+  length.

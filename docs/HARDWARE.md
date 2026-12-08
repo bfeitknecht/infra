@@ -177,13 +177,16 @@ Worker node rzbl (same tailnet / Talos cluster):
 ## Case (rbpi)
 
 Design, print and laser files: [CASE.md](CASE.md), files in `hardware/rbpi/`.
-v3, parametric (SolidCraft). Printed floor, lid, front panel, +X side panel and
-fan duct (Prusa MK4S, no supports) plus a 3 mm acrylic panel on -X (the side
-without the HAT pins). Floor and lid clamp to the four stack rods with M2.5
-nuts; all walls slide into grooves between them. The two fans pull through a
-two-funnel duct at the back. The ZY12PDN slides into rails on the front panel,
-USB-C flush. Height 173.5 mm (below 4U) with 4× M3 inserts for the rack. Extra
-hardware (nuts, inserts, acrylic) is listed in CASE.md.
+v4, parametric (SolidCraft). Printed base, lid, front panel, +X side panel, fan
+duct and grille (Prusa MK4S, no supports) plus a 3 mm acrylic panel on -X (the
+side without the HAT pins). Base and lid clamp to the four stack rods (M2.5
+threaded rod, cut to length) with M2.5 nuts; all walls slide into grooves
+between them. The two fans pull through a two-funnel duct into a closed chamber
+with a grille at the back; the Y-splitter sits in the duct. Air comes in through
+the base, lid and front slots. The ZY12PDN sits in a pocket in the base, USB-C
+in the base front face; its 12 V lead feeds the Penta Molex from inside. Height
+186 mm on four stands (more than 4U) with 4× M3 inserts for the rack. Extra
+hardware (rods, nuts, inserts, acrylic) is listed in CASE.md.
 
 ## Bandwidth Note
 
