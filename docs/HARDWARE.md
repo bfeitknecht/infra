@@ -169,10 +169,19 @@ Worker node rzbl (same tailnet / Talos cluster):
 3. **Fans:** Wire per pin layout. Verify both Noctua are 4-pin PWM. Keep +12V splitter pin on Pi 5V rail. Put CPU cooler fan on tach-master branch.
 4. **Stack:** Use M2.5 standoffs + threaded rods for layer spacing between Pi, B12, and HATs.
 5. **Pre-power multimeter check (unverified):** Check if B12 40-pin pass-through carries Penta HAT 5V feed to Pi reliably. If not, rethink stack topology before first boot.
-6. **Physical clearance (unverified):** Three-board stack (Pi + B12 + Penta HAT + back-mounted Seeed HAT with pogo pins) plus 6 mm heatsinks. Check cable routing and clearance before final assembly. Note 52Pi warning that B12 is incompatible with official Hailo AI HAT+. Your Seeed board is different. This matters only if you add AI accelerator.
+6. **Physical clearance (checked in CAD, 2026-12-08, without cooler and NVMe heatsink models; see [CASE.md](CASE.md)):** Three-board stack (Pi + B12 + Penta HAT + back-mounted Seeed HAT with pogo pins) plus 6 mm heatsinks. Check cable routing and clearance before final assembly. Note 52Pi warning that B12 is incompatible with official Hailo AI HAT+. Your Seeed board is different. This matters only if you add AI accelerator.
 7. **Talos provisioning:** Bake `dtparam=pciex1`, `dtparam=pciex1_gen=3`, `dtoverlay=pcie-32bit-dma-pi5` into image config.txt. Set machine config via boot medium. Install Tailscale extension. Use Talos disks/volumes for storage (NVMe + SATA). Fan control is automatic after tach is detected.
 8. **Worker provisioning (rzbl):** Boot generic Talos media on Blade to maintenance mode. Add node to `talos/topf.yaml` with `schematicId: "@schematic.rzbl.yaml"` and node patch dir `talos/patches/node/rzbl/` (with real NIC name and NVMe `disk.dev_path`). Run `topf apply`. NVIDIA open-source driver extensions and tailscale/intel-ucode/nvme-cli come from schematic. Schedule GPU workloads via NVIDIA device plugin.
 9. **Power-on order:** Power HAT barrel first. Let HAT feed Pi via 40-pin header. Do not power both.
+
+## Case (rbpi)
+
+Design, print and laser files: [CASE.md](CASE.md), files in `hardware/rbpi/`.
+Printed Frame, Front Plate and Lid (Prusa MK4S) plus a 3 mm acrylic side panel
+on -X (the side without the HAT pins). The shrouds hang on the stack rods; the
+fans screw to rings in the Frame back. The ZY12PDN sits in floor rails, USB-C
+flush with the front plate. Height 177.7 mm (4U) with 4× M3 inserts for the rack.
+Extra hardware (screws, inserts, acrylic) is listed in CASE.md.
 
 ## Bandwidth Note
 

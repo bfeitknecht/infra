@@ -31,5 +31,6 @@ jobs:
         run: |
           flux push artifact oci://ghcr.io/${{ github.repository_owner }}/infra:${{ github.ref_name }} \
             --path="./" \
+            --add-ignore-paths="hardware/" \
             --source="${{ github.server_url }}/${{ github.repository }}" \
             --revision="${{ github.ref_name }}"
