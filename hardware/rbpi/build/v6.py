@@ -1,4 +1,4 @@
-"""rbpi case v5 generator: writes v4_stage0..v4_stage7.json into the dir given as argv[1].
+"""rbpi case v6 generator: writes v4_stage0..v4_stage7.json into the dir given as argv[1].
 Stage 0 removes the v3 enclosure; stages 3..7 rebuild it. Stages 1-2 (parts, cooling) are the v3 ones.
 On a fresh design (stage 1, stage 2, then this) pass --fresh: stage 0 then skips the deletes of v3 objects."""
 
@@ -192,8 +192,13 @@ S = (
         P("fan_air", "3 mm", "air gap between fan and grille"),
         P("y_gi", "fan_y + fan_t + fan_air", "grille inner face"),
         P("y_go", "y_gi + wall", "grille outer face"),
-        CH("pd_x", "5 mm"),
-        CM("pd_x", "ZY12PDN board edge -X (clear of the FR rod nut)"),
+        P(
+            "usb_jx",
+            "1.882 mm",
+            "Pi inner USB stack centre x: the USB-C port lines up under it",
+        ),
+        CH("pd_x", "usb_jx - pd_w / 2"),
+        CM("pd_x", "ZY12PDN board edge -X (USB-C centred on usb_jx)"),
         P("pd_l", "30 mm", "ZY12PDN board length"),
         P("pd_hm", "4.215 mm", "ZY12PDN height: board underside to USB-C top"),
         P("pd_pc", "2.115 mm", "ZY12PDN USB-C centre above the board underside"),
@@ -424,13 +429,21 @@ S += [
 ]
 OUT["v4_stage3"] = S
 
-# ---------- stage 4: front panel, +X side panel with cable clips, acrylic, back frame ----------
+# ---------- stage 4: front panel, +X side panel, acrylic, grille ----------
 S = [
     P("sl", "fan + 2 * clr + 2 * wall", "fan sleeve outer size (square)"),
     P("fb", "6 mm", "back frame bar width"),
-    P("clip_h", "4 mm", "cable clip height from the +X panel"),
+    P(
+        "clip_h",
+        "4.8 mm",
+        "cable clip height from the +X panel (channel fits a 2 mm cable)",
+    ),
     P("clip_c", "3.5 mm", "cable clip channel width"),
     P("clip_l", "5 mm", "cable clip length along the cable"),
+    P("col_d", "3 mm", "frame collar depth around the sleeve ends"),
+    P("g_l", "fan - 4 mm", "fan guard slot length"),
+    P("g_nx", "floor((g_l - slot_w) / slot_p) + 1", "fan guard slots per fan"),
+    P("g_xs", "fan_x - ((g_nx - 1) * slot_p + slot_w) / 2", "fan guard first slot x"),
 ]
 S += comp("Front Panel", "Enclosure")
 S += sk("FrontOutline", FRONTP("y_fo"), [rr(["x_on", "pz0"], ["x_op", "pz1"])])
@@ -557,28 +570,64 @@ S += sk(
     [rr(["y_fi + clr / 2", "pz0"], ["y_bi - clr / 2", "pz1"])],
 )
 S += [ext("AcrylicSheet", "AcrylicCutPath", "t_acr", "new", body="AcrylicPanel")]
-# skeleton back frame in the back grooves: windows hold the fan sleeves, bars around them
+# back frame in the back grooves: collars locate the sleeve ends, slot guards over the fans, one window between
 S += comp("Frame", "Enclosure")
 S += sk("FrameOutline", FRONTP("y_go"), [rr(["x_on", "pz0"], ["x_op", "pz1"])])
 S += [ext("FramePlate", "FrameOutline", "wall", "new", body="Frame")]
-wins = [
-    rr(
-        ["fan_x - sl / 2 - clr", f"{z} - sl / 2 - clr"],
-        ["fan_x + sl / 2 + clr", f"{z} + sl / 2 + clr"],
+
+
+def sqf(z, a):
+    return rr(
+        ["fan_x - " + a + " / 2", f"{z} - {a} / 2"],
+        ["fan_x + " + a + " / 2", f"{z} + {a} / 2"],
     )
-    for z in ("fan_z1", "fan_z2")
+
+
+S += sk(
+    "FrameCollar",
+    FRONTP("y_gi"),
+    [sqf(z, "(sl + 2 * clr + 2 * wall)") for z in ("fan_z1", "fan_z2")],
+)
+S += [ext("Collars", "FrameCollar", "col_d", "join", "Frame")]
+S += sk(
+    "CollarBore",
+    FRONTP("y_gi"),
+    [sqf(z, "(sl + 2 * clr)") for z in ("fan_z1", "fan_z2")],
+)
+S += [ext("CollarBoreCut", "CollarBore", "col_d", "cut", "Frame")]
+S += sk(
+    "GuardSlot",
+    FRONTP("y_go"),
+    [
+        rr(["g_xs", f"{z} - g_l / 2"], ["g_xs + slot_w", f"{z} + g_l / 2"])
+        for z in ("fan_z1", "fan_z2")
+    ],
+)
+S += [
+    ext("GuardSlotCut", "GuardSlot", "2 * wall + 2 mm", "cut", "Frame", "symmetric"),
+    {
+        "command": "solid.pattern.rectangular",
+        "params": {
+            "name": "FanGuards",
+            "features": ["GuardSlotCut"],
+            "dir1": [1, 0, 0],
+            "count1": "g_nx",
+            "spacing1": "slot_p",
+        },
+    },
 ]
-bars = [
-    ("pz0 + fb", "fan_z1 - sl / 2 - clr - fb"),
-    ("fan_z1 + sl / 2 + clr + fb", "z_mid - fb / 2"),
-    ("z_mid + fb / 2", "fan_z2 - sl / 2 - clr - fb"),
-    ("fan_z2 + sl / 2 + clr + fb", "pz1 - fb"),
-]
-wins += [rr(["x_on + fb", z0], ["x_op - fb", z1]) for z0, z1 in bars]
-S += sk("FrameWindows", FRONTP("y_go"), wins) + [
-    ext(
-        "FrameWindowCut", "FrameWindows", "2 * wall + 2 mm", "cut", "Frame", "symmetric"
-    )
+S += sk(
+    "FrameWindow",
+    FRONTP("y_go"),
+    [
+        rr(
+            ["x_on + fb", "fan_z1 + sl / 2 + clr + wall + fb"],
+            ["x_op - fb", "fan_z2 - sl / 2 - clr - wall - fb"],
+        )
+    ],
+)
+S += [
+    ext("FrameWindowCut", "FrameWindow", "2 * wall + 2 mm", "cut", "Frame", "symmetric")
 ]
 S += [act(0)] + [
     {"command": "measure", "params": {"body": b}}
@@ -605,29 +654,35 @@ S += [
 ]
 OUT["v4_stage4"] = S
 
-# ---------- stage 5: fan shrouds (funnel + fan sleeve), splitter sleeve, cable notches ----------
+# ---------- stage 5: fan duct: outer funnels that meet on one edge, round inner cones, sleeves to the frame ----------
 S = [
-    P(
-        "mid_s",
-        "12 mm",
-        "flange strip between the two mouths (cable hole, splitter sleeve)",
-    ),
-    CH("fan_z1", "z_floor + (in_h - mid_s) / 4"),
-    CH("fan_z2", "z_lid - (in_h - mid_s) / 4"),
+    CH("fan_z1", "z_floor + in_h / 4"),
+    CH("fan_z2", "z_lid - in_h / 4"),
     CH(
         "duct_l",
-        "fan_pt + max(z_mid - mid_s / 2 + wall - fan_z1 - fan / 2, max(fan_z1 - fan / 2 - z_floor, in_xp - fan_x - fan / 2))",
+        "fan_pt + max(z_mid - fan_z1 - sl / 2, max(fan_z1 - sl / 2 - z_floor, in_xp - fan_x - sl / 2))",
     ),
     CM(
         "duct_l",
-        "flange to fan plate back face; sets the steepest funnel wall to 45 deg",
+        "flange to fan plate back face; sets the steepest outer funnel wall to 45 deg",
     ),
     CH("d_cable", "5.5 mm"),
     CM("d_cable", "cable hole through the flange (Pi fan cable with JST-SH plug)"),
-    P("sp_w", "12.6 mm", "splitter sleeve inner width (x)"),
-    P("sp_h", "7.6 mm", "splitter sleeve inner height (z)"),
-    P("sp_l", "24 mm", "splitter sleeve length (y)"),
-    P("sp_x", "in_xp - wall - sp_w / 2", "splitter sleeve centre x"),
+    P(
+        "d_in",
+        "in_xn + in_xp - 2 * wall",
+        "inner cone diameter at the flange (tangent to the side walls)",
+    ),
+    P(
+        "ch_x",
+        "in_xp - 4.2 mm",
+        "cable hole centre x (flange, +X end of the edge between the funnels)",
+    ),
+    P("sp_w", "12 mm", "fan splitter body width (x)"),
+    P("sp_h", "7 mm", "fan splitter body height (z)"),
+    P("sp_l", "20 mm", "fan splitter body length (y)"),
+    P("sp_y", "fan_pl + 1 mm", "fan splitter front face (lies on the lower sleeve)"),
+    P("cr_h", "4 mm", "splitter rail height on the lower sleeve"),
 ]
 S += comp("Fan Duct", "Enclosure")
 S += sk("DuctFlange", FRONTP("y_bi"), [rr(["x_on", "pz0"], ["x_op", "pz1"])])
@@ -645,23 +700,23 @@ def sq(z, a="sl"):
     )
 
 
+def circ(name, plane, z, d):
+    return [
+        {"command": "sketch.create", "params": {"plane": plane, "name": name}},
+        {
+            "command": "sketch.circle.center",
+            "params": {"center": ["fan_x", z], "diameter": d},
+        },
+        {"command": "sketch.finish", "params": {}},
+    ]
+
+
+# outer mouths share the edge at z_mid: the top of funnel 1 starts where the bottom of funnel 2 starts
 M = {
-    1: (
-        ["-in_xn", "z_floor"],
-        ["in_xp", "z_mid - mid_s / 2 + wall"],
-        ["-in_xn + wall", "z_floor + wall"],
-        ["in_xp - wall", "z_mid - mid_s / 2"],
-        "fan_z1",
-    ),
-    2: (
-        ["-in_xn", "z_mid + mid_s / 2 - wall"],
-        ["in_xp", "z_lid"],
-        ["-in_xn + wall", "z_mid + mid_s / 2"],
-        ["in_xp - wall", "z_lid - wall"],
-        "fan_z2",
-    ),
+    1: (["-in_xn", "z_floor"], ["in_xp", "z_mid"], "fan_z1"),
+    2: (["-in_xn", "z_mid"], ["in_xp", "z_lid"], "fan_z2"),
 }
-for i, (o0, o1, i0, i1, fz) in M.items():
+for i, (o0, o1, fz) in M.items():
     S += sk(f"MouthOuter{i}", FRONTP("y_bo"), [rr(o0, o1)]) + sk(
         f"FanOuter{i}", FRONTP("fan_pl"), [sq(fz)]
     )
@@ -680,56 +735,37 @@ for i, (o0, o1, i0, i1, fz) in M.items():
         ext(
             f"FanPlateExt{i}",
             f"FanPlate{i}",
-            "y_go - fan_pl",
+            "y_gi - fan_pl",
             "join",
             "FanDuct",
             "negative",
         )
-    ]  # plate + sleeve to the frame face
-S += [
-    box(
-        "SplitterSleeve",
-        "join",
-        "FanDuct",
-        ["sp_x - sp_w / 2 - wall", "y_bo - 0.01 mm", "z_mid - sp_h / 2 - wall"],
-        "sp_w + 2 * wall",
-        "sp_l",
-        "sp_h + 2 * wall",
-    )
-]
-for i, (o0, o1, i0, i1, fz) in M.items():
-    # inner loft starts 1 mm ahead of the flange: the cut opens the flange and leaves no closed cavity
-    S += sk(f"MouthInner{i}", FRONTP("y_bi - 1 mm"), [rr(i0, i1)]) + sk(
-        f"MouthTrue{i}", FRONTP("y_bo"), [rr(i0, i1)]
+    ]  # plate + sleeve to the frame
+for i, (o0, o1, fz) in M.items():
+    # round inner cone, coaxial with the fan: bore through the flange, then the cone from the flange back face
+    S += circ(f"InnerMouth{i}", FRONTP("y_bi - 1 mm"), fz, "d_in") + [
+        ext(
+            f"InnerMouthCut{i}",
+            f"InnerMouth{i}",
+            "wall + 1 mm",
+            "cut",
+            "FanDuct",
+            "negative",
+        )
+    ]
+    S += circ(f"ConeMouth{i}", FRONTP("y_bo"), fz, "d_in") + circ(
+        f"FanBore{i}", FRONTP("fan_pl"), fz, "fan_bore"
     )
     S += [
         {
-            "command": "sketch.create",
-            "params": {"plane": FRONTP("fan_pl"), "name": f"FanBore{i}"},
-        },
-        {
-            "command": "sketch.circle.center",
-            "params": {"center": ["fan_x", fz], "diameter": "fan_bore"},
-        },
-        {"command": "sketch.finish", "params": {}},
-        {
             "command": "solid.loft",
             "params": {
-                "name": f"Funnel{i}Inner",
-                "sections": [{"sketch": f"MouthInner{i}"}, {"sketch": f"FanBore{i}"}],
+                "name": f"Cone{i}",
+                "sections": [{"sketch": f"ConeMouth{i}"}, {"sketch": f"FanBore{i}"}],
                 "operation": "cut",
                 "targets": ["FanDuct"],
             },
         },
-        {
-            "command": "solid.loft",
-            "params": {
-                "name": f"Funnel{i}True",
-                "sections": [{"sketch": f"MouthTrue{i}"}, {"sketch": f"FanBore{i}"}],
-                "operation": "cut",
-                "targets": ["FanDuct"],
-            },
-        },  # wall thickness from the mouth
         ext(
             f"FanBoreCut{i}",
             f"FanBore{i}",
@@ -762,13 +798,13 @@ for i, fz in ((1, "fan_z1"), (2, "fan_z2")):
         ext(
             f"FanPocketCut{i}",
             f"FanPocket{i}",
-            "y_go - fan_pl - fan_pt + 1 mm",
+            "y_gi - fan_pl - fan_pt + 1 mm",
             "cut",
             "FanDuct",
             "negative",
         )
     ]
-# cable notches in the sleeve walls that face the middle band (fan leads -> splitter); turn the fan so its lead meets it
+# cable notches in the sleeve walls that face each other, open to the back end; turn each fan so its lead exits there
 S += [
     P("cab_w", "4 mm", "fan lead notch width"),
     P("cab_x", "fan_x + fan / 2 - 8 mm", "fan lead notch centre x"),
@@ -778,7 +814,7 @@ S += [
         "FanDuct",
         ["cab_x - cab_w / 2", "fan_y", "fan_z1 + fan / 2"],
         "cab_w",
-        "y_gi - clr - fan_y",
+        "y_gi - fan_y + 1 mm",
         "wall + clr + 1 mm",
     ),
     box(
@@ -787,34 +823,42 @@ S += [
         "FanDuct",
         ["cab_x - cab_w / 2", "fan_y", "fan_z2 - fan / 2 - wall - clr - 1 mm"],
         "cab_w",
-        "y_gi - clr - fan_y",
+        "y_gi - fan_y + 1 mm",
         "wall + clr + 1 mm",
     ),
 ]
+# splitter rails on the lower sleeve; they start on the 45 deg funnel wall (no overhang when printed on the flange)
+for n, x in {
+    "N": "fan_x - sp_w / 2 - clr - wall",
+    "P": "fan_x + sp_w / 2 + clr",
+}.items():
+    S.append(
+        box(
+            f"SplitterRail{n}",
+            "join",
+            "FanDuct",
+            [x, "fan_pl - cr_h", "fan_z1 + sl / 2 - 0.01 mm"],
+            "wall",
+            "sp_y + sp_l - fan_pl + cr_h - 4 mm",
+            "cr_h + 0.01 mm",
+        )
+    )
+# cable hole through the flange at the +X end of the shared edge; 4 mm deep into the funnels opens it into the gap
 S += [
-    box(
-        "SplitterPocket",
-        "cut",
-        "FanDuct",
-        ["sp_x - sp_w / 2", "y_bo", "z_mid - sp_h / 2"],
-        "sp_w",
-        "sp_l + 1 mm",
-        "sp_h",
-    ),
     cyl(
         "CableHole",
         "cut",
         "FanDuct",
-        ["sp_x", "y_bi - 1 mm", "z_mid"],
+        ["ch_x", "y_bi - 1 mm", "z_mid"],
         "d_cable",
-        "wall + 2 mm",
+        "wall + 5 mm",
         "Y",
-    ),
+    )
 ]
 S += [act(0), {"command": "measure", "params": {"body": "FanDuct"}}]
 OUT["v4_stage5"] = S
 
-# ---------- stage 6: hardware (threaded rods, splitter), ZY12PDN into the base ----------
+# ---------- stage 6: hardware (threaded rods, cabling), ZY12PDN into the base ----------
 S = [
     P("rod_d", "2.5 mm", "M2.5 threaded rod"),
     P("arm_z0", "31.277 mm", "upper rod start (top of the L4 standoffs)"),
@@ -882,25 +926,140 @@ for n, (x, y) in RODS.items():
             },
         },
     ]
-S += comp("Fan Splitter", "Hardware")
+# cabling: splitter on the lower sleeve, fan leads from the sleeve notches to its back, Pi lead through the flange and the clips
 S += [
-    {
-        "command": "solid.box",
-        "params": {
-            "name": "SplitterBody",
-            "operation": "new",
-            "body_name": "FanSplitter",
-            "corner": [
-                "sp_x - sp_w / 2 + clr",
-                "y_bo + 1 mm",
-                "z_mid - sp_h / 2 + clr",
-            ],
-            "length": "sp_w - 2 * clr",
-            "width": "sp_l - 2 mm",
-            "height": "sp_h - 2 * clr",
-        },
-    }
+    P("cab_d", "3 mm", "fan lead diameter (Noctua sleeved)"),
+    P("pil_d", "2 mm", "splitter to Pi lead diameter"),
+    P("hdr_x", "24.831 mm", "Pi 5 fan header centre x"),
+    P("hdr_y", "-23.93 mm", "fan plug centre y (header front edge to cooler edge)"),
+    P("hdr_z", "-2.273 mm", "Pi 5 fan header top (plug seat)"),
+    P("ccx", "in_xp - (clip_h - wall) / 2", "cable centre x in the side panel clips"),
+    P("spz", "fan_z1 + sl / 2 + sp_h / 2", "splitter centre z"),
 ]
+S += comp("Cabling", "Hardware")
+S += [
+    box(
+        "SplitterBody",
+        "new",
+        None,
+        ["fan_x - sp_w / 2", "sp_y", "fan_z1 + sl / 2"],
+        "sp_w",
+        "sp_l",
+        "sp_h",
+    )
+]
+S[-1]["params"]["body_name"] = "FanSplitter"
+YM, YR = "fan_y + fan_t / 2", "sp_y + sp_l"
+# fan leads: control-point splines (smooth, leave the notch along z, enter the splitter back along -y)
+# Pi lead: straight runs through the flange hole and the clips, joined by control-point bends (tangent at each joint)
+CZ = "z_floor + 33 mm"
+CABLES = {
+    "Fan1Lead": (
+        "cab_d",
+        [
+            (
+                "cp",
+                [
+                    ["cab_x", YM, "fan_z1 + fan / 2 + 1.6 mm"],
+                    ["cab_x", YM, "spz + 1 mm"],
+                    ["cab_x - 1 mm", f"{YR} + 3 mm", "spz + 1 mm"],
+                    ["fan_x + 3 mm", f"{YR} + 3 mm", "spz + 1 mm"],
+                    ["fan_x + 3 mm", YR, "spz"],
+                ],
+            )
+        ],
+    ),
+    "Fan2Lead": (
+        "cab_d",
+        [
+            (
+                "cp",
+                [
+                    ["cab_x", YM, "fan_z2 - fan / 2 - 1.6 mm"],
+                    ["cab_x", YM, "z_mid"],
+                    ["cab_x - 2 mm", f"{YR} + 4 mm", "spz + 8 mm"],
+                    ["fan_x - 3 mm", f"{YR} + 4 mm", "spz + 3 mm"],
+                    ["fan_x - 3 mm", YR, "spz"],
+                ],
+            )
+        ],
+    ),
+    "PiFanLead": (
+        "pil_d",
+        [
+            (
+                "cp",
+                [
+                    ["fan_x", "sp_y", "spz"],
+                    ["fan_x", "sp_y - 3 mm", "spz + 3 mm"],
+                    ["ch_x - 6 mm", "y_bo + 9 mm", "z_mid - 1 mm"],
+                    ["ch_x", "y_bo + 7 mm", "z_mid"],
+                    ["ch_x", "y_bo + 4 mm", "z_mid"],
+                ],
+            ),
+            (
+                "line",
+                [["ch_x", "y_bo + 4 mm", "z_mid"], ["ch_x", "y_bi - 2 mm", "z_mid"]],
+            ),
+            (
+                "cp",
+                [
+                    ["ch_x", "y_bi - 2 mm", "z_mid"],
+                    ["ch_x", "y_bi - 5 mm", "z_mid"],
+                    ["ccx", "y_bi - 6 mm", "z_mid"],
+                    ["ccx", "y_bi - 6 mm", "z_mid - 5 mm"],
+                ],
+            ),
+            (
+                "line",
+                [
+                    ["ccx", "y_bi - 6 mm", "z_mid - 5 mm"],
+                    ["ccx", "y_bi - 6 mm", "z_floor + 40 mm"],
+                ],
+            ),
+            (
+                "cp",
+                [
+                    ["ccx", "y_bi - 6 mm", "z_floor + 40 mm"],
+                    ["ccx", "y_bi - 6 mm", CZ],
+                    ["ccx", "y_bi - 13 mm", CZ],
+                ],
+            ),
+            ("line", [["ccx", "y_bi - 13 mm", CZ], ["ccx", "hdr_y + 4 mm", CZ]]),
+            (
+                "cp",
+                [
+                    ["ccx", "hdr_y + 4 mm", CZ],
+                    ["ccx", "hdr_y", CZ],
+                    ["hdr_x + 3 mm", "hdr_y", "hdr_z + 5 mm"],
+                    ["hdr_x", "hdr_y", "hdr_z + 5 mm"],
+                    ["hdr_x", "hdr_y", "hdr_z + 0.2 mm"],
+                ],
+            ),
+        ],
+    ),
+}
+CMD = {"cp": "sketch.spline3d.control_point", "line": "sketch.line3d"}
+for name, (d, segs) in CABLES.items():
+    S += [
+        {"command": "sketch.create", "params": {"plane": XY, "name": f"{name}Path"}},
+        {"command": "sketch.options", "params": {"sketch_3d": True}},
+    ]
+    S += [{"command": CMD[k], "params": {"points": pts}} for k, pts in segs]
+    S += [
+        {"command": "sketch.finish", "params": {}},
+        {
+            "command": "solid.pipe",
+            "params": {
+                "name": name,
+                "path_sketch": f"{name}Path",
+                "path": [f"w{i + 1}" for i in range(len(segs))],
+                "diameter": d,
+                "operation": "new",
+                "body_name": name,
+            },
+        },
+    ]
 S += [act(0)]
 OUT["v4_stage6"] = S
 
@@ -1021,6 +1180,14 @@ S = [
         "command": "appearance.assign",
         "params": {"bodies": ["FanSplitter"], "color": "#111111"},
     },
+    {
+        "command": "appearance.assign",
+        "params": {
+            "bodies": ["Fan1Lead", "Fan2Lead", "PiFanLead"],
+            "color": "#1c1c1c",
+            "pbr": {"metallic": 0.0, "roughness": 0.7, "dielectric_ior": 1.5},
+        },
+    },
 ]
 
 
@@ -1040,7 +1207,7 @@ moves = (
         mv("Frame:1", [0, 85, 0]),
         mv("Fan Duct:1", [0, 45, 0]),
         mv("Fans:1", [0, 45, 0]),
-        mv("Fan Splitter:1", [0, 45, 0]),
+        mv("Cabling:1", [0, 45, 0]),
     ]
 )
 S += [{"command": "explode.create", "params": {"name": "Exploded", "moves": moves}}]
@@ -1050,7 +1217,7 @@ PF = {
     "Lid": [-23.688, -10, 136],
     "FrontPanel": [-28, -45, 128],
     "SidePanel": [36.6, 0, 50],
-    "Frame": [-30, 97, 0],
+    "Frame": [-30, 94.9, 0],
     "FanDuct": [-20, 43.8, 49],
 }
 S += [
