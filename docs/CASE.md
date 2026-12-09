@@ -34,9 +34,12 @@ To rebuild from scratch:
    `v3_stage1.json` and `v3_stage2.json`. Run them as SolidCraft batches.
 3. `python3 hardware/rbpi/build/v7.py <dir> --fresh` writes
    `v7_stage0.json` … `v7_stage9.json`. Run them in order: 0, 3, 4, 5, 6, 6b,
-   7, 8, 8b, 9. Stages 0 to 7 build v6; stages 8 and 8b apply the v7 changes;
-   stage 9 sets the whole outer sizes, `r` 2.5 and the slotted grilles.
-   Suppress the `Thread*` features before stage 9 and turn them on after it.
+   7, 8, 8b, 9, 10a, 10b. Stages 0 to 7 build v6; stages 8 and 8b apply the
+   v7 changes; stage 9 sets the whole outer sizes, `r` 2.5 and the slotted
+   grilles; stage 10 makes the shroud sides flush with the case sides.
+   `timeline.edit` takes sketch ids: put the ids that 10a reports into the
+   `<id:…>` fields of 10b. Suppress the `Thread*` features before stage 9 and
+   turn them on after stage 10.
 4. Export: one `file.export_3mf` per printed body with
    `lay_on_print_faces: true`, `sketch.export_dxf` of `AcrylicCutPath` and
    `FrontCutPath`, `file.export_step`.
@@ -113,6 +116,8 @@ v7 second round (owner, 2026-12-09), all done in v7:
 - Whole outer sizes (width, length, height). A few tenths of a millimetre more
   gap on each side are fine.
 - Back grilles: slotted, rectangular cut-outs again (as in v6).
+- The shrouds align snugly with the case: flat sides, flush with the side
+  panels (owner's choice; not a full block up to lid and base).
 
 ## Axes and reference
 
@@ -149,14 +154,14 @@ sleeves in collars. The fan leads go into the stack, to the Y-splitter on the
 | Base          | print | 73 × 155 × 16.7  |        105.5 | top (upside down) |
 | Lid           | print | 73 × 155 × 4     |         36.5 | top (upside down) |
 | Side panel +X | print | 6.5 × 87.8 × 170 |         36.0 | outer face        |
-| Fan duct      | print | 69 × 58.3 × 170  |        135.8 | flange front face |
-| Back frame    | print | 69 × 5.4 × 170   |         27.1 | outer face        |
+| Fan duct      | print | 69 × 58.3 × 170  |        231.6 | flange front face |
+| Back frame    | print | 69 × 5.4 × 170   |         32.9 | outer face        |
 | Acrylic -X    | laser | 87.8 × 170 × 3   |            — | —                 |
 | Acrylic front | laser | 69 × 170 × 3     |            — | —                 |
 
 Outside: **73 wide, 155 deep, 187 high** (stand bottom to lid top; the rods end
 flush with the lid). These are parameters (`case_w`, `case_l`, `case_h`); the
-gaps follow from them. v6 was 74.1 wide. Printed total ≈ 341 cm³ (≈ 433 g
+gaps follow from them. v6 was 74.1 wide. Printed total ≈ 443 cm³ (≈ 562 g
 PETG solid, much less with infill).
 
 - **Width** (`case_w`): the gap from the Pi PCB to the inner side faces is the
@@ -191,10 +196,13 @@ PETG solid, much less with infill).
   the power pair in the +X gap.
 - **Acrylic panel -X**: plain sheet in the grooves, no holes, no screws.
 - **Fan duct** (two shrouds on one flange): a flange in the grooves at `y_bi`.
-  Each shroud has an outer cone and a round inner cone. The two mouths span the
+  Each shroud has an outer shell and a round inner cone. The outer shell spans
+  the full case width (`x_on` … `x_op`) from the flange to the sleeve: its
+  sides are flat and flush with the side panels; only its top and bottom taper.
+  The two mouths span the
   full inner width (`mo_xp` = 0) and share one edge at `z_split`: the top of
   the lower shroud ends where the bottom of the upper shroud starts. Behind that
-  edge the outer cones open a V-shaped gap. The inner cone is coaxial with its
+  edge the outer shells open a V-shaped gap, open to both sides. The inner cone is coaxial with its
   fan and tapers to the `fan_bore` circle at the fan plate (`duct_a` 45°). The
   outer walls are at 45° or less, so the duct prints flange-down without
   supports. The sleeve (`sl`) holds the fan and ends at the frame (`y_gi`).
@@ -202,8 +210,9 @@ PETG solid, much less with infill).
   (`fan_cx` from the fan axis), open to the back. One lead hole (`cs_w` ×
   `cs_h`, at `gx`, `gy`) in the top of the lower shroud, just behind the flange,
   takes both fan plugs into the duct.
-- **Back frame**: a plate in the back grooves of base and lid. Two square
-  collars (`col_d` deep) on the inner face locate the sleeve ends; each collar
+- **Back frame**: a plate in the back grooves of base and lid. Two collars
+  (`col_d` deep, full case width) on the inner face locate the sleeve ends and
+  carry the flush shroud sides on to the frame; each collar
   has the same lead notch as its sleeve. A slotted grille over each fan:
   `g_nx` vertical slots (`slot_w` × `g_l`) at `slot_p`, centred on the fan.
 - **Cabling** (modelled, not printed):
@@ -278,7 +287,7 @@ Target: 15 minutes, one 5 mm nut driver, a soldering iron for the inserts.
 |   1 | 4-pin PWM Y-splitter (≤ 12 × 20 × 7 body)        |
 |   1 | acrylic 3 mm, 87.8 × 170, laser cut (side, DXF)  |
 |   1 | acrylic 3 mm, 69 × 170, laser cut (front, DXF)   |
-|   — | PETG ≈ 433 g solid (less with infill)            |
+|   — | PETG ≈ 562 g solid (less with infill)            |
 
 Cut all rods from 150 mm stock (one arm and one leg per rod). The rod lengths
 replace the STEP rods. The legs end in the L0 standoffs, the
@@ -376,7 +385,7 @@ replayed on an empty design.
   Check that it lies flat on the 52Pi HAT parts.
 - Check that both fan plugs pass the lead hole (8 × 11). If not, set `cs_w`,
   `cs_h`.
-- The fan duct is solid between the cones (134.1 cm³). Print it with low
+- The fan duct is solid between the outer shells and the inner cones (231.6 cm³). Print it with low
   infill. Each fan lead must leave its fan at the notch; turn the fan if it
   does not.
 - The Pi USB and Ethernet ports sit 2.3 mm behind the front panel outer face.
@@ -424,3 +433,5 @@ rack (Zyxel AX7501, Razer Blade, Hue bridge, switch) is not designed yet.
   front panel moved forward clear of the Penta PCB (no slot), `r` 2.5 with a
   capped USB-C opening radius, 2.6 mm bars between all vent slots, slotted back
   grilles again.
+- 2026-12-09: v7, third round. Shroud sides flat and flush with the case sides
+  (outer shells full width from flange to sleeve), full-width frame collars.

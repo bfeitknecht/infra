@@ -1978,6 +1978,85 @@ S += [
 ]
 OUT["v7_stage9"] = S
 
+# ---------- stage 10 (v7.1): shroud sides flush with the case sides ----------
+# The outer shells loft from the full case width (x_on .. x_op) at the flange to a full-width section at the
+# sleeve; top and bottom keep their tapers (the V-gap stays for the leads). The frame collars span the full width,
+# so the flat sides run on into the frame. Positions are those of this design (MouthOuter1 at 98, FrameCollar at 92);
+# suppress Thread* first. 10a makes the new section sketches and moves them before the lofts; timeline.edit needs
+# sketch ids, so 10b holds "<id:Name>" placeholders: put in the ids 10a reports, then run 10b.
+S = [act("Fan Duct")]
+for i, (z0, z1, fz) in M.items():
+    S += sk(f"MouthSide{i}", FRONTP("y_bo"), [rr(["x_on", z0], ["x_op", z1])])
+    S += sk(
+        f"SleeveSide{i}",
+        FRONTP("y_sl"),
+        [rr(["x_on", f"{fz} - sl / 2"], ["x_op", f"{fz} + sl / 2"])],
+    )
+S += [
+    {
+        "command": "timeline.reorder_many",
+        "params": {
+            "features": ["MouthSide1", "SleeveSide1", "MouthSide2", "SleeveSide2"],
+            "position": 98,
+        },
+    },
+    act("Frame"),
+]
+S += sk(
+    "FrameCollarSide",
+    FRONTP("y_gi"),
+    [
+        rr(
+            ["x_on", f"{z} - (sl / 2 + clr + wall)"],
+            ["x_op", f"{z} + (sl / 2 + clr + wall)"],
+        )
+        for z in ("fan_z1", "fan_z2")
+    ],
+)
+S += [
+    {
+        "command": "timeline.reorder",
+        "params": {"feature": "FrameCollarSide", "position": 92},
+    },
+    act(0),
+]
+OUT["v7_stage10a"] = S
+
+
+def secs(i):
+    return [
+        {"sketch": f"<id:MouthSide{i}>", "profiles": {"type": "all"}},
+        {"sketch": f"<id:SleeveSide{i}>", "profiles": {"type": "all"}},
+    ]
+
+
+OUT["v7_stage10b"] = [
+    {
+        "command": "timeline.edit",
+        "params": {"feature": "Shroud1", "set": {"sections": secs(1)}},
+    },
+    {
+        "command": "timeline.edit",
+        "params": {"feature": "Shroud2", "set": {"sections": secs(2)}},
+    },
+    {
+        "command": "timeline.edit",
+        "params": {"feature": "Collars", "set": {"sketch": "<id:FrameCollarSide>"}},
+    },
+    {
+        "command": "timeline.delete",
+        "params": {
+            "features": [
+                "MouthOuter1",
+                "SleeveOuter1",
+                "MouthOuter2",
+                "SleeveOuter2",
+                "FrameCollar",
+            ]
+        },
+    },
+]
+
 for k, v in OUT.items():
     json.dump({"commands": v}, open(T + k + ".json", "w"))
     print(k, len(v))
