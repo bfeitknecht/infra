@@ -1862,6 +1862,122 @@ OUT["v7_stage8b"] = [
     for n in ["fy1", "fy2", "ccx", "ccp", "csx", "g_xs", "g_nx", "g_l"]
 ]
 
+# ---------- stage 9 (v7.1): whole outer sizes, front panel clear of the Penta, r 2.5, slotted grilles ----------
+# Suppress the Thread* features before this stage and turn them on after it (5 min rebuild each).
+S = [
+    {
+        "command": "timeline.delete",
+        "params": {
+            "features": [
+                "PentaEdgeCut",
+                "PentaEdge",
+                "FrontCutPath",
+                "FanOpeningCut",
+                "FanOpening",
+                "UsbcOpeningCut",
+                "UsbcOpening",
+            ]
+        },
+    },
+    P("case_w", "73 mm", "outside width (x), whole mm"),
+    P("case_l", "155 mm", "outside length (y), whole mm"),
+    P("case_h", "187 mm", "outside height (z, stand bottom to lid top), whole mm"),
+    P(
+        "x_gap",
+        "(case_w - 2 * rim - t_acr - wall - pcb_xn - pcb_xp) / 2",
+        "gap Pi PCB edge to the inner side faces (same on -X and +X), set by case_w",
+    ),
+    CH("in_xn", "pcb_xn + x_gap"),
+    CH("in_xp", "pcb_xp + x_gap"),
+    CM("in_xp", "inner face of the +X panel: the same gap to the Pi PCB as on -X"),
+    # usbc_in without y_fo (same value), so y_fo can follow case_l
+    CH("usbc_in", "clr / 3 - clr / 2 - pd_lip"),
+    CH("y_fo", "y_case1 - case_l - usbc_in + usbc_rec"),
+    CM(
+        "y_fo",
+        "front panel outer face, set by case_l (the case front face = USB-C face + usbc_rec)",
+    ),
+    P(
+        "fr_gap",
+        "pen_y - y_fi",
+        "gap Penta PCB front edge to the front panel (must stay > 0)",
+    ),
+    CM(
+        "y_port",
+        "front faces of the Pi USB and Ethernet ports (reference: behind the front panel by y_port - y_fo)",
+    ),
+    CH("foot_h", "case_h - (arm_z1 - z_floor) - base_t"),
+    CM("foot_h", "stand height (air gap under the base), set by case_h"),
+    CH("r", "2.5 mm"),
+    CH("slot_p", "slot_w + 2.6 mm"),
+    CM("slot_p", "vent slot pitch: 2.6 mm bars at any r"),
+    P(
+        "usbc_r",
+        "min(r, usbc_oh / 2 - 0.1 mm)",
+        "USB-C opening corner radius: r, at most just under half the opening height",
+    ),
+]
+S += [act("Base")]
+S += sk(
+    "UsbcOpening",
+    FRONTP("y_case0"),
+    [
+        rr(
+            ["usbc_cx - usbc_ow / 2", "usbc_cz - usbc_oh / 2"],
+            ["usbc_cx + usbc_ow / 2", "usbc_cz + usbc_oh / 2"],
+            "usbc_r",
+        )
+    ],
+)
+S += [ext("UsbcOpeningCut", "UsbcOpening", "rim + 1 mm", "cut", "Base", "negative")]
+# back frame: a slotted grille over each fan again (v6 guards)
+S += [
+    act("Frame"),
+    P("g_l", "fan - 4 mm", "fan grille slot length"),
+    P("g_nx", "floor((g_l - slot_w) / slot_p) + 1", "fan grille slots per fan"),
+    P("g_xs", "fan_x - ((g_nx - 1) * slot_p + slot_w) / 2", "fan grille first slot x"),
+]
+S += sk(
+    "GuardSlot",
+    FRONTP("y_go"),
+    [
+        rr(["g_xs", f"{z} - g_l / 2"], ["g_xs + slot_w", f"{z} + g_l / 2"])
+        for z in ("fan_z1", "fan_z2")
+    ],
+)
+S += [
+    ext("GuardSlotCut", "GuardSlot", "2 * wall + 2 mm", "cut", "Frame", "symmetric"),
+    {
+        "command": "solid.pattern.rectangular",
+        "params": {
+            "name": "FanGuards",
+            "features": ["GuardSlotCut"],
+            "dir1": [1, 0, 0],
+            "count1": "g_nx",
+            "spacing1": "slot_p",
+        },
+    },
+]
+# laser path of the front panel again (y_fo is now -47.305)
+S += [
+    act("Front Panel"),
+    {
+        "command": "sketch.create",
+        "params": {"plane": FRONTP("y_fo"), "name": "FrontCutPath"},
+    },
+    {
+        "command": "sketch.project",
+        "params": {"refs": [{"face": [-32, -47.305, 0], "body": "FrontPanel"}]},
+    },
+    {"command": "sketch.finish", "params": {}},
+    act(0),
+]
+S += [
+    {"command": "parameters.delete", "params": {"name": n}}
+    for n in ("pb_x0", "pb_x1", "pb_z0", "pb_z1")
+]
+OUT["v7_stage9"] = S
+
 for k, v in OUT.items():
     json.dump({"commands": v}, open(T + k + ".json", "w"))
     print(k, len(v))
