@@ -1598,9 +1598,9 @@ for i, (x, z) in NZ.items():
                 f"LeadNotch{i}{b}",
                 "cut",
                 b,
-                [f"{x} - cab_w / 2", "y_gi - col_d - cab_d - 3 mm", z],
+                [f"{x} - cab_w / 2", "fan_y + fan_t - 3 * cab_d", z],
                 "cab_w",
-                "col_d + cab_d + 3.5 mm",
+                "y_gi + 0.5 mm - (fan_y + fan_t - 3 * cab_d)",
                 NH,
             )
         )
@@ -2055,6 +2055,73 @@ OUT["v7_stage10b"] = [
             ]
         },
     },
+]
+
+
+# ---------- stage 11 (v7.1): finishing touches ----------
+# +X side panel to the front face (the acrylic front stops at its inner face), square acrylic corners,
+# longer back: steeper shroud taper (duct_a 40) and the length slack behind the fans (fan_air derived).
+# 11a makes the new outline sketches; move each before its old outline (timeline.reorder), point the plate
+# extrude at it (timeline.edit takes the sketch id), delete the old outline; then 11b.
+def rect(p0, p1):
+    return {"command": "sketch.rectangle.two_point", "params": {"p0": p0, "p1": p1}}
+
+
+S = [act("Front Panel")]
+S += sk(
+    "FrontOutlineSq",
+    FRONTP("y_fo"),
+    [rect(["x_on", "pz0"], ["in_xp - clr / 2", "pz1"])],
+)
+S += [act("Side Panel")]
+S += sk(
+    "SideOutlineFull", SIDEP("x_op"), [rr(["y_fo", "pz0"], ["y_bi - clr / 2", "pz1"])]
+)
+S += [act("Acrylic Panel")]
+S += sk(
+    "AcrylicOutlineSq",
+    SIDEP("x_on"),
+    [rect(["y_fi + clr / 2", "pz0"], ["y_bi - clr / 2", "pz1"])],
+)
+S += [act(0)]
+OUT["v7_stage11a"] = S
+OUT["v7_stage11b"] = [
+    # front panel position from the Penta edge; the case back follows case_l; the slack sits behind the fans
+    CH("fr_gap", "0.5 mm"),
+    CM("fr_gap", "gap Penta PCB front edge to the front panel"),
+    CH("y_fo", "pen_y - fr_gap - t_acr"),
+    CM("y_fo", "front panel outer face: fr_gap in front of the Penta PCB edge"),
+    CH("y_case1", "y_case0 + case_l"),
+    CM("y_case1", "case back face (base and lid), set by case_l"),
+    CH("y_go", "y_case1 - rim"),
+    CH("y_gi", "y_go - wall"),
+    CH("fan_air", "y_gi - fan_y - fan_t"),
+    CM(
+        "fan_air", "air gap between fan and back frame: the length slack (keep >= 3 mm)"
+    ),
+    CH("duct_a", "40 deg"),
+    CH("case_l", "162 mm"),
+    {
+        "command": "timeline.rename",
+        "params": {"feature": "AcrylicOutlineSq", "name": "AcrylicCutPath"},
+    },
+    # the side panel plate is rebuilt from the new outline: set its print face again
+    {
+        "command": "body.print_face",
+        "params": {"body": "SidePanel", "point": [35.03, 0, 50]},
+    },
+    {"command": "timeline.delete", "params": {"features": ["FrontCutPath"]}},
+    act("Front Panel"),
+    {
+        "command": "sketch.create",
+        "params": {"plane": FRONTP("y_fo"), "name": "FrontCutPath"},
+    },
+    {
+        "command": "sketch.project",
+        "params": {"refs": [{"face": [-32, -47.24, 0], "body": "FrontPanel"}]},
+    },
+    {"command": "sketch.finish", "params": {}},
+    act(0),
 ]
 
 for k, v in OUT.items():
