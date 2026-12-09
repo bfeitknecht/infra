@@ -3,6 +3,7 @@
 
 import {
   mkdirSync,
+  copyFileSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -184,6 +185,16 @@ function nav(current: string): string {
 // files point at GitHub.
 function rewriteLinks(html: string, mdPath: string): string {
   const pageOf = new Map(PAGES.filter((p) => p.md).map((p) => [p.md!, p.slug]));
+  // Images in the repo are copied into dist/ under their repo path.
+  html = html.replace(/src="([^"]+)"/g, (whole, src: string) => {
+    if (/^([a-z]+:|\/\/)/i.test(src)) return whole;
+    const target = normalize(join(dirname(mdPath), src)).replace(/^\.\//, "");
+    if (target.startsWith("..") || !existsSync(join(INFRA, target)))
+      return whole;
+    mkdirSync(dirname(join(DIST, target)), { recursive: true });
+    copyFileSync(join(INFRA, target), join(DIST, target));
+    return `src="${target}"`;
+  });
   return html.replace(/href="([^"]+)"/g, (whole, href: string) => {
     if (/^([a-z]+:|#|\/\/)/i.test(href)) return whole;
     const [path = "", hash] = href.split("#");
