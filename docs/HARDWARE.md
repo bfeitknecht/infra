@@ -197,17 +197,17 @@ back frame (Prusa MK4S, no supports) plus two 3 mm acrylic panels: the front
 and the -X side (the side without the HAT pins). Base and lid clamp to the four
 stack rods (M2.5 threaded rod, 105 + 30 mm) with M2.5 nuts, the top nuts inset
 in the lid; all panels slide into grooves between them. The case is as tight on
-+X as on -X (72.1 mm wide). The two fans pull through two full-width shrouds
++X as on -X; outside 73 × 155 × 187 mm. The two fans pull through two full-width shrouds
 (round inner cone, outer cone with a fan sleeve) that meet on one edge. The back
-frame locates the sleeves in collars; one round opening per fan, the fan struts
-are the grille. The fan leads (modelled) leave the back of the fans, run along
+frame locates the sleeves in collars and has a slotted grille over each fan. The fan leads (modelled) leave the back of the fans, run along
 the shrouds, drop through one hole into the lower shroud and go through the
 stack to the Y-splitter on the 52Pi HAT; its lead goes to the Pi fan header.
 Air comes in through the base, lid and front slots. The ZY12PDN sits in a
 pocket in the base, USB-C in a tight opening in the base front face, centred
 under the inner Pi USB stack; its 12 V pair runs in the +X gap to the Penta
-Molex. The front panel opens only the usable SATA port of the Penta.
-In the rack the case lies on its +X side (72.1 mm high, 2U). Extra
+Molex. The front panel opens only the usable SATA port of the Penta and stands clear
+of the Penta PCB edge.
+In the rack the case lies on its +X side (73 mm high, 2U). Extra
 hardware (rods, nuts, inserts, acrylic) is listed in CASE.md.
 
 ## Bandwidth Note
