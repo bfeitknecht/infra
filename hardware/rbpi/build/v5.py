@@ -1,4 +1,4 @@
-"""rbpi case v4 generator: writes v4_stage0..v4_stage7.json into the dir given as argv[1].
+"""rbpi case v5 generator: writes v4_stage0..v4_stage7.json into the dir given as argv[1].
 Stage 0 removes the v3 enclosure; stages 3..7 rebuild it. Stages 1-2 (parts, cooling) are the v3 ones.
 On a fresh design (stage 1, stage 2, then this) pass --fresh: stage 0 then skips the deletes of v3 objects."""
 
@@ -210,9 +210,29 @@ S = (
         ),
         P("usbc_cx", "pd_x + pd_w / 2", "USB-C centre x"),
         P("usbc_cz", "pd_zb + pd_pc", "USB-C centre z"),
-        P("usbc_ow", "12.6 mm", "USB-C opening width (plug overmold + clearance)"),
-        P("usbc_oh", "7 mm", "USB-C opening height"),
-        P("y_case0", "y_fo - rim", "case front face (base and lid)"),
+        P("usbc_w", "8.94 mm", "USB-C receptacle width (ZY12PDN model)"),
+        P("usbc_h", "4.2 mm", "USB-C receptacle height (ZY12PDN model)"),
+        P(
+            "usbc_ow",
+            "usbc_w + 2 * clr",
+            "USB-C opening width (tight around the receptacle)",
+        ),
+        P("usbc_oh", "usbc_h + 2 * clr", "USB-C opening height"),
+        P(
+            "usbc_rec",
+            "0.5 mm",
+            "USB-C face behind the base front face (plug still mates)",
+        ),
+        P(
+            "y_case0",
+            "y_fo + usbc_in - usbc_rec",
+            "case front face (base and lid), set by the USB-C face",
+        ),
+        P(
+            "d_lcb",
+            "d_cb + 2 mm",
+            "lid top counterbore: nut flush, room for a 5 mm nut driver",
+        ),
         P("y_case1", "y_go + rim", "case back face (base and lid)"),
     ]
     + field(
@@ -247,12 +267,12 @@ def grooves(body, z0):
         ("Front", ["x_on - clr/2", "y_fo - clr/2"], "x_op - x_on + clr", "wall + clr"),
         ("Flange", ["x_on - clr/2", "y_bi - clr/2"], "x_op - x_on + clr", "wall + clr"),
         ("Grille", ["x_on - clr/2", "y_gi - clr/2"], "x_op - x_on + clr", "wall + clr"),
-        ("SideN", ["x_on - clr/2", "y_fo - clr/2"], "t_acr + clr", "y_go - y_fo + clr"),
+        ("SideN", ["x_on - clr/2", "y_fo - clr/2"], "t_acr + clr", "y_bo - y_fo + clr"),
         (
             "SideP",
             ["x_op - wall - clr/2", "y_fo - clr/2"],
             "wall + clr",
-            "y_go - y_fo + clr",
+            "y_bo - y_fo + clr",
         ),
     ]
     return [
@@ -334,6 +354,19 @@ for n, (x, y) in corners.items():
             "l_insert + 1 mm",
         )
     )
+# rack: the case lies on its +X side; two M3 inserts in the base +X face
+for n, y in {"F": "rod_yf", "B": "rod_yb"}.items():
+    S.append(
+        cyl(
+            f"RackInsert{n}",
+            "cut",
+            "Base",
+            ["x_op + rim - l_insert", y, "z_bb + base_t / 2"],
+            "d_insert",
+            "l_insert + 1 mm",
+            "X",
+        )
+    )
 S += [
     box(
         "PdPocket",
@@ -365,7 +398,7 @@ S += sk("LidOutline", XY, OUTLINE, offset="z_lid") + [
 ]
 S += grooves("Lid", "z_lid - 1 mm")
 for n, (x, y) in RODS.items():
-    S.append(
+    S += [
         cyl(
             f"LidRodHole{n}",
             "cut",
@@ -373,8 +406,16 @@ for n, (x, y) in RODS.items():
             [x, y, "z_lid - 1 mm"],
             "d_rod",
             "plate_t + 2 mm",
-        )
-    )
+        ),
+        cyl(
+            f"LidRodCb{n}",
+            "cut",
+            "Lid",
+            [x, y, "z_lid + plate_t - nut_h"],
+            "d_lcb",
+            "nut_h + 1 mm",
+        ),
+    ]
 S += slots("Lid", "lv", "z_lid", "2 * plate_t + 2 mm", "Lid")
 S += [
     act(0),
@@ -383,11 +424,13 @@ S += [
 ]
 OUT["v4_stage3"] = S
 
-# ---------- stage 4: front panel, +X side panel, acrylic, grille ----------
+# ---------- stage 4: front panel, +X side panel with cable clips, acrylic, back frame ----------
 S = [
-    P("g_l", "fan - 4 mm", "grille slot length"),
-    P("g_nx", "floor((g_l - slot_w) / slot_p) + 1", "grille slots per fan"),
-    P("g_xs", "fan_x - ((g_nx - 1) * slot_p + slot_w) / 2", "first grille slot x"),
+    P("sl", "fan + 2 * clr + 2 * wall", "fan sleeve outer size (square)"),
+    P("fb", "6 mm", "back frame bar width"),
+    P("clip_h", "4 mm", "cable clip height from the +X panel"),
+    P("clip_c", "3.5 mm", "cable clip channel width"),
+    P("clip_l", "5 mm", "cable clip length along the cable"),
 ]
 S += comp("Front Panel", "Enclosure")
 S += sk("FrontOutline", FRONTP("y_fo"), [rr(["x_on", "pz0"], ["x_op", "pz1"])])
@@ -461,6 +504,52 @@ S += [
         body="SidePanel",
     )
 ]
+# clips on the inner face hold the Pi fan lead: flange hole -> down at the back -> forward -> Pi fan header
+CLIPS = {
+    "A": ("y_bi - 6 mm", "z_mid - 12 mm", "z"),
+    "B": ("y_bi - 6 mm", "z_floor + 48 mm", "z"),
+    "C": ("rod_yf + 38 mm", "z_floor + 33 mm", "y"),
+    "D": ("rod_yf + 8 mm", "z_floor + 33 mm", "y"),
+}
+for n, (cy, cz, run) in CLIPS.items():
+    if run == "z":  # channel along z
+        blk = (
+            ["in_xp - clip_h", f"{cy} - clip_c / 2 - wall", f"{cz} - clip_l / 2"],
+            "clip_h",
+            "clip_c + 2 * wall",
+            "clip_l",
+        )
+        cut = (
+            [
+                "in_xp - clip_h + wall",
+                f"{cy} - clip_c / 2",
+                f"{cz} - clip_l / 2 - 1 mm",
+            ],
+            "clip_h - wall + 0.01 mm",
+            "clip_c",
+            "clip_l + 2 mm",
+        )
+    else:  # channel along y
+        blk = (
+            ["in_xp - clip_h", f"{cy} - clip_l / 2", f"{cz} - clip_c / 2 - wall"],
+            "clip_h",
+            "clip_l",
+            "clip_c + 2 * wall",
+        )
+        cut = (
+            [
+                "in_xp - clip_h + wall",
+                f"{cy} - clip_l / 2 - 1 mm",
+                f"{cz} - clip_c / 2",
+            ],
+            "clip_h - wall + 0.01 mm",
+            "clip_l + 2 mm",
+            "clip_c",
+        )
+    S += [
+        box(f"Clip{n}", "join", "SidePanel", *blk),
+        box(f"Clip{n}Channel", "cut", "SidePanel", *cut),
+    ]
 S += comp("Acrylic Panel", "Enclosure")
 S += sk(
     "AcrylicCutPath",
@@ -468,33 +557,32 @@ S += sk(
     [rr(["y_fi + clr / 2", "pz0"], ["y_bi - clr / 2", "pz1"])],
 )
 S += [ext("AcrylicSheet", "AcrylicCutPath", "t_acr", "new", body="AcrylicPanel")]
-S += comp("Grille", "Enclosure")
-S += sk("GrilleOutline", FRONTP("y_go"), [rr(["x_on", "pz0"], ["x_op", "pz1"])])
-S += [ext("GrillePlate", "GrilleOutline", "wall", "new", body="Grille")]
-S += sk(
-    "GrilleSlot",
-    FRONTP("y_go"),
-    [rr(["g_xs", "fan_z1 - g_l / 2"], ["g_xs + slot_w", "fan_z1 + g_l / 2"])],
-)
-S += [
-    ext("GrilleSlotCut", "GrilleSlot", "2 * wall + 2 mm", "cut", "Grille", "symmetric"),
-    {
-        "command": "solid.pattern.rectangular",
-        "params": {
-            "name": "GrilleVents",
-            "features": ["GrilleSlotCut"],
-            "dir1": [1, 0, 0],
-            "count1": "g_nx",
-            "spacing1": "slot_p",
-            "dir2": [0, 0, 1],
-            "count2": 2,
-            "spacing2": "fan_z2 - fan_z1",
-        },
-    },
+# skeleton back frame in the back grooves: windows hold the fan sleeves, bars around them
+S += comp("Frame", "Enclosure")
+S += sk("FrameOutline", FRONTP("y_go"), [rr(["x_on", "pz0"], ["x_op", "pz1"])])
+S += [ext("FramePlate", "FrameOutline", "wall", "new", body="Frame")]
+wins = [
+    rr(
+        ["fan_x - sl / 2 - clr", f"{z} - sl / 2 - clr"],
+        ["fan_x + sl / 2 + clr", f"{z} + sl / 2 + clr"],
+    )
+    for z in ("fan_z1", "fan_z2")
+]
+bars = [
+    ("pz0 + fb", "fan_z1 - sl / 2 - clr - fb"),
+    ("fan_z1 + sl / 2 + clr + fb", "z_mid - fb / 2"),
+    ("z_mid + fb / 2", "fan_z2 - sl / 2 - clr - fb"),
+    ("fan_z2 + sl / 2 + clr + fb", "pz1 - fb"),
+]
+wins += [rr(["x_on + fb", z0], ["x_op - fb", z1]) for z0, z1 in bars]
+S += sk("FrameWindows", FRONTP("y_go"), wins) + [
+    ext(
+        "FrameWindowCut", "FrameWindows", "2 * wall + 2 mm", "cut", "Frame", "symmetric"
+    )
 ]
 S += [act(0)] + [
     {"command": "measure", "params": {"body": b}}
-    for b in ("FrontPanel", "SidePanel", "AcrylicPanel", "Grille")
+    for b in ("FrontPanel", "SidePanel", "AcrylicPanel", "Frame")
 ]
 # pocket in the front panel inside face for the Penta HAT front edge (board, Molex, eSATA); r corners need the margin
 rc = "r * (1 - 1 / sqrt(2))"
@@ -517,7 +605,7 @@ S += [
 ]
 OUT["v4_stage4"] = S
 
-# ---------- stage 5: fan duct with side walls and splitter sleeve ----------
+# ---------- stage 5: fan shrouds (funnel + fan sleeve), splitter sleeve, cable notches ----------
 S = [
     P(
         "mid_s",
@@ -546,31 +634,14 @@ S += sk("DuctFlange", FRONTP("y_bi"), [rr(["x_on", "pz0"], ["x_op", "pz1"])])
 S += [
     ext(
         "FlangePlate", "DuctFlange", "wall", "new", direction="negative", body="FanDuct"
-    ),
-    box(
-        "ChamberWallN",
-        "join",
-        "FanDuct",
-        ["x_on", "y_bi", "pz0"],
-        "t_acr",
-        "y_gi - clr / 2 - y_bi",
-        "pz1 - pz0",
-    ),
-    box(
-        "ChamberWallP",
-        "join",
-        "FanDuct",
-        ["x_op - wall", "y_bi", "pz0"],
-        "wall",
-        "y_gi - clr / 2 - y_bi",
-        "pz1 - pz0",
-    ),
+    )
 ]
 
 
-def sq(z):
+def sq(z, a="sl"):
     return rr(
-        ["fan_x - fan / 2", f"{z} - fan / 2"], ["fan_x + fan / 2", f"{z} + fan / 2"]
+        ["fan_x - " + a + " / 2", f"{z} - {a} / 2"],
+        ["fan_x + " + a + " / 2", f"{z} + {a} / 2"],
     )
 
 
@@ -606,8 +677,15 @@ for i, (o0, o1, i0, i1, fz) in M.items():
         }
     ]
     S += sk(f"FanPlate{i}", FRONTP("fan_pl"), [sq(fz)]) + [
-        ext(f"FanPlateExt{i}", f"FanPlate{i}", "fan_pt", "join", "FanDuct", "negative")
-    ]
+        ext(
+            f"FanPlateExt{i}",
+            f"FanPlate{i}",
+            "y_go - fan_pl",
+            "join",
+            "FanDuct",
+            "negative",
+        )
+    ]  # plate + sleeve to the frame face
 S += [
     box(
         "SplitterSleeve",
@@ -678,6 +756,41 @@ for i, (o0, o1, i0, i1, fz) in M.items():
                 "Y",
             )
         )
+for i, fz in ((1, "fan_z1"), (2, "fan_z2")):
+    S += sk(f"FanPocket{i}", FRONTP("fan_pl + fan_pt"), [sq(fz, "(fan + 2 * clr)")])
+    S += [
+        ext(
+            f"FanPocketCut{i}",
+            f"FanPocket{i}",
+            "y_go - fan_pl - fan_pt + 1 mm",
+            "cut",
+            "FanDuct",
+            "negative",
+        )
+    ]
+# cable notches in the sleeve walls that face the middle band (fan leads -> splitter); turn the fan so its lead meets it
+S += [
+    P("cab_w", "4 mm", "fan lead notch width"),
+    P("cab_x", "fan_x + fan / 2 - 8 mm", "fan lead notch centre x"),
+    box(
+        "CableNotch1",
+        "cut",
+        "FanDuct",
+        ["cab_x - cab_w / 2", "fan_y", "fan_z1 + fan / 2"],
+        "cab_w",
+        "y_gi - clr - fan_y",
+        "wall + clr + 1 mm",
+    ),
+    box(
+        "CableNotch2",
+        "cut",
+        "FanDuct",
+        ["cab_x - cab_w / 2", "fan_y", "fan_z2 - fan / 2 - wall - clr - 1 mm"],
+        "cab_w",
+        "y_gi - clr - fan_y",
+        "wall + clr + 1 mm",
+    ),
+]
 S += [
     box(
         "SplitterPocket",
@@ -706,8 +819,7 @@ S = [
     P("rod_d", "2.5 mm", "M2.5 threaded rod"),
     P("arm_z0", "31.277 mm", "upper rod start (top of the L4 standoffs)"),
     P("leg_z1", "-14.023 mm", "lower rod end (inside the L0 standoffs)"),
-    P("rod_over", "0.5 mm", "rod end past the top nut"),
-    P("arm_z1", "z_lid + plate_t + nut_h + rod_over", "upper rod end"),
+    P("arm_z1", "z_lid + plate_t", "upper rod end, flush with the lid top"),
     P(
         "leg_z0",
         "z_bb + 0.5 mm",
@@ -822,7 +934,7 @@ for n, (x, y) in PICK.items():
                 "modeled": True,
                 "extent": "length",
                 "length": "(arm_z1 - arm_z0) / 2",
-                "from": [x, y, 138],
+                "from": [x, y, 136],
                 "tip": "start",
             },
         },
@@ -844,7 +956,7 @@ NUTS = {
     "BaseTop": ("z_floor", 1),
     "BaseBottom": ("z_bb + nut_h + 0.5 mm", -1),
     "LidBelow": ("z_lid", -1),
-    "LidTop": ("z_lid + plate_t", 1),
+    "LidTop": ("z_lid + plate_t - nut_h", 1),
 }
 for k, (z, d) in NUTS.items():
     for n, (x, y) in RODS.items():
@@ -881,7 +993,7 @@ S = [
     {
         "command": "appearance.assign",
         "params": {
-            "bodies": ["Base", "Lid", "FrontPanel", "SidePanel", "Grille", "FanDuct"],
+            "bodies": ["Base", "Lid", "FrontPanel", "SidePanel", "Frame", "FanDuct"],
             **GR,
         },
     },
@@ -925,7 +1037,7 @@ moves = (
         mv("Front Panel:1", [0, -60, 0]),
         mv("Side Panel:1", [60, 0, 0]),
         mv("Acrylic Panel:1", [-60, 0, 0]),
-        mv("Grille:1", [0, 85, 0]),
+        mv("Frame:1", [0, 85, 0]),
         mv("Fan Duct:1", [0, 45, 0]),
         mv("Fans:1", [0, 45, 0]),
         mv("Fan Splitter:1", [0, 45, 0]),
@@ -938,7 +1050,7 @@ PF = {
     "Lid": [-23.688, -10, 136],
     "FrontPanel": [-28, -45, 128],
     "SidePanel": [36.6, 0, 50],
-    "Grille": [-28, 97, 128],
+    "Frame": [-30, 97, 0],
     "FanDuct": [-20, 43.8, 49],
 }
 S += [
