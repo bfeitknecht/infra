@@ -69,7 +69,7 @@ Three nodes. All three are enrolled in `talos/topf.yaml` (oci, rbpi, rzbl). Appl
 | 8   | Pi 5 Active Cooler (copper)      | Heatsink + acrylic plate, without fan                                                                     | 1   | 11.49       | 3073905593408061 | Jun 1, 2026  |
 | 9   | Noctua NF-A4x20 5V PWM           | 40x40x20 mm, brown, 4-pin PWM (A2543), 5 V, max 0.1 A each. Damaged if run at 12V                         | 2   | 38.58       | -                | -            |
 | 10  | ZY12PDN USB-C PD trigger         | Solder-pad ("Welding line") version, 5/9/12/15/20 V modes, set to 12V fixed                               | 1   | 1.85        | 3073944133918061 | Jun 8, 2026  |
-| 11  | Molex IDE → floppy 4-pin adapter | 18 AWG, 30 cm. Alternate HAT power path (both ends female; source needs male pins)                        | 1   | 1.71        | 3073944133938061 | Jun 8, 2026  |
+| 11  | Molex IDE → floppy 4-pin adapter | 18 AWG, 30 cm. HAT power lead: floppy end cut, 12 V + GND soldered to the ZY12PDN                         | 1   | 1.71        | 3073944133938061 | Jun 8, 2026  |
 | 12  | 4-pin PWM Y-splitter             | 1-to-2, standard PC PWM pinout                                                                            | 1   | 1.58        | 3073944133958061 | Jun 8, 2026  |
 | 13  | SH1.0 → Dupont breakout          | SH1.0 4P, 200 mm, Dupont 1P male. For the pin reorder                                                     | 1   | 2.32        | 3073944133978061 | Jun 8, 2026  |
 | 14  | M2.5 brass standoffs             | 6 mm thread / 5 mm, 30 pcs                                                                                | 1   | 3.15        | 3073944134018061 | Jun 8, 2026  |
@@ -78,6 +78,21 @@ Three nodes. All three are enrolled in `talos/topf.yaml` (oci, rbpi, rzbl). Appl
 | 17  | Razer Blade 15 Base (2019)       | i7-9750H, GTX 1660 Ti 6 GB, 16 GB DDR4-2667, TB3, GbE. Talos worker node                                  | 1   | -           | -                | -            |
 
 **Known total: CHF 203.88** (plus Pi 5 16GB, AX7501, and Razer Blade. Prices not in the order data)
+
+### Part photos
+
+Vendor photos. The case models these shapes (pins flush to the heatsink edges,
+no lip; the Molex plug enters the Penta socket from above).
+
+| Part                                  | Photo                                                                             |
+| :------------------------------------ | :-------------------------------------------------------------------------------- |
+| 3: 52Pi B12, top                      | ![52Pi B12 dual-FPC PCIe HAT](hardware/52pi-b12.png)                              |
+| 3: 52Pi B12, package                  | ![52Pi B12 package: screws, pillars, FFCs, header](hardware/52pi-b12-package.png) |
+| 3, 6: PCIe FFC cables                 | ![PCIe FFC cables](hardware/pcie-ffc-cables.png)                                  |
+| 7: NVMe heatsink (16 × 67 mm)         | ![NVMe heatsink, flat base and pins](hardware/nvme-heatsink.png)                  |
+| 7, 8: copper pin heatsinks (no lip)   | ![copper pin heatsinks](hardware/copper-heatsinks.png)                            |
+| 10: ZY12PDN (pads opposite the USB-C) | ![ZY12PDN USB-C PD trigger](hardware/zy12pdn.png)                                 |
+| 11: Molex → floppy adapter            | ![Molex to floppy adapter](hardware/molex-floppy-adapter.png)                     |
 
 ## Pin Layout: Pi Fan Header → Splitter (verified)
 
@@ -98,9 +113,9 @@ Pi 5 fan header is 4-pin, 1 mm pitch JST-SH socket. Standard PC PWM headers use 
 ## Power Wiring: ZY12PDN → Penta SATA HAT (verified)
 
 1. Set ZY12PDN to **12V fixed mode**: Hold button while plugging in. Rapid flash starts. Click to green. Hold about 1 s to save. Re-plug to confirm.
-2. Solder **VOUT+ to barrel center pin** and **VOUT- to outer sleeve** on 5.5 x 2.5 mm plug. Penta HAT DC jack is 5.5/2.5 mm, center positive. Use 20-22 AWG wire. Heat-shrink both joints.
+2. In the case, power goes through the Penta 4-pin Molex socket (top entry, at the front edge of the HAT). Cut the floppy end off the Molex → floppy adapter. Solder its **yellow (12 V) wire to VOUT+** and **one black (GND) wire to VOUT-** on the ZY12PDN pads (at the end opposite the USB-C). Do not connect the red (5 V) wire: insulate it, or pull it from the plug. Heat-shrink both joints. The Molex plug goes into the socket from above. The case routes the lead along the +X side (see [CASE.md](CASE.md)).
 3. Recommended supply is **12V/5A (60 W)** for HAT + Pi + drives. 12V/3A works for SSDs. It is tight for 3.5" HDD spin-up. eSATA needs 12 V DC or ATX path. USB-C mode does not support eSATA.
-4. Alternate path: Use Molex to floppy adapter into HAT D-shaped 4-pin input from ATX/SFX PSU.
+4. Alternate path: the HAT DC jack (5.5 × 2.5 mm, centre positive). The case does not use it.
 5. Warning: No backfeed protection on HAT. 12 V barrel input and Molex pins are joined. Do not connect barrel and Molex at same time. Do not power Pi via own USB-C while HAT feeds it via 40-pin header.
 
 ## Build Outline
@@ -177,18 +192,22 @@ Worker node rzbl (same tailnet / Talos cluster):
 ## Case (rbpi)
 
 Design, print and laser files: [CASE.md](CASE.md), files in `hardware/rbpi/`.
-v6, parametric (SolidCraft). Printed base, lid, front panel, +X side panel, fan
-duct and back frame (Prusa MK4S, no supports) plus a 3 mm acrylic panel on -X
-(the side without the HAT pins). Base and lid clamp to the four stack rods (M2.5
-threaded rod, cut to length) with M2.5 nuts, the top nuts inset in the lid; all
-walls slide into grooves between them. The two fans pull through two equal
-shrouds (round inner cone, outer cone with a fan sleeve); the outer cones meet
-on one edge. The back frame locates the sleeves in collars and guards the fans
-with slots. Cables (modelled) run through notches to the Y-splitter on the lower
-sleeve and along clips to the Pi fan header. Air comes in through the base,
-lid and front slots. The ZY12PDN sits in a pocket in the base, USB-C in a tight
-opening in the base front face, centred under the inner Pi USB stack; its 12 V lead feeds the Penta Molex from inside.
-In the rack the case lies on its +X side (74.1 mm high, 2U). Extra
+v7, parametric (SolidCraft). Printed base, lid, +X side panel, fan duct and
+back frame (Prusa MK4S, no supports) plus two 3 mm acrylic panels: the front
+and the -X side (the side without the HAT pins). Base and lid clamp to the four
+stack rods (M2.5 threaded rod, 105 + 30 mm) with M2.5 nuts, the top nuts inset
+in the lid; all panels slide into grooves between them. The case is as tight on
++X as on -X (72.1 mm wide). The two fans pull through two full-width shrouds
+(round inner cone, outer cone with a fan sleeve) that meet on one edge. The back
+frame locates the sleeves in collars; one round opening per fan, the fan struts
+are the grille. The fan leads (modelled) leave the back of the fans, run along
+the shrouds, drop through one hole into the lower shroud and go through the
+stack to the Y-splitter on the 52Pi HAT; its lead goes to the Pi fan header.
+Air comes in through the base, lid and front slots. The ZY12PDN sits in a
+pocket in the base, USB-C in a tight opening in the base front face, centred
+under the inner Pi USB stack; its 12 V pair runs in the +X gap to the Penta
+Molex. The front panel opens only the usable SATA port of the Penta.
+In the rack the case lies on its +X side (72.1 mm high, 2U). Extra
 hardware (rods, nuts, inserts, acrylic) is listed in CASE.md.
 
 ## Bandwidth Note
