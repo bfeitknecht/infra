@@ -197,7 +197,7 @@ back frame (Prusa MK4S, no supports) plus two 3 mm acrylic panels: the front
 and the -X side (the side without the HAT pins). Base and lid clamp to the four
 stack rods (M2.5 threaded rod, 105 + 30 mm) with M2.5 nuts, the top nuts inset
 in the lid; all panels slide into grooves between them. The case is as tight on
-+X as on -X; outside 73 × 162 × 187 mm. The two fans pull through two full-width shrouds with flat sides flush with the case sides
++X as on -X; outside 73 × 155 × 187 mm. The two fans pull through two full-width shrouds with flat sides flush with the case sides
 (round inner cone, outer cone with a fan sleeve) that meet on one edge. The back
 frame locates the sleeves in collars and has a slotted grille over each fan. The fan leads (modelled) leave the back of the fans, run along
 the shrouds, drop through one hole into the lower shroud and go through the
