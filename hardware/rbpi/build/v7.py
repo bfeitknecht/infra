@@ -4,7 +4,7 @@ parameters (rods cut to 5 mm steps, shroud split); stages 3..7 build the enclosu
 the hardware and the cabling of v6. Stages 8 and 8b apply the v7 changes: narrow case, fan
 leads through the stack, splitter on the 52Pi HAT, SATA-only front window, fan_bore grille.
 Stages 9..12 (v7.1) are the owner's later rounds; suppress the Thread* features while they run.
-Run order: 0, 3, 4, 5, 6, 6b, 7, 8, 8b, 9, 10a, 10b, 11a, 11b, 12, 13."""
+Run order: 0, 3, 4, 5, 6, 6b, 7, 8, 8b, 9, 10a, 10b, 11a, 11b, 12, 13, 14."""
 
 import json, sys
 
@@ -1394,8 +1394,8 @@ S = [
         "command": "appearance.assign",
         "params": {
             "components": [f"Nut{k}{n}" for k in NUTS for n in RODS],
-            "color": "#9a9ea3",
-            "pbr": {"metallic": 1.0, "roughness": 0.3, "dielectric_ior": 1.5},
+            "color": "#b5a642",
+            "pbr": {"metallic": 1.0, "roughness": 0.35, "dielectric_ior": 1.5},
         },
     },
     {
@@ -2218,31 +2218,340 @@ S += [
 S += [act(0)]
 OUT["v7_stage12"] = S
 
-# ---------- stage 13: full exploded view (case + the stack along the rods) for the animation ----------
-# The stack spreads upwards along the rods, bottom to top: Seeed NVMe board (fixed), L1, Pi 5 with the cooling
-# parts (one component), L2, 52Pi HAT, L3, Penta with its SSDs, L4. Rods, cabling and the base-top nuts stay.
-STACK = {
-    "L1:1": 8,
-    "Raspberry Pi 5:1": 16,
-    "Cooling:1": 16,
-    "L2:1": 24,
-    "52Pi Double FPC:1": 32,
-    "L3:1": 40,
-    "Radxa Penta:1": 50,
-    "L4:1": 58,
+# ---------- stage 13: own components, brass, hidden sketches ----------
+# The cooling parts become one component each (they were bodies of one "Cooling" component, so the NVMe
+# heatsinks moved with the Pi); the Molex plug rides on the Penta. All sketches hidden (their construction
+# diagonals showed as orange lines).
+COPPER = {
+    "color": "#b87333",
+    "pbr": {"metallic": 1.0, "roughness": 0.3, "dielectric_ior": 1.5},
 }
-# the +X side panel goes further out than in "Exploded", so the stack shows from the front left
-FULL = [m for m in moves if m["occurrence"] != "Side Panel:1"] + [
-    mv("Side Panel:1", [130, 0, 0])
-]
+BRASS = {
+    "color": "#b5a642",
+    "pbr": {"metallic": 1.0, "roughness": 0.35, "dielectric_ior": 1.5},
+}
 OUT["v7_stage13"] = [
+    {
+        "command": "component.from_bodies",
+        "params": {"bodies": ["PiCooler", "NvmeHeatsink1", "NvmeHeatsink2"]},
+    },
+    {"command": "component.from_bodies", "params": {"bodies": ["MolexPlug"]}},
+    # owner: every nut and hex standoff brass, as the rods
+    {
+        "command": "appearance.assign",
+        "params": {"components": [f"Nut{k}{n}" for k in NUTS for n in RODS], **BRASS},
+    },
+    {
+        "command": "appearance.assign",
+        "params": {
+            "bodies": [
+                f"L{i}" + (f" ({j})" if j > 1 else "")
+                for i in range(5)
+                for j in range(1, 5)
+            ],
+            **BRASS,
+        },
+    },
+    {
+        "command": "browser.visibility",
+        "params": {"folder": "sketches", "visible": False},
+    },
+]
+
+# ---------- stage 14 (owner, 2026-12-10): fan harness, lead holes, cooler corner blocks, copper ----------
+# The owner cuts the fan leads to measure and joins both onto one JST-SH plug for the Pi fan header: no
+# splitter, no inline connectors, one heat-shrink splice. Each lead passes a closed round hole in its fan
+# sleeve (threaded before crimping); the back frame has no lead notch. Each fan lead is two bodies, split at
+# ZH under the duct hole: A (fan side) leaves with the fans and the duct in the exploded views, B (stack side)
+# with the splice, the Pi lead and the plug. The Pi cooler gets solid corner blocks (merged pins, as the
+# real cooler) with the standoff pocket and the rod hole. All three heatsinks copper.
+# Designs that ran the old stage 13 first need v7_stage14_migrate (old exploded view, splitter component).
+S = [
+    {
+        "command": "timeline.delete",
+        "params": {
+            "features": [
+                "Fan1Lead",
+                "Fan2Lead",
+                "PiFanLead",
+                "Fan1LeadPath",
+                "Fan2LeadPath",
+                "PiFanLeadPath",
+                "SplitterBody",
+                "LeadNotch1FanDuct",
+                "LeadNotch2FanDuct",
+                "LeadNotch1Frame",
+                "LeadNotch2Frame",
+            ]
+        },
+    },
+    CH("sp_l", "16 mm"),
+    CM(
+        "sp_l",
+        "heat-shrink splice length (y): both fan leads in at the back, the Pi lead out at the front",
+    ),
+    CH("sp_h", "2 * cab_d + 1 mm"),
+    CM("sp_h", "heat-shrink splice diameter"),
+    CH("sp_w", "sp_h"),
+    CM("sp_w", "heat-shrink splice diameter (x)"),
+    CH("pil_d", "2.5 mm"),
+    CM("pil_d", "Pi fan lead diameter (four wires in heat shrink)"),
+    P(
+        "lh_d",
+        "cab_d + 2 mm",
+        "fan lead hole diameter in the fan sleeve (round, closed)",
+    ),
+    P("plug_w", "6 mm", "JST-SH 4-pin plug width (x)"),
+    P("plug_h", "2.5 mm", "JST-SH plug height over the header (z)"),
+    P("cb_m", "4 mm", "Pi cooler corner block: reach inboard of the rod axis"),
+    act("Fan Duct"),
+]
+for i, (x, z) in NZ.items():
+    S.append(cyl(f"LeadHole{i}", "cut", "FanDuct", [x, YB, z], "lh_d", NH))
+S1N, S2N = "sp_x - cab_d / 2 - 0.1 mm", "sp_x + cab_d / 2 + 0.1 mm"
+A1 = fan_lead(
+    X1,
+    "fan_z1 + fan / 2 - 1 mm",
+    f"fan_z1 + fan / 2 + {NH} + 0.5 mm",
+    H2,
+    ZB,
+    "lx2",
+    S1N,
+)
+A2 = fan_lead(
+    X2,
+    "fan_z2 - fan / 2 + 1 mm",
+    f"fan_z2 - fan / 2 - {NH} - 1.5 mm",
+    H1,
+    f"{ZB} + 1.5 mm",
+    "lx1",
+    S2N,
+)
+HARNESS = {
+    "Fan1LeadA": ("cab_d", A1[:3]),
+    "Fan1LeadB": ("cab_d", A1[3:]),
+    "Fan2LeadA": ("cab_d", A2[:3]),
+    "Fan2LeadB": ("cab_d", A2[3:]),
+    # splice front -> in front of the HAT edge -> down into the plug on the Pi fan header
+    "PiFanLead": (
+        "pil_d",
+        [
+            (
+                "cp",
+                [
+                    ["sp_x", "sp_y", "spz"],
+                    ["sp_x", "hdr_y", "spz"],
+                    ["hdr_x", "hdr_y", "spz"],
+                    ["hdr_x", "hdr_y", "spz - 5 mm"],
+                ],
+            ),
+            (
+                "line",
+                [
+                    ["hdr_x", "hdr_y", "spz - 5 mm"],
+                    ["hdr_x", "hdr_y", "hdr_z + plug_h"],
+                ],
+            ),
+        ],
+    ),
+}
+S += [act("Cabling")]
+for name, (d, segs) in HARNESS.items():
+    S += [
+        {"command": "sketch.create", "params": {"plane": XY, "name": f"{name}Path"}},
+        {"command": "sketch.options", "params": {"sketch_3d": True}},
+    ]
+    S += [{"command": CMD[k], "params": {"points": pts}} for k, pts in segs]
+    S += [
+        {"command": "sketch.finish", "params": {}},
+        {
+            "command": "solid.pipe",
+            "params": {
+                "name": name,
+                "path_sketch": f"{name}Path",
+                "path": [f"w{i + 1}" for i in range(len(segs))],
+                "diameter": d,
+                "operation": "new",
+                "body_name": name,
+            },
+        },
+    ]
+S += [
+    {
+        "command": "solid.cylinder",
+        "params": {
+            "name": "FanSplice",
+            "operation": "new",
+            "base": ["sp_x", "sp_y", "spz"],
+            "diameter": "sp_h",
+            "height": "sp_l",
+            "axis": "Y",
+            "body_name": "FanSplice",
+        },
+    },
+    # plug on the header, in front of the cooler edge
+    box(
+        "FanPlugBody",
+        "new",
+        None,
+        ["hdr_x - plug_w / 2", "hdr_y - 1.5 mm", "hdr_z"],
+        "plug_w",
+        "cool_y0 - 0.2 mm - (hdr_y - 1.5 mm)",
+        "plug_h",
+    ),
+]
+S[-1]["params"]["body_name"] = "FanPlug"
+S += [
+    {
+        "command": "appearance.assign",
+        "params": {
+            "bodies": ["Fan1LeadA", "Fan1LeadB", "Fan2LeadA", "Fan2LeadB", "PiFanLead"],
+            "color": "#1c1c1c",
+            "pbr": {"metallic": 0.0, "roughness": 0.7, "dielectric_ior": 1.5},
+        },
+    },
+    {
+        "command": "appearance.assign",
+        "params": {
+            "bodies": ["FanSplice"],
+            "color": "#111111",
+            "pbr": {"metallic": 0.0, "roughness": 0.35, "dielectric_ior": 1.5},
+        },
+    },
+    {
+        "command": "appearance.assign",
+        "params": {
+            "bodies": ["FanPlug"],
+            "color": "#f2efe6",
+            "pbr": {"metallic": 0.0, "roughness": 0.5, "dielectric_ior": 1.5},
+        },
+    },
+]
+# Pi cooler corner blocks: pins merged from the base plate up, then the standoff pocket, the rod hole and
+# the GPIO slot again
+CB = {
+    "FL": ("cool_x0", "rod_xl + cb_m", "cool_y0", "rod_yf + cb_m"),
+    "FR": ("rod_xr - cb_m", "cool_x1", "cool_y0", "rod_yf + cb_m"),
+    "BL": ("cool_x0", "rod_xl + cb_m", "rod_yb - cb_m", "cool_y1"),
+    "BR": ("rod_xr - cb_m", "cool_x1", "rod_yb - cb_m", "cool_y1"),
+}
+S += [act("PiCooler")]
+for n, (x0, x1, y0, y1) in CB.items():
+    S.append(
+        box(
+            f"CoolBlock{n}",
+            "join",
+            "PiCooler",
+            [x0, y0, "cool_z0 + cool_ped"],
+            f"({x1}) - ({x0})",
+            f"({y1}) - ({y0})",
+            "cool_zt - (cool_z0 + cool_ped)",
+        )
+    )
+for n, (x, y) in RODS.items():
+    S += [
+        cyl(
+            f"CoolBlockPocket{n}",
+            "cut",
+            "PiCooler",
+            [x, y, "cool_top"],
+            "cool_hole",
+            "cool_zt - cool_top + 1 mm",
+        ),
+        cyl(
+            f"CoolBlockRod{n}",
+            "cut",
+            "PiCooler",
+            [x, y, "pi_top - 1 mm"],
+            "d_rod",
+            "cool_zt - pi_top + 2 mm",
+        ),
+    ]
+S += [
+    box(
+        "CoolBlockGpioSlot",
+        "cut",
+        "PiCooler",
+        ["gpio_x0", "gpio_y0", "pi_top - 1 mm"],
+        "cool_x1 - gpio_x0 + 1 mm",
+        "gpio_y1 - gpio_y0",
+        "cool_zt - pi_top + 2 mm",
+    ),
+    act(0),
+    {
+        "command": "appearance.assign",
+        "params": {"bodies": ["PiCooler", "NvmeHeatsink1", "NvmeHeatsink2"], **COPPER},
+    },
+    {
+        "command": "component.from_bodies",
+        "params": {
+            "bodies": [
+                "Fan1LeadA",
+                "Fan2LeadA",
+                "Fan1LeadB",
+                "Fan2LeadB",
+                "FanSplice",
+                "PiFanLead",
+                "FanPlug",
+            ]
+        },
+    },
+]
+# full exploded view: the case parts and the stack spread along the rods from the Seeed NVMe board (fixed):
+# NVMe sticks and their heatsinks down; L1, Pi 5, its cooler, L2, 52Pi HAT, L3, Penta with its SSDs and
+# the Molex plug, L4 up. Fan leads A with the fans; the stack harness (leads B,
+# splice, Pi lead, plug) with the 52Pi HAT, as it comes out in the real build (the leads span the rods in
+# y, so nothing of it can leave sideways); the power pair (Cabling) out to +X. Rods and base-top nuts stay.
+STACK = {
+    "NvmeHeatsink1:1": -40,
+    "NvmeHeatsink2:1": -40,
+    "NVMe1:1": -20,
+    "NVMe2:1": -20,
+    "L1:1": 12,
+    "Raspberry Pi 5:1": 24,
+    "PiCooler:1": 40,
+    "L2:1": 54,
+    "52Pi Double FPC:1": 66,
+    "L3:1": 78,
+    "Radxa Penta:1": 94,
+    "L4:1": 108,
+    "MolexPlug:1": 94,
+}
+HARN_B = ["Fan1LeadB:1", "Fan2LeadB:1", "FanSplice:1", "PiFanLead:1", "FanPlug:1"]
+# the +X side panel goes further out than in "Exploded", so the stack shows from the front left;
+# the lid and its top nuts go higher (the Penta SSDs stand 70 mm tall and rise with the stack)
+OWN = {
+    "Side Panel:1": [130, 0, 0],
+    "Lid:1": [0, 0, 140],
+    "Cabling:1": [75, 0, 0],
+    "Fan1LeadA:1": [0, 45, 0],
+    "Fan2LeadA:1": [0, 45, 0],
+}
+OWN.update({f"NutLidTop{n}:1": [0, 0, 165] for n in RODS})
+STACK.update({o: 66 for o in HARN_B})
+FULL = [m for m in moves if m["occurrence"] not in OWN] + [
+    mv(o, t) for o, t in OWN.items()
+]
+S.append(
     {
         "command": "explode.create",
         "params": {
             "name": "ExplodedFull",
-            "moves": FULL + [mv(o, [0, 0, z * 1.5]) for o, z in STACK.items()],
+            "moves": FULL + [mv(o, [0, 0, z]) for o, z in STACK.items()],
         },
     }
+)
+S.append(
+    {
+        "command": "browser.visibility",
+        "params": {"folder": "sketches", "visible": False},
+    }
+)
+OUT["v7_stage14"] = S
+# for designs built with the first stage 13 (splitter and Molex plug split off, old exploded view)
+OUT["v7_stage14_migrate"] = [
+    {"command": "explode.delete", "params": {"view": "ExplodedFull"}},
+    {"command": "timeline.delete", "params": {"features": [1123]}},
 ]
 
 for k, v in OUT.items():
