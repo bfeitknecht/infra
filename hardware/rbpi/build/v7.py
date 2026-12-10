@@ -1,9 +1,10 @@
-"""rbpi case v7 generator: writes v7_stage0 .. v7_stage8b JSON batches into the dir given as argv[1].
+"""rbpi case v7 generator: writes v7_stage0 .. v7_stage12 JSON batches into the dir given as argv[1].
 Run after stage1.py (parts, parameters) and stage2.py (cooling). Stage 0 sets the shared
 parameters (rods cut to 5 mm steps, shroud split); stages 3..7 build the enclosure, the shrouds,
 the hardware and the cabling of v6. Stages 8 and 8b apply the v7 changes: narrow case, fan
 leads through the stack, splitter on the 52Pi HAT, SATA-only front window, fan_bore grille.
-Run order: 0, 3, 4, 5, 6, 6b, 7, 8, 8b."""
+Stages 9..12 (v7.1) are the owner's later rounds; suppress the Thread* features while they run.
+Run order: 0, 3, 4, 5, 6, 6b, 7, 8, 8b, 9, 10a, 10b, 11a, 11b, 12."""
 
 import json, sys
 
@@ -2123,6 +2124,99 @@ OUT["v7_stage11b"] = [
     {"command": "sketch.finish", "params": {}},
     act(0),
 ]
+
+# ---------- stage 12 (v7.1): open back, lid top inserts ----------
+# Owner: keep the 45 deg shrouds and the 155 mm length; big windows in the back frame (between and above the
+# fan collars, a slit under the lower one) and in the lid and base over and under the shrouds; M3 inserts in
+# the lid top over the stand inserts (stacking, rack). Stands 12 mm so the base window grows; the corner inserts
+# sit ins_in towards the middle in x and y so the lid ones clear the side and frame grooves. Suppress Thread*.
+COL = "(sl / 2 + clr + wall)"
+SLIT0 = "z_floor + 1 mm"
+SLIT1 = f"fan_z1 - {COL} - wall"
+S = [
+    CH("duct_a", "45 deg"),
+    CH("case_l", "155 mm"),
+    CH("foot_s", "12 mm"),
+    P("win_m", "6 mm", "margin of the big back windows (frame, lid, base)"),
+    P(
+        "ins_in",
+        "2 mm",
+        "corner inserts (stands, lid top): offset from the stand centre towards the middle in x and y",
+    ),
+    act("Frame"),
+]
+S += sk(
+    "BackWindows",
+    FRONTP("y_go"),
+    [
+        rr(
+            ["x_on + win_m", f"fan_z2 + {COL} + wall"],
+            ["x_op - win_m", "z_lid - win_m"],
+        ),
+        rr(
+            ["x_on + win_m", f"fan_z1 + {COL} + wall"],
+            ["x_op - win_m", f"fan_z2 - {COL} - wall"],
+        ),
+        # slit under the lower collar (low: its radius is capped at just under half its height)
+        rr(
+            ["x_on + win_m", SLIT0],
+            ["x_op - win_m", SLIT1],
+            f"min(r, ({SLIT1} - ({SLIT0})) / 2 - 0.1 mm)",
+        ),
+    ],
+)
+S += [
+    ext("BackWindowsCut", "BackWindows", "2 * wall + 2 mm", "cut", "Frame", "symmetric")
+]
+S += [act("Lid")]
+# lid window: from 2 win_m behind the flange to the back stands (inserts above them)
+S += sk(
+    "LidWindow",
+    XY,
+    [rr(["x_on + win_m", "y_bo + 2 * win_m"], ["x_op - win_m", "y_case1 - foot_s"])],
+    offset="z_lid",
+)
+S += [ext("LidWindowCut", "LidWindow", "2 * plate_t + 2 mm", "cut", "Lid", "symmetric")]
+INS = {
+    n: (
+        f"{x} + foot_s / 2 {'+' if n[1] == 'L' else '-'} ins_in",
+        f"{y} + foot_s / 2 {'+' if n[0] == 'F' else '-'} ins_in",
+    )
+    for n, (x, y) in corners.items()
+}
+for n, (x, y) in INS.items():
+    S.append(
+        cyl(
+            f"LidInsert{n}",
+            "cut",
+            "Lid",
+            [x, y, "z_lid + plate_t - l_insert"],
+            "d_insert",
+            "l_insert + 1 mm",
+        )
+    )
+    S.append(
+        {
+            "command": "timeline.edit",
+            "params": {
+                "feature": f"StandInsert{n}",
+                "set": {"base": [x, y, "z_ft - 1 mm"]},
+            },
+        }
+    )
+S += [act("Base")]
+# base window: from just behind the flange groove to the back stands (wall clear of them)
+S += sk(
+    "BaseWindow",
+    XY,
+    [rr(["x_on + win_m", "y_bo + wall"], ["x_op - win_m", "y_case1 - foot_s - wall"])],
+    offset="z_bb",
+)
+S += [
+    ext("BaseWindowCut", "BaseWindow", "2 * base_t + 2 mm", "cut", "Base", "symmetric")
+]
+S += [act(0)]
+OUT["v7_stage12"] = S
 
 for k, v in OUT.items():
     json.dump({"commands": v}, open(T + k + ".json", "w"))
