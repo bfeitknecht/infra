@@ -70,8 +70,8 @@ Three nodes. All three are enrolled in `talos/topf.yaml` (oci, rbpi, rzbl). Appl
 | 9   | Noctua NF-A4x20 5V PWM           | 40x40x20 mm, brown, 4-pin PWM (A2543), 5 V, max 0.1 A each. Damaged if run at 12V                         | 2   | 38.58       | -                | -            |
 | 10  | ZY12PDN USB-C PD trigger         | Solder-pad ("Welding line") version, 5/9/12/15/20 V modes, set to 12V fixed                               | 1   | 1.85        | 3073944133918061 | Jun 8, 2026  |
 | 11  | Molex IDE → floppy 4-pin adapter | 18 AWG, 30 cm. HAT power lead: floppy end cut, 12 V + GND soldered to the ZY12PDN                         | 1   | 1.71        | 3073944133938061 | Jun 8, 2026  |
-| 12  | 4-pin PWM Y-splitter             | 1-to-2, standard PC PWM pinout                                                                            | 1   | 1.58        | 3073944133958061 | Jun 8, 2026  |
-| 13  | SH1.0 → Dupont breakout          | SH1.0 4P, 200 mm, Dupont 1P male. For the pin reorder                                                     | 1   | 2.32        | 3073944133978061 | Jun 8, 2026  |
+| 12  | 4-pin PWM Y-splitter             | 1-to-2, standard PC PWM pinout. Not used: custom fan harness ([ASSEMBLY.md](ASSEMBLY.md))                 | 1   | 1.58        | 3073944133958061 | Jun 8, 2026  |
+| 13  | SH1.0 → Dupont breakout          | SH1.0 4P, 200 mm, Dupont 1P male. Its SH1.0 end is the Pi fan plug of the harness                         | 1   | 2.32        | 3073944133978061 | Jun 8, 2026  |
 | 14  | M2.5 brass standoffs             | 6 mm thread / 5 mm, 30 pcs                                                                                | 1   | 3.15        | 3073944134018061 | Jun 8, 2026  |
 | 15  | Brass threaded rods              | M2.5 × 150 mm                                                                                             | 5   | 8.01        | 3073944133898061 | Jun 8, 2026  |
 | 16  | Zyxel AX7501 router              | 10 GbE, 10G plan. Pi 5's Ethernet is 1 GbE, so throughput through the Pi caps at 1 Gb/s                   | 1   | -           | -                | -            |
@@ -94,29 +94,10 @@ no lip; the Molex plug enters the Penta socket from above).
 | 10: ZY12PDN (pads opposite the USB-C) | ![ZY12PDN USB-C PD trigger](hardware/zy12pdn.png)                                 |
 | 11: Molex → floppy adapter            | ![Molex to floppy adapter](hardware/molex-floppy-adapter.png)                     |
 
-## Pin Layout: Pi Fan Header → Splitter (verified)
+## Assembly
 
-Pi 5 fan header is 4-pin, 1 mm pitch JST-SH socket. Standard PC PWM headers use different order. Use crossover via SH1.0→Dupont breakout:
-
-| Pi 5 fan header pin | Signal        | Splitter pin (PC PWM standard) |
-| :------------------ | :------------ | :----------------------------- |
-| 1                   | +5V (red)     | 2 (+12V position)              |
-| 2                   | PWM (blue)    | 4 (PWM)                        |
-| 3                   | GND (black)   | 1 (GND)                        |
-| 4                   | Tach (yellow) | 3 (Sense/Tach)                 |
-
-- Noctua fans plug into splitter PC PWM headers (black GND / yellow Vcc / green RPM / blue PWM). They accept Pi 3.3 V / 25 kHz PWM signal.
-- Two fans use 0.2 A max on fan header. This is within USB peripheral current budget. Pi is powered via HAT 40-pin feed.
-- Warning: Do not feed splitter +12V pin from other source. 5 V fans are damaged at 12 V. +12 V position stays on Pi 5 V rail.
-- Only one fan tach is returned on Y-splitter. CPU cooler fan must be tach master. Firmware spins fan at boot and enables 4-step auto curve (0% <50 C, 30% >=50 C, 50% >=60 C, 70% >=67.5 C, 100% >=75 C) only if tach shows rotation.
-
-## Power Wiring: ZY12PDN → Penta SATA HAT (verified)
-
-1. Set ZY12PDN to **12V fixed mode**: Hold button while plugging in. Rapid flash starts. Click to green. Hold about 1 s to save. Re-plug to confirm.
-2. In the case, power goes through the Penta 4-pin Molex socket (top entry, at the front edge of the HAT). Cut the floppy end off the Molex → floppy adapter. Solder its **yellow (12 V) wire to VOUT+** and **one black (GND) wire to VOUT-** on the ZY12PDN pads (at the end opposite the USB-C). Do not connect the red (5 V) wire: insulate it, or pull it from the plug. Heat-shrink both joints. The Molex plug goes into the socket from above. The case routes the lead along the +X side (see [CASE.md](CASE.md)).
-3. Recommended supply is **12V/5A (60 W)** for HAT + Pi + drives. 12V/3A works for SSDs. It is tight for 3.5" HDD spin-up. eSATA needs 12 V DC or ATX path. USB-C mode does not support eSATA.
-4. Alternate path: the HAT DC jack (5.5 × 2.5 mm, centre positive). The case does not use it.
-5. Warning: No backfeed protection on HAT. 12 V barrel input and Molex pins are joined. Do not connect barrel and Molex at same time. Do not power Pi via own USB-C while HAT feeds it via 40-pin header.
+Build steps (power module, fan harness, PCIe chain, stack and case, checks
+before power-on): [ASSEMBLY.md](ASSEMBLY.md).
 
 ## Build Outline
 
@@ -138,16 +119,12 @@ Zyxel AX7501 (10 GbE plan; Pi caps at 1 GbE) ── Ethernet ── Raspberry Pi
                                       │    Fan 2: Noctua NF-A4x20 5V PWM
                                       │    → NVMe heatsink / SATA HAT airflow
                                       │
-                                      ├─ Fan wiring:
+                                      ├─ Fan wiring (custom harness, ASSEMBLY.md):
                                       │    Pi fan header (JST-SH 4-pin, 5V)
-                                      │    └─ SH1.0→Dupont breakout (pin reorder:
-                                      │         Pi1+5V→sp2, Pi2 PWM→sp4,
-                                      │         Pi3 GND→sp1, Pi4 Tach→sp3)
-                                      │        └─ 4-pin PWM Y-splitter
-                                      │            ├─ Fan 1 (CPU cooler, tach master)
-                                      │            └─ Fan 2 (drives)
-                                      │    Warning: +12V splitter pin stays on Pi 5V rail
-                                      │      (5V fans die at 12V)
+                                      │    └─ one heat-shrink splice (soldered)
+                                      │        ├─ Fan 1 (lower, tach)
+                                      │        └─ Fan 2 (upper, tach not connected)
+                                      │    Warning: 5V fans die at 12V
                                       │
                                       └─ PCIe (single lane via 52Pi B12 ASMedia
                                            Gen2 switch. Gen 2 bottleneck accepted):
@@ -177,21 +154,15 @@ Worker node rzbl (same tailnet / Talos cluster):
     └─ Role: AI/GPU workloads (NVIDIA device plugin), heavy compute
 ```
 
-## Assembly Checklist
+## Provisioning
 
-1. **Power module first:** Set ZY12PDN to 12V fixed. Solder VOUT+ to barrel center, VOUT- to sleeve.
-2. **PCIe chain:** Connect Pi 5 FFC port to 52Pi B12 to branch FFCs. Use Radxa included cable for Penta HAT. Use SpotPear cable for Seeed HAT. Seat FFCs with contacts correct. These links are fragile.
-3. **Fans:** Wire per pin layout. Verify both Noctua are 4-pin PWM. Keep +12V splitter pin on Pi 5V rail. Put CPU cooler fan on tach-master branch.
-4. **Stack:** Use M2.5 standoffs + threaded rods for layer spacing between Pi, B12, and HATs.
-5. **Pre-power multimeter check (unverified):** Check if B12 40-pin pass-through carries Penta HAT 5V feed to Pi reliably. If not, rethink stack topology before first boot.
-6. **Physical clearance (checked in CAD, 2026-12-08, with modelled cooler and NVMe heatsinks; see [CASE.md](CASE.md)):** Three-board stack (Pi + B12 + Penta HAT + back-mounted Seeed HAT with pogo pins) plus 6 mm heatsinks. Check cable routing and clearance before final assembly. Note 52Pi warning that B12 is incompatible with official Hailo AI HAT+. Your Seeed board is different. This matters only if you add AI accelerator.
-7. **Talos provisioning:** Bake `dtparam=pciex1`, `dtparam=pciex1_gen=3`, `dtoverlay=pcie-32bit-dma-pi5` into image config.txt. Set machine config via boot medium. Install Tailscale extension. Use Talos disks/volumes for storage (NVMe + SATA). Fan control is automatic after tach is detected.
-8. **Worker provisioning (rzbl):** Boot generic Talos media on Blade to maintenance mode. Add node to `talos/topf.yaml` with `schematicId: "@schematic.rzbl.yaml"` and node patch dir `talos/patches/node/rzbl/` (with real NIC name and NVMe `disk.dev_path`). Run `topf apply`. NVIDIA open-source driver extensions and tailscale/intel-ucode/nvme-cli come from schematic. Schedule GPU workloads via NVIDIA device plugin.
-9. **Power-on order:** Power HAT barrel first. Let HAT feed Pi via 40-pin header. Do not power both.
+1. **Talos (rbpi):** bake `dtparam=pciex1`, `dtparam=pciex1_gen=3`, `dtoverlay=pcie-32bit-dma-pi5` into image config.txt. Set machine config via boot medium. Install Tailscale extension. Use Talos disks/volumes for storage (NVMe + SATA). Fan control is automatic after tach is detected.
+2. **Worker provisioning (rzbl):** Boot generic Talos media on Blade to maintenance mode. Add node to `talos/topf.yaml` with `schematicId: "@schematic.rzbl.yaml"` and node patch dir `talos/patches/node/rzbl/` (with real NIC name and NVMe `disk.dev_path`). Run `topf apply`. NVIDIA open-source driver extensions and tailscale/intel-ucode/nvme-cli come from schematic. Schedule GPU workloads via NVIDIA device plugin.
 
 ## Case (rbpi)
 
-Design, print and laser files: [CASE.md](CASE.md), files in `hardware/rbpi/`.
+Design, print and laser files: [CASE.md](CASE.md), files in `hardware/rbpi/`. Renders in two looks:
+technical (modelled shapes) and product (path-traced, textured).
 v7, parametric (SolidCraft). Printed base, lid, +X side panel, fan duct and
 back frame (Prusa MK4S, no supports) plus two 3 mm acrylic panels: the front
 and the -X side (the side without the HAT pins). Base and lid clamp to the four
@@ -199,16 +170,18 @@ stack rods (M2.5 threaded rod, 105 + 30 mm) with M2.5 nuts, the top nuts inset
 in the lid; all panels slide into grooves between them. The case is as tight on
 +X as on -X; outside 73 × 155 × 187 mm. The two fans pull through two full-width shrouds with flat sides flush with the case sides
 (round inner cone, outer cone with a fan sleeve) that meet on one edge. The back
-frame locates the sleeves in collars and has a slotted grille over each fan. The fan leads (modelled) leave the back of the fans, run along
-the shrouds, drop through one hole into the lower shroud and go through the
-stack to the Y-splitter on the 52Pi HAT; its lead goes to the Pi fan header.
+frame locates the sleeves in collars and has a slotted grille over each fan. The fan leads (modelled) leave the back of the fans through a round hole in
+each fan sleeve, run along the shrouds, drop through one hole into the lower
+shroud and go through the stack to one heat-shrink splice on the 52Pi HAT; one
+lead goes on to the Pi fan header (no splitter, see [ASSEMBLY.md](ASSEMBLY.md)).
 Air comes in through the base, lid and front slots. The ZY12PDN sits in a
 pocket in the base, USB-C in a tight opening in the base front face, centred
 under the inner Pi USB stack; its 12 V pair runs in the +X gap to the Penta
 Molex. The front panel opens only the usable SATA port of the Penta and stands clear
 of the Penta PCB edge.
 In the rack the case lies on its +X side (73 mm high, 2U). Extra
-hardware (rods, nuts, inserts, acrylic) is listed in CASE.md.
+hardware (rods, nuts, inserts, acrylic) is listed in CASE.md. Build steps:
+[ASSEMBLY.md](ASSEMBLY.md).
 
 ## Bandwidth Note
 

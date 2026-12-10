@@ -2,7 +2,8 @@
 
 The case for the rbpi node: Pi 5 + 52Pi B12 + Seeed dual M.2 HAT + Radxa Penta
 SATA HAT (4× 2.5" SSD), two Noctua NF-A4x20 in two shrouds, ZY12PDN 12 V
-trigger, 4-pin PWM Y-splitter. Parts list and wiring: [HARDWARE.md](HARDWARE.md).
+trigger, a soldered fan harness. Parts list: [HARDWARE.md](HARDWARE.md). Build
+steps and wiring: [ASSEMBLY.md](ASSEMBLY.md).
 Later this case goes into a small self-built rack (see
 [Rack](#rack-interface)).
 
@@ -12,16 +13,17 @@ parts, exports and renders are in `hardware/rbpi/`. See
 
 ## Files
 
-| Path                                  | What                                                                                                                                                                       |
-| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hardware/rbpi/rbpi-case.sc`          | SolidCraft design (v7, saved without cache)                                                                                                                                |
-| `hardware/rbpi/parts/`                | part STEP of the stack (input, do not edit)                                                                                                                                |
-| `hardware/rbpi/build/stage1.py`, `2`  | generators: parameters, parts clean-up, cooling parts                                                                                                                      |
-| `hardware/rbpi/build/v7.py`           | generator of the enclosure, cabling, hardware, looks (v6 stages + v7 deltas)                                                                                               |
-| `hardware/rbpi/export/*.3mf`          | one print file per printed part, laid on its print face                                                                                                                    |
-| `hardware/rbpi/export/*-panel.dxf`    | laser cut paths: acrylic side panel (-X) and acrylic front panel                                                                                                           |
-| `hardware/rbpi/export/rbpi-case.step` | case, cabling and cooling bodies (no rods: stock parts)                                                                                                                    |
-| `hardware/rbpi/renders/`              | iso, front, back, top, bottom, acrylic, exploded, usbc, penta, lid, shroud, cables, leads, stack; animations `exploded.gif` (front left), `exploded-back.gif` (back right) |
+| Path                                  | What                                                                                                                                                                                                                                              |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `hardware/rbpi/rbpi-case.sc`          | SolidCraft design (v7, saved without cache)                                                                                                                                                                                                       |
+| `hardware/rbpi/parts/`                | part STEP of the stack (input, do not edit)                                                                                                                                                                                                       |
+| `hardware/rbpi/build/stage1.py`, `2`  | generators: parameters, parts clean-up, cooling parts                                                                                                                                                                                             |
+| `hardware/rbpi/build/v7.py`           | generator of the enclosure, cabling, hardware, looks (v6 stages + v7 deltas)                                                                                                                                                                      |
+| `hardware/rbpi/export/*.3mf`          | one print file per printed part, laid on its print face                                                                                                                                                                                           |
+| `hardware/rbpi/export/*-panel.dxf`    | laser cut paths: acrylic side panel (-X) and acrylic front panel                                                                                                                                                                                  |
+| `hardware/rbpi/export/rbpi-case.step` | case, cabling and cooling bodies (no rods: stock parts)                                                                                                                                                                                           |
+| `hardware/rbpi/build/render.py`       | product look: render settings, materials and the animation frames (steps in its docstring)                                                                                                                                                        |
+| `hardware/rbpi/renders/`              | technical: iso, front, back, top, bottom, acrylic, exploded, usbc, penta, lid, shroud, cables, leads, stack, `exploded.gif`, `exploded-back.gif`; product: `product-hero.png`, `product-back.png`, `product-exploded.png`, `product-exploded.gif` |
 
 `git diff` on the `.sc` file needs the textconv driver (`.gitattributes`):
 `git config diff.solidcraft.textconv "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli textconv"`.
@@ -33,8 +35,8 @@ To rebuild from scratch:
 2. `python3 hardware/rbpi/build/stage1.py <dir>` and `stage2.py <dir>` write
    `v3_stage1.json` and `v3_stage2.json`. Run them as SolidCraft batches.
 3. `python3 hardware/rbpi/build/v7.py <dir> --fresh` writes
-   `v7_stage0.json` … `v7_stage11b.json`. Run them in order: 0, 3, 4, 5, 6, 6b,
-   7, 8, 8b, 9, 10a, 10b, 11a, 11b. Stages 0 to 7 build v6; stages 8 and 8b apply the
+   `v7_stage0.json` … `v7_stage13.json`. Run them in order: 0, 3, 4, 5, 6, 6b,
+   7, 8, 8b, 9, 10a, 10b, 11a, 11b, 12, 13. Stages 0 to 7 build v6; stages 8 and 8b apply the
    v7 changes; stage 9 sets the whole outer sizes, `r` 2.5 and the slotted
    grilles; stage 10 makes the shroud sides flush with the case sides; stage 11
    runs the +X panel to the front, squares the acrylic and lengthens the back.
@@ -129,6 +131,18 @@ v7 finishing touches (owner, 2026-12-09), all done in v7:
 - More room at the back (back frame, back of base and lid), to bring out the
   shrouds.
 
+v7 final round (owner, 2026-12-10), all done in v7 (generator stage 14):
+
+- The back frame has no lead notch. The lead exit in each fan sleeve is a
+  closed round hole.
+- The Pi cooler has solid corners (pins merged, as on the real part): the L2
+  hex standoff no longer cuts into the pins.
+- All heatsinks copper coloured.
+- No splitter, no inline plugs: both fan leads are cut to length and soldered
+  to one JST-SH plug for the Pi fan header, in one heat-shrink splice. Only the
+  wires in use are connected (one tach). Instructions in
+  [ASSEMBLY.md](ASSEMBLY.md).
+
 ## Axes and reference
 
 World axes come from the part STEP (`parts/rbpi-parts.step`), so the parts need
@@ -156,8 +170,8 @@ bodies. Stage 6 removes the STEP's plain rods (`RemoveStepRods`).
 
 **The rods carry base and lid. All walls slide into grooves between them. At
 the back, two shrouds hang on the duct flange; the back frame locates their fan
-sleeves in collars. The fan leads go into the stack, to the Y-splitter on the
-52Pi HAT.**
+sleeves in collars. The fan leads go into the stack, to one heat-shrink splice
+on the 52Pi HAT, and one lead goes on to the Pi fan header.**
 
 | Part          | Make  | Size (mm)        | Volume (cm³) | Print face        |
 | :------------ | :---- | :--------------- | -----------: | :---------------- |
@@ -224,28 +238,35 @@ PETG solid, much less with infill).
   fan and tapers to the `fan_bore` circle at the fan plate (`duct_a` 45°). The
   outer walls are at 45° or less, so the duct prints flange-down without
   supports. The sleeve (`sl`) holds the fan and ends at the frame (`y_gi`).
-  Each sleeve end has a small notch (`cab_w`) at the lead exit of its fan
-  (`fan_cx` from the fan axis), open to the back. One lead hole (`cs_w` ×
+  Each sleeve has a closed round hole (`lh_d`, 5) through its wall at the lead
+  exit of its fan (`fan_cx` from the fan axis), 1.5 mm in front of the sleeve
+  end. The lead is threaded through before it is soldered. One lead hole (`cs_w` ×
   `cs_h`, at `gx`, `gy`) in the top of the lower shroud, just behind the flange,
   takes both fan plugs into the duct.
 - **Back frame**: a plate in the back grooves of base and lid. Two collars
   (`col_d` deep, full case width) on the inner face locate the sleeve ends and
-  carry the flush shroud sides on to the frame; each collar
-  has the same lead notch as its sleeve. A slotted grille over each fan:
+  carry the flush shroud sides on to the frame. No lead notch: the frame is
+  closed over the leads. A slotted grille over each fan:
   `g_nx` vertical slots (`slot_w` × `g_l`) at `slot_p`, centred on the fan.
   Two large windows (`win_m` margin to the sides and the top, one `wall` bar
   to each collar): one between the collars, one above the upper collar. A low
   slit under the lower collar (1 mm above the base top).
 - **Cabling** (modelled, not printed):
-  - Fan leads (`cab_d`): each leaves the back face of its fan at the notch,
-    runs forward in the V-gap between the shrouds, drops through the lead hole
-    into the lower duct, passes the mouth into the stack at `flz` (over the GPIO
-    extension, under the Penta), inboard of the back +X standoff (`lx1`,
-    `lx2`), and plugs into the back of the splitter.
-  - Y-splitter (`sp_w` × `sp_l` × `sp_h`): lies on the 52Pi HAT at `sp_x`,
-    `sp_y`, clear of the FFC connectors.
-  - Pi lead (`pil_d`): from the splitter front down onto the Pi fan header
-    (`hdr_*`), in front of the HAT edge.
+  - Fan harness (owner, 2026-12-10: cut to length, soldered, no splitter, no
+    inline plugs; build steps in [ASSEMBLY.md](ASSEMBLY.md)):
+    - Fan leads (`cab_d`): each leaves the back face of its fan through its
+      sleeve hole, runs forward in the V-gap between the shrouds, drops
+      through the lead hole into the lower duct, passes the mouth into the
+      stack at `flz` (over the GPIO extension, under the Penta), inboard of the
+      back +X standoff (`lx1`, `lx2`), and ends in the back of the splice.
+      Each lead is two bodies, split under the lead hole: `Fan*LeadA` (fan
+      side) and `Fan*LeadB` (stack side), so the exploded views can part them.
+    - Splice (`FanSplice`, `sp_h` diameter × `sp_l`): heat shrink over the
+      soldered joints, on the 52Pi HAT at `sp_x`, `sp_y`, clear of the FFC
+      connectors.
+    - Pi lead (`pil_d`): from the splice front down to the JST-SH plug
+      (`FanPlug`, `plug_w` × `plug_h`) on the Pi fan header (`hdr_*`), in
+      front of the HAT edge.
   - Power pair (`pw_d`, 12 V yellow, GND black): from the ZY12PDN pads down to
     the base floor, up in the +X gap at the Molex y (`pwy`), across and down
     into Molex pins 1 and 2 from above.
@@ -253,7 +274,10 @@ PETG solid, much less with infill).
 - **Hardware**: 4 M2.5 threaded rods in two parts each (arm above the stack,
   leg below it), modelled threads, 16 M2.5 nuts.
 - **Cooling parts** (reference, not printed): Pi 5 copper pin-fin cooler, 2×
-  NVMe pin-fin heatsinks, all parametric.
+  NVMe pin-fin heatsinks, all parametric. The Pi cooler has solid corner
+  blocks (pins merged, as on the real part, owner photo 2026-12-10) from each
+  corner to `cb_m` (4) inboard of the rod, with the standoff pocket and the rod
+  hole: the L2 hex standoff sits in solid copper, not in cut pins.
 
 Fan orientation: the part STEP has the upper fan turned 180° against the lower
 one. The lower fan lead leaves at its top edge (-X side), the upper fan lead at
@@ -270,50 +294,58 @@ thickness `plate_t`, one groove depth `groove_d`, one fit clearance `clr`. Port
 cut-outs grow by `port_m`, so a square port clears the `r` corners.
 
 Appearances in the design: graphite PETG `#2b2d30`, clear acrylic, brass rods,
-steel nuts, copper cooling parts, black leads, yellow 12 V wire. Exploded views:
-`Exploded` (the case parts) and `ExplodedFull` (the case parts and the stack
-spread up along the rods: Seeed NVMe board, Pi 5 with the cooling parts, 52Pi
-HAT, Penta with its SSDs, each standoff level between them). The two GIFs play
-`ExplodedFull` apart and back together (`motion.export_animation`, 101 frames,
-25 fps).
+nuts and hex standoffs, copper cooling parts, black leads, yellow 12 V wire.
+Each part of the stack is its own component: Pi 5, Pi cooler, Seeed NVMe board,
+each NVMe stick, each NVMe heatsink, 52Pi HAT, Penta, each standoff level and
+the Molex plug. Each part of the fan harness is its own component (both
+halves of each fan lead, the splice, the Pi lead, the plug). The power pair
+stays in `Cabling`.
+Sketches are hidden (their construction lines showed as orange lines on the
+shrouds). Exploded views: `Exploded` (the case parts) and `ExplodedFull` (the
+case parts and the stack spread along the rods: NVMe sticks and heatsinks down;
+Pi 5, its cooler, 52Pi HAT with the fan harness, Penta with its SSDs and the
+Molex plug, each standoff level up; the fan-side lead halves with the fans;
+the power pair 75 mm to +X, between the stack and the side panel). The harness
+rides with the 52Pi HAT, as in the real build: its leads span the rods in y,
+so it cannot leave sideways.
+
+Both animations play `ExplodedFull` in stages, so that no part passes through
+another: lid, panels, base down, the power pair out to +X (through the open
+V-gap between the shrouds), back frame with duct, fans and the fan-side lead
+halves, then the stack from the top down (the harness with the 52Pi HAT). Backwards to assemble. 96 frames at 24 fps.
+
+- Technical: the modelled shapes as they are. Snapshots, and `exploded.gif` and
+  `exploded-back.gif`: one snapshot per frame file. Do not use
+  `motion.export_animation`: it moves all parts at once, and the boards cut
+  through the leads.
+- Product: a render copy with studio light (`NATIVE-STUDIO-023`), textured FDM
+  ABS, brushed copper, a green PCB, brass, nickel ports and acrylic glass on
+  a seamless floor that follows the base, path traced (`gpu_path`).
+  `product-*.png` and `product-exploded.gif`; the camera orbits and pulls back.
+  The front glass is an STL stand-in: the B-rep panel fails in the path tracer.
+
+Steps, staging and traps: `hardware/rbpi/build/render.py`.
 
 ## Assembly
 
-Target: 15 minutes, one 5 mm nut driver, a soldering iron for the inserts.
-
-1. Press the M3 inserts into the stands, the lid top and the base +X face
-   (rack, optional).
-2. Drop the ZY12PDN into the base pocket, USB-C into the opening.
-3. Build the stack on the rods. Put the legs through the base: one nut in each
-   counterbore below, one nut on the base top. Put the Y-splitter on the 52Pi
-   HAT (double-sided tape) and plug its lead into the Pi fan header.
-4. Plug the power pair into the Penta Molex socket from above. Slide the +X
-   panel into the base grooves and clip the pair into its clips.
-5. Slide the front panel into the front groove, over the ports. Its bottom edge
-   holds the ZY12PDN.
-6. Push each fan into its sleeve from the back, lead at the notch, and screw it
-   from the back (through the fan) into the fan plate. Lay the leads in the
-   V-gap and push both plugs through the lead hole. Slide the duct into the base
-   grooves, then route the plugs through the mouth into the stack and into the
-   splitter.
-7. Slide the acrylic and the back frame into the base grooves (the frame
-   collars over the sleeve ends, notches over the leads).
-8. Set the 4 lower lid nuts at `z_lid`, drop the lid on (the grooves catch all
-   walls), 4 nuts into the counterbores on top.
+Build steps (power module, fan harness, PCIe chain, stack and case, checks):
+[ASSEMBLY.md](ASSEMBLY.md). Target: 15 minutes for the case, one 5 mm nut
+driver, a soldering iron for the inserts and the harness.
 
 ## Bill of materials (case only)
 
-| Qty | Part                                             |
-| --: | :----------------------------------------------- |
-|   4 | M2.5 threaded rod, 105 mm (arm, `arm_len`)       |
-|   4 | M2.5 threaded rod, 30 mm (leg, `leg_len`)        |
-|  16 | M2.5 hex nut (8 base, 8 lid)                     |
-|  10 | M3 heat-set insert, short (3 mm), stack and rack |
-|   8 | M3 × 25 self-tapping, through the fan, pilot 2.8 |
-|   1 | 4-pin PWM Y-splitter (≤ 12 × 20 × 7 body)        |
-|   1 | acrylic 3 mm, 87.7 × 170, laser cut (side, DXF)  |
-|   1 | acrylic 3 mm, 66.5 × 170, laser cut (front, DXF) |
-|   — | PETG ≈ 510 g solid (less with infill)            |
+| Qty | Part                                              |
+| --: | :------------------------------------------------ |
+|   4 | M2.5 threaded rod, brass, 105 mm (arm, `arm_len`) |
+|   4 | M2.5 threaded rod, brass, 30 mm (leg, `leg_len`)  |
+|  16 | M2.5 hex nut, brass (8 base, 8 lid)               |
+|  10 | M3 heat-set insert, short (3 mm), stack and rack  |
+|   8 | M3 × 25 self-tapping, through the fan, pilot 2.8  |
+|   1 | JST-SH 1.0 mm 4-pin pigtail (fan harness plug)    |
+|   — | heat shrink: 8 × 1.5 mm, 3 mm, 6 mm adhesive      |
+|   1 | acrylic 3 mm, 87.7 × 170, laser cut (side, DXF)   |
+|   1 | acrylic 3 mm, 66.5 × 170, laser cut (front, DXF)  |
+|   — | PETG ≈ 510 g solid (less with infill)             |
 
 Cut all rods from 150 mm stock (one arm and one leg per rod). The rod lengths
 replace the STEP rods. The legs end in the L0 standoffs, the
@@ -353,12 +385,14 @@ features follow. Main parameters:
 | `fan_air`                       | 3.1             | fan to back frame: the length slack (keep ≥ 3)          |
 | `duct_a`, `duct_l`              | 45° / 32.4      | inner taper; flange to fan (derived)                    |
 | `fan_cx`                        | 10              | fan lead exit: distance from the fan axis               |
-| `cab_w`                         | 5               | lead notch width (`cab_d` + 2)                          |
+| `lh_d`                          | 5               | fan lead hole in the sleeve wall (`cab_d` + 2)          |
 | `cs_w`, `cs_h`, `gx`, `gy`      | 8 / 11 / —      | lead hole in the lower shroud top                       |
-| `sp_w`, `sp_h`, `sp_l`          | 12 / 7 / 20     | splitter body                                           |
-| `sp_x`, `sp_y`, `hat_z`         | 15 / -18 / 6.68 | splitter position on the 52Pi HAT                       |
+| `sp_h`, `sp_l`                  | 7 / 16          | heat-shrink splice diameter, length                     |
+| `sp_x`, `sp_y`, `hat_z`         | 15 / -18 / 6.68 | splice position on the 52Pi HAT                         |
+| `plug_w`, `plug_h`              | 6 / 2.5         | JST-SH plug on the Pi fan header                        |
+| `cb_m`                          | 4               | Pi cooler corner block: reach inboard of the rod        |
 | `flz`, `lx1`, `lx2`             | 19 / 21 / 17.8  | fan lead run in the stack (z, x)                        |
-| `cab_d`, `pil_d`, `pw_d`        | 3 / 2 / 2.2     | fan lead, Pi lead, power wire diameter                  |
+| `cab_d`, `pil_d`, `pw_d`        | 3 / 2.5 / 2.2   | fan lead, Pi lead, power wire diameter                  |
 | `hdr_x`, `hdr_y`, `hdr_z`       | —               | Pi fan header plug seat (lead end)                      |
 | `pen_x0`, `pen_x1`              | 7.86 / 27.73    | front window: usable SATA port                          |
 | `g_l`, `g_nx`                   | 36 / 4          | back grille slot length, slots per fan                  |
@@ -391,7 +425,9 @@ features follow. Main parameters:
 ## Checks (2026-12-09, v7)
 
 - Interference: every case part, lead and the splitter against every other
-  body: 0. Left: 22 overlaps inside the vendor STEP models (Pi, Penta, ZY12PDN
+  body: 0. Stage 14 (2026-12-10): fan harness, splice, plug, Pi cooler and
+  duct against every body: 0; the harness riding with the 52Pi HAT at 10 and
+  40 mm lift (with the Penta and L3 above it): 0. Left: 22 overlaps inside the vendor STEP models (Pi, Penta, ZY12PDN
   parts touching each other) and the modelled leg threads in the base-top nuts
   (thread phase, not a fit problem). The front panel clears the Penta PCB edge
   by 0.57 mm.
@@ -409,13 +445,11 @@ replayed on an empty design.
 
 - **Owner: measure the Pi cooler** with calipers (footprint, base, pin height)
   and set `cool_*`. Confirm the NVMe heatsink height (`nv_h`).
-- Measure the Y-splitter body. If it is larger than 12 × 20 × 7, change `sp_*`.
-  Check that it lies flat on the 52Pi HAT parts.
-- Check that both fan plugs pass the lead hole (8 × 11). If not, set `cs_w`,
-  `cs_h`.
+- Check that the finished splice is no thicker than 7 mm and lies flat on the
+  52Pi HAT parts. If not, set `sp_h`, `sp_l`.
 - The fan duct is solid between the outer shells and the inner cones (231.9 cm³). Print it with low
-  infill. Each fan lead must leave its fan at the notch; turn the fan if it
-  does not.
+  infill. Each fan lead must leave its fan at its sleeve hole; turn the fan if
+  it does not.
 - The Pi USB and Ethernet ports sit 2.2 mm behind the front panel outer face.
   Check that a USB-A plug seats fully (its overmould must pass the cut-out). If
   not, reduce `fr_gap` (≥ 0.1) or grow `port_m`.
@@ -474,3 +508,13 @@ rack (Zyxel AX7501, Razer Blade, Hue bridge, switch) is not designed yet.
   lid window further back, a slit under the lower fan grille, a larger base
   window with 12 mm stands (`foot_s`).
 - 2026-12-10: exploded-view animations (`ExplodedFull`: case and the full stack).
+  Then: each cooling part its own component (the NVMe heatsinks rose through
+  the Pi), sketches hidden, the NVMe sticks and heatsinks go down. Product
+  renders and a path-traced animation next to the technical ones. Then: the
+  leads no longer cut through the boards (staged animation, leads out to +X,
+  splitter and Molex plug ride on their boards); all nuts and standoffs brass.
+- 2026-12-10: stage 14. Round closed lead holes in the fan sleeves, no notch in
+  the back frame; Pi cooler corner blocks; copper heatsinks; custom fan
+  harness (two lead halves per fan, splice, Pi lead, JST-SH plug) instead of
+  the Y-splitter; the harness rides with the 52Pi HAT in the exploded views.
+  New [ASSEMBLY.md](ASSEMBLY.md) with the harness and power wiring steps.
