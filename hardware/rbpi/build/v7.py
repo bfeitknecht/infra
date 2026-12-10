@@ -4,7 +4,7 @@ parameters (rods cut to 5 mm steps, shroud split); stages 3..7 build the enclosu
 the hardware and the cabling of v6. Stages 8 and 8b apply the v7 changes: narrow case, fan
 leads through the stack, splitter on the 52Pi HAT, SATA-only front window, fan_bore grille.
 Stages 9..12 (v7.1) are the owner's later rounds; suppress the Thread* features while they run.
-Run order: 0, 3, 4, 5, 6, 6b, 7, 8, 8b, 9, 10a, 10b, 11a, 11b, 12."""
+Run order: 0, 3, 4, 5, 6, 6b, 7, 8, 8b, 9, 10a, 10b, 11a, 11b, 12, 13."""
 
 import json, sys
 
@@ -2217,6 +2217,33 @@ S += [
 ]
 S += [act(0)]
 OUT["v7_stage12"] = S
+
+# ---------- stage 13: full exploded view (case + the stack along the rods) for the animation ----------
+# The stack spreads upwards along the rods, bottom to top: Seeed NVMe board (fixed), L1, Pi 5 with the cooling
+# parts (one component), L2, 52Pi HAT, L3, Penta with its SSDs, L4. Rods, cabling and the base-top nuts stay.
+STACK = {
+    "L1:1": 8,
+    "Raspberry Pi 5:1": 16,
+    "Cooling:1": 16,
+    "L2:1": 24,
+    "52Pi Double FPC:1": 32,
+    "L3:1": 40,
+    "Radxa Penta:1": 50,
+    "L4:1": 58,
+}
+# the +X side panel goes further out than in "Exploded", so the stack shows from the front left
+FULL = [m for m in moves if m["occurrence"] != "Side Panel:1"] + [
+    mv("Side Panel:1", [130, 0, 0])
+]
+OUT["v7_stage13"] = [
+    {
+        "command": "explode.create",
+        "params": {
+            "name": "ExplodedFull",
+            "moves": FULL + [mv(o, [0, 0, z * 1.5]) for o, z in STACK.items()],
+        },
+    }
+]
 
 for k, v in OUT.items():
     json.dump({"commands": v}, open(T + k + ".json", "w"))

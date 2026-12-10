@@ -12,16 +12,16 @@ parts, exports and renders are in `hardware/rbpi/`. See
 
 ## Files
 
-| Path                                  | What                                                                                             |
-| :------------------------------------ | :----------------------------------------------------------------------------------------------- |
-| `hardware/rbpi/rbpi-case.sc`          | SolidCraft design (v7, saved without cache)                                                      |
-| `hardware/rbpi/parts/`                | part STEP of the stack (input, do not edit)                                                      |
-| `hardware/rbpi/build/stage1.py`, `2`  | generators: parameters, parts clean-up, cooling parts                                            |
-| `hardware/rbpi/build/v7.py`           | generator of the enclosure, cabling, hardware, looks (v6 stages + v7 deltas)                     |
-| `hardware/rbpi/export/*.3mf`          | one print file per printed part, laid on its print face                                          |
-| `hardware/rbpi/export/*-panel.dxf`    | laser cut paths: acrylic side panel (-X) and acrylic front panel                                 |
-| `hardware/rbpi/export/rbpi-case.step` | case, cabling and cooling bodies (no rods: stock parts)                                          |
-| `hardware/rbpi/renders/`              | iso, front, back, top, bottom, acrylic, exploded, usbc, penta, lid, shroud, cables, leads, stack |
+| Path                                  | What                                                                                                                                                                       |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hardware/rbpi/rbpi-case.sc`          | SolidCraft design (v7, saved without cache)                                                                                                                                |
+| `hardware/rbpi/parts/`                | part STEP of the stack (input, do not edit)                                                                                                                                |
+| `hardware/rbpi/build/stage1.py`, `2`  | generators: parameters, parts clean-up, cooling parts                                                                                                                      |
+| `hardware/rbpi/build/v7.py`           | generator of the enclosure, cabling, hardware, looks (v6 stages + v7 deltas)                                                                                               |
+| `hardware/rbpi/export/*.3mf`          | one print file per printed part, laid on its print face                                                                                                                    |
+| `hardware/rbpi/export/*-panel.dxf`    | laser cut paths: acrylic side panel (-X) and acrylic front panel                                                                                                           |
+| `hardware/rbpi/export/rbpi-case.step` | case, cabling and cooling bodies (no rods: stock parts)                                                                                                                    |
+| `hardware/rbpi/renders/`              | iso, front, back, top, bottom, acrylic, exploded, usbc, penta, lid, shroud, cables, leads, stack; animations `exploded.gif` (front left), `exploded-back.gif` (back right) |
 
 `git diff` on the `.sc` file needs the textconv driver (`.gitattributes`):
 `git config diff.solidcraft.textconv "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli textconv"`.
@@ -270,8 +270,12 @@ thickness `plate_t`, one groove depth `groove_d`, one fit clearance `clr`. Port
 cut-outs grow by `port_m`, so a square port clears the `r` corners.
 
 Appearances in the design: graphite PETG `#2b2d30`, clear acrylic, brass rods,
-steel nuts, copper cooling parts, black leads, yellow 12 V wire. Exploded view:
-`Exploded`.
+steel nuts, copper cooling parts, black leads, yellow 12 V wire. Exploded views:
+`Exploded` (the case parts) and `ExplodedFull` (the case parts and the stack
+spread up along the rods: Seeed NVMe board, Pi 5 with the cooling parts, 52Pi
+HAT, Penta with its SSDs, each standoff level between them). The two GIFs play
+`ExplodedFull` apart and back together (`motion.export_animation`, 101 frames,
+25 fps).
 
 ## Assembly
 
@@ -469,3 +473,4 @@ rack (Zyxel AX7501, Razer Blade, Hue bridge, switch) is not designed yet.
   the shrouds; four M3 inserts in the lid top over the stand inserts. Then:
   lid window further back, a slit under the lower fan grille, a larger base
   window with 12 mm stands (`foot_s`).
+- 2026-12-10: exploded-view animations (`ExplodedFull`: case and the full stack).
