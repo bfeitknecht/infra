@@ -28,7 +28,7 @@ import subprocess
 from pathlib import Path
 
 from . import memory
-from .session import Session
+from .session import Session, SolidCraftError
 
 HDR = {
     "assume_linear_srgb": False,
@@ -375,21 +375,40 @@ def walk(x):
             yield from walk(v)
 
 
-def revision(s: Session) -> int:
-    return s.call("document.revision", {})["revision"]
+class Revision:
+    """the render setup's own revision counter (not the document revision).
+    render.preset.resolve gives it; every accepted change of the setup adds 1."""
+
+    def __init__(self, value: int) -> None:
+        self.value = value
+
+    def call(self, s: Session, command: str, params: dict) -> dict:
+        """a command that needs expected_revision; on "stale" try the next few values"""
+        last = None
+        for rev in range(self.value, self.value + 4):
+            try:
+                out = s.call(command, {**params, "expected_revision": rev})
+            except SolidCraftError as e:
+                if "stale" not in str(e):
+                    raise
+                last = e
+                continue
+            self.value = rev + 1
+            return out
+        raise last
 
 
 def product_setup(s: Session, work: Path, log=print) -> None:
     """turn the open design into the product render copy (steps 1-4 of the module doc)"""
     log("  preset")
     r = s.call("render.preset.resolve", {"id": PRESET, "name": SETUP, "set": {"job": job(96)}})
-    rev = r.get("revision") or r.get("expected_revision") or revision(s)
-    s.call(
+    rev = Revision(r["revision"])
+    rev.call(
+        s,
         "render.preset.apply",
         {
             "id": PRESET,
             "name": SETUP,
-            "expected_revision": rev,
             "replace_lighting_and_environment": True,
             "replace_stage": True,
             "set": {"job": job(96)},
@@ -401,21 +420,16 @@ def product_setup(s: Session, work: Path, log=print) -> None:
     for o in walk(cfg):
         tgt = o.get("target")
         if isinstance(tgt, dict) and tgt.get("definition") == "FrontPanel" and "optics" in json.dumps(o):
-            s.call("render.optics.unbind", {"name": SETUP, "expected_revision": revision(s), "target": tgt})
+            rev.call(s, "render.optics.unbind", {"name": SETUP, "target": tgt})
     stl = (work / "frontglass.stl").resolve()
     s.call("file.export", {"path": str(stl), "bodies": ["FrontPanel"], "format": "stl"})
     s.call("file.insert_mesh", {"path": str(stl), "name": "FrontGlass"})
     s.call("browser.visibility", {"items": ["FrontPanel"], "visible": False})
     for body in ("frontglass", "AcrylicPanel"):
-        s.call(
+        rev.call(
+            s,
             "render.optics.bind",
-            {
-                "name": SETUP,
-                "body_index": ordinal(s, body),
-                "body_name": body,
-                "expected_revision": revision(s),
-                "optics": ACRYLIC,
-            },
+            {"name": SETUP, "body_index": ordinal(s, body), "body_name": body, "optics": ACRYLIC},
         )
     log("  materials")
     for sid, body, plane in SURFACES:
