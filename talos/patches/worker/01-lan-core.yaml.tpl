@@ -75,7 +75,7 @@ machine:
         priority: 2000001000
         containers:
           - name: agh
-            image: docker.io/adguard/adguardhome:v1.0.1
+            image: docker.io/adguard/adguardhome:v1.0.2
             imagePullPolicy: IfNotPresent
             command:
               - sh
@@ -179,7 +179,7 @@ machine:
               - name: kresd-cache
                 mountPath: /var/cache/knot-resolver
           - name: knotd
-            image: docker.io/cznic/knot:v3.6.2
+            image: docker.io/cznic/knot:v3.6.3
             imagePullPolicy: IfNotPresent
             command:
               - sh
