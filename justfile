@@ -78,14 +78,69 @@ fingerprint *flags:
     if grep -qF "\"${rev}\"" "$out" && grep -qF "\"${rev}\"" "$rule"; then exit 0; fi
     case "{{ flags }}" in
       --check)
-        echo "fingerprint: talos/ changed; run 'just fmt', commit, then topf apply on each node" >&2
+        echo "fingerprint: talos/ changed; run 'just fmt', commit, then 'just talos'" >&2
         exit 1
         ;;
     esac
     sed -i.bak -E "s/(talos-rev: )\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$out"
     sed -i.bak -E "s/(annotation_0xbf_ch_talos_rev=)\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$rule"
     rm -f "$out.bak" "$rule.bak"
-    echo "fingerprint: ${rev}: commit, then topf apply on each node"
+    echo "fingerprint: ${rev}: commit, then 'just talos'"
+
+# Bring every node to talos/: Talos version and image, Kubernetes version, machine config. One node at a time, rzbl, rbpi, oci; stops at the first error or unhealthy node. Run it again at any time: a node that matches is skipped. `--dry-run` only shows the changes. `--bootstrap` sets up a new cluster from nodes in maintenance mode (docs/OPERATIONS.md, section 11).
+talos *flags:
+    #!/usr/bin/env sh
+    set -eu
+    cd talos
+    dry=""
+    case "{{ flags }}" in
+      "") ;;
+      --dry-run) dry=--dry-run ;;
+      --bootstrap)
+        topf apply --auto-bootstrap
+        exit 0
+        ;;
+      *) echo "talos: use no flag, --dry-run or --bootstrap" >&2; exit 1 ;;
+    esac
+
+    # rbpi is the always-on edge: a bad change stops on rzbl first. The
+    # control plane goes last.
+    order="rzbl rbpi oci"
+    [ "$(printf '%s\n' $order | sort)" = "$(yq '.nodes[].host' topf.yaml | sort)" ] \
+      || { echo "talos: the order '${order}' does not list the nodes in topf.yaml" >&2; exit 1; }
+
+    # A dry run exits 2 when it finds a change: that is no error here.
+    run() {
+        "$@" && return 0 || rc=$?
+        [ -n "$dry" ] && [ "$rc" = 2 ] && return 0
+        echo "talos: stopped: '$*' failed (exit ${rc})" >&2
+        exit "$rc"
+    }
+
+    # 1. Talos version and image (schematic), with drain. A new schematic must
+    # be in the Image Factory before the node pulls it. The Knative PDBs allow
+    # no eviction: delete those pods instead.
+    for node in $order; do
+        echo "==> ${node}: Talos"
+        run env TOPF_DELETE_IF_EVICTION_FAILS=true \
+            topf --nodes-filter "^${node}\$" --submit-to-factory upgrade $dry
+    done
+
+    # 2. Kubernetes, before the machine config: `topf apply` would set the
+    # new version without the skew checks of `upgrade-k8s` (control plane
+    # first, then the kubelets). No change if the cluster is at the version.
+    k8s="$(yq '.kubernetesVersion' topf.yaml)"
+    echo "==> Kubernetes ${k8s}"
+    run talosctl --talosconfig talosconfig -e 10.20.20.10 -n 10.20.20.10 \
+        upgrade-k8s --to "$k8s" $dry
+
+    # 3. Machine config. topf waits until the static pods run their new
+    # manifests (LAN core on the workers) and the node stays ready.
+    for node in $order; do
+        echo "==> ${node}: config"
+        run topf --nodes-filter "^${node}\$" apply --stabilization-duration=60s $dry
+    done
+    [ -n "$dry" ] || echo "talos: all nodes match talos/"
 
 # The docs site in docs/web: `--build` (default) writes docs/web/dist from the docs and git; `--serve [port]` previews it on 127.0.0.1:4000 and rebuilds on change; `--check` type-checks.
 web *flags:

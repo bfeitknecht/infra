@@ -124,7 +124,7 @@ Reviewed 2026-11-17. Three roles. One node failure must take down one role only.
 - **rzbl** (heavy): GPU (jellyfin, ollama), bulk storage on `local-path-ssd`, Postgres-backed apps (authentik, immich, dawarich), the Kata VM devil (since 2026-11-23). Boots from USB stick: do not make the cluster depend on it to heal.
 - Floating is fine for stateless apps and for knative-serving.
 - **placement** (`infrastructure/placement/`, `prune: false`): server-side apply of a few fields on Deployments that others own. Flux (`flux install`): prefers oci, tolerates the control-plane taint. CoreDNS (Talos): 3 replicas, required anti-affinity by hostname, one per node. Flux corrects a reset by `flux install` or a Kubernetes upgrade.
-- **Talos drift:** `just fmt` (hidden recipe `fingerprint`, also a CI step) writes a fingerprint of `talos/` into the node annotation `0xbf.ch/talos-rev` (`talos/patches/all/05-revision.yaml`) and into the alert `TalosConfigDrift` (`monitoring/talos-drift.yaml`). `just release` refuses a stale fingerprint. A node that did not get the last `topf apply` raises the alert after 30 min. It does not see a change made on a node by hand, only a missing apply. No Talos credentials in the cluster (owner choice, 2026-12-01).
+- **Talos drift:** `just fmt` (hidden recipe `fingerprint`, also a CI step) writes a fingerprint of `talos/` into the node annotation `0xbf.ch/talos-rev` (`talos/patches/all/05-revision.yaml`) and into the alert `TalosConfigDrift` (`monitoring/talos-drift.yaml`). `just release` refuses a stale fingerprint. A node that did not get the last `just talos` raises the alert after 30 min. It does not see a change made on a node by hand, only a missing apply. No Talos credentials in the cluster (owner choice, 2026-12-01).
 
 Placement per app (target state):
 
@@ -214,12 +214,12 @@ No PVC exceptions left. Rename method without copying: set PV `Retain`, suspend 
 
 ## Cluster access
 
-- `kubectl --kubeconfig kubeconfig ...` (repo root, gitignored). Server is K8s 1.37.3 (1.37.3 on 2026-11-28; upgraded 2026-11-17 one minor at a time; etcd snapshots in `.private/`). Local kubectl matches (1.37.2). `talos/topf.yaml` `kubernetesVersion` must match the cluster, or `topf apply` rolls it back.
+- `kubectl --kubeconfig kubeconfig ...` (repo root, gitignored). Server is K8s 1.37.3 (1.37.3 on 2026-11-28; upgraded 2026-11-17 one minor at a time; etcd snapshots in `.private/`). Local kubectl matches (1.37.2). `talos/topf.yaml` `kubernetesVersion` is the declared version: `just talos` upgrades to it with `talosctl upgrade-k8s` (skew checks) before it applies the config. A bare `topf apply` with a new version skips those checks.
 - Endpoint is oci tailscale IP `100.73.186.19:6443` (kubeconfig for it). VCN allows only UDP `41641` (Tailscale WireGuard). No cluster ports are exposed. Manage from tailnet device only. Disable key expiry for node tailscale identities in admin console. Expired key takes endpoint down. Fallback: change `clusterEndpoint` to public IP, open security list, run `topf apply`.
 - `talosctl --talosconfig talos/talosconfig -e 10.20.20.10 -n <node-ip>` for node work (the root `talosconfig` is an empty stub).
 - Nodes: `oci` control-plane tainted; no workloads except resolver and CoreDNS; `rbpi` and `rzbl` workers run workloads. Talos 1.14.7.
 - Storage: rbpi mounts its two existing xfs partitions with `ExistingVolumeConfig` (by fs UUID) at `/var/mnt/storage-nvme0|1`. rzbl: Talos on SanDisk USB stick (`/dev/sdb`), `/var` (EPHEMERAL) is 100 GiB on NVMe, user volumes `/var/mnt/storage-nvme0` (rest of NVMe) and `/var/mnt/storage-ssd0` (4 TB SATA). local-path `nodePathMap` lists both nodes.
-- Image Factory: topf computes schematic IDs locally. A new schematic is unknown to the factory (installer pull 404, node stuck in Booting). Use `topf apply|upgrade --submit-to-factory` once per new schematic.
+- Image Factory: topf computes schematic IDs locally. A new schematic is unknown to the factory (installer pull 404, node stuck in Booting). `just talos` always passes `--submit-to-factory` to `topf upgrade`.
 
 ## Debugging playbook
 

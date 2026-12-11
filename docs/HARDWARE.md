@@ -52,7 +52,7 @@ Three nodes. All three are enrolled in `talos/topf.yaml` (oci, rbpi, rzbl). Appl
 | `rzbl` | worker                        | `10.10.20.11`                           | Razer Blade 15 Base 2019 (amd64) | `tailscale`, `intel-ucode`, `nvme-cli`, `kata-containers`, `nvidia-open-gpu-kernel-modules-lts`, `nvidia-container-toolkit-lts` (`talos/schematic.rzbl.yaml`) |
 
 - Extensions are baked into installer image. They are selected by schematic ID. You cannot install them on running node. `topf` hashes each `schematic.*.yaml` to image-factory ID. Edit to schematic changes node image on next `topf upgrade`.
-- Flow: Boot generic Talos media to maintenance mode. Run `topf apply` to write machine config. Run `topf upgrade` to re-image node when declared Talos version or schematic differs from running version. Custom boot media is needed only for first boot or recovery.
+- Flow: Boot generic Talos media to maintenance mode. Run `topf apply` (a new cluster: `just talos --bootstrap`) to write machine config. After that, `just talos` runs `topf upgrade` to re-image a node when declared Talos version or schematic differs from running version. Custom boot media is needed only for first boot or recovery.
 - Tailnet `--advertise-routes` are per node in `talos/patches/node/<host>/03-tailscale.yaml`: `oci` advertises `10.20.20.0/24`; `rbpi` advertises `10.10.10.0/24,10.10.20.0/24`.
 
 ## Parts List

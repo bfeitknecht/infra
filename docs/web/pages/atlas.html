@@ -1514,8 +1514,9 @@
               tier 1: pinned images in git (forgejo, authentik, immich,
               jellyfin, *arr, pds…) tier 2: :latest + Keel digest poll (apex,
               glob, exhib) — Flux ignores image tier 3: kn service in whimsy ns
-              (Knative Serving, outside Flux, scale-to-zero) talos: topf apply /
-              topf upgrade --submit-to-factory --delete-if-eviction-fails
+              (Knative Serving, outside Flux, scale-to-zero) talos: edit talos/
+              → just fmt → commit → just talos (Talos, Kubernetes, config; node
+              by node)
             </div>
           </div>
 
@@ -4579,6 +4580,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
           "2026-12-11",
+          "just talos: one command brings every node to talos/ (Talos via topf upgrade, Kubernetes via talosctl upgrade-k8s, config via topf apply; rzbl, rbpi, oci; stops at the first unhealthy node). OPERATIONS.md section 11: change flow and rebuild runbook (etcd restore or fresh, not drilled yet).",
+        ],
+        [
+          "2026-12-11",
           "Renovate: 12 infra PRs merged (authentik 2026.11 with AUTHENTIK_WEB__BASE_URL, traefik 43.2.0, kube-prometheus-stack 94.7.1, patch group, apps); held: kube-prometheus-stack 96 (Grafana subchart major), Talos 1.14.8 / K8s 1.37.4 and LAN core (topf apply per node). apex, exhib, glob: all merged.",
         ],
         [
@@ -5687,10 +5692,9 @@ just release X.Y.Z
 flux reconcile source oci flux-system
 flux reconcile kustomization flux-system
 
-# Talos node upgrades (bypass Knative PDBs + register schematics)
-$env.TALOSCONFIG = "talos/talosconfig"
-topf apply --dry-run --nodes-filter '^rzbl$'
-topf upgrade --delete-if-eviction-fails --submit-to-factory
+# Talos: bring every node to talos/ (version, Kubernetes, config; node by node)
+just talos --dry-run
+just talos
 
 # Present the overkill infra deck
 presenterm docs/presentation/slides.md --publish-speaker-notes
