@@ -483,10 +483,6 @@ the design. It was not replayed on an empty design.
 
 ## Open items
 
-- **Owner: renew the animations and product renders.** The technical stills
-  and the drawings show stage 15; `exploded*.gif` and `product-*` still show
-  stage 14 (L2 standoffs, round +X corners). Delete them, then
-  `just case animation` (~25 min) and `just case product` (~3 h).
 - **Owner: measure the Pi cooler** with calipers (footprint, base, pin height)
   and set `cool_*`. Confirm the NVMe heatsink height (`nv_h`).
 - Check that the finished splice is no thicker than 7 mm and lies flat on the
@@ -567,3 +563,6 @@ rack (Zyxel AX7501, Razer Blade, Hue bridge, switch) is not designed yet.
   the Pi lead redrawn over the plug centre. Engineering drawings (7 sheets).
   `build/` becomes the `rbpi-case` uv tool: one headless session, memory
   guard, stages, exports, drawings, stills, animations and product renders.
+- 2026-12-11: animations and product renders renewed for stage 15. The product
+  setup tracks the render setup revision (`render.preset.resolve` gives it,
+  each change adds 1); the document revision is refused as stale.
