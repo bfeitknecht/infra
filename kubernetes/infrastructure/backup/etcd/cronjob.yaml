@@ -24,7 +24,7 @@ spec:
           enableServiceLinks: false
           containers:
             - name: talosctl
-              image: ghcr.io/siderolabs/talosctl:v1.14.7
+              image: ghcr.io/siderolabs/talosctl:v1.14.8
               args: ["--nodes", "10.20.20.10", "etcd", "snapshot", "/data/etcd.snapshot"]
               resources:
                 requests:
