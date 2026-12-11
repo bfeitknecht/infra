@@ -91,7 +91,7 @@ spec:
         # `web` copies it there): no browser loads a CDN. Dropped: the Druidblack
         # provider icons and the Jelly Blue import (the Coal palette follows).
         - name: plugins
-          image: docker.io/library/alpine:3.24
+          image: docker.io/library/alpine:3.25
           command:
             - sh
             - -c
