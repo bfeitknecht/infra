@@ -1,11 +1,7 @@
-"""Cooling (v7): two NVMe pin heatsinks and the Pi copper cooler. Writes stage2.json into argv[1].
+"""Stage 2, cooling (OUT["stage2"]): two NVMe pin heatsinks and the Pi copper cooler.
 Pins are flush with the heatsink edges (no lip). The Pi cooler fills the gap from the Pi board
-to the L2 standoffs: its corner bosses are the spacers (rods through them)."""
-
-import json
-import sys
-
-T = (sys.argv[1] if len(sys.argv) > 1 else ".") + "/"
+to the L2 standoffs: its corner bosses are the spacers (rods through them). v7 stage 15 makes the
+corners solid copper with M2.5 threads up to the 52Pi HAT (no L2)."""
 
 
 def P(n, e, c):
@@ -244,5 +240,4 @@ for n, (x, y) in RODS.items():
 C.append({"command": "component.activate", "params": {"component": 0}})
 for n in ["NvmeHeatsink1", "NvmeHeatsink2", "PiCooler"]:
     C.append({"command": "measure", "params": {"body": n, "summary": True}})
-json.dump({"commands": C}, open(T + "stage2.json", "w"))
-print("stage2", len(C))
+OUT = {"stage2": C}

@@ -1,7 +1,5 @@
-import json, sys
-import sys
+"""Stage 1: the parts STEP, the shared parameters and the base sketches (OUT["stage1"])."""
 
-T = (sys.argv[1] if len(sys.argv) > 1 else ".") + "/"
 P = [  # name, expression, comment
     ("r", "2 mm", "the one corner radius: plates, cut-outs, slot ends"),
     ("wall", "2.4 mm", "printed wall and panel thickness"),
@@ -76,10 +74,7 @@ P = [  # name, expression, comment
     ("gpio_y1", "36.7 mm", "GPIO header slot back"),
 ]
 C = [{"command": "component.unlock", "params": {"component": "rbpi-parts"}}]
-C += [
-    {"command": "parameters.add", "params": {"name": n, "expression": e, "comment": c}}
-    for n, e, c in P
-]
+C += [{"command": "parameters.add", "params": {"name": n, "expression": e, "comment": c}} for n, e, c in P]
 old = (
     ["Upper", "Lower", "Hands", "Heatsink", "Heatsink (2)"]
     + ["Cover"]
@@ -122,5 +117,4 @@ C += [
     },
     {"command": "save", "params": {"cache": False}},
 ]
-json.dump({"commands": C}, open(T + "v3_stage1.json", "w"), indent=0)
-print(len(C))
+OUT = {"stage1": C}
