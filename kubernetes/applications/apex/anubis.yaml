@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: anubis
-          image: ghcr.io/techarohq/anubis:v1.28.2
+          image: ghcr.io/techarohq/anubis:v1.29.0
           env:
             - name: BIND
               value: ":8923"
