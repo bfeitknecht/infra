@@ -45,6 +45,10 @@ spec:
           value: "false"
         - name: AUTHENTIK_DISABLE_UPDATE_CHECK
           value: "true"
+        # 2026.11 does not start with an empty Base URL system setting; this
+        # fills it if empty.
+        - name: AUTHENTIK_WEB__BASE_URL
+          value: https://auth.0xbf.ch
         # Mail via Proton SMTP as noreply@0xbf.ch (AGENTS.md "Mail").
         # AUTHENTIK_EMAIL__PASSWORD is in authentik-secrets.
         - name: AUTHENTIK_EMAIL__HOST
