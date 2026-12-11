@@ -157,7 +157,11 @@ pigtail at least 40 mm long: a shorter lead is hard to plug in.
    (rack, optional).
 2. Drop the ZY12PDN into the base pocket, USB-C into the opening.
 3. Build the stack on the rods with the brass M2.5 standoffs: Seeed HAT and
-   NVMe sticks, L1, Pi 5 with its copper cooler, L2, 52Pi HAT, L3, Penta, L4.
+   NVMe sticks, L1, Pi 5 with its copper cooler, 52Pi HAT, L3, Penta, L4. The
+   cooler corners have an M2.5 thread through: the L1 studs come up through the
+   Pi and screw into the cooler from below; the L3 studs go down through the
+   52Pi HAT and screw into it from above. The HAT sits on the copper. No L2
+   standoffs.
    Put the legs through the base: one nut in each counterbore below, one nut
    on the base top.
 4. Build the fan harness (section 2). Its splice lies on the 52Pi HAT, its plug

@@ -1,0 +1,19 @@
+[project]
+name = "rbpi-case"
+version = "7.15.0"
+description = "Build, export, draw and render the rbpi case (SolidCraft)"
+requires-python = ">=3.12"
+dependencies = ["pillow>=11"]
+
+[project.scripts]
+rbpi-case = "rbpi_case.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rbpi_case"]
+
+[tool.ruff]
+line-length = 110

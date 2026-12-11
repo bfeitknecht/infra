@@ -130,3 +130,7 @@ release version *flags:
     # One push, so a failed tag push cannot leave the branch without its tag.
     git push --atomic origin HEAD "${tag}"
     echo "release: pushed ${tag}; CI publishes ghcr.io/bfeitknecht/infra; Flux reconciles"
+
+# rbpi case CAD tool (hardware/rbpi/cad): stages, exports, drawings, renders. `just case --help`
+case *args:
+    cd hardware/rbpi/cad && uv run rbpi-case {{ args }}
