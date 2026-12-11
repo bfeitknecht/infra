@@ -1,16 +1,12 @@
-"""rbpi case v7 generator: writes v7_stage0 .. v7_stage12 JSON batches into the dir given as argv[1].
-Run after stage1.py (parts, parameters) and stage2.py (cooling). Stage 0 sets the shared
+"""v7 stages: OUT maps a stage name (v7_stage0 .. v7_stage15b) to its command list.
+
+Apply after stage1 (parts, parameters) and stage2 (cooling). Stage 0 sets the shared
 parameters (rods cut to 5 mm steps, shroud split); stages 3..7 build the enclosure, the shrouds,
 the hardware and the cabling of v6. Stages 8 and 8b apply the v7 changes: narrow case, fan
 leads through the stack, splitter on the 52Pi HAT, SATA-only front window, fan_bore grille.
-Stages 9..12 (v7.1) are the owner's later rounds; suppress the Thread* features while they run.
-Run order: 0, 3, 4, 5, 6, 6b, 7, 8, 8b, 9, 10a, 10b, 11a, 11b, 12, 13, 14."""
-
-import json, sys
-
-ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-FRESH = "--fresh" in sys.argv
-T = (ARGS[0] if ARGS else ".") + "/"
+Stages 9..15 are the owner's later rounds; suppress the Thread* features while 9..11 run.
+Order: ORDER below. "<id:Name>" and "<pos:Name>" fields (10b, 15b) are resolved by the session
+(rbpi_case.session) from the design's timeline before a step is sent."""
 
 
 def P(n, e, c):
@@ -39,11 +35,7 @@ def sk(name, plane, items, offset=None):
     p = {"plane": plane, "name": name}
     if offset is not None:
         p["offset"] = offset
-    return (
-        [{"command": "sketch.create", "params": p}]
-        + items
-        + [{"command": "sketch.finish", "params": {}}]
-    )
+    return [{"command": "sketch.create", "params": p}] + items + [{"command": "sketch.finish", "params": {}}]
 
 
 def act(c):
@@ -348,8 +340,7 @@ def grooves(body, z0):
         ),
     ]
     return [
-        box(f"{body}Groove{n}", "cut", body, [c[0], c[1], z0], l, w, "groove_d + 1 mm")
-        for n, c, l, w in g
+        box(f"{body}Groove{n}", "cut", body, [c[0], c[1], z0], l, w, "groove_d + 1 mm") for n, c, l, w in g
     ]
 
 
@@ -778,10 +769,7 @@ S += [ext("CollarBoreCut", "CollarBore", "col_d", "cut", "Frame")]
 S += sk(
     "GuardSlot",
     FRONTP("y_go"),
-    [
-        rr(["g_xs", f"{z} - g_l / 2"], ["g_xs + slot_w", f"{z} + g_l / 2"])
-        for z in ("fan_z1", "fan_z2")
-    ],
+    [rr(["g_xs", f"{z} - g_l / 2"], ["g_xs + slot_w", f"{z} + g_l / 2"]) for z in ("fan_z1", "fan_z2")],
 )
 S += [
     ext("GuardSlotCut", "GuardSlot", "2 * wall + 2 mm", "cut", "Frame", "symmetric"),
@@ -822,11 +810,7 @@ S = [
 ]
 S += comp("Fan Duct", "Enclosure")
 S += sk("DuctFlange", FRONTP("y_bi"), [rr(["x_on", "pz0"], ["x_op", "pz1"])])
-S += [
-    ext(
-        "FlangePlate", "DuctFlange", "wall", "new", direction="negative", body="FanDuct"
-    )
-]
+S += [ext("FlangePlate", "DuctFlange", "wall", "new", direction="negative", body="FanDuct")]
 
 
 def sq(z, a="sl"):
@@ -870,9 +854,7 @@ for i, (z0, z1, fz) in M.items():
     S += sk(f"SleeveOuter{i}", FRONTP("y_sl"), [sq(fz)])
     S += [loft(f"Shroud{i}", f"MouthOuter{i}", f"SleeveOuter{i}", "join")]
     S += sk(f"SleeveEnd{i}", FRONTP("y_sl"), [sq(fz)])
-    S += [
-        ext(f"SleeveEndExt{i}", f"SleeveEnd{i}", "col_d", "join", "FanDuct", "negative")
-    ]
+    S += [ext(f"SleeveEndExt{i}", f"SleeveEnd{i}", "col_d", "join", "FanDuct", "negative")]
 for i, (z0, z1, fz) in M.items():
     inner = rr(["-in_xn + sh_t", f"{z0} + sh_t"], [f"{XM} - sh_t", f"{z1} - sh_t"])
     S += sk(f"InnerMouth{i}", FRONTP("y_bi - 1 mm"), [inner])
@@ -886,9 +868,7 @@ for i, (z0, z1, fz) in M.items():
             "negative",
         )
     ]
-    S += sk(f"TaperMouth{i}", FRONTP("y_bo"), [inner]) + circ(
-        f"FanBore{i}", FRONTP("fan_pl"), fz, "fan_bore"
-    )
+    S += sk(f"TaperMouth{i}", FRONTP("y_bo"), [inner]) + circ(f"FanBore{i}", FRONTP("fan_pl"), fz, "fan_bore")
     S += [
         loft(f"Taper{i}", f"TaperMouth{i}", f"FanBore{i}", "cut"),
         ext(
@@ -1444,10 +1424,7 @@ PF = {
     "Frame": [-32, 104.5, 0],
     "FanDuct": [-32, 43.8, 49],
 }
-S += [
-    {"command": "body.print_face", "params": {"body": b, "point": p}}
-    for b, p in PF.items()
-]
+S += [{"command": "body.print_face", "params": {"body": b, "point": p}} for b, p in PF.items()]
 # v6 leftovers that no feature reads any more (parameters.delete refuses a parameter in use)
 DROP = [
     "z_rodtop",
@@ -1620,15 +1597,11 @@ S.append(
 # power pair clips on the +X panel
 S += [act("Side Panel")]
 for n, z in {"PwA": "z_floor + 16 mm", "PwB": "z_split - 12 mm"}.items():
-    S += clip(
-        n, "z", z, "pwy - pw_d - clr / 2", "pwy + pw_d + clr / 2", "x", "(pw_d + clr)"
-    )
+    S += clip(n, "z", z, "pwy - pw_d - clr / 2", "pwy + pw_d + clr / 2", "x", "(pw_d + clr)")
 # leads
 S += [act("Cabling")]
 YB = "fan_y + fan_t - 1.5 mm"
-ZT = lambda y, d: (
-    f"z_split + (fan_z1 + sl / 2 - z_split) * (({y}) - y_bo) / (y_sl - y_bo) + {d}"
-)
+ZT = lambda y, d: f"z_split + (fan_z1 + sl / 2 - z_split) * (({y}) - y_bo) / (y_sl - y_bo) + {d}"
 ZH = "z_split - 8 mm"
 YR = "sp_y + sp_l"
 S1, S2 = "sp_x - 3 mm", "sp_x + 3 mm"
@@ -1743,7 +1716,7 @@ def power(o, pin):
                 [f"usbc_cx + ({o})", "pd_y0 + pd_l - 4 mm", "pd_zb + 4 mm"],
                 [f"usbc_cx + ({o})", "pd_y0 + pd_l - 4 mm", zf],
                 [f"usbc_cx + ({o})", yo, zf],
-                [f"usbc_cx + 6 mm", yo, zf],
+                ["usbc_cx + 6 mm", yo, zf],
             ],
         ),
         ("line", [["usbc_cx + 6 mm", yo, zf], ["pwx - 6 mm", yo, zf]]),
@@ -1941,10 +1914,7 @@ S += [
 S += sk(
     "GuardSlot",
     FRONTP("y_go"),
-    [
-        rr(["g_xs", f"{z} - g_l / 2"], ["g_xs + slot_w", f"{z} + g_l / 2"])
-        for z in ("fan_z1", "fan_z2")
-    ],
+    [rr(["g_xs", f"{z} - g_l / 2"], ["g_xs + slot_w", f"{z} + g_l / 2"]) for z in ("fan_z1", "fan_z2")],
 )
 S += [
     ext("GuardSlotCut", "GuardSlot", "2 * wall + 2 mm", "cut", "Frame", "symmetric"),
@@ -1973,10 +1943,7 @@ S += [
     {"command": "sketch.finish", "params": {}},
     act(0),
 ]
-S += [
-    {"command": "parameters.delete", "params": {"name": n}}
-    for n in ("pb_x0", "pb_x1", "pb_z0", "pb_z1")
-]
+S += [{"command": "parameters.delete", "params": {"name": n}} for n in ("pb_x0", "pb_x1", "pb_z0", "pb_z1")]
 OUT["v7_stage9"] = S
 
 # ---------- stage 10 (v7.1): shroud sides flush with the case sides ----------
@@ -2075,9 +2042,7 @@ S += sk(
     [rect(["x_on", "pz0"], ["in_xp - clr / 2", "pz1"])],
 )
 S += [act("Side Panel")]
-S += sk(
-    "SideOutlineFull", SIDEP("x_op"), [rr(["y_fo", "pz0"], ["y_bi - clr / 2", "pz1"])]
-)
+S += sk("SideOutlineFull", SIDEP("x_op"), [rr(["y_fo", "pz0"], ["y_bi - clr / 2", "pz1"])])
 S += [act("Acrylic Panel")]
 S += sk(
     "AcrylicOutlineSq",
@@ -2097,9 +2062,7 @@ OUT["v7_stage11b"] = [
     CH("y_go", "y_case1 - rim"),
     CH("y_gi", "y_go - wall"),
     CH("fan_air", "y_gi - fan_y - fan_t"),
-    CM(
-        "fan_air", "air gap between fan and back frame: the length slack (keep >= 3 mm)"
-    ),
+    CM("fan_air", "air gap between fan and back frame: the length slack (keep >= 3 mm)"),
     CH("duct_a", "40 deg"),
     CH("case_l", "162 mm"),
     {
@@ -2165,9 +2128,7 @@ S += sk(
         ),
     ],
 )
-S += [
-    ext("BackWindowsCut", "BackWindows", "2 * wall + 2 mm", "cut", "Frame", "symmetric")
-]
+S += [ext("BackWindowsCut", "BackWindows", "2 * wall + 2 mm", "cut", "Frame", "symmetric")]
 S += [act("Lid")]
 # lid window: from 2 win_m behind the flange to the back stands (inserts above them)
 S += sk(
@@ -2212,9 +2173,7 @@ S += sk(
     [rr(["x_on + win_m", "y_bo + wall"], ["x_op - win_m", "y_case1 - foot_s - wall"])],
     offset="z_bb",
 )
-S += [
-    ext("BaseWindowCut", "BaseWindow", "2 * base_t + 2 mm", "cut", "Base", "symmetric")
-]
+S += [ext("BaseWindowCut", "BaseWindow", "2 * base_t + 2 mm", "cut", "Base", "symmetric")]
 S += [act(0)]
 OUT["v7_stage12"] = S
 
@@ -2244,11 +2203,7 @@ OUT["v7_stage13"] = [
     {
         "command": "appearance.assign",
         "params": {
-            "bodies": [
-                f"L{i}" + (f" ({j})" if j > 1 else "")
-                for i in range(5)
-                for j in range(1, 5)
-            ],
+            "bodies": [f"L{i}" + (f" ({j})" if j > 1 else "") for i in range(5) for j in range(1, 5)],
             **BRASS,
         },
     },
@@ -2529,9 +2484,7 @@ OWN = {
 }
 OWN.update({f"NutLidTop{n}:1": [0, 0, 165] for n in RODS})
 STACK.update({o: 66 for o in HARN_B})
-FULL = [m for m in moves if m["occurrence"] not in OWN] + [
-    mv(o, t) for o, t in OWN.items()
-]
+FULL = [m for m in moves if m["occurrence"] not in OWN] + [mv(o, t) for o, t in OWN.items()]
 S.append(
     {
         "command": "explode.create",
@@ -2554,6 +2507,155 @@ OUT["v7_stage14_migrate"] = [
     {"command": "timeline.delete", "params": {"features": [1123]}},
 ]
 
-for k, v in OUT.items():
-    json.dump({"commands": v}, open(T + k + ".json", "w"))
-    print(k, len(v))
+# ---------- stage 15: square +X panel, threaded cooler corners ----------
+# Owner (2026-12-11): the +X panel gets square corners as the acrylic ones (the plate fills the groove ends,
+# no air leak at the corners). The Pi cooler corners are solid copper with M2.5 tapped holes, as on the
+# real cooler: no standoff pocket, no nut. They rise to the 52Pi HAT underside, so the L3 stud screws into
+# the copper from above and the Pi screws in from below; the L2 standoffs go. Outer corners round (cb_r).
+COOL_C = {  # outer corner of each block, for the fillet pick (numbers: the pick follows the edge)
+    "FL": (-26.7, -22.9),
+    "FR": (28.312, -22.9),
+    "BL": (-26.7, 42.8),
+    "BR": (28.312, 42.8),
+}
+S = [
+    P("hat_t", "1.2 mm", "52Pi HAT PCB thickness"),
+    P(
+        "hat_b",
+        "hat_z - hat_t - 0.01 mm",
+        "top of the cooler corner blocks: 0.01 mm under the 52Pi HAT (its STEP sits 0.0003 mm below hat_z - hat_t)",
+    ),
+    P(
+        "pl_y",
+        "(hdr_y - 1.5 mm + cool_y0 - 0.2 mm) / 2",
+        "Pi fan lead: y over the plug centre, clear of the cooler front",
+    ),
+    P("cb_r", "2.5 mm", "Pi cooler corner blocks: outer corner radius (plan view; 2.7 max)"),
+    {
+        "command": "timeline.delete",
+        "params": {"features": [f"CoolBlockPocket{n}" for n in RODS] + [f"CoolBlockRod{n}" for n in RODS]},
+    },
+]
+for n, (x0, x1, y0, y1) in CB.items():
+    S.append(
+        {
+            "command": "timeline.edit",
+            "params": {
+                "feature": f"CoolBlock{n}",
+                "set": {"height": "hat_b - (cool_z0 + cool_ped)"},
+            },
+        }
+    )
+S += [
+    {
+        "command": "timeline.edit",
+        "params": {
+            "feature": "CoolBlockGpioSlot",
+            "set": {"height": "hat_b - pi_top + 2 mm"},
+        },
+    },
+    act("PiCooler"),
+    {
+        "command": "solid.fillet",
+        "params": {
+            "name": "CoolBlockCorners",
+            "edges": [[x, y, 0] for x, y in COOL_C.values()],
+            "radius": "cb_r",
+        },
+    },
+]
+# under the blocks the corner is the round pillar (boss_d) down to the Pi: refill its old rod hole, so the
+# thread runs the full height (solid copper down to the PCB, as on the real cooler; a square block would hit
+# the Pi USB-C, PoE and fan headers)
+for n, (x, y) in RODS.items():
+    S.append(
+        cyl(
+            f"CoolPillarFill{n}",
+            "join",
+            "PiCooler",
+            [x, y, "pi_top"],
+            "boss_d",
+            "cool_z0 + cool_ped - pi_top",
+        )
+    )
+for n, (x, y) in RODS.items():
+    S.append(
+        {
+            "command": "solid.hole",
+            "params": {
+                "name": f"CoolThread{n}",
+                "position": [x, y, "hat_b"],
+                "thread": "M2.5",
+                "thread_class": "6H",
+                "modeled": True,
+                "targets": ["PiCooler"],
+            },
+        }
+    )
+# the Pi lead came down at hdr_y and grazed the cooler front (0.2 mm): redraw its path over the plug centre.
+# Path points held by expressions cannot be edited, so the wires go (w1, w2) and come back as w3, w4.
+S += [
+    act(0),
+    {"command": "sketch.edit", "params": {"sketch": "PiFanLeadPath"}},
+    {"command": "sketch.delete", "params": {"entities": ["w1", "w2"]}},
+    {
+        "command": "sketch.spline3d.control_point",
+        "params": {
+            "points": [
+                ["sp_x", "sp_y", "spz"],
+                ["sp_x", "pl_y", "spz"],
+                ["hdr_x", "pl_y", "spz"],
+                ["hdr_x", "pl_y", "spz - 5 mm"],
+            ]
+        },
+    },
+    {
+        "command": "sketch.line3d",
+        "params": {"points": [["hdr_x", "pl_y", "spz - 5 mm"], ["hdr_x", "pl_y", "hdr_z + plug_h"]]},
+    },
+    {"command": "sketch.finish", "params": {}},
+    {
+        "command": "timeline.edit",
+        "params": {"feature": "PiFanLead", "set": {"path": ["w3", "w4"]}},
+    },
+    {"command": "component.delete", "params": {"component": "L2"}},
+    act("Side Panel"),
+]
+S += sk("SideOutlineSq", SIDEP("x_op"), [rect(["y_fo", "pz0"], ["y_bi - clr / 2", "pz1"])])
+S += [act(0)]
+OUT["v7_stage15a"] = S
+# 15b: placeholders "<id:Name>" (feature id) and "<pos:Name>" (timeline index), resolved by the runner
+S = [
+    {
+        "command": "timeline.reorder",
+        "params": {"feature": "SideOutlineSq", "position": "<pos:SideOutlineFull>"},
+    },
+    {
+        "command": "timeline.edit",
+        "params": {"feature": "SidePlate", "set": {"sketch": "<id:SideOutlineSq>"}},
+    },
+    {"command": "timeline.delete", "params": {"features": ["SideOutlineFull"]}},
+    {
+        "command": "body.print_face",
+        "params": {"body": "SidePanel", "point": [35.03, 0, 50]},
+    },
+    {"command": "explode.delete", "params": {"view": "ExplodedFull"}},
+    {
+        "command": "explode.create",
+        "params": {
+            "name": "ExplodedFull",
+            "moves": FULL + [mv(o, [0, 0, z]) for o, z in STACK.items() if o != "L2:1"],
+        },
+    },
+    {
+        "command": "browser.visibility",
+        "params": {"folder": "sketches", "visible": False},
+    },
+]
+OUT["v7_stage15b"] = S
+
+ORDER = [
+    "v7_stage0",
+    *[f"v7_stage{k}" for k in ("3", "4", "5", "6", "6b", "7", "8", "8b", "9")],
+    *[f"v7_stage{k}" for k in ("10a", "10b", "11a", "11b", "12", "13", "14", "15a", "15b")],
+]

@@ -7,52 +7,68 @@ steps and wiring: [ASSEMBLY.md](ASSEMBLY.md).
 Later this case goes into a small self-built rack (see
 [Rack](#rack-interface)).
 
-Status (2026-12-09): **v7 modelled, not printed.** The design is complete:
+Status (2026-12-11): **v7 modelled, not printed.** The design is complete:
 parts, exports and renders are in `hardware/rbpi/`. See
 [Open items](#open-items).
 
 ## Files
 
-| Path                                  | What                                                                                                                                                                                                                                              |
-| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `hardware/rbpi/rbpi-case.sc`          | SolidCraft design (v7, saved without cache)                                                                                                                                                                                                       |
-| `hardware/rbpi/parts/`                | part STEP of the stack (input, do not edit)                                                                                                                                                                                                       |
-| `hardware/rbpi/build/stage1.py`, `2`  | generators: parameters, parts clean-up, cooling parts                                                                                                                                                                                             |
-| `hardware/rbpi/build/v7.py`           | generator of the enclosure, cabling, hardware, looks (v6 stages + v7 deltas)                                                                                                                                                                      |
-| `hardware/rbpi/export/*.3mf`          | one print file per printed part, laid on its print face                                                                                                                                                                                           |
-| `hardware/rbpi/export/*-panel.dxf`    | laser cut paths: acrylic side panel (-X) and acrylic front panel                                                                                                                                                                                  |
-| `hardware/rbpi/export/rbpi-case.step` | case, cabling and cooling bodies (no rods: stock parts)                                                                                                                                                                                           |
-| `hardware/rbpi/build/render.py`       | product look: render settings, materials and the animation frames (steps in its docstring)                                                                                                                                                        |
-| `hardware/rbpi/renders/`              | technical: iso, front, back, top, bottom, acrylic, exploded, usbc, penta, lid, shroud, cables, leads, stack, `exploded.gif`, `exploded-back.gif`; product: `product-hero.png`, `product-back.png`, `product-exploded.png`, `product-exploded.gif` |
+| Path                                  | What                                                                                                                                                                                                                                                      |
+| :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hardware/rbpi/rbpi-case.sc`          | SolidCraft design (v7 stage 15, saved without cache)                                                                                                                                                                                                      |
+| `hardware/rbpi/parts/`                | part STEP of the stack (input, do not edit)                                                                                                                                                                                                               |
+| `hardware/rbpi/cad/`                  | `rbpi-case` tool (uv project): stages, exports, drawings, renders. See [Tool](#tool)                                                                                                                                                                      |
+| `hardware/rbpi/export/*.3mf`          | one print file per printed part, laid on its print face                                                                                                                                                                                                   |
+| `hardware/rbpi/export/*-panel.dxf`    | laser cut paths: acrylic side panel (-X) and acrylic front panel                                                                                                                                                                                          |
+| `hardware/rbpi/export/rbpi-case.step` | case, cabling and cooling bodies (no rods: stock parts)                                                                                                                                                                                                   |
+| `hardware/rbpi/drawings/`             | engineering drawings: `rbpi-case.pdf` (7 sheets, ISO A3) and one PNG per sheet                                                                                                                                                                            |
+| `hardware/rbpi/renders/`              | technical: iso, front, back, top, bottom, acrylic, exploded, usbc, penta, lid, shroud, cables, leads, stack, cooler, `exploded.gif`, `exploded-back.gif`; product: `product-hero.png`, `product-back.png`, `product-exploded.png`, `product-exploded.gif` |
 
 `git diff` on the `.sc` file needs the textconv driver (`.gitattributes`):
 `git config diff.solidcraft.textconv "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli textconv"`.
+
+### Tool
+
+`hardware/rbpi/cad` is a uv project (Python and uv come from the flake). It
+drives SolidCraft in a headless session (`solidcraft-cli mcp --headless`) one
+command at a time, so a step can use an id that an earlier step made (a sketch,
+a drawing view). Each heavy step runs alone and waits for free memory (16 GB
+Mac, no swap). Run from `hardware/rbpi/cad` (or `just case <command>` from the
+repo root). `solidcraft-cli` comes with the SolidCraft app, not the flake:
+
+```nu
+uv run rbpi-case drawings --save   # drawings/ (PDF, PNGs), drawing saved into the design: ~6 min
+uv run rbpi-case export            # export/ (3MF, DXF, STEP): ~6 min
+uv run rbpi-case stills            # renders/ technical stills: ~6 min (missing ones only; --only NAME… to redo)
+uv run rbpi-case animation         # renders/exploded.gif, exploded-back.gif: ~25 min
+uv run rbpi-case product           # renders/product-*: ~3 h (--stills-only: ~40 min)
+uv run rbpi-case clean             # delete cad/.work (frame designs: about 7 GB)
+```
+
+`stills`, `animation` and `product` skip a PNG that exists: a stopped run goes
+on where it was. Delete the old PNGs first to make them again. Intermediate
+files go to `cad/.work` (gitignored).
 
 To rebuild from scratch:
 
 1. `file.new`, `file.insert_step` of `parts/rbpi-parts.step` (name
    `rbpi-parts`), `file.save_as`.
-2. `python3 hardware/rbpi/build/stage1.py <dir>` and `stage2.py <dir>` write
-   `v3_stage1.json` and `v3_stage2.json`. Run them as SolidCraft batches.
-3. `python3 hardware/rbpi/build/v7.py <dir> --fresh` writes
-   `v7_stage0.json` … `v7_stage13.json`. Run them in order: 0, 3, 4, 5, 6, 6b,
-   7, 8, 8b, 9, 10a, 10b, 11a, 11b, 12, 13. Stages 0 to 7 build v6; stages 8 and 8b apply the
-   v7 changes; stage 9 sets the whole outer sizes, `r` 2.5 and the slotted
-   grilles; stage 10 makes the shroud sides flush with the case sides; stage 11
-   runs the +X panel to the front, squares the acrylic and lengthens the back.
-   `timeline.edit` takes sketch ids: put the ids that 10a reports into the
-   `<id:…>` fields of 10b. In stage 11, move each new outline before its old one
-   (`timeline.reorder`) and point its plate extrude at it the same way. Suppress the `Thread*` features before stage 9 and
-   turn them on after stage 11.
-4. Export: one `file.export_3mf` per printed body with
-   `lay_on_print_faces: true`, `sketch.export_dxf` of `AcrylicCutPath` and
-   `FrontCutPath`, `file.export_step`.
+2. `uv run rbpi-case apply stage1 stage2 v7_stage0 … v7_stage15b --design <file>`.
+   The order is in `rbpi_case.stages.v7.ORDER` (`uv run rbpi-case batches <dir>`
+   prints it and writes each stage as JSON for `solidcraft-cli run`). Stages 0
+   to 7 build v6; stages 8 and 8b apply the v7 changes; stage 9 sets the whole
+   outer sizes, `r` 2.5 and the slotted grilles; stage 10 makes the shroud sides
+   flush with the case sides; stage 11 runs the +X panel to the front, squares
+   the acrylic and lengthens the back; 12 to 15 are the later rounds. The
+   session fills the `<id:…>` and `<pos:…>` fields of 10b and 15b from the
+   timeline. Suppress the `Thread*` features before stage 9 and turn them on
+   after stage 11.
 
-The modelled threads (stage 6b) make every full rebuild take about 5 min. For
-edits, suppress the 12 `Thread*` features first and turn them on at the end.
-Render from a copy saved with `cache: true`, or each render rebuilds the
-threads. `save` with `cache: true` renames the open document to the copy: save
-the work file again with its own path after it.
+The modelled threads (stage 6b and the cooler threads of stage 15) make every
+full rebuild take about 5 min. For edits, suppress the `Thread*` and
+`CoolThread*` features first and turn them on at the end. Snapshots and renders
+use a copy saved with `cache: true` (the tool makes it), or each one rebuilds
+the threads.
 
 ## Requirements (owner, 2026-12-08)
 
@@ -142,6 +158,18 @@ v7 final round (owner, 2026-12-10), all done in v7 (generator stage 14):
   to one JST-SH plug for the Pi fan header, in one heat-shrink splice. Only the
   wires in use are connected (one tach). Instructions in
   [ASSEMBLY.md](ASSEMBLY.md).
+
+v7 last touches (owner, 2026-12-11), all done in v7 (generator stage 15):
+
+- The +X side panel has square corners too: the plate fills the groove ends of
+  base and lid, so no air leaks at its corners.
+- The Pi cooler corners are as on the real part: solid copper with an M2.5
+  thread through, no standoff pocket, no hex, no nut. The thread runs from the
+  Pi to the 52Pi HAT (`hat_b`): the L1 studs screw in from below through the Pi,
+  the L3 studs from above through the HAT. The L2 standoffs go. Outer corners round (`cb_r` 2.5; the edge takes
+  2.7 at most).
+- Engineering drawings of every part (`hardware/rbpi/drawings/`).
+- `build/` is now the `rbpi-case` uv tool in `hardware/rbpi/cad`.
 
 ## Axes and reference
 
@@ -275,9 +303,13 @@ PETG solid, much less with infill).
   leg below it), modelled threads, 16 M2.5 nuts.
 - **Cooling parts** (reference, not printed): Pi 5 copper pin-fin cooler, 2×
   NVMe pin-fin heatsinks, all parametric. The Pi cooler has solid corner
-  blocks (pins merged, as on the real part, owner photo 2026-12-10) from each
-  corner to `cb_m` (4) inboard of the rod, with the standoff pocket and the rod
-  hole: the L2 hex standoff sits in solid copper, not in cut pins.
+  blocks (pins merged, as on the real part, owner photos 2026-12-10 and
+  2026-12-11) from each corner to `cb_m` (4) inboard of the rod, up to the
+  52Pi HAT underside (`hat_b`, 0.01 mm clear). Under the blocks the round
+  pillars (`boss_d` 6) go down to the Pi (a square block would hit the Pi
+  USB-C, PoE and fan headers). Each corner has a modelled M2.5-6H thread
+  through its full height (12.19 mm) and a rounded outer corner (`cb_r`). No
+  L2 standoffs: the Pi and the HAT screw into the copper.
 
 Fan orientation: the part STEP has the upper fan turned 180° against the lower
 one. The lower fan lead leaves at its top edge (-X side), the upper fan lead at
@@ -324,7 +356,8 @@ halves, then the stack from the top down (the harness with the 52Pi HAT). Backwa
   `product-*.png` and `product-exploded.gif`; the camera orbits and pulls back.
   The front glass is an STL stand-in: the B-rep panel fails in the path tracer.
 
-Steps, staging and traps: `hardware/rbpi/build/render.py`.
+Steps, staging and traps: `hardware/rbpi/cad/src/rbpi_case/render.py`. Run them
+with the [tool](#tool).
 
 ## Assembly
 
@@ -391,6 +424,9 @@ features follow. Main parameters:
 | `sp_x`, `sp_y`, `hat_z`         | 15 / -18 / 6.68 | splice position on the 52Pi HAT                         |
 | `plug_w`, `plug_h`              | 6 / 2.5         | JST-SH plug on the Pi fan header                        |
 | `cb_m`                          | 4               | Pi cooler corner block: reach inboard of the rod        |
+| `cb_r`                          | 2.5             | Pi cooler corner block: outer corner radius (2.7 max)   |
+| `hat_t`, `hat_b`                | 1.2 / 5.467     | 52Pi HAT PCB thickness; top of the cooler corners       |
+| `pl_y`                          | -24.265         | Pi fan lead: y over the plug centre (clear of cooler)   |
 | `flz`, `lx1`, `lx2`             | 19 / 21 / 17.8  | fan lead run in the stack (z, x)                        |
 | `cab_d`, `pil_d`, `pw_d`        | 3 / 2.5 / 2.2   | fan lead, Pi lead, power wire diameter                  |
 | `hdr_x`, `hdr_y`, `hdr_z`       | —               | Pi fan header plug seat (lead end)                      |
@@ -431,6 +467,10 @@ features follow. Main parameters:
   parts touching each other) and the modelled leg threads in the base-top nuts
   (thread phase, not a fit problem). The front panel clears the Penta PCB edge
   by 0.57 mm.
+- Stage 15 (2026-12-11): Pi cooler and +X side panel against every body: 0
+  (threads ignored as engaged). The Pi lead now clears the cooler front (it
+  grazed it by 0.2 mm in stage 14); left: the lead ends inside the splice and
+  the plug (designed joins, < 0.07 mm³).
 - Outside measured: 73.0 × 155.0 × 187.0.
 - No feature in error.
 - Flex test: `in_xn` 32, `pcb_xp` 29.5, `z_drive` 135, `sh_t` 2, `fan_cx` 9,
@@ -438,11 +478,15 @@ features follow. Main parameters:
   leads and splitter follow. With `usbc_r`, `r` 2.5 builds (before, the USB-C
   opening sketch flipped at `r` > 2.4).
 
-The generator `build/v7.py` holds every change made in the design. It was not
-replayed on an empty design.
+The generator (`cad/src/rbpi_case/stages/v7.py`) holds every change made in
+the design. It was not replayed on an empty design.
 
 ## Open items
 
+- **Owner: renew the animations and product renders.** The technical stills
+  and the drawings show stage 15; `exploded*.gif` and `product-*` still show
+  stage 14 (L2 standoffs, round +X corners). Delete them, then
+  `just case animation` (~25 min) and `just case product` (~3 h).
 - **Owner: measure the Pi cooler** with calipers (footprint, base, pin height)
   and set `cool_*`. Confirm the NVMe heatsink height (`nv_h`).
 - Check that the finished splice is no thicker than 7 mm and lies flat on the
@@ -518,3 +562,8 @@ rack (Zyxel AX7501, Razer Blade, Hue bridge, switch) is not designed yet.
   harness (two lead halves per fan, splice, Pi lead, JST-SH plug) instead of
   the Y-splitter; the harness rides with the 52Pi HAT in the exploded views.
   New [ASSEMBLY.md](ASSEMBLY.md) with the harness and power wiring steps.
+- 2026-12-11: stage 15. Square +X side panel; Pi cooler corners solid copper
+  with M2.5 threads up to the 52Pi HAT, R2.5 outer corners, no L2 standoffs;
+  the Pi lead redrawn over the plug centre. Engineering drawings (7 sheets).
+  `build/` becomes the `rbpi-case` uv tool: one headless session, memory
+  guard, stages, exports, drawings, stills, animations and product renders.
