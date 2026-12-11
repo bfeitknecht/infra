@@ -134,7 +134,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 
 ## Secrets
 
-- SOPS + age, post-quantum recipients only (`age1pq1`, since 2026-12-04): the owner (anti), devil, and a Flux-only key. `.sops.yaml` matches `*.sops.yaml`. Flux decrypts with Secret `sops-age` in `flux-system`, key `pq.agekey`; that private key exists nowhere else (lost: make a new one, add it as recipient, `sops updatekeys` + `sops rotate` with an owner key). The file list is in `docs/COMPONENTS.md` (Secrets).
+- SOPS + age, post-quantum recipients only (`age1pq1`, since 2026-12-04): the owner (anti), devil, and a Flux-only key. `.sops.yaml` matches `*.sops.yaml`. Flux decrypts with Secret `sops-age` in `flux-system`, key `pq.agekey`; its only copy outside the cluster is `recovery/sops-age.sops.yaml`, encrypted to the owner key only (the owner makes it: `docs/OPERATIONS.md` section 11). Lost: make a new one, add it as recipient, `sops updatekeys` + `sops rotate` with an owner key. The file list is in `docs/COMPONENTS.md` (Secrets).
 - **Do not decrypt existing secrets to read them. Never print, log or write a plaintext value.**
 - Agents may seed **random** secrets: generate in a shell variable, pipe `kubectl create secret ... --dry-run=client -o yaml | sops --encrypt --filename-override <file> --input-type yaml --output-type yaml /dev/stdin > <file>`. Check structure with `sops -d` piped into a redacting parser.
 - Owner-provided values come from a file in `.private/` or from `input -s` on the owner's side.

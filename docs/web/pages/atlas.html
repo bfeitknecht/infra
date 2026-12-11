@@ -4580,6 +4580,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
           "2026-12-11",
+          "Rebuild runbook: Flux key backup (recovery/sops-age.sops.yaml, owner key only; .sops.yaml rule), getting a node into maintenance mode (topf reset --full=false, boot menu, OCI console), Tailscale stable IP for the API endpoint. Merged #94 (Talos 1.14.8, K8s 1.37.4) and #93 (LAN core) for the first just talos run.",
+        ],
+        [
+          "2026-12-11",
           "just talos: one command brings every node to talos/ (Talos via topf upgrade, Kubernetes via talosctl upgrade-k8s, config via topf apply; rzbl, rbpi, oci; stops at the first unhealthy node). OPERATIONS.md section 11: change flow and rebuild runbook (etcd restore or fresh, not drilled yet).",
         ],
         [
