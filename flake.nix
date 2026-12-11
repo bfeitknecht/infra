@@ -11,9 +11,9 @@
     { self, nixpkgs }:
     let
       forAllSystems = nixpkgs.lib.genAttrs [
-        "x86_64-linux"
-        "aarch64-linux"
         "aarch64-darwin"
+        "aarch64-linux"
+        "x86_64-linux"
       ];
       pkgsFor = system: nixpkgs.legacyPackages.${system};
       # One formatter per file type (treefmt.toml). `nix fmt`, `just fmt`, CI
