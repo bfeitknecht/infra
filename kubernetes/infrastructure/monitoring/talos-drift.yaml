@@ -1,5 +1,5 @@
 # expr holds the fingerprint of talos/ (`just fmt` writes it). A node with
-# another one, or without one, did not get the last `topf apply`.
+# another one, or without one, did not get the last `just talos`.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -16,4 +16,4 @@ spec:
             severity: warning
           annotations:
             summary: "Talos config on {{ $labels.node }} is not the one in git"
-            description: "Run topf apply for {{ $labels.node }}."
+            description: "Run just talos ({{ $labels.node }} missed the last change)."

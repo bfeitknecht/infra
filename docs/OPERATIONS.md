@@ -167,3 +167,80 @@ Every repo: a `justfile` with `fmt` / `fmt --check`, `check` (everything CI runs
 (reads the version from the manifest, gates, tags, pushes; never commits) and `image` where
 it applies. CI runs the format check and the lint on every push. Open gaps: no per-repo nix
 dev shell yet; glob formats only its justfile and has no CI lint; omni has no justfile or CI.
+
+## 11. Talos and a rebuild
+
+`talos/` is the declared state of the nodes. `just talos` brings every node to it: Talos
+version and image, Kubernetes, machine config. It works one node at a time (rzbl, rbpi,
+oci), stops at the first node that is not healthy, and skips nodes that already match. It
+needs `talos/talosconfig` (`cd talos; topf talosconfig`) and the tailnet.
+
+### A change
+
+1. Edit `talos/` (or merge a Renovate PR that changes it), `just fmt`, commit, push.
+2. `just talos --dry-run`: read the diff.
+3. `just talos`. topf shows each diff and asks before it applies it.
+4. `just release X.Y.Z` (the drift alert compares the nodes with the new fingerprint).
+
+If a node stops the run, fix the cause and run `just talos` again.
+
+### A rebuild
+
+Use this after a total loss or when the cluster moves. **Not drilled yet:** the steps
+follow from this repo, but nobody has run them end to end.
+
+What must exist outside the cluster:
+
+- This repo on GitHub (the Forgejo mirror runs in the cluster).
+- The owner age key (anti). It opens every `*.sops.yaml`, also `talos/secrets.sops.yaml`.
+  With the same Talos secrets the cluster keeps its CAs, so the kubeconfig and talosconfig
+  stay valid.
+- The Tailscale admin console.
+- Backups: restic on Garage (repo password in `k8up-secrets`), etcd snapshots in
+  `.private/`, and the nightly etcd snapshot inside restic (`etcd-backup` namespace).
+
+What does not exist outside the cluster: the Flux age key (Secret `sops-age`). Path A
+brings it back with etcd. Path B makes a new one.
+
+**Path A: same disks (move, broken Talos, lost control plane).** etcd comes back, with every
+Secret, PV and Flux object, and the PVC data is still on the node disks.
+
+1. Tailscale admin console: delete the old machines `oci`, `rbpi` and `rzbl`. When `oci`
+   joins again, set its address back to `100.73.186.19` (the API endpoint in `topf.yaml`).
+   Check that the node auth key in `talos/patches/all/02-tailscale.sops.yaml` is still valid.
+2. Boot each node into maintenance mode from Talos media for its schematic
+   (`talos/schematic.*.yaml`, factory.talos.dev). On oci, use the Oracle image for
+   `schematic.oci.yaml`.
+3. oci has no tailnet yet in maintenance mode, and its security list allows only UDP 41641.
+   Open TCP 50000 and 6443 for your own IP for the time of the bootstrap. Point the `oci`
+   entry in `topf.yaml` at the public IP (`140.238.213.197`; there is a comment there).
+   Do not commit that change.
+4. `cd talos; topf apply` (without `--auto-bootstrap`). The nodes install and wait for etcd.
+5. Restore etcd on oci from the newest snapshot:
+   ```nu
+   talosctl --talosconfig talos/talosconfig -e 10.20.20.10 -n 10.20.20.10 bootstrap --recover-from=./etcd.snapshot
+   ```
+6. `just talos --dry-run` must show no changes. Close the security list again and undo the
+   `topf.yaml` change.
+7. `topf kubeconfig`, then `flux get kustomizations`: Flux runs from the restored state.
+
+**Path B: new hardware or no etcd snapshot.** The cluster starts empty. Data comes from restic.
+
+1. Steps 1 to 3 of path A. If an IP or a disk changes, update `topf.yaml` and the node
+   patches first (`talos/patches/node/<node>/`: install disk, NIC, storage, `LinkConfig`).
+2. `just talos --bootstrap` (`topf apply --auto-bootstrap`), then
+   `cd talos; topf kubeconfig | save -f ../kubeconfig`.
+3. A new Flux key: `age-keygen -o flux.agekey` (post-quantum by default; outside the repo). Replace the Flux
+   recipient in `.sops.yaml` with its public key, `sops updatekeys` every `*.sops.yaml`
+   (owner key), commit, `just release X.Y.Z`.
+4. Flux:
+   ```nu
+   flux install
+   kubectl -n flux-system create secret generic sops-age --from-file=pq.agekey=flux.agekey
+   sops -d kubernetes/cluster/ghcr-pat.sops.yaml | kubectl apply -f -
+   kubectl apply -f kubernetes/flux/source.yaml -f kubernetes/flux/sync.yaml
+   ```
+   Then delete `flux.agekey`: the Secret is its only copy.
+5. Restore app data with k8up (`k8up.io/v1` Restore per PVC, newest snapshot first:
+   authentik, forgejo, immich). Postgres apps: restore the dump, not the data directory.
+6. `just talos --dry-run` must show no changes.

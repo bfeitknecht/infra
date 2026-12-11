@@ -54,7 +54,7 @@ flowchart LR
   edit[Commit] --> tag[Tag vX.Y.Z] --> ci[GitHub Actions] --> art[(OCI artifact on GHCR)] --> flux[Flux] --> k8s[Cluster]
   ren[Renovate] -->|pull request| edit
   keel[Keel] -->|latest digest| k8s
-  topf[topf apply] -->|machine config| nodes[Talos nodes]
+  topf[just talos] -->|version, machine config| nodes[Talos nodes]
 ```
 
 ```sh
