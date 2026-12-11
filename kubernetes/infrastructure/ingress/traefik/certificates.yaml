@@ -1,3 +1,6 @@
+# Every key is ECDSA P-384: the strongest key that browsers and Let's
+# Encrypt accept (no P-521). The key exchange is hybrid PQ
+# (X25519MLKEM768, Traefik's Go default).
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
@@ -21,6 +24,10 @@ metadata:
   namespace: ingress
 spec:
   secretName: wildcard-domain-tls
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: letsencrypt-acme
     kind: ClusterIssuer
@@ -56,6 +63,10 @@ spec:
     permitted:
       dnsDomains:
         - internal
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: selfsigned-bootstrap
     kind: ClusterIssuer
@@ -78,6 +89,10 @@ spec:
   duration: 8760h # 1y
   subject:
     organizations: ["0xbf internal"]
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: internal-ca
     kind: ClusterIssuer
@@ -111,6 +126,10 @@ metadata:
   namespace: ingress
 spec:
   secretName: pds-handles-wildcard-tls
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
   issuerRef:
     name: letsencrypt-acme
     kind: ClusterIssuer
