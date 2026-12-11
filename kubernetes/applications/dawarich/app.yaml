@@ -22,7 +22,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: dawarich
-          image: docker.io/freikin/dawarich:1.24.0
+          image: docker.io/freikin/dawarich:1.25.0
           command: ["web-entrypoint.sh"]
           args: ["bin/rails", "server", "-p", "3000", "-b", "::"]
           env:
