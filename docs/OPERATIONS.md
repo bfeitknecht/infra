@@ -55,7 +55,7 @@ TOTP and backup codes).
 4. **Immich admin:** sign up first at `https://immich.internal` (LAN or tailnet). The first
    account becomes admin; `photos.0xbf.ch` blocks admin sign-up on purpose.
 5. **ntfy on the phone:** server `https://ntfy.internal` (Tailscale on, internal CA installed), user `bf`, topic `alerts`.
-   Password: `sops -d .private/ntfy-bf.sops.yaml`.
+   Password: in the password manager (`ntfy bf`). To change it: `nix run nixpkgs#ntfy-sh -- user hash`, put the hash into the `bf:` line of `auth-users` (`sops kubernetes/applications/ntfy/ntfy-config.sops.yaml`), bump `0xbf.ch/config-rev`, release.
 6. **Dawarich:** log in with the rotated demo admin (`.private/dawarich-admin.sops.yaml`) and
    change the email.
 
