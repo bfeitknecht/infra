@@ -124,6 +124,14 @@ endpoints:
   - {!!merge <<: *internal, name: ntfy, group: platform, url: 'http://ntfy.ntfy.svc.cluster.local/v1/health'}
   - {!!merge <<: *internal, name: grafana, group: platform, url: 'http://monitoring-kube-prometheus-stack-grafana.monitoring.svc.cluster.local/api/health'}
   - {!!merge <<: *internal, name: prometheus, group: platform, url: 'http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090/-/healthy'}
+  # Dead man's switch: the Watchdog alert always fires. Active in Alertmanager
+  # = Prometheus evaluates rules and Alertmanager receives them.
+  - name: alerting
+    group: platform
+    url: 'http://monitoring-kube-prometheus-alertmanager.monitoring.svc.cluster.local:9093/api/v2/alerts?filter=alertname%3D%22Watchdog%22'
+    interval: 2m
+    conditions: ["[STATUS] == 200", "[BODY][0].labels.alertname == Watchdog"]
+    alerts: [{type: ntfy}]
   # ---- backup: Garage on the friend's NAS through the relay. HTTP, not TCP:
   # a TCP connect only reaches socat in the relay pod. Garage answers an
   # anonymous request with 403. Red until it listens on 3900.
