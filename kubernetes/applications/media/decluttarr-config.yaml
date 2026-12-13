@@ -1,0 +1,56 @@
+# Decluttarr v2.2.0 config (README at the tag). One run every `timer`
+# minutes; a job removes an item after max_strikes runs in a row.
+# Not used: remove_bad_files (v2.2.0 has no grace period for low
+# availability; qBittorrent already skips executables), remove_slow (a slow
+# but live torrent may be the only source of an old episode),
+# remove_done_seeding (no seeding), detect_deletions (needs the library).
+general:
+  log_level: INFO
+  test_run: false
+  timer: 30
+  # All trackers are public. remove = remove and blocklist.
+  public_tracker_handling: remove
+
+job_defaults:
+  max_strikes: 3
+  min_days_between_searches: 7
+  max_concurrent_searches: 3
+
+jobs:
+  remove_failed_downloads:
+  remove_failed_imports:
+    message_patterns:
+      - "*Found potentially dangerous file with extension*"
+      - "*Found executable file with extension*"
+      - "Invalid video file*"
+      - "No files found are eligible for import*"
+      - "One or more episodes expected in this release were not imported or missing from the release"
+  # A magnet that never gets metadata: 6 runs = 3 h.
+  remove_metadata_missing:
+    max_strikes: 6
+  remove_missing_files:
+  remove_orphans:
+  # No peers for 6 runs = 3 h: remove, blocklist, search another release.
+  remove_stalled:
+    max_strikes: 6
+  remove_unmonitored:
+  # Sonarr/Radarr search only new releases (RSS). These search the backlog:
+  # each missing or below-cutoff item at most once a week, 3 at a time.
+  search_missing:
+  search_unmet_cutoff:
+
+instances:
+  sonarr:
+    - base_url: "http://sonarr"
+      api_key: !ENV SONARR_API_KEY
+  radarr:
+    - base_url: "http://radarr"
+      api_key: !ENV RADARR_API_KEY
+  lidarr:
+    - base_url: "http://lidarr"
+      api_key: !ENV LIDARR_API_KEY
+
+download_clients:
+  qbittorrent:
+    - base_url: "http://qbittorrent"
+      name: "qBittorrent"
