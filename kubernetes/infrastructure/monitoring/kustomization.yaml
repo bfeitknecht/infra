@@ -17,6 +17,7 @@ resources:
   - gpu-exporter.yaml
   - servicemonitors.yaml
   - talos-drift.yaml
+  - alert-rules.yaml
 configMapGenerator:
   - name: gatus-config
     namespace: monitoring

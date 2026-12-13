@@ -33,6 +33,13 @@ spec:
   # Placement (AGENTS.md "Workload placement"): monitoring lives on rbpi, the
   # always-on node, so it can report a failing rzbl. PVCs on rbpi nvme0.
   values:
+    # Stock rules that do not fit this cluster. Each has a replacement with
+    # the reason in alert-rules.yaml. Do not route alerts to "null" instead.
+    defaultRules:
+      disabled:
+        KubeCPUOvercommit: true
+        KubeMemoryOvercommit: true
+        KubeClientCertificateExpiration: true
     kubeControllerManager:
       enabled: false
     kubeScheduler:
@@ -91,36 +98,53 @@ spec:
     alertmanager:
       # Alerts go to ntfy topic alerts (phone). Token file from Secret
       # alertmanager-secrets; ntfy formats the payload (?template=alertmanager).
+      # Severity sets the ntfy priority: critical 5 (breaks through), warning
+      # 2 (silent, in the list). Tap opens the Grafana alert list.
       config:
         global:
           resolve_timeout: 5m
         route:
-          receiver: ntfy
+          receiver: ntfy-warning
           group_by: [alertname, namespace]
           group_wait: 30s
           group_interval: 5m
-          repeat_interval: 12h
+          repeat_interval: 24h
           routes:
+            # Watchdog is the dead man's switch: Gatus checks that it is
+            # active in Alertmanager (gatus-config.yaml, "alerting").
+            # InfoInhibitor and info alerts are context for other alerts.
             - receiver: "null"
               matchers: ['alertname =~ "Watchdog|InfoInhibitor"']
             - receiver: "null"
               matchers: ['severity = "info"']
-            # The admin kubeconfig is a short-lived topf cert (24 h) by
-            # design: this alert would fire every day.
-            - receiver: "null"
-              matchers: ['alertname = "KubeClientCertificateExpiration"', 'job = "apiserver"']
+            - receiver: ntfy-critical
+              matchers: ['severity = "critical"']
+              repeat_interval: 4h
         inhibit_rules:
           - source_matchers: ['severity = "critical"']
             target_matchers: ['severity = "warning"']
             equal: [namespace, alertname]
+          # A node that is down explains the alerts of everything on it.
+          - source_matchers: ['alertname =~ "KubeNodeNotReady|KubeNodeUnreachable"']
+            target_matchers: ['alertname !~ "KubeNodeNotReady|KubeNodeUnreachable"']
+            equal: [node]
         receivers:
           - name: "null"
-          - name: ntfy
+          - name: ntfy-critical
             webhook_configs:
-              - url: http://ntfy.ntfy.svc.cluster.local/alerts?template=alertmanager
+              - url: http://ntfy.ntfy.svc.cluster.local/alerts?template=alertmanager&priority=5&tags=rotating_light&click=https://grafana.internal/alerting/list
                 send_resolved: true
                 # ntfy rejects a templated message over its size limit (400):
                 # a group of 11 failed Jobs never reached the phone.
+                max_alerts: 5
+                http_config:
+                  authorization:
+                    type: Bearer
+                    credentials_file: /etc/alertmanager/secrets/alertmanager-secrets/ntfy-token
+          - name: ntfy-warning
+            webhook_configs:
+              - url: http://ntfy.ntfy.svc.cluster.local/alerts?template=alertmanager&priority=2&tags=warning&click=https://grafana.internal/alerting/list
+                send_resolved: true
                 max_alerts: 5
                 http_config:
                   authorization:

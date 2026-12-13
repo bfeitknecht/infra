@@ -1,0 +1,93 @@
+# Own alert rules. Each one replaces a stock rule that does not fit this
+# cluster (defaultRules.disabled in kube-prometheus-stack.yaml) or fills a gap.
+# Severity sets the ntfy priority: critical buzzes, warning is silent.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cluster-alerts
+  namespace: monitoring
+spec:
+  groups:
+    # Replaces KubeCPUOvercommit/KubeMemoryOvercommit. They ask whether the
+    # cluster survives the loss of its largest node (rzbl); placement is by
+    # role, so the answer is always no and they fired without a break. The
+    # real risk is one node too full to start new pods.
+    - name: capacity
+      rules:
+        - alert: NodeRequestsHigh
+          expr: |
+            sum by (node, resource) (
+              kube_pod_container_resource_requests{job="kube-state-metrics",resource=~"cpu|memory"}
+              * on (namespace, pod) group_left ()
+              max by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Running"} == 1)
+            )
+            / sum by (node, resource) (kube_node_status_allocatable{job="kube-state-metrics",resource=~"cpu|memory"})
+            > 0.9
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.node }}: {{ $labels.resource }} requests at {{ $value | humanizePercentage }}"
+            description: "New pods with {{ $labels.resource }} requests may not fit on {{ $labels.node }}. Lower requests or move a workload."
+    # Replaces KubeClientCertificateExpiration. Its apiserver histogram has no
+    # identity: the 12 h topf admin cert trips it. Talos rotates the kubelet
+    # certs. The certs that can expire and break things are cert-manager's;
+    # it renews 30 d before expiry, so < 14 d means renewal failed.
+    - name: certificates
+      rules:
+        - alert: CertificateExpiring
+          expr: certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 86400
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }}"
+            description: "cert-manager did not renew it. kubectl -n {{ $labels.exported_namespace }} describe certificate {{ $labels.name }}"
+        - alert: CertificateExpiring
+          expr: certmanager_certificate_expiration_timestamp_seconds - time() < 3 * 86400
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }}"
+            description: "cert-manager did not renew it. kubectl -n {{ $labels.exported_namespace }} describe certificate {{ $labels.name }}"
+        - alert: CertificateNotReady
+          expr: certmanager_certificate_ready_status{condition="False"} == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} is not ready"
+            description: "kubectl -n {{ $labels.exported_namespace }} describe certificate {{ $labels.name }}"
+    # Flux: a broken tag stops all reconciles until the next tag. The root
+    # source and Kustomization (both flux-system) are critical.
+    - name: flux
+      rules:
+        - alert: FluxNotReady
+          expr: gotk_resource_info{ready="False"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Flux {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} is not ready"
+            description: "flux get all -A; see AGENTS.md debugging playbook."
+        - alert: FluxNotReady
+          expr: gotk_resource_info{ready="False",customresource_kind=~"OCIRepository|Kustomization",name="flux-system"} == 1
+          for: 30m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Flux {{ $labels.customresource_kind }} {{ $labels.name }} is not ready: no change reaches the cluster"
+            description: "flux get all -A; see AGENTS.md debugging playbook."
+    # Backups: k8up Jobs `backup-*` run daily. A failed Job fires KubeJobFailed;
+    # this catches a schedule that stops running.
+    - name: backup
+      rules:
+        - alert: BackupStale
+          expr: time() - max by (namespace) (kube_job_status_completion_time{job_name=~"backup-.*"}) > 36 * 3600
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No successful backup in {{ $labels.namespace }} for {{ $value | humanizeDuration }}"
+            description: "kubectl -n {{ $labels.namespace }} get backups.k8up.io; check the relay to Garage (Gatus group backup)."
