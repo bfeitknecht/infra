@@ -104,8 +104,12 @@ spec:
             requests:
               cpu: 20m
               memory: 64Mi
+            # gluetun v3.41.3 needs about 230 MiB 6 s after its start, with
+            # all block lists off (kernel OOM report, 2026-12-13). 256Mi
+            # killed it on every start: 42 restarts in 6 h, no VPN, and
+            # KubePodNotReady fired and resolved in turns. Steady state ~40 MiB.
             limits:
-              memory: 256Mi
+              memory: 512Mi
           volumeMounts:
             - name: tun
               mountPath: /dev/net/tun
