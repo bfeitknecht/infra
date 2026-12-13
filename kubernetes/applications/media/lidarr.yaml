@@ -37,6 +37,13 @@ spec:
               value: "1000"
             - name: TZ
               value: Europe/Zurich
+            # Git owns the API key (Secret media-secrets; Decluttarr uses it
+            # too). The env wins over config.xml; a UI reset does nothing.
+            - name: LIDARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-secrets
+                  key: LIDARR_API_KEY
           ports:
             - name: http
               containerPort: 8686

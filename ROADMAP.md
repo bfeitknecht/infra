@@ -73,6 +73,8 @@ Decide (heavy or forbidden):
 - [ ] **rbpi case (next initiative):** an agent designs the case with SolidCraft, from the owner's earlier attempts (the owner hands them over); then final assembly (`docs/HARDWARE.md`).
 - [ ] **Off-site media node** (~30 TB usable, family): research in `docs/HARDWARE.md` (Aoostar WTR MAX, Minisforum N5 Pro, UGREEN DXP6800 Pro, DIY N355). Takes the media stack off rzbl. Open: site upload bandwidth, disk budget, remote power cycle.
 - [ ] **rzbl RAM 16 -> 32 GB** (2x 16 GB DDR4-2667 SODIMM, < 100 CHF): the cheapest headroom until the media node.
+- [ ] **Usenet:** a provider (owner asks a friend) + an indexer in Prowlarr + SABnzbd in ns `media`; Sonarr/Radarr prefer Usenet, torrents stay as fallback. Decluttarr gets the SABnzbd client.
+- [ ] **Unwatched media cleanup** (owner, 2026-12-13: not watched by anyone in ~30 days, nothing spared; not now): needs a tool with config in git (Janitorr: `application.yml`; Maintainerr keeps rules in its UI).
 - [ ] **Music streaming:** connect qBittorrent in Lidarr, Navidrome app on the phone (`music.0xbf.ch` is public since 2026-11-23).
 - [ ] Nix dev shells per repo from omni (`docs/OPERATIONS.md`, section 10).
 - [ ] glob post descriptions (wording).
@@ -88,6 +90,7 @@ Decide (heavy or forbidden):
 
 ## Done (recent)
 
+- [x] 2026-12-13 Alerting (v1.124.0): stock overcommit and client-cert rules replaced by `NodeRequestsHigh` and `CertificateExpiring`; `FluxNotReady`, `BackupStale`, Gatus Watchdog check; ntfy priority by severity. Media: indexers off FlareSolverr, 1337x off, qBittorrent skips executables, Decluttarr with config in git.
 - [x] 2026-12-05 Jellyfin enhanced (v1.120.4 to v1.120.8): theme Jellyfish with the Coal palette (self-hosted, pinned), Media Bar, Home Screen Sections, Intro Skipper, File Transformation, Trickplay on the GPU, Jellyfin Enhanced with Seerr requests (since 2026-11-20) (`docs/COMPONENTS.md`, jellyfin).
 - [x] 2026-12-04 Post-quantum sops (v1.120.0): 27 files re-keyed to `age1pq1` (anti, devil, Flux-only key) with new data keys; Flux decrypts with `pq.agekey` only, old key removed from `sops-age`. qBittorrent loop fixed (gluetun stale ip rules, 535 restarts since 2026-11-30). Renovate in mode full; 11 PRs merged (kps 94.4.1, tailscale 1.106.3, knative operator 1.24.2 (Serving stays 1.24.0: the operator has no 1.24.1, and v1.120.0 failed on it; Renovate now skips Serving patches), AGH 1.0.1 incl. LAN core, navidrome 0.65.0, dawarich 1.24.0, atuin 18.26.0, actions pinned). `talos-rev` uses `sha256sum` (devil has no `shasum`).
 - [x] 2026-12-03 Atlas and journey in the 0xbf grey palette, monospace, flat; ROADMAP current. topf built in `flake.nix`.

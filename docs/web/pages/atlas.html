@@ -2526,6 +2526,27 @@
           ],
         },
         {
+          id: "decluttarr",
+          name: "Decluttarr",
+          cat: "media",
+          status: "live",
+          exp: "internal",
+          node: "rzbl",
+          tier: "1",
+          ns: "media",
+          ks: "media",
+          host: "",
+          image: "ghcr.io/manimatter/decluttarr:v2.2.0",
+          desc: "Queue cleaner + backlog search for Sonarr, Radarr, Lidarr. Config in git.",
+          ports: "none",
+          deps: ["storage"],
+          secrets: ["media/media-secrets.sops.yaml"],
+          storage: "none (logs in emptyDir)",
+          notes: [
+            "Stalled 3 h: remove, blocklist, new search. Missing and cutoff-unmet searched weekly.",
+          ],
+        },
+        {
           id: "qbittorrent",
           name: "qBittorrent + gluetun",
           cat: "media",
@@ -4532,6 +4553,12 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "immich.json: SMTP + OIDC",
         ],
         [
+          "applications/media/media-secrets.sops.yaml",
+          "media",
+          "exists",
+          "Sonarr/Radarr/Lidarr API keys (apps and Decluttarr)",
+        ],
+        [
           "applications/media/jellyfin-sso-config.sops.yaml",
           "media",
           "exists",
@@ -4578,6 +4605,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-13",
+          "media: Decluttarr v2.2.0, config in git (stalled 3 h and fakes out with blocklist and new search, weekly backlog search); arr API keys git-owned in media-secrets",
+        ],
         [
           "2026-12-13",
           "media: Prowlarr indexers off FlareSolverr (Uindex works again), 1337x disabled (Cloudflare 403); stalled and fake Sonarr downloads blocklisted and re-searched; qBittorrent never downloads executables (excluded file names)",

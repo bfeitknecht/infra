@@ -1,0 +1,70 @@
+# Decluttarr: cleans the Sonarr/Radarr/Lidarr queues and searches the
+# backlog. Git owns the whole config (decluttarr-config.yaml, ConfigMap);
+# API keys come from Secret media-secrets (!ENV). Why (2026-12-13): Sonarr
+# waits on a dead torrent forever (four PLL S04 torrents stalled for 15
+# days), keeps a fake as importPending, and never searches old missing
+# episodes again. No UI, no Service. qBittorrent needs no login from the
+# pod CIDR (auth bypass in its settings initContainer).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: decluttarr
+  namespace: media
+  labels:
+    app.kubernetes.io/name: decluttarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: decluttarr
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: decluttarr
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: rzbl
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: decluttarr
+          image: ghcr.io/manimatter/decluttarr:v2.2.0
+          env:
+            - name: TZ
+              value: Europe/Zurich
+          envFrom:
+            - secretRef:
+                name: media-secrets
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /app/config/config.yaml
+              subPath: config.yaml
+              readOnly: true
+            # It writes ./logs/logs.txt (workdir /app); uid 1000 cannot.
+            - name: logs
+              mountPath: /app/logs
+      volumes:
+        - name: logs
+          emptyDir:
+            sizeLimit: 200Mi
+        - name: config
+          configMap:
+            name: decluttarr-config
