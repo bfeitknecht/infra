@@ -145,6 +145,11 @@ spec:
               set_key BitTorrent 'Session\IgnoreSlowTorrentsForQueueing' true
               set_key BitTorrent 'Session\MaxActiveDownloads' 8
               set_key BitTorrent 'Session\MaxActiveTorrents' 10
+              # Fake releases ship an .exe instead of the video (Dexter S02E07,
+              # 2026-12-07; Sonarr refuses the import). Never download these.
+              # The enable key has no Session\ prefix (qBittorrent 5.3).
+              set_key BitTorrent ExcludedFileNamesEnabled true
+              set_key BitTorrent 'Session\ExcludedFileNames' '*.exe, *.scr, *.lnk, *.bat, *.cmd, *.com, *.msi, *.vbs, *.js, *.ps1, *.iso, *.zipx'
               # qBittorrent 5 keeps Web UI keys in [WebUI] (not Preferences\WebUI\).
               set_key WebUI LocalHostAuth false
               set_key WebUI AuthSubnetWhitelistEnabled true
