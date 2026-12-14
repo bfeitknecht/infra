@@ -6,9 +6,6 @@
 # base-url must equal the server URL in the app, or iOS gets no instant push.
 # iOS gets instant pushes through upstream-base-url ntfy.sh (it only sees a
 # hash of the message id, not the content).
-# The upstream topic is sha256(base-url/topic). ntfy.internal is a common name:
-# a generic topic ("alerts") collides with other servers and the phone shows
-# their wake-ups as empty "New message". Topic names carry a random suffix.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
