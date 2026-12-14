@@ -1455,17 +1455,17 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="16" fill="currentColor" />
+            <circle cx="16" cy="16" r="16" fill="var(--bg)" />
             <path
               transform="matrix(1 0 0 -1 3.8 22.75)"
-              fill="var(--bg)"
+              fill="currentColor"
               d="M 1.577 7.182h 1.634l 2.489 4.693l 2.489 -4.693h 1.634l -3.211 6.118h -1.824Z"
             />
             <g transform="translate(15.2 9.45)">
-              <path fill="var(--bg)" d="M 0 0v 13.3h 11.4v -13.3Z" />
+              <path fill="currentColor" d="M 0 0v 13.3h 11.4v -13.3Z" />
               <path
                 transform="matrix(1 0 0 -1 0 13.3)"
-                fill="currentColor"
+                fill="var(--bg)"
                 d="M 6.916 2.47c 0.874 0 1.634 0.437 2.147 1.178h 0.076l -0.057 -1.064h 1.387l 0.285 5.453c 0.152 2.812 -1.539 4.693 -4.237 4.693c -3.401 0 -5.966 -3.021 -5.966 -7.011c 0 -3.895 2.451 -6.669 5.909 -6.669c 1.482 0 2.793 0.513 3.705 1.463l -0.874 0.874c -0.646 -0.665 -1.691 -1.064 -2.793 -1.064c -2.679 0 -4.579 2.261 -4.579 5.415c 0 3.249 1.995 5.738 4.598 5.738c 1.862 0 3.021 -1.254 2.945 -3.135h -0.057c -0.437 0.817 -1.178 1.292 -2.109 1.292c -1.729 0 -3.078 -1.653 -3.078 -3.781c 0 -1.957 1.14 -3.382 2.698 -3.382Z m 0.437 1.273c -0.969 0 -1.672 0.912 -1.672 2.147c 0 1.349 0.855 2.451 1.919 2.451c 0.969 0 1.653 -0.912 1.653 -2.166c 0 -1.349 -0.836 -2.432 -1.9 -2.432Z"
               />
             </g>
@@ -1529,17 +1529,31 @@
             <h3>Service Placement</h3>
             <div class="card" id="statebars"></div>
 
-            <h3>Gitless GitOps &amp; Three-Tier Delivery</h3>
-            <div class="code-box" id="releaseBox">
-              infra: edit → commit → just release X.Y.Z (fmt + kustomize + CRD
-              check) → GitHub Actions → oci://ghcr.io/bfeitknecht/infra:vX.Y.Z →
-              Flux OCIRepository (semver >=1.0.0) → SOPS decrypt → reconcile
-              tier 1: pinned images in git (forgejo, authentik, immich,
-              jellyfin, *arr, pds…) tier 2: :latest + Keel digest poll (apex,
-              glob, exhib) — Flux ignores image tier 3: kn service in whimsy ns
-              (Knative Serving, outside Flux, scale-to-zero) talos: edit talos/
-              → just fmt → commit → just talos (Talos, Kubernetes, config; node
-              by node)
+            <h3>How changes reach the cluster</h3>
+            <div class="card">
+              <div class="kv" style="margin: 0">
+                <div>infra</div>
+                <div>
+                  commit → <code>just release X.Y.Z</code> → OCI artifact on
+                  GHCR → Flux applies it
+                </div>
+                <div>tier 1 apps</div>
+                <div>
+                  image tags pinned in git (forgejo, authentik, immich, …)
+                </div>
+                <div>tier 2 sites</div>
+                <div>
+                  <code>:latest</code>, Keel pulls new digests (apex, glob,
+                  exhib)
+                </div>
+                <div>tier 3 whims</div>
+                <div><code>kn</code> services in ns whimsy, outside Flux</div>
+                <div>nodes</div>
+                <div>
+                  edit <code>talos/</code> → commit → <code>just talos</code>
+                  (node by node)
+                </div>
+              </div>
             </div>
           </div>
 
@@ -4637,6 +4651,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
+          "2026-12-15",
+          "docs site: mark colors per the owner rule (dark theme: black circle, white box), mark on every doc page, menu in one column (Docs, Hardware, History), the delivery box is a short list",
+        ],
+        [
           "2026-12-14",
           "docs site: 8 pages in 3 groups (was 14); GUIDE.md merged into OPERATIONS.md, ASSEMBLY.md into CASE.md, references/README.md into HARDWARE.md; atlas: one Topology map with a Software | Hardware switch (hardware links join box edges, filters per view), Docs & CLI section gone (commands under Flux)",
         ],
@@ -7194,7 +7212,6 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         const cmdsEl = $("#cmds");
         cmdsEl.textContent = CMDS;
         attachCopy(cmdsEl, CMDS);
-        attachCopy($("#releaseBox"), $("#releaseBox").textContent);
 
         $("#diskcards").replaceChildren(
           ...NODES.flatMap((n) =>
