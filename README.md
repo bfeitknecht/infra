@@ -124,9 +124,10 @@ SOPS with age. Files match `*.sops.yaml`. Flux decrypts them in the cluster.
 | ------------------------------------------------ | ------------------------------------- |
 | [AGENTS.md](AGENTS.md)                           | rules and traps; read before a change |
 | [docs/COMPONENTS.md](docs/COMPONENTS.md)         | notes per component                   |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md)         | owner runbook                         |
-| [docs/GUIDE.md](docs/GUIDE.md)                   | daily use                             |
-| [docs/HARDWARE.md](docs/HARDWARE.md)             | machines and parts                    |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md)         | owner runbook and daily use           |
+| [docs/HARDWARE.md](docs/HARDWARE.md)             | machines, parts, datasheets           |
+| [docs/CASE.md](docs/CASE.md)                     | rbpi case: design and build           |
+| [docs/journey.md](docs/journey.md)               | the story so far                      |
 | [docs/web](docs/web) (`just web --serve`)        | docs site: atlas, journey, every doc  |
 | [docs/presentation](docs/presentation/README.md) | slide deck                            |
 | [ROADMAP.md](ROADMAP.md)                         | open work                             |

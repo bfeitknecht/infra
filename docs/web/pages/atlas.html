@@ -1099,12 +1099,6 @@
         stroke: var(--accent);
         stroke-width: 1.6;
       }
-      #hwsvg {
-        display: block;
-        width: 100%;
-        height: min(74vh, 780px);
-        user-select: none;
-      }
 
       .legend {
         display: flex;
@@ -1571,9 +1565,10 @@
           <div>
             <h2>Topology</h2>
             <p class="lead">
-              Hover any box to trace its links. Click to focus, click again to
-              inspect. Click empty space to clear. Drag to pan, scroll or pinch
-              to zoom, double-click to reset.
+              Software: the network paths between nodes and services. Hardware:
+              the physical parts and their real links. Hover a box to trace its
+              links, click to focus (and inspect), click empty space to clear.
+              Drag to pan, scroll or pinch to zoom, double-click to reset.
             </p>
           </div>
           <div
@@ -1584,11 +1579,12 @@
               align-items: center;
             "
           >
+            <div class="chips" id="topoMode"></div>
             <div class="chips" id="topoFilters"></div>
             <button class="btn" id="toggleNasTopo">+ Show Planned NAS</button>
           </div>
         </div>
-        <div class="legend" style="margin-bottom: 12px">
+        <div class="legend" id="legendSw" style="margin-bottom: 12px">
           <span><i style="border-color: var(--accent)"></i>WAN / public</span>
           <span><i style="border-color: var(--lan)"></i>LAN 10.10.0.0/16</span>
           <span
@@ -1599,6 +1595,24 @@
           >
           <span><i style="border-color: var(--dim)"></i>in-cluster</span>
         </div>
+        <div class="legend hide" id="legendHw" style="margin-bottom: 12px">
+          <span><i style="border-color: var(--accent)"></i>WAN / uplink</span>
+          <span><i style="border-color: var(--lan)"></i>LAN Ethernet</span>
+          <span
+            ><i style="border-color: var(--fg); border-top-style: dotted"></i
+            >PCIe / FFC / M.2</span
+          >
+          <span
+            ><i style="border-color: var(--dim); border-top-style: dashed"></i
+            >power / fans</span
+          >
+          <span
+            ><i
+              style="border-color: var(--tailnet); border-top-style: dashed"
+            ></i
+            >Tailscale (no physical link)</span
+          >
+        </div>
         <div class="svg-wrap">
           <svg id="topo" viewBox="0 0 1380 740"></svg>
           <div class="map-ctl">
@@ -1607,6 +1621,7 @@
             <button id="zreset" title="Reset view">reset</button>
           </div>
         </div>
+        <div class="card hide" id="hwdetail" style="margin-top: 14px"></div>
       </section>
 
       <!-- ==================== SERVICES ==================== -->
@@ -1664,43 +1679,6 @@
           <a class="btn" href="#nas">Explore Planned 4th Node (NAS) →</a>
         </div>
         <div class="grid node-grid" id="nodecards"></div>
-      </section>
-
-      <!-- ==================== HARDWARE ==================== -->
-      <section id="hardware">
-        <div class="page-head">
-          <div>
-            <h2>Hardware</h2>
-            <p class="lead">
-              The physical parts and their real links: router, the rbpi stack
-              (PCIe chain, storage, power, fans) and the rzbl laptop. Click any
-              box for its details. Source:
-              <a class="link" href="../hardware">docs/HARDWARE.md</a>.
-            </p>
-          </div>
-        </div>
-        <div class="legend" style="margin-bottom: 12px">
-          <span><i style="border-color: var(--accent)"></i>WAN / uplink</span>
-          <span><i style="border-color: var(--lan)"></i>LAN Ethernet</span>
-          <span
-            ><i style="border-color: var(--fg); border-top-style: dotted"></i
-            >PCIe / FFC / M.2</span
-          >
-          <span
-            ><i style="border-color: var(--dim); border-top-style: dashed"></i
-            >power / fans</span
-          >
-          <span
-            ><i
-              style="border-color: var(--tailnet); border-top-style: dashed"
-            ></i
-            >Tailscale (no physical link)</span
-          >
-        </div>
-        <div class="svg-wrap">
-          <svg id="hwsvg" viewBox="0 0 1380 780"></svg>
-        </div>
-        <div class="card hide" id="hwdetail" style="margin-top: 14px"></div>
       </section>
 
       <!-- ==================== PLANNED NAS ==================== -->
@@ -1936,6 +1914,8 @@
           <span class="small" id="tagCount"></span>
         </div>
         <div class="table-wrap"><table id="tagtable"></table></div>
+        <h3>Everyday Commands (Nushell)</h3>
+        <div class="code-box" id="cmds"></div>
       </section>
 
       <!-- ==================== SECRETS ==================== -->
@@ -2016,22 +1996,6 @@
           />
         </div>
         <div id="donelist"></div>
-      </section>
-
-      <!-- ==================== DOCS ==================== -->
-      <section id="docs">
-        <div class="page-head">
-          <div>
-            <h2>Docs &amp; Nushell CLI</h2>
-            <p class="lead">
-              Repository documentation, presentation deck, and daily Nushell
-              commands.
-            </p>
-          </div>
-        </div>
-        <div class="table-wrap"><table id="doctable"></table></div>
-        <h3>Everyday Commands (Nushell)</h3>
-        <div class="code-box" id="cmds"></div>
       </section>
     </main>
 
@@ -3184,7 +3148,7 @@
           prio: 1,
           cat: "manual",
           t: "ntfy app: move to ntfy.internal",
-          d: "Tailscale on, internal CA installed. Server https://ntfy.internal, user bf, topics alerts and media. Delete the notify.0xbf.ch server and alerts-media. The URL must match exactly, or iOS gets no instant push.",
+          d: 'Tailscale on, internal CA installed. Server https://ntfy.internal, user bf, topics alerts and media. Delete the notify.0xbf.ch server and alerts-media. The URL must match exactly, or iOS gets no instant push. Tailscale on the iPhone with VPN On Demand: without a path to ntfy.internal iOS shows only "New message" (2026-12-14).',
           svc: "ntfy",
         },
         {
@@ -3199,8 +3163,8 @@
           id: "docs-look",
           prio: 1,
           cat: "manual",
-          t: "Look at the new atlas, journey and deck",
-          d: "They are only syntax-checked. Run just web --serve and open Atlas, Journey and Deck; or presenterm docs/presentation/slides.md. Tell the agent what looks wrong.",
+          t: "Look at the new atlas and journey",
+          d: "Run just web --serve: the sidebar has 8 pages in 3 groups, Topology has a Software | Hardware switch. Tell the agent what looks wrong.",
           svc: null,
         },
         {
@@ -4674,6 +4638,14 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
           "2026-12-14",
+          "docs site: 8 pages in 3 groups (was 14); GUIDE.md merged into OPERATIONS.md, ASSEMBLY.md into CASE.md, references/README.md into HARDWARE.md; atlas: one Topology map with a Software | Hardware switch (hardware links join box edges, filters per view), Docs & CLI section gone (commands under Flux)",
+        ],
+        [
+          "2026-12-14",
+          'ntfy "New message" pushes explained: qbittorrent flapped NotReady 13 Dec 18:42 to 14 Dec 10:46 (gluetun OOM, fixed in v1.125.1) and each flap sent warnings; iOS shows only "New message" when it cannot fetch from ntfy.internal. PDS password reset steps in OPERATIONS.md',
+        ],
+        [
+          "2026-12-14",
           "docs/references: 11 hardware manuals/datasheets as PDFs (Zyxel guide, Pi 5 brief, hats, fans, SSDs, Blade guide) + README with per-part notes and small-parts measurements (heatsinks, harness parts); References page on the docs site",
         ],
         [
@@ -5765,50 +5737,6 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         ],
       ];
 
-      const DOCS = [
-        [
-          "docs/presentation/slides.md",
-          "Presenterm deck: full architecture, gitless GitOps, DNS, war stories & planned NAS",
-        ],
-        [
-          "docs/presentation/README.md",
-          "Presenter guide (nushell commands, speaker notes, light/dark themes, pacing)",
-        ],
-        [
-          "docs/web (just web --serve)",
-          "Docs site: this atlas, the journey from git (chapters, heatmap, roadmap curve, war stories) and every doc as a page",
-        ],
-        [
-          "AGENTS.md",
-          "Rules, naming conventions, failure domains, and traps (source of truth)",
-        ],
-        [
-          "docs/COMPONENTS.md",
-          "Deep per-component engineering notes (how, why, and history)",
-        ],
-        [
-          "docs/HARDWARE.md",
-          "Node hardware inventory, Pi fan/PD wiring BOM, and off-site NAS research",
-        ],
-        [
-          "docs/references",
-          "Hardware manuals and datasheets as PDFs, plus small-parts measurements",
-        ],
-        [
-          "docs/OPERATIONS.md",
-          "Owner runbook: authentik, streaming, photos, remote dev, git, secrets, backups",
-        ],
-        [
-          "docs/GUIDE.md",
-          "Day-to-day usage guide: sign-in, Jellyfin, Rex, coding agents, gallery",
-        ],
-        ["ROADMAP.md", "Live work queue (NOW / NEXT / LATER / owner projects)"],
-        [
-          "talos/topf.yaml",
-          "Talos cluster definition, K8s/Talos versions, and node schematics",
-        ],
-      ];
-
       const CMDS = `# Cluster health (nushell)
 $env.KUBECONFIG = "kubeconfig"
 flux get kustomizations
@@ -5928,8 +5856,6 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
             ["topology", "Topology"],
             ["services", "Services", () => SERVICES.length],
             ["nodes", "Nodes", () => NODES.length],
-            ["hardware", "Hardware", () => HW.length],
-            ["nas", "Planned NAS", () => "4th", "plan"],
           ],
         },
         {
@@ -5942,7 +5868,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
           ],
         },
         {
-          label: "Operations",
+          label: "Work",
           items: [
             [
               "roadmap",
@@ -5955,7 +5881,6 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
               () => NEEDS.filter((n) => !isDone(n.id)).length,
             ],
             ["done", "Completed", () => DONE.length],
-            ["docs", "Docs & CLI"],
           ],
         },
       ];
@@ -7265,26 +7190,6 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           ["mono", "mono"],
         );
 
-        renderTable(
-          "#doctable",
-          ["Path", "Content"],
-          DOCS.map((r) => [
-            h(
-              "a",
-              {
-                class: "link mono",
-                href: r[0].startsWith("docs/web/")
-                  ? r[0].slice(9)
-                  : r[0].startsWith("docs/")
-                    ? "../" + r[0].slice(5)
-                    : "../../" + r[0],
-              },
-              r[0],
-            ),
-            r[1],
-          ]),
-        );
-
         $("#fluxtree").textContent = KS_TREE;
         const cmdsEl = $("#cmds");
         cmdsEl.textContent = CMDS;
@@ -7454,6 +7359,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       /* ============================================================
    TOPOLOGY MAP (with layer filters & Planned NAS toggle)
    ============================================================ */
+      let topoMode = "sw"; // sw: software paths, hw: physical parts
       let topoFilter = "all";
       let showNasTopo = false;
       let topoFocus = null;
@@ -7765,17 +7671,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           "rbpi",
           null,
         ],
-        [
-          "cool",
-          "Fans",
-          "2× Noctua NF-A4x20 · 5 V PWM",
-          575,
-          272,
-          100,
-          70,
-          "rbpi",
-          null,
-        ],
+        ["cool", "Fans", "2× NF-A4x20 · 5 V", 575, 272, 110, 70, "rbpi", null],
         [
           "b12",
           "52Pi B12 PCIe splitter",
@@ -7993,7 +7889,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           ],
           docs: [
             ["HARDWARE.md", "../hardware"],
-            ["ASSEMBLY.md", "../assembly"],
+            ["CASE.md (assembly)", "../case#assembly"],
             ["CASE.md", "../case"],
           ],
         },
@@ -8035,7 +7931,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           ],
           docs: [
             ["HARDWARE.md", "../hardware"],
-            ["ASSEMBLY.md", "../assembly"],
+            ["CASE.md (assembly)", "../case#assembly"],
           ],
         },
         seed: {
@@ -8144,8 +8040,6 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         },
       };
 
-      let hwSel = null;
-
       function hwDetail(id) {
         const d = HW_DETAIL[id];
         const box = $("#hwdetail");
@@ -8154,7 +8048,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           box.classList.add("hide");
           return;
         }
-        const [id_, label, sub] = item;
+        const [, label, sub] = item;
         box.replaceChildren(
           h(
             "div",
@@ -8167,10 +8061,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
               "button",
               {
                 class: "btn sm",
-                onclick: () => {
-                  hwSel = null;
-                  hwDetail(id);
-                },
+                onclick: () => box.classList.add("hide"),
               },
               "Close",
             ),
@@ -8209,8 +8100,10 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       }
 
       function renderHw() {
-        const svg = $("#hwsvg");
+        const svg = $("#topo");
+        svg.setAttribute("data-h", 780);
         svg.innerHTML = "";
+        topoFocus = null;
         const NS = "http://www.w3.org/2000/svg";
         const el = (t, a) => {
           const e = document.createElementNS(NS, t);
@@ -8222,9 +8115,9 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           pos[id] = { x, y, w, h: hh, cx: x + w / 2, cy: y + hh / 2 };
         });
 
-        // group containers first
+        // group containers first (click: details)
         HW.filter((n) => n[7]).forEach(([id, l, s, x, y, w, hh]) => {
-          const g = el("g", { class: "nd" });
+          const g = el("g", { class: "nd", "data-id": id });
           g.append(
             el("rect", { class: "grp", x, y, width: w, height: hh, rx: 14 }),
           );
@@ -8233,36 +8126,96 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           const t2 = el("text", { x: x + 14, y: y + 40, class: "sub" });
           t2.textContent = s;
           g.append(t, t2);
+          g.onclick = (e) => {
+            e.stopPropagation();
+            clearFocus();
+            hwDetail(id);
+          };
           svg.append(g);
         });
 
-        // edges with haloed labels
-        HW_LINKS.forEach(([a, b, t, label]) => {
+        // Edges leave and enter at the box borders: side by side boxes join
+        // left/right, the others bottom/top. Labels sit at the middle.
+        const route = (A, B) => {
+          if (A.y < B.y + B.h && B.y < A.y + A.h) {
+            const r = A.cx < B.cx,
+              x1 = r ? A.x + A.w : A.x,
+              x2 = r ? B.x : B.x + B.w,
+              mx = (x1 + x2) / 2;
+            return {
+              d: `M${x1},${A.cy} C${mx},${A.cy} ${mx},${B.cy} ${x2},${B.cy}`,
+              x: mx,
+              y: (A.cy + B.cy) / 2,
+            };
+          }
+          const dn = A.cy < B.cy,
+            y1 = dn ? A.y + A.h : A.y,
+            y2 = dn ? B.y : B.y + B.h,
+            my = (y1 + y2) / 2;
+          return {
+            d: `M${A.cx},${y1} C${A.cx},${my} ${B.cx},${my} ${B.cx},${y2}`,
+            x: (A.cx + B.cx) / 2,
+            y: my,
+          };
+        };
+        const eg = el("g", {});
+        svg.append(eg);
+        const edgeEls = HW_LINKS.map(([a, b, t, label]) => {
           const A = pos[a],
             B = pos[b];
-          if (!A || !B) return;
+          if (!A || !B) return null;
+          const r = route(A, B);
           const path = el("path", {
-            class: `edge ${t}`,
-            d: `M${A.cx},${A.cy} C${A.cx},${(A.cy + B.cy) / 2} ${B.cx},${(A.cy + B.cy) / 2} ${B.cx},${B.cy}`,
+            class: `edge ${t}${topoMuted(t) ? " muted" : ""}`,
+            d: r.d,
           });
-          svg.append(path);
+          eg.append(path);
+          let tl = null;
           if (label) {
-            const mx = (A.cx + B.cx) / 2,
-              my = (A.cy + B.cy) / 2;
-            const tl = el("text", {
-              x: mx,
-              y: my - 3,
+            tl = el("text", {
+              x: r.x,
+              y: r.y - 3,
               "text-anchor": "middle",
               class: "sub",
               style:
                 "paint-order:stroke;stroke:var(--surface);stroke-width:4px",
             });
             tl.textContent = label;
-            svg.append(tl);
+            if (topoMuted(t)) tl.style.opacity = 0.25;
+            eg.append(tl);
           }
-        });
+          return { a, b, t, path, tl };
+        }).filter(Boolean);
 
-        // boxes on top
+        const boxes = [];
+        const light = (id) => {
+          const linked = new Set([id]);
+          edgeEls.forEach((e) => {
+            const hit = e.a === id || e.b === id;
+            e.path.classList.toggle("hl", hit);
+            if (hit) {
+              e.path.classList.remove("muted");
+              if (e.tl) e.tl.style.opacity = 1;
+              linked.add(e.a);
+              linked.add(e.b);
+            }
+          });
+          boxes.forEach((g) => {
+            g.classList.toggle("sel", g.dataset.id === topoFocus);
+            g.classList.toggle("dim", !linked.has(g.dataset.id));
+          });
+        };
+        const clearFocus = () => {
+          topoFocus = null;
+          edgeEls.forEach((e) => {
+            e.path.classList.remove("hl");
+            e.path.classList.toggle("muted", topoMuted(e.t));
+            if (e.tl) e.tl.style.opacity = topoMuted(e.t) ? 0.25 : 1;
+          });
+          boxes.forEach((g) => g.classList.remove("dim", "sel"));
+        };
+
+        // part boxes on top
         HW.filter((n) => !n[7]).forEach(([id, l, s, x, y, w, hh]) => {
           const g = el("g", { class: "nd", "data-id": id });
           g.append(
@@ -8288,30 +8241,75 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
             t2.textContent = s;
             g.append(t2);
           }
+          g.onmouseenter = () => light(id);
+          g.onmouseleave = () => (topoFocus ? light(topoFocus) : clearFocus());
           g.onclick = (e) => {
             e.stopPropagation();
-            hwSel = id;
+            topoFocus = id;
+            light(id);
             hwDetail(id);
           };
+          boxes.push(g);
           svg.append(g);
         });
 
         svg.onclick = () => {
-          if (hwSel) {
-            hwSel = null;
-            $("#hwdetail").classList.add("hide");
-          }
+          clearFocus();
+          $("#hwdetail").classList.add("hide");
         };
       }
 
-      function renderTopoControls() {
-        const filters = [
+      const TOPO_FILTERS = {
+        sw: [
           ["all", "All links"],
           ["wan", "WAN"],
           ["lan", "LAN"],
           ["tail", "Tailscale"],
           ["in", "In-cluster"],
-        ];
+        ],
+        hw: [
+          ["all", "All links"],
+          ["wan", "WAN"],
+          ["lan", "LAN"],
+          ["pcie", "PCIe / M.2"],
+          ["pwr", "Power / fans"],
+          ["tail", "Tailscale"],
+        ],
+      };
+      // A link is muted when a filter is set and it does not match.
+      const topoMuted = (t) =>
+        topoFilter !== "all" &&
+        t !== topoFilter &&
+        t !== "planned" &&
+        !(topoFilter === "pcie" && t === "m2");
+
+      function renderTopoControls() {
+        const filters = TOPO_FILTERS[topoMode];
+        $("#topoMode").replaceChildren(
+          ...[
+            ["sw", "Software"],
+            ["hw", "Hardware"],
+          ].map(([k, l]) =>
+            h(
+              "button",
+              {
+                class: "chip" + (topoMode === k ? " on" : ""),
+                onclick: () => {
+                  if (topoMode === k) return;
+                  topoMode = k;
+                  topoFilter = "all";
+                  $("#hwdetail").classList.add("hide");
+                  renderTopoControls();
+                  renderTopo();
+                  $("#topo").resetView();
+                },
+              },
+              l,
+            ),
+          ),
+        );
+        $("#legendSw").classList.toggle("hide", topoMode !== "sw");
+        $("#legendHw").classList.toggle("hide", topoMode !== "hw");
         $("#topoFilters").replaceChildren(
           ...filters.map(([k, l]) =>
             h(
@@ -8329,6 +8327,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           ),
         );
         const btn = $("#toggleNasTopo");
+        btn.classList.toggle("hide", topoMode !== "sw");
         btn.textContent = showNasTopo
           ? "✓ Showing Planned NAS"
           : "+ Show Planned NAS";
@@ -8341,7 +8340,9 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       };
 
       function renderTopo() {
+        if (topoMode === "hw") return renderHw();
         const svg = $("#topo");
+        svg.setAttribute("data-h", 740);
         svg.innerHTML = "";
         topoFocus = null;
         const NS = "http://www.w3.org/2000/svg";
@@ -8386,8 +8387,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           topoFocus = null;
           edgeEls.forEach((e) => {
             e.path.classList.remove("hl");
-            if (topoFilter !== "all" && e.t !== topoFilter && e.t !== "planned")
-              e.path.classList.add("muted");
+            if (topoMuted(e.t)) e.path.classList.add("muted");
           });
           svg
             .querySelectorAll("g.nd")
@@ -8440,8 +8440,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
             if (!A || !B) return null;
             const ay = groups.includes(a) ? A.y + A.h : A.cy;
             const by = groups.includes(b) ? B.y : B.cy;
-            const muted =
-              topoFilter !== "all" && t !== topoFilter && t !== "planned";
+            const muted = topoMuted(t);
             const path = el("path", {
               class: `edge ${t}${muted ? " muted" : ""}`,
               d: `M${A.cx},${ay} C${A.cx},${(ay + by) / 2} ${B.cx},${(ay + by) / 2} ${B.cx},${by}`,
@@ -8517,12 +8516,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
               }
               edgeEls.forEach((e) => {
                 e.path.classList.remove("hl");
-                if (
-                  topoFilter !== "all" &&
-                  e.t !== topoFilter &&
-                  e.t !== "planned"
-                )
-                  e.path.classList.add("muted");
+                if (topoMuted(e.t)) e.path.classList.add("muted");
               });
               svg
                 .querySelectorAll("g.nd")
@@ -8542,8 +8536,13 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       }
 
       function panZoom(svg) {
-        const base = { x: 0, y: 0, w: 1380, h: 740 };
-        let vb = { ...base };
+        const base = () => ({
+          x: 0,
+          y: 0,
+          w: 1380,
+          h: Number(svg.getAttribute("data-h")) || 740,
+        });
+        let vb = base();
         const apply = () =>
           svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
         apply();
@@ -8554,7 +8553,8 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         const toSvg = (cx, cy) =>
           new DOMPoint(cx, cy).matrixTransform(svg.getScreenCTM().inverse());
         function zoom(f, cx, cy) {
-          const w = Math.min(base.w * 2, Math.max(base.w / 7, vb.w * f)),
+          const b = base(),
+            w = Math.min(b.w * 2, Math.max(b.w / 7, vb.w * f)),
             k = w / vb.w;
           const p =
             cx == null
@@ -8654,17 +8654,17 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           },
           true,
         );
+        svg.resetView = () => {
+          vb = base();
+          apply();
+        };
         svg.addEventListener("dblclick", (e) => {
           e.preventDefault();
-          vb = { ...base };
-          apply();
+          svg.resetView();
         });
         $("#zin").onclick = () => zoom(1 / 1.25);
         $("#zout").onclick = () => zoom(1.25);
-        $("#zreset").onclick = () => {
-          vb = { ...base };
-          apply();
-        };
+        $("#zreset").onclick = () => svg.resetView();
       }
 
       /* ============================================================
@@ -8851,7 +8851,6 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       renderTopoControls();
       renderTopo();
       panZoom($("#topo"));
-      renderHw();
       renderDone();
     </script>
   </body>

@@ -177,7 +177,7 @@ class Drawing:
             {"sheet": sh},
             [228, 214],
             "Print: PETG or ABS, 0.2 mm layers, 4 walls. Laser: 3 mm clear acrylic.\n"
-            "Rods M2.5 threaded, brass nuts. See docs/CASE.md and docs/ASSEMBLY.md.",
+            "Rods M2.5 threaded, brass nuts. See docs/CASE.md.",
             cap=3,
         )
 
