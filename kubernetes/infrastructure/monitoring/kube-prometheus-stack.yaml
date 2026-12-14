@@ -96,7 +96,7 @@ spec:
                 requests:
                   storage: 20Gi
     alertmanager:
-      # Alerts go to ntfy topic alerts (phone). Token file from Secret
+      # Alerts go to ntfy topic alerts-b8cd41aa (phone; a unique name, see ntfy.yaml). Token file from Secret
       # alertmanager-secrets; ntfy formats the payload (?template=alertmanager).
       # Severity sets the ntfy priority: critical 5 (breaks through), warning
       # 2 (silent, in the list). Tap opens the Grafana alert list.
@@ -132,7 +132,7 @@ spec:
           - name: "null"
           - name: ntfy-critical
             webhook_configs:
-              - url: http://ntfy.ntfy.svc.cluster.local/alerts?template=alertmanager&priority=5&tags=rotating_light&click=https://grafana.internal/alerting/list
+              - url: http://ntfy.ntfy.svc.cluster.local/alerts-b8cd41aa?template=alertmanager&priority=5&tags=rotating_light&click=https://grafana.internal/alerting/list
                 send_resolved: true
                 # ntfy rejects a templated message over its size limit (400):
                 # a group of 11 failed Jobs never reached the phone.
@@ -143,7 +143,7 @@ spec:
                     credentials_file: /etc/alertmanager/secrets/alertmanager-secrets/ntfy-token
           - name: ntfy-warning
             webhook_configs:
-              - url: http://ntfy.ntfy.svc.cluster.local/alerts?template=alertmanager&priority=2&tags=warning&click=https://grafana.internal/alerting/list
+              - url: http://ntfy.ntfy.svc.cluster.local/alerts-b8cd41aa?template=alertmanager&priority=2&tags=warning&click=https://grafana.internal/alerting/list
                 send_resolved: true
                 max_alerts: 5
                 http_config:

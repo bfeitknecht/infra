@@ -2,12 +2,12 @@
 # through the real edge (DNS, WAN, Traefik, TLS); internal = services in the
 # cluster; platform = DNS, gateway, monitoring; backup = the path to the NAS.
 metrics: true
-# Push to ntfy (topic alerts) after 3 failed checks, and again when resolved.
+# Push to ntfy (topic alerts-b8cd41aa) after 3 failed checks, and again when resolved.
 # NTFY_TOKEN comes from Secret gatus-secrets (publisher, write-only).
 alerting:
   ntfy:
     url: http://ntfy.ntfy.svc.cluster.local
-    topic: alerts
+    topic: alerts-b8cd41aa
     token: ${NTFY_TOKEN}
     priority: 4
     default-alert:
