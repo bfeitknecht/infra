@@ -37,6 +37,7 @@ export const PAGES: Page[] = [
   { slug: "roadmap", title: "Roadmap", md: "ROADMAP.md" },
   { slug: "story", title: "Story", md: "docs/journey.md" },
   { slug: "hardware", title: "Hardware", md: "docs/HARDWARE.md" },
+  { slug: "references", title: "References", md: "docs/references/README.md" },
   { slug: "case", title: "Case", md: "docs/CASE.md" },
   { slug: "assembly", title: "Assembly", md: "docs/ASSEMBLY.md" },
   { slug: "components", title: "Components", md: "docs/COMPONENTS.md" },

@@ -99,6 +99,12 @@ no lip; the Molex plug enters the Penta socket from above).
 Build steps (power module, fan harness, PCIe chain, stack and case, checks
 before power-on): [ASSEMBLY.md](ASSEMBLY.md).
 
+## References
+
+Manuals and datasheets for the parts above live in
+[docs/references/](references/README.md) (PDFs in git, plus notes on the
+small parts without a manual).
+
 ## Build Outline
 
 ```
