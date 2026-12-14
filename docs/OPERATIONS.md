@@ -1,6 +1,6 @@
 # Operations: the owner's runbook
 
-Everything a person does by hand. Rules and traps are in `AGENTS.md`, the full
+How to use the homelab and everything a person does by hand. Rules and traps are in `AGENTS.md`, the full
 notes per component in `docs/COMPONENTS.md`; open tasks are in `ROADMAP.md` and the atlas (`just web --serve`, source `docs/web/pages/atlas.html`,
 "Needs you").
 
@@ -13,7 +13,16 @@ has no working backend yet (section 9). Real photos and files go in after that.
 
 ## 1. Accounts and sign-in (authentik)
 
-authentik at `https://auth.0xbf.ch` is the login for every app that supports it.
+authentik at `https://auth.0xbf.ch` is the login for every app that supports it. One
+account, `bf`, for everything. Apps with SSO show "Login with 0xbf" or "Sign in with
+authentik".
+
+- **Forgejo is the same account.** Your Forgejo user `bf` is linked to authentik. Use "Sign in
+  with authentik" on `git.0xbf.ch`. The local Forgejo password (and its own passkey from
+  2026-09-29) is only the emergency fallback for the Forgejo admin.
+- **The login asks for the password, then a passkey** (your second factor). The passkey must be
+  the one registered _at authentik_ (`auth.0xbf.ch`, made 2026-11-17). Apple Passwords can
+  confuse it with Forgejo's passkey for `git.0xbf.ch`.
 
 | App                                | Address                         | How                                          | Who                                                   |
 | ---------------------------------- | ------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
@@ -40,8 +49,38 @@ browser.
 **Forgot password:** login page > "Forgot password?" mails a reset link (30 min).
 Test mail: `kubectl -n authentik exec deploy/authentik-worker -- ak test_email <address>`.
 
-**Locked out or passkey broken:** `docs/GUIDE.md` section 1 (recovery link, new passkey,
-TOTP and backup codes).
+### Passkey trouble: get back in and make it solid
+
+1. One-time login link, valid 30 minutes (on a Mac with the kubeconfig):
+   ```nu
+   kubectl -n authentik exec deploy/authentik-server -- ak create_recovery_key 30 bf
+   ```
+   Open `https://auth.0xbf.ch` + the printed path.
+2. In authentik: avatar > Settings > MFA Devices. Delete the old "Apple Passwords" passkey.
+   Enroll a new passkey and give it a clear name (e.g. `apple-passwords-2026-11`).
+3. Make it solid with a second way in:
+   - **TOTP**: enroll an authenticator app (Proton Pass or Apple Passwords codes).
+   - **Static recovery codes**: enroll "Static tokens" and keep them in Proton Pass.
+4. In the Passwords app: search `0xbf`. For `auth.0xbf.ch` keep the password and the _new_
+   passkey only. For `git.0xbf.ch` you may delete the passkey (you sign in through authentik);
+   keep the Forgejo password as a break-glass entry, ideally in Proton Pass.
+
+### PDS password (Bluesky, tangled.org)
+
+The PDS (`pds.0xbf.ch`) has its own login: handle `0xbf.ch`, DID
+`did:plc:hqauco76tcremv5twwv5jl6r`. Apps such as tangled.org sign in with OAuth on the PDS
+page. Do the whole sign-in in one browser on one device: a login link opened on another
+device fails ("This request was initiated from another device", then "Unknown request_uri").
+
+- **Forgot password:** on the PDS sign-in page, "Forgot password?", enter the account
+  **email** (not the handle). The PDS mails a code from `noreply@0xbf.ch`; enter it on the
+  same page with the new password.
+- **No mail:** set a new password with the admin API:
+  ```nu
+  let admin = (kubectl -n pds get secret pds-secrets -o json | from json | get data.PDS_ADMIN_PASSWORD | decode base64 | decode)
+  let pw = (input -s "new PDS password: ")
+  http post --user admin --password $admin --content-type application/json https://pds.0xbf.ch/xrpc/com.atproto.admin.updateAccountPassword {did: "did:plc:hqauco76tcremv5twwv5jl6r", password: $pw}
+  ```
 
 ## 2. Going live (one-time steps)
 
@@ -55,13 +94,27 @@ TOTP and backup codes).
 4. **Immich admin:** sign up first at `https://immich.internal` (LAN or tailnet). The first
    account becomes admin; `photos.0xbf.ch` blocks admin sign-up on purpose.
 5. **ntfy on the phone:** server `https://ntfy.internal` (Tailscale on, internal CA installed), user `bf`, topic `alerts`. Priority 5 (critical alert) breaks through; priority 4 is a Gatus check down; priority 2 (warning) arrives silent. Tap opens the Grafana alert list.
+   iOS gets only a wake-up from ntfy.sh (no content) and then fetches the message from
+   `ntfy.internal`. If the phone cannot reach it at that moment (Tailscale off, not on the
+   LAN, CA not trusted, old password in the app), the notification says only "New message".
+   Fix: Tailscale on the iPhone with "VPN On Demand" (always on), and the current password
+   in the ntfy app.
    Password: in the password manager (`ntfy bf`). To change it: `nix run nixpkgs#ntfy-sh -- user hash`, put the hash into the `bf:` line of `auth-users` (`sops kubernetes/applications/ntfy/ntfy-config.sops.yaml`), bump `0xbf.ch/config-rev`, release.
 6. **Dawarich:** log in with the rotated demo admin (`.private/dawarich-admin.sops.yaml`) and
    change the email.
 
 ## 3. Streaming: Jellyfin and the *arr apps
 
-Jellyfin at `videos.0xbf.ch`. One-time settings at `jellyfin.internal` > Dashboard:
+Watch at `https://videos.0xbf.ch` ("Sign in with 0xbf"). TV and phone apps (Jellyfin, Swiftfin,
+Finamp for music): open the app, choose Quick Connect, approve the code in a logged-in browser
+(Jellyfin > avatar > Quick Connect).
+
+**Request a show or movie:** search in Jellyfin. Titles you don't have yet appear below your
+library with a **Request** button (also whole seasons). The request goes through Seerr to
+Sonarr/Radarr; the title shows up in Jellyfin when the download is done. Nothing seeds: a torrent
+stops the moment it is complete. Admin view of all requests: `seerr.internal`.
+
+Jellyfin one-time settings at `jellyfin.internal` > Dashboard:
 Playback > Transcoding = NVIDIA NVENC; Networking > Known proxies = `10.244.0.0/16`;
 Libraries: Movies `/data/media/movies`, Shows `/data/media/tv`, Music `/data/media/music`.
 
@@ -83,9 +136,15 @@ Once:
    category `sonarr` (`radarr`); Connect > Emby/Jellyfin: host `jellyfin`, port 80, API key
    from Jellyfin > Dashboard > API Keys.
 
-Each show: Sonarr > Add New > search > root folder `/data/media/tv`, monitor, quality profile,
-"start search" > Add. qBittorrent downloads through the VPN, Sonarr moves the episode into
-the library and tells Jellyfin. Watch at `videos.0xbf.ch`.
+By hand, in the *arr apps:
+
+1. **Shows:** `sonarr.internal` > Add New > search > root folder `/data/media/tv`, monitor what
+   you want, a quality profile, "start search" > Add.
+2. **Movies:** `radarr.internal`, the same with `/data/media/movies`.
+3. **Music:** `lidarr.internal` > `/data/media/music`; listen in Jellyfin or Navidrome
+   (`music.0xbf.ch`, any Subsonic app).
+4. Downloads run in qBittorrent through Proton VPN only (`qbittorrent.internal` shows progress).
+   When done, the *arr app moves the file into the library and Jellyfin shows it within a minute.
 
 ## 4. Photos, files, gallery, Time Machine
 
@@ -99,15 +158,42 @@ the library and tells Jellyfin. Watch at `videos.0xbf.ch`.
 - **copyparty** (`files.0xbf.ch`): login through authentik. Your folder `/u/bf`, the family's
   `/shared`. Share links (`/shr/...`) open without an account. `copyparty.internal` still takes
   the password of `bf` (in `copyparty-config`).
-- **Gallery editor** (`gallery.0xbf.ch/upload`, only you): `docs/GUIDE.md` section 5 and the
-  exhib manual section 1.1.
+- **Gallery editor** (`gallery.0xbf.ch/upload`, only you): the `just manifest` editor in the
+  browser. Open any item or make a new one, add or delete files, set order, cover, crop,
+  captions; **save** keeps a draft, **publish** puts it live (deleted files go to a trash
+  folder). Monthly album: kind collection, sort "date". More: the exhib manual section 1.1.
 - **Time Machine** for another Mac: as in section 2, step 1.
 
-## 5. Remote development
+## 5. Remote development (devil, Rex, agents)
 
-How to use devil, Rex and the agents on devil: `docs/GUIDE.md` sections 3 and 4. Owner-side setup left:
-the Rex key of the iPhone app (give its public key to the agent) and, later, Rex over the tailnet
-(ROADMAP).
+devil is your NixOS VM in the cluster (Kata on rzbl).
+
+```
+ Mac:    Ghostty / Zed ──Tailscale SSH──┐
+ iPhone: Rex app ──Tailscale SSH───────┤
+                                        v
+                 devil (Kata VM on rzbl, your user bf)
+                   opencode (background service: one set of sessions)
+                   claude (Claude Code)
+                   git: your own keys ──SSH──> GitHub
+```
+
+- **ssh:** `ssh bf@devil` (Tailscale SSH: no key, no port; the tailnet policy lets your own Macs
+  and phones in). Zed remote and ish use the same host. devil has no sshd since 2026-11-24.
+  anti runs Tailscale SSH too (open-source tailscaled, `tag:anti`): `ssh anti` from devil.
+- **Rex** keeps terminal sessions alive on devil: start something, close the laptop, pick it
+  up from another device. Every client uses Tailscale SSH: `ssh://devil` (Mac app, CLI,
+  iPhone), `ssh://anti`. The CLI hosts come from omni (`~/.config/rex/init.lua`). No browser
+  terminal.
+- **Agents:** `opencode` and `claude` run on devil (omni `hosts/devil.nix`). Sessions live on
+  devil's disk, so closing the laptop stops nothing. Zed remote on `devil` reaches the same
+  opencode sessions. Model keys come from omni sops, read as files, never as env vars. Local
+  fallback: Qwen 2.5 Coder 7B on the GPU (Ollama).
+- **No isolation wall:** the agents act with the rights of their account on devil. Review what
+  an agent pushes. The isolated server (`opencode.internal`, own Kata VM) was removed
+  2026-11-27 to free memory on rzbl.
+
+Left for the owner: the Rex key of the iPhone app (give its public key to the agent).
 
 ## 6. Git hosting
 
@@ -139,7 +225,9 @@ SOPS + age; Flux decrypts. Rules: `AGENTS.md`, Secrets. Full list: `docs/COMPONE
   ```
 - Random values: the agent seeds them straight into sops (allowed since 2026-11-17).
 
-## 8. Favicons look wrong
+## 8. Browser oddities
+
+### Favicons look wrong
 
 Every site uses the round mark (SVG, `favicon.ico`, `apple-touch-icon.png`). Old icons are
 browser cache. Safari (quit it first):
@@ -151,6 +239,13 @@ for d in ["Favicon Cache" "Touch Icons Cache" "Template Icons"] { let p = ($env.
 Firefox (quit it first): `glob ~/Library/"Application Support"/Firefox/Profiles/*/favicons.sqlite | each { rm $in }`.
 iPhone: Settings > Apps > Safari > Clear History and Website Data. Jellyfin, Immich and ntfy
 keep their own icons.
+
+### What is `/.within.website/`?
+
+The URL prefix that Anubis, the bot check in front of `0xbf.ch/cv`, reserves for itself: its
+challenge script, its stylesheet (replaced by our monochrome one) and the endpoint that checks
+the solved puzzle. The route sends that prefix to Anubis; everything else on the site goes
+straight to apex. Remove Anubis and the prefix goes with it.
 
 ## 9. Backups
 

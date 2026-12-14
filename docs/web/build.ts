@@ -28,24 +28,34 @@ const ROLE: Record<string, string> = {
   omni: "nix: machines, home, devil VM",
 };
 
-type Page = { slug: string; title: string; md?: string };
+type Page = { slug: string; title: string; group: string; md?: string };
 
-// Nav order. A page with `md` renders that file; the others are pages/*.html.
+// Nav order, in groups. A page with `md` renders that file; the others are
+// pages/*.html. Repo files without a page (README, AGENTS, the deck) link to GitHub.
 export const PAGES: Page[] = [
-  { slug: "index", title: "Atlas" },
-  { slug: "journey", title: "Journey" },
-  { slug: "roadmap", title: "Roadmap", md: "ROADMAP.md" },
-  { slug: "story", title: "Story", md: "docs/journey.md" },
-  { slug: "hardware", title: "Hardware", md: "docs/HARDWARE.md" },
-  { slug: "references", title: "References", md: "docs/references/README.md" },
-  { slug: "case", title: "Case", md: "docs/CASE.md" },
-  { slug: "assembly", title: "Assembly", md: "docs/ASSEMBLY.md" },
-  { slug: "components", title: "Components", md: "docs/COMPONENTS.md" },
-  { slug: "operations", title: "Operations", md: "docs/OPERATIONS.md" },
-  { slug: "guide", title: "Guide", md: "docs/GUIDE.md" },
-  { slug: "deck", title: "Deck", md: "docs/presentation/slides.md" },
-  { slug: "readme", title: "README", md: "README.md" },
-  { slug: "agents", title: "Agents", md: "AGENTS.md" },
+  { slug: "index", title: "Atlas", group: "Cluster" },
+  {
+    slug: "components",
+    title: "Components",
+    group: "Cluster",
+    md: "docs/COMPONENTS.md",
+  },
+  {
+    slug: "operations",
+    title: "Operations",
+    group: "Cluster",
+    md: "docs/OPERATIONS.md",
+  },
+  {
+    slug: "hardware",
+    title: "Hardware",
+    group: "Hardware",
+    md: "docs/HARDWARE.md",
+  },
+  { slug: "case", title: "Case", group: "Hardware", md: "docs/CASE.md" },
+  { slug: "roadmap", title: "Roadmap", group: "History", md: "ROADMAP.md" },
+  { slug: "journey", title: "Journey", group: "History" },
+  { slug: "story", title: "Story", group: "History", md: "docs/journey.md" },
 ];
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -171,12 +181,22 @@ const strip = (html: string) =>
     .replace(/&quot;/g, '"');
 
 function nav(current: string): string {
-  const links = PAGES.map((p) => {
-    const href = `${p.slug}.html`;
-    return `<a href="${href}"${p.slug === current ? ' class="on" aria-current="page"' : ""}>${esc(p.title)}</a>`;
-  }).join("");
+  const groups = [...new Set(PAGES.map((p) => p.group))];
+  const links = groups
+    .map(
+      (g) =>
+        `<span>${esc(g)}</span>` +
+        PAGES.filter((p) => p.group === g)
+          .map(
+            (p) =>
+              `<a href="${p.slug}.html"${p.slug === current ? ' class="on" aria-current="page"' : ""}>${esc(p.title)}</a>`,
+          )
+          .join(""),
+    )
+    .join("");
   return `<style>
 .site-nav{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:3px;margin-bottom:10px}
+.site-nav span{grid-column:1/-1;font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim,var(--muted));padding:5px 7px 1px}
 .site-nav a{font:12px var(--mono);text-decoration:none;color:var(--muted);padding:4px 7px;border-radius:3px}
 .site-nav a:hover{color:var(--fg)}
 .site-nav a.on{background:var(--surface);color:var(--fg);box-shadow:inset 2px 0 0 var(--fg)}
@@ -211,11 +231,7 @@ function rewriteLinks(html: string, mdPath: string): string {
 }
 
 function renderDoc(page: Page, template: string): string {
-  let md = read(join(INFRA, page.md!));
-  // presenterm deck: front matter off, one rule per slide.
-  md = md
-    .replace(/^---\n[\s\S]*?\n---\n/, "")
-    .replace(/^<!-- end_slide -->$/gm, '\n<hr class="slide">\n');
+  const md = read(join(INFRA, page.md!));
   let html = Bun.markdown.html(md, { headings: { ids: true } });
   html = rewriteLinks(html, page.md!);
   const toc = [...html.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)]

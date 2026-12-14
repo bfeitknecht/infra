@@ -1,4 +1,4 @@
-# Cluster Hardware Inventory: Development Repo Context (verified)
+# Hardware
 
 Home-lab Talos Linux Kubernetes cluster. One control plane `oci` in cloud. Two workers at home `rbpi` and `rzbl`. All nodes are provisioned with [topf](https://postfinance.github.io/topf). This file records hardware and provisioning state.
 
@@ -70,7 +70,7 @@ Three nodes. All three are enrolled in `talos/topf.yaml` (oci, rbpi, rzbl). Appl
 | 9   | Noctua NF-A4x20 5V PWM           | 40x40x20 mm, brown, 4-pin PWM (A2543), 5 V, max 0.1 A each. Damaged if run at 12V                         | 2   | 38.58       | -                | -            |
 | 10  | ZY12PDN USB-C PD trigger         | Solder-pad ("Welding line") version, 5/9/12/15/20 V modes, set to 12V fixed                               | 1   | 1.85        | 3073944133918061 | Jun 8, 2026  |
 | 11  | Molex IDE → floppy 4-pin adapter | 18 AWG, 30 cm. HAT power lead: floppy end cut, 12 V + GND soldered to the ZY12PDN                         | 1   | 1.71        | 3073944133938061 | Jun 8, 2026  |
-| 12  | 4-pin PWM Y-splitter             | 1-to-2, standard PC PWM pinout. Not used: custom fan harness ([ASSEMBLY.md](ASSEMBLY.md))                 | 1   | 1.58        | 3073944133958061 | Jun 8, 2026  |
+| 12  | 4-pin PWM Y-splitter             | 1-to-2, standard PC PWM pinout. Not used: custom fan harness ([CASE.md](CASE.md#assembly))                | 1   | 1.58        | 3073944133958061 | Jun 8, 2026  |
 | 13  | SH1.0 → Dupont breakout          | SH1.0 4P, 200 mm, Dupont 1P male. Its SH1.0 end is the Pi fan plug of the harness                         | 1   | 2.32        | 3073944133978061 | Jun 8, 2026  |
 | 14  | M2.5 brass standoffs             | 6 mm thread / 5 mm, 30 pcs                                                                                | 1   | 3.15        | 3073944134018061 | Jun 8, 2026  |
 | 15  | Brass threaded rods              | M2.5 × 150 mm                                                                                             | 5   | 8.01        | 3073944133898061 | Jun 8, 2026  |
@@ -94,16 +94,51 @@ no lip; the Molex plug enters the Penta socket from above).
 | 10: ZY12PDN (pads opposite the USB-C) | ![ZY12PDN USB-C PD trigger](hardware/zy12pdn.png)                                 |
 | 11: Molex → floppy adapter            | ![Molex to floppy adapter](hardware/molex-floppy-adapter.png)                     |
 
-## Assembly
-
-Build steps (power module, fan harness, PCIe chain, stack and case, checks
-before power-on): [ASSEMBLY.md](ASSEMBLY.md).
-
 ## References
 
-Manuals and datasheets for the parts above live in
-[docs/references/](references/README.md) (PDFs in git, plus notes on the
-small parts without a manual).
+Manuals, datasheets and product briefs for the parts above, as PDFs in
+`docs/references/` (downloaded 2026-12-14). A part with no public PDF links to
+its vendor wiki. On the docs site a file link opens the PDF on GitHub.
+
+| Part                                  | File                                                                                              | What it covers                                                                 |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------- |
+| Zyxel AX7501-B1 router                | [zyxel-ax7501-b1-users-guide-5.17-5.70.pdf](references/zyxel-ax7501-b1-users-guide-5.17-5.70.pdf) | Full user guide, firmware 5.17–5.70: LAN/DHCP, USB file sharing, UPnP, routing |
+| Raspberry Pi 5                        | [raspberry-pi-5-product-brief.pdf](references/raspberry-pi-5-product-brief.pdf)                   | Product brief: BCM2712, PCIe 2.0 x1 host port, power, mechanical               |
+| 52Pi B12 Dual-FPC PCIe HAT            | (no PDF — [52Pi wiki EP-0230](https://wiki.52pi.com/index.php?title=EP-0230))                     | ASMedia Gen2 switch, dual FPC out, daisy-chaining                              |
+| Radxa ROCK Penta SATA HAT             | [radxa-penta-sata-hat-product-brief.pdf](references/radxa-penta-sata-hat-product-brief.pdf)       | Product brief: 4x SATA + eSATA, JMB585, power options, top-board header        |
+| Seeed PCIe→Dual M.2 HAT               | [seeed-dual-m2-hat-datasheet.pdf](references/seeed-dual-m2-hat-datasheet.pdf)                     | Datasheet: ASM1182E PCIe 2.0 switch, M.2 sizes, Hailo-8/8L and Coral support   |
+| Noctua NF-A4x20 5V PWM fan            | [noctua-nf-a4x20-5v-pwm-specification.pdf](references/noctua-nf-a4x20-5v-pwm-specification.pdf)   | Spec sheet: 5 V, 0.10 A, 4-pin PWM, dimensions, MTBF                           |
+| Noctua NF-A4x20 5V PWM fan            | [noctua-nf-a4x20-5v-pwm-infosheet.pdf](references/noctua-nf-a4x20-5v-pwm-infosheet.pdf)           | One-page overview with the same key numbers                                    |
+| Patriot P300 256 GB (rbpi NVMe0)      | [patriot-p300-product-sheet.pdf](references/patriot-p300-product-sheet.pdf)                       | Product sheet: PCIe Gen3 x4, NVMe 1.3, Phison E13T, speeds per capacity        |
+| Samsung 970 EVO 250 GB (rbpi NVMe1)   | [samsung-970-evo-datasheet.pdf](references/samsung-970-evo-datasheet.pdf)                         | Datasheet: Phoenix controller, TBW, power states                               |
+| Samsung 980 PRO 1 TB (rzbl NVMe)      | [samsung-980-pro-datasheet.pdf](references/samsung-980-pro-datasheet.pdf)                         | Datasheet: PCIe Gen4 x4, Elpis controller, TBW, power                          |
+| Samsung 870 EVO 4 TB (rzbl SATA)      | [samsung-870-evo-datasheet.pdf](references/samsung-870-evo-datasheet.pdf)                         | Datasheet: SATA III, 4 TB variant specs, TBW                                   |
+| Razer Blade 15 Base 2019 (RZ09-03009) | [razer-blade-15-base-2019-master-guide.pdf](references/razer-blade-15-base-2019-master-guide.pdf) | Razer master guide: ports, keyboard, BIOS, power                               |
+
+Chips without public datasheets, noted so nobody hunts for them:
+
+- **JMB585** (Radxa Penta SATA HAT SATA controller): no public datasheet. The
+  Radxa product brief and
+  [Radxa docs](https://docs.radxa.com/en/accessories/storage/penta-sata-hat)
+  cover the board.
+- **ASM1182E / ASM1184E** (ASMedia PCIe Gen2 packet switches in the Seeed HAT
+  and the 52Pi B12): no public datasheet. The Seeed datasheet and the 52Pi wiki
+  describe the boards.
+
+### Small parts (no manual)
+
+Measurements and wiring facts from [CASE.md](CASE.md) and the part photos above.
+
+| Part                           | Facts                                                                                                                                                                               |
+| :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M.2 NVMe heatsinks (#7)        | 2×, 6 mm tall with thermal pad, base 16 × 67 mm (2280 length). One per rbpi NVMe.                                                                                                   |
+| Pi 5 active cooler (#8)        | Copper pin heatsink + acrylic plate, no fan. Pins flush with the heatsink edges, no lip (the case models this shape).                                                               |
+| PWM Y-splitter (#12)           | 1-to-2, standard PC PWM pinout. **Not used**: the custom fan harness replaced it.                                                                                                   |
+| Molex IDE→floppy adapter (#11) | 18 AWG, 30 cm. Floppy end cut off; 12 V + GND soldered to the ZY12PDN pads. The Molex plug enters the Penta socket from above.                                                      |
+| SH1.0→Dupont breakout (#13)    | SH1.0 4P, 200 mm, Dupont 1P male. Its SH1.0 end is the Pi fan plug of the harness; the Dupont ends are cut off and spliced.                                                         |
+| ZY12PDN PD trigger (#10)       | Solder-pad ("welding line") version, 5/9/12/15/20 V modes, set to **12 V fixed**. Pads VOUT+/− opposite the USB-C. No backfeed protection: never barrel + Molex + Pi USB-C at once. |
+| M2.5 standoffs (#14)           | 30 pcs, 6 mm thread over 5 mm body (brass).                                                                                                                                         |
+| Threaded rods (#15)            | 5× M2.5 × 150 mm (case uses 105 mm + 30 mm per rod pair, see CASE.md).                                                                                                              |
 
 ## Build Outline
 
@@ -125,7 +160,7 @@ Zyxel AX7501 (10 GbE plan; Pi caps at 1 GbE) ── Ethernet ── Raspberry Pi
                                       │    Fan 2: Noctua NF-A4x20 5V PWM
                                       │    → NVMe heatsink / SATA HAT airflow
                                       │
-                                      ├─ Fan wiring (custom harness, ASSEMBLY.md):
+                                      ├─ Fan wiring (custom harness, CASE.md):
                                       │    Pi fan header (JST-SH 4-pin, 5V)
                                       │    └─ one heat-shrink splice (soldered)
                                       │        ├─ Fan 1 (lower, tach)
@@ -168,27 +203,8 @@ Worker node rzbl (same tailnet / Talos cluster):
 
 ## Case (rbpi)
 
-Design, print and laser files: [CASE.md](CASE.md), files in `hardware/rbpi/`. Renders in two looks:
-technical (modelled shapes) and product (path-traced, textured).
-v7, parametric (SolidCraft). Printed base, lid, +X side panel, fan duct and
-back frame (Prusa MK4S, no supports) plus two 3 mm acrylic panels: the front
-and the -X side (the side without the HAT pins). Base and lid clamp to the four
-stack rods (M2.5 threaded rod, 105 + 30 mm) with M2.5 nuts, the top nuts inset
-in the lid; all panels slide into grooves between them. The case is as tight on
-+X as on -X; outside 73 × 155 × 187 mm. The two fans pull through two full-width shrouds with flat sides flush with the case sides
-(round inner cone, outer cone with a fan sleeve) that meet on one edge. The back
-frame locates the sleeves in collars and has a slotted grille over each fan. The fan leads (modelled) leave the back of the fans through a round hole in
-each fan sleeve, run along the shrouds, drop through one hole into the lower
-shroud and go through the stack to one heat-shrink splice on the 52Pi HAT; one
-lead goes on to the Pi fan header (no splitter, see [ASSEMBLY.md](ASSEMBLY.md)).
-Air comes in through the base, lid and front slots. The ZY12PDN sits in a
-pocket in the base, USB-C in a tight opening in the base front face, centred
-under the inner Pi USB stack; its 12 V pair runs in the +X gap to the Penta
-Molex. The front panel opens only the usable SATA port of the Penta and stands clear
-of the Penta PCB edge.
-In the rack the case lies on its +X side (73 mm high, 2U). Extra
-hardware (rods, nuts, inserts, acrylic) is listed in CASE.md. Build steps:
-[ASSEMBLY.md](ASSEMBLY.md).
+The rbpi stack lives in a printed case (v7, modelled, not printed yet). Design, files,
+bill of materials and the build steps: [CASE.md](CASE.md).
 
 ## Bandwidth Note
 

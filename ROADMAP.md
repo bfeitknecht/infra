@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 2026-12-07. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you"; day-to-day use: `docs/GUIDE.md`; where things run: `README.md`.
+Status as of 2026-12-07. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps and day-to-day use: `docs/OPERATIONS.md` and the atlas "Needs you"; where things run: `README.md`.
 
 ## Where things stand
 
