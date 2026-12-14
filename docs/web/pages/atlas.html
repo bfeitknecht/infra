@@ -3148,7 +3148,7 @@
           prio: 1,
           cat: "manual",
           t: "ntfy app: move to ntfy.internal",
-          d: 'Tailscale on, internal CA installed. Server https://ntfy.internal, user bf, topics alerts-b8cd41aa and media. Unsubscribe topic alerts: other servers named ntfy.internal use it, and their wake-ups showed as empty "New message" (2026-12-15). The URL must match exactly, or iOS gets no instant push. Tailscale on the iPhone with VPN On Demand.',
+          d: 'Tailscale on, internal CA installed. Server https://ntfy.internal, user bf, topics alerts and media. Delete the notify.0xbf.ch server and alerts-media. The URL must match exactly, or iOS gets no instant push. Tailscale on the iPhone with VPN On Demand: without a path to ntfy.internal iOS shows only "New message" (2026-12-14).',
           svc: "ntfy",
         },
         {
@@ -4636,10 +4636,6 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
-        [
-          "2026-12-15",
-          "ntfy: the empty 'New message' pushes were wake-ups of other servers named ntfy.internal with topic alerts (same ntfy.sh upstream hash); alerts now go to topic alerts-b8cd41aa",
-        ],
         [
           "2026-12-14",
           "docs site: 8 pages in 3 groups (was 14); GUIDE.md merged into OPERATIONS.md, ASSEMBLY.md into CASE.md, references/README.md into HARDWARE.md; atlas: one Topology map with a Software | Hardware switch (hardware links join box edges, filters per view), Docs & CLI section gone (commands under Flux)",
