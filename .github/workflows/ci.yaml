@@ -21,7 +21,7 @@ jobs:
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
       # treefmt from the flake (yamlfmt and the rest pinned by flake.lock): the
       # same formatters as `just fmt` and Zed
-      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
       - run: nix fmt -- --ci
       # The talos/ fingerprint in the node annotation and the drift alert
       # (`just fmt` writes it).
