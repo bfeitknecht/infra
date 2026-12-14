@@ -215,10 +215,10 @@ No PVC exceptions left. Rename method without copying: set PV `Retain`, suspend 
 
 ## Cluster access
 
-- `kubectl --kubeconfig kubeconfig ...` (repo root, gitignored). Server is K8s 1.37.3 (1.37.3 on 2026-11-28; upgraded 2026-11-17 one minor at a time; etcd snapshots in `.private/`). Local kubectl matches (1.37.2). `talos/topf.yaml` `kubernetesVersion` is the declared version: `just talos` upgrades to it with `talosctl upgrade-k8s` (skew checks) before it applies the config. A bare `topf apply` with a new version skips those checks.
+- `kubectl --kubeconfig kubeconfig ...` (repo root, gitignored). Server is K8s 1.37.4 (1.37.4 on 2026-12-13 via `just talos` after #93/#94 merged; upgraded 2026-11-17 one minor at a time; etcd snapshots in `.private/`). Local kubectl matches (1.37.3). `talos/topf.yaml` `kubernetesVersion` is the declared version: `just talos` upgrades to it with `talosctl upgrade-k8s` (skew checks) before it applies the config. A bare `topf apply` with a new version skips those checks.
 - Endpoint is oci tailscale IP `100.73.186.19:6443` (kubeconfig for it). VCN allows only UDP `41641` (Tailscale WireGuard). No cluster ports are exposed. Manage from tailnet device only. Disable key expiry for node tailscale identities in admin console. Expired key takes endpoint down. Fallback: change `clusterEndpoint` to public IP, open security list, run `topf apply`.
 - `talosctl --talosconfig talos/talosconfig -e 10.20.20.10 -n <node-ip>` for node work (the root `talosconfig` is an empty stub).
-- Nodes: `oci` control-plane tainted; no workloads except resolver and CoreDNS; `rbpi` and `rzbl` workers run workloads. Talos 1.14.7.
+- Nodes: `oci` control-plane tainted; no workloads except resolver and CoreDNS; `rbpi` and `rzbl` workers run workloads. Talos 1.14.8.
 - Storage: rbpi mounts its two existing xfs partitions with `ExistingVolumeConfig` (by fs UUID) at `/var/mnt/storage-nvme0|1`. rzbl: Talos on SanDisk USB stick (`/dev/sdb`), `/var` (EPHEMERAL) is 100 GiB on NVMe, user volumes `/var/mnt/storage-nvme0` (rest of NVMe) and `/var/mnt/storage-ssd0` (4 TB SATA). local-path `nodePathMap` lists both nodes.
 - Image Factory: topf computes schematic IDs locally. A new schematic is unknown to the factory (installer pull 404, node stuck in Booting). `just talos` always passes `--submit-to-factory` to `topf upgrade`.
 

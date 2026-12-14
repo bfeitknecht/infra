@@ -1057,6 +1057,21 @@
         stroke-dasharray: 4 4;
         opacity: 0.9;
       }
+      svg .edge.pcie {
+        stroke: var(--fg);
+        stroke-dasharray: 1 4;
+        stroke-width: 1.8;
+        opacity: 0.8;
+      }
+      svg .edge.m2 {
+        stroke: var(--fg);
+        stroke-width: 1;
+        opacity: 0.5;
+      }
+      svg .edge.pwr {
+        stroke: var(--dim);
+        stroke-dasharray: 3 4;
+      }
       svg .edge.hl {
         stroke: var(--accent);
         stroke-width: 2.8;
@@ -1075,6 +1090,20 @@
       svg g.nd:hover .box {
         stroke: var(--accent);
         stroke-width: 1.7;
+      }
+      svg g.nd.sel .box {
+        stroke: var(--accent);
+        stroke-width: 2;
+      }
+      svg g.nd.sel .grp {
+        stroke: var(--accent);
+        stroke-width: 1.6;
+      }
+      #hwsvg {
+        display: block;
+        width: 100%;
+        height: min(74vh, 780px);
+        user-select: none;
       }
 
       .legend {
@@ -1450,7 +1479,7 @@
         </div>
         <div>
           <div class="brand-title">0xbf infra</div>
-          <div class="brand-sub" id="sideVersion">v1.120.3 · Talos 1.14.7</div>
+          <div class="brand-sub" id="sideVersion">v1.125.1 · Talos 1.14.8</div>
         </div>
       </div>
 
@@ -1487,8 +1516,8 @@
             </p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
-            <span class="pill s-live">Talos 1.14.7 · K8s 1.37.3</span>
-            <span class="tag accent" id="heroTag">v1.120.3</span>
+            <span class="pill s-live">Talos 1.14.8 · K8s 1.37.4</span>
+            <span class="tag accent" id="heroTag">v1.125.1</span>
           </div>
         </div>
 
@@ -1542,8 +1571,9 @@
           <div>
             <h2>Topology</h2>
             <p class="lead">
-              Hover any box to trace its links. Click to inspect details. Drag
-              to pan, scroll or pinch to zoom, double-click to reset.
+              Hover any box to trace its links. Click to focus, click again to
+              inspect. Click empty space to clear. Drag to pan, scroll or pinch
+              to zoom, double-click to reset.
             </p>
           </div>
           <div
@@ -1627,13 +1657,50 @@
           <div>
             <h2>Nodes</h2>
             <p class="lead">
-              Talos 1.14.7 and Kubernetes 1.37.3 across all three active nodes.
+              Talos 1.14.8 and Kubernetes 1.37.4 across all three active nodes.
               Provisioned via <code>talos/topf.yaml</code> + layered patches.
             </p>
           </div>
           <a class="btn" href="#nas">Explore Planned 4th Node (NAS) →</a>
         </div>
         <div class="grid node-grid" id="nodecards"></div>
+      </section>
+
+      <!-- ==================== HARDWARE ==================== -->
+      <section id="hardware">
+        <div class="page-head">
+          <div>
+            <h2>Hardware</h2>
+            <p class="lead">
+              The physical parts and their real links: router, the rbpi stack
+              (PCIe chain, storage, power, fans) and the rzbl laptop. Click any
+              box for its details. Source:
+              <a class="link" href="../hardware">docs/HARDWARE.md</a>.
+            </p>
+          </div>
+        </div>
+        <div class="legend" style="margin-bottom: 12px">
+          <span><i style="border-color: var(--accent)"></i>WAN / uplink</span>
+          <span><i style="border-color: var(--lan)"></i>LAN Ethernet</span>
+          <span
+            ><i style="border-color: var(--fg); border-top-style: dotted"></i
+            >PCIe / FFC / M.2</span
+          >
+          <span
+            ><i style="border-color: var(--dim); border-top-style: dashed"></i
+            >power / fans</span
+          >
+          <span
+            ><i
+              style="border-color: var(--tailnet); border-top-style: dashed"
+            ></i
+            >Tailscale (no physical link)</span
+          >
+        </div>
+        <div class="svg-wrap">
+          <svg id="hwsvg" viewBox="0 0 1380 780"></svg>
+        </div>
+        <div class="card hide" id="hwdetail" style="margin-top: 14px"></div>
       </section>
 
       <!-- ==================== PLANNED NAS ==================== -->
@@ -2001,10 +2068,10 @@
 
     <script>
       /* ============================================================
-   DATA — Current as of 2026-12-04 (v1.120.3)
+   DATA — Current as of 2026-12-14 (v1.125.1)
    ============================================================ */
-      const ASOF = "2026-12-04";
-      const INFRA_TAG = "v1.120.3";
+      const ASOF = "2026-12-14";
+      const INFRA_TAG = "v1.125.1";
 
       const NODES = [
         {
@@ -2016,8 +2083,8 @@
           ip: "10.20.20.10",
           ts: "100.73.186.19",
           pub: "140.238.213.197",
-          talos: "1.14.7",
-          k8s: "1.37.3",
+          talos: "1.14.8",
+          k8s: "1.37.4",
           ramPct: 37,
           schematic: "schematic.oci.yaml",
           ext: ["tailscale", "sd-boot"],
@@ -2039,7 +2106,7 @@
           notes: [
             "Cluster endpoint https://100.73.186.19:6443 (tailnet only). Fallback: public IP + VCN rule.",
             "Flux tolerates the taint; no other workloads (resolver moved to rbpi 2026-11-29).",
-            "Upgraded to Talos 1.14.7 & K8s 1.37.3 on 2026-11-28.",
+            "Upgraded to Talos 1.14.7 & K8s 1.37.3 on 2026-11-28; Talos 1.14.8 & K8s 1.37.4 on 2026-12-13 (first `just talos`).",
           ],
         },
         {
@@ -2051,8 +2118,8 @@
           ip: "10.10.20.10",
           ts: "100.123.51.123",
           pub: "via Zyxel AX7501 NAT (31.164.81.63)",
-          talos: "1.14.7",
-          k8s: "1.37.3",
+          talos: "1.14.8",
+          k8s: "1.37.4",
           ramPct: 29,
           schematic: "schematic.rbpi.yaml",
           ext: ["tailscale", "nvme-cli", "kata-containers", "rpi_5 overlay"],
@@ -2097,8 +2164,8 @@
           ip: "10.10.20.11",
           ts: "100.104.242.45",
           pub: "—",
-          talos: "1.14.7",
-          k8s: "1.37.3",
+          talos: "1.14.8",
+          k8s: "1.37.4",
           ramPct: 63,
           schematic: "schematic.rzbl.yaml",
           ext: [
@@ -2795,7 +2862,7 @@
           notes: [
             "/nix lives on PVC so `nh os switch` survives pod restarts. Hosts the coding agents (opencode).",
             "Uses page_reporting_order=5 + Kata default_memory=1024 to return freed guest pages to rzbl /dev/shm.",
-            "Suspended until `flux resume kustomization devil` after rzbl's Talos 1.14.7 reboot.",
+            "Resumed 2026-12-13 after the rzbl Talos 1.14.8 reboot (was suspended for the 1.14.7 reboot).",
           ],
         },
         {
@@ -4607,6 +4674,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
           "2026-12-14",
+          "atlas: new Hardware view (physical links of router, rbpi stack, rzbl; click a box for details), topology click-to-focus then click-again-to-inspect; docs reconciled to Talos 1.14.8 / K8s 1.37.4 (verified on the nodes); merged branches case/rbpi, docs/1337x, media/trackers, monitoring/alerting deleted",
+        ],
+        [
+          "2026-12-14",
           "rbpi Hubble SERVICE_BACKEND_NOT_FOUND explained: the Zyxel probes the LAN LB IPs with NetBIOS (UDP 137) since L2 announce answers ARP (2026-11-30); correct drop, no impact, fix is on the router",
         ],
         [
@@ -5849,6 +5920,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
             ["topology", "Topology"],
             ["services", "Services", () => SERVICES.length],
             ["nodes", "Nodes", () => NODES.length],
+            ["hardware", "Hardware", () => HW.length],
             ["nas", "Planned NAS", () => "4th", "plan"],
           ],
         },
@@ -7376,6 +7448,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
    ============================================================ */
       let topoFilter = "all";
       let showNasTopo = false;
+      let topoFocus = null;
 
       const TN_BASE = [
         ["inet", "Internet", "clients, family", 30, 32, 145, null],
@@ -7601,6 +7674,628 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["arr", "nasmedia", "planned"],
       ];
 
+      /* ============================================================
+   HARDWARE VIEW — physical parts and their real links
+   (source: docs/HARDWARE.md; disks verified on the nodes)
+   ============================================================ */
+      // [id, label, sub, x, y, w, h, group|null, drawerRef]
+      const HW = [
+        [
+          "inet",
+          "Internet",
+          "uplink · Cloudflare DNS grey-cloud",
+          30,
+          30,
+          190,
+          50,
+          null,
+          null,
+        ],
+        [
+          "oci",
+          "oci · Oracle Cloud Zurich",
+          "Ampere A1 · 2 OCPU · 12 GB · 50 GB volume",
+          760,
+          30,
+          310,
+          50,
+          null,
+          "oci",
+        ],
+        [
+          "nas",
+          "Friend NAS · Garage S3",
+          "off-site · backup target :3900",
+          1100,
+          30,
+          250,
+          50,
+          null,
+          "relay",
+        ],
+        [
+          "zy",
+          "Zyxel AX7501-B1",
+          "WAN router · 10 GbE plan · 31.164.81.63",
+          250,
+          118,
+          320,
+          56,
+          null,
+          null,
+        ],
+        [
+          "rbpi",
+          "rbpi — Raspberry Pi 5 stack",
+          "10.10.20.10 · worker · always-on edge",
+          55,
+          215,
+          640,
+          500,
+          "rbpi",
+          "rbpi",
+        ],
+        [
+          "sd",
+          "microSD 64 GB",
+          "Imou UHS-I U3 · boot medium",
+          75,
+          288,
+          180,
+          52,
+          "rbpi",
+          null,
+        ],
+        [
+          "pi",
+          "Raspberry Pi 5",
+          "16 GB RAM · 1 GbE · Talos 1.14.8",
+          300,
+          272,
+          240,
+          70,
+          "rbpi",
+          null,
+        ],
+        [
+          "cool",
+          "Fans",
+          "2× Noctua NF-A4x20 · 5 V PWM",
+          575,
+          272,
+          100,
+          70,
+          "rbpi",
+          null,
+        ],
+        [
+          "b12",
+          "52Pi B12 PCIe splitter",
+          "ASMedia Gen2 switch · dual FPC out",
+          300,
+          400,
+          240,
+          56,
+          "rbpi",
+          null,
+        ],
+        [
+          "penta",
+          "Radxa Penta SATA HAT",
+          "4× SATA bays EMPTY · eSATA front",
+          75,
+          528,
+          225,
+          60,
+          "rbpi",
+          null,
+        ],
+        [
+          "zy12",
+          "ZY12PDN 12 V PD",
+          "USB-C trigger · barrel to Penta",
+          75,
+          648,
+          205,
+          52,
+          "rbpi",
+          null,
+        ],
+        [
+          "seed",
+          "Seeed Dual M.2 HAT",
+          "PCIe 2.0 · ASM1182E · no AI accel",
+          440,
+          528,
+          235,
+          60,
+          "rbpi",
+          null,
+        ],
+        [
+          "nvme0",
+          "NVMe0 · 256 GB",
+          "Patriot P300",
+          415,
+          648,
+          135,
+          52,
+          "rbpi",
+          null,
+        ],
+        [
+          "nvme1",
+          "NVMe1 · 250 GB",
+          "Samsung 970 EVO",
+          555,
+          648,
+          135,
+          52,
+          "rbpi",
+          null,
+        ],
+        [
+          "rzbl",
+          "rzbl — Razer Blade 15 Base 2019",
+          "10.10.20.11 · worker · GPU node",
+          730,
+          215,
+          620,
+          285,
+          "rzbl",
+          "rzbl",
+        ],
+        [
+          "blade",
+          "Razer Blade 15 Base",
+          "i7-9750H · 16 GB · Talos 1.14.8",
+          750,
+          280,
+          260,
+          70,
+          "rzbl",
+          null,
+        ],
+        [
+          "gpu",
+          "GTX 1660 Ti",
+          "6 GB GDDR6 · CUDA Turing",
+          1070,
+          280,
+          190,
+          70,
+          "rzbl",
+          null,
+        ],
+        [
+          "rnvme",
+          "980 PRO 1 TB",
+          "NVMe · storage-nvme0",
+          750,
+          420,
+          165,
+          52,
+          "rzbl",
+          null,
+        ],
+        [
+          "rsata",
+          "870 EVO 4 TB",
+          "SATA SSD · storage-ssd0",
+          930,
+          420,
+          175,
+          52,
+          "rzbl",
+          null,
+        ],
+        [
+          "rusb",
+          "SanDisk 62 GB",
+          "USB · Talos boot stick",
+          1125,
+          420,
+          185,
+          52,
+          "rzbl",
+          null,
+        ],
+      ];
+
+      // [a, b, type, label] — types: wan, lan, pcie, m2, pwr, tail
+      const HW_LINKS = [
+        ["inet", "zy", "wan", ""],
+        ["zy", "pi", "lan", "1 GbE"],
+        ["zy", "blade", "lan", "1 GbE / Wi-Fi"],
+        ["sd", "pi", "m2", "boot"],
+        ["pi", "b12", "pcie", "PCIe FFC"],
+        ["b12", "penta", "pcie", "FFC (Radxa)"],
+        ["b12", "seed", "pcie", "FFC (SpotPear)"],
+        ["zy12", "penta", "pwr", "12 V"],
+        ["pi", "cool", "pwr", "fan harness"],
+        ["seed", "nvme0", "m2", "M.2"],
+        ["seed", "nvme1", "m2", "M.2"],
+        ["blade", "gpu", "m2", "on-board"],
+        ["blade", "rnvme", "m2", "M.2"],
+        ["blade", "rsata", "m2", "SATA"],
+        ["blade", "rusb", "m2", "boot"],
+        ["oci", "zy", "tail", "WireGuard UDP 41641"],
+        ["nas", "zy", "tail", "backup via relay"],
+      ];
+
+      const HW_DETAIL = {
+        inet: {
+          what: "Uplink and DNS edge.",
+          rows: [
+            ["WAN IP", "31.164.81.63 (Zyxel NAT)"],
+            ["DNS", "Cloudflare grey-cloud only; owner rejects the proxy"],
+            ["Ports in", "WAN 80/443/22/2222 forwarded to rbpi hostPorts"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        zy: {
+          what: "The home router: every physical link starts or ends here.",
+          rows: [
+            ["Model", "Zyxel AX7501-B1, 10 GbE plan"],
+            ["Pi uplink", "1 GbE (Pi 5 Ethernet caps the link)"],
+            ["DHCP", "off — lan-dhcp static pods on rbpi/rzbl serve leases"],
+            [
+              "Known noise",
+              "probes every LAN LB IP on UDP 137 (NetBIOS), ~75 s; Cilium drops it",
+            ],
+          ],
+          docs: [
+            ["HARDWARE.md", "../hardware"],
+            ["COMPONENTS.md", "../components"],
+          ],
+        },
+        sd: {
+          what: "Boot medium of rbpi.",
+          rows: [
+            ["Part", "Imou microSD 64 GB, UHS-I U3/V30, CHF 15.90"],
+            [
+              "Image",
+              "Talos via imager, rpi_5 overlay; topf re-images on upgrade",
+            ],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        pi: {
+          what: "The rbpi worker node itself.",
+          rows: [
+            ["Board", "Raspberry Pi 5, 16 GB RAM"],
+            ["OS", "Talos 1.14.8 (community port, rpi_5 overlay)"],
+            [
+              "PCIe",
+              "config.txt params baked into the image: pciex1, gen 3, 32-bit DMA",
+            ],
+            ["LAN", "1 GbE — caps all through-traffic"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        cool: {
+          what: "Cooling: one copper block cooler, two 40 mm PWM fans.",
+          rows: [
+            ["Fans", "2× Noctua NF-A4x20 5 V PWM (max 0.1 A; 12 V kills them)"],
+            [
+              "Wiring",
+              "custom harness: Pi fan header (JST-SH) → one soldered splice → both fans; tach on fan 1 only",
+            ],
+            ["Case", "fans pull through two full-width shrouds (CASE.md)"],
+          ],
+          docs: [
+            ["HARDWARE.md", "../hardware"],
+            ["ASSEMBLY.md", "../assembly"],
+            ["CASE.md", "../case"],
+          ],
+        },
+        b12: {
+          what: "The single PCIe lane of the Pi 5 splits here.",
+          rows: [
+            ["Part", "52Pi Dual-FPC PCIe HAT (B12), CHF 25.79"],
+            ["Switch", "ASMedia, Gen 2 only — bottleneck accepted by design"],
+            ["Out", "two FPC links: Penta SATA HAT + Seeed M.2 HAT"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        penta: {
+          what: "SATA expansion, currently empty.",
+          rows: [
+            ["Part", "Radxa ROCK Penta SATA HAT, JMB585, CHF 62.49"],
+            ["Bays", "4× SATA — EMPTY, no drives bought yet"],
+            ["eSATA", "one port out the case front"],
+            [
+              "FFC",
+              "uses the Radxa-included cable (HAT-side connector differs)",
+            ],
+          ],
+          docs: [
+            ["HARDWARE.md", "../hardware"],
+            ["CASE.md", "../case"],
+          ],
+        },
+        zy12: {
+          what: "Power for the Penta HAT.",
+          rows: [
+            ["Part", "ZY12PDN USB-C PD trigger, solder-pad version, CHF 1.85"],
+            ["Mode", "12 V fixed (green LED)"],
+            ["Out", "5.5/2.5 mm barrel, center-positive"],
+            [
+              "Warning",
+              "no backfeed protection: never barrel + Molex + Pi USB-C at once",
+            ],
+          ],
+          docs: [
+            ["HARDWARE.md", "../hardware"],
+            ["ASSEMBLY.md", "../assembly"],
+          ],
+        },
+        seed: {
+          what: "The M.2 branch of the PCIe chain.",
+          rows: [
+            [
+              "Part",
+              "Seeed PCIe→Dual M.2 HAT, PCIe 2.0, ASM1182E switch, CHF 18.53",
+            ],
+            ["HAT-side link", "SpotPear PCIE FFC 5 cm bend cable, CHF 2.70"],
+            ["Accelerators", "Hailo/Coral-capable, none installed"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        nvme0: {
+          what: "Main storage of rbpi.",
+          rows: [
+            ["Model", "Patriot M.2 P300 256 GB (verified on node)"],
+            ["Mount", "/var/mnt/storage-nvme0 (xfs, by fs UUID)"],
+            ["Serves", "agh, pds, atuin, ntfy, exhib, monitoring"],
+            ["Cooling", "6 mm heatsink with thermal pad"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        nvme1: {
+          what: "Second NVMe of rbpi.",
+          rows: [
+            ["Model", "Samsung SSD 970 EVO 250 GB (verified on node)"],
+            ["Mount", "/var/mnt/storage-nvme1 (xfs, by fs UUID)"],
+            ["Serves", "forgejo"],
+            ["Cooling", "6 mm heatsink with thermal pad"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        blade: {
+          what: "The rzbl worker node itself.",
+          rows: [
+            ["Model", "Razer Blade 15 Base (2019), RZ09-03009"],
+            ["CPU", "i7-9750H, 6C/12T, 2.6/4.5 GHz, HM370"],
+            ["RAM", "16 GB DDR4-2667 (2× 8 GB, max 32 GB)"],
+            ["OS", "Talos 1.14.8 from the SanDisk USB stick"],
+            ["Network", "GbE / Wi-Fi 5 (AC 9560)"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        gpu: {
+          what: "The only discrete GPU in the cluster.",
+          rows: [
+            ["Model", "NVIDIA GeForce GTX 1660 Ti, 6 GB GDDR6 (TU116)"],
+            ["Mounting", "soldered to the Blade board"],
+            [
+              "Drivers",
+              "nvidia-open-gpu-kernel-modules-lts + container-toolkit-lts baked into the schematic",
+            ],
+            [
+              "Serves",
+              "Ollama, Immich ML, Jellyfin transcode (device plugin, 4 slots)",
+            ],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        rnvme: {
+          what: "Main storage of rzbl.",
+          rows: [
+            ["Model", "Samsung SSD 980 PRO 1 TB (verified on node)"],
+            ["Mounts", "EPHEMERAL /var (100 GiB) + /var/mnt/storage-nvme0"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        rsata: {
+          what: "Bulk storage of rzbl.",
+          rows: [
+            ["Model", "Samsung SSD 870 4 TB (verified on node)"],
+            ["Mount", "/var/mnt/storage-ssd0 — media-files, bulk content"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        rusb: {
+          what: "Boot medium of rzbl.",
+          rows: [
+            ["Model", "SanDisk 3.2Gen1 62 GB (verified on node)"],
+            ["Note", "Talos lives on this stick; the Blade boots from USB"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        oci: {
+          what: "The control plane VM in Oracle Cloud.",
+          rows: [
+            ["Shape", "Ampere A1, 2 OCPU / 12 GB, always-free tier"],
+            ["Disk", "50 GB Block Volume"],
+            ["Access", "tailnet only — VCN allows just UDP 41641"],
+          ],
+          docs: [["HARDWARE.md", "../hardware"]],
+        },
+        nas: {
+          what: "Off-site backup target on a friend's NAS.",
+          rows: [
+            ["Software", "Garage S3 on :3900, plain HTTP over WireGuard"],
+            ["Path", "tailscale-relay pod → friend NAS; restic via k8up"],
+            ["Status", "bucket grant still open (COMPONENTS.md, k8up note)"],
+          ],
+          docs: [
+            ["COMPONENTS.md", "../components"],
+            ["OPERATIONS.md", "../operations"],
+          ],
+        },
+      };
+
+      let hwSel = null;
+
+      function hwDetail(id) {
+        const d = HW_DETAIL[id];
+        const box = $("#hwdetail");
+        const item = HW.find((z) => z[0] === id);
+        if (!d || !item) {
+          box.classList.add("hide");
+          return;
+        }
+        const [id_, label, sub] = item;
+        box.replaceChildren(
+          h(
+            "div",
+            {
+              style:
+                "display:flex;justify-content:space-between;align-items:baseline;gap:10px",
+            },
+            h("h3", { style: "margin:0" }, label),
+            h(
+              "button",
+              {
+                class: "btn sm",
+                onclick: () => {
+                  hwSel = null;
+                  hwDetail(id);
+                },
+              },
+              "Close",
+            ),
+          ),
+          h(
+            "p",
+            { class: "small", style: "color:var(--muted);margin:4px 0 10px" },
+            sub,
+          ),
+          h("p", { style: "margin:0 0 10px" }, d.what),
+          h(
+            "div",
+            { class: "kv" },
+            ...d.rows.flatMap(([k, v]) => [
+              h("div", {}, k),
+              h("div", { class: "mono" }, v),
+            ]),
+          ),
+          h(
+            "div",
+            { class: "chips", style: "margin-top:12px" },
+            item[8]
+              ? h(
+                  "button",
+                  { class: "chip on", onclick: () => openDrawer(item[8]) },
+                  "Open in inspector →",
+                )
+              : null,
+            ...(d.docs || []).map(([l, href]) =>
+              h("a", { class: "chip", href }, l),
+            ),
+          ),
+        );
+        box.classList.remove("hide");
+        box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+
+      function renderHw() {
+        const svg = $("#hwsvg");
+        svg.innerHTML = "";
+        const NS = "http://www.w3.org/2000/svg";
+        const el = (t, a) => {
+          const e = document.createElementNS(NS, t);
+          for (const k in a) e.setAttribute(k, a[k]);
+          return e;
+        };
+        const pos = {};
+        HW.forEach(([id, l, s, x, y, w, hh]) => {
+          pos[id] = { x, y, w, h: hh, cx: x + w / 2, cy: y + hh / 2 };
+        });
+
+        // group containers first
+        HW.filter((n) => n[7]).forEach(([id, l, s, x, y, w, hh]) => {
+          const g = el("g", { class: "nd" });
+          g.append(
+            el("rect", { class: "grp", x, y, width: w, height: hh, rx: 14 }),
+          );
+          const t = el("text", { x: x + 14, y: y + 24, "font-weight": "650" });
+          t.textContent = l;
+          const t2 = el("text", { x: x + 14, y: y + 40, class: "sub" });
+          t2.textContent = s;
+          g.append(t, t2);
+          svg.append(g);
+        });
+
+        // edges with haloed labels
+        HW_LINKS.forEach(([a, b, t, label]) => {
+          const A = pos[a],
+            B = pos[b];
+          if (!A || !B) return;
+          const path = el("path", {
+            class: `edge ${t}`,
+            d: `M${A.cx},${A.cy} C${A.cx},${(A.cy + B.cy) / 2} ${B.cx},${(A.cy + B.cy) / 2} ${B.cx},${B.cy}`,
+          });
+          svg.append(path);
+          if (label) {
+            const mx = (A.cx + B.cx) / 2,
+              my = (A.cy + B.cy) / 2;
+            const tl = el("text", {
+              x: mx,
+              y: my - 3,
+              "text-anchor": "middle",
+              class: "sub",
+              style:
+                "paint-order:stroke;stroke:var(--surface);stroke-width:4px",
+            });
+            tl.textContent = label;
+            svg.append(tl);
+          }
+        });
+
+        // boxes on top
+        HW.filter((n) => !n[7]).forEach(([id, l, s, x, y, w, hh]) => {
+          const g = el("g", { class: "nd", "data-id": id });
+          g.append(
+            el("rect", { class: "box", x, y, width: w, height: hh, rx: 9 }),
+            el("rect", {
+              x: x + 1,
+              y: y + 6,
+              width: 3.5,
+              height: hh - 12,
+              rx: 2,
+              fill: "var(--border-strong)",
+            }),
+          );
+          const t = el("text", {
+            x: x + 12,
+            y: y + (s ? 21 : hh / 2 + 4),
+            "font-weight": "600",
+          });
+          t.textContent = l;
+          g.append(t);
+          if (s) {
+            const t2 = el("text", { x: x + 12, y: y + 39, class: "sub" });
+            t2.textContent = s;
+            g.append(t2);
+          }
+          g.onclick = (e) => {
+            e.stopPropagation();
+            hwSel = id;
+            hwDetail(id);
+          };
+          svg.append(g);
+        });
+
+        svg.onclick = () => {
+          if (hwSel) {
+            hwSel = null;
+            $("#hwdetail").classList.add("hide");
+          }
+        };
+      }
+
       function renderTopoControls() {
         const filters = [
           ["all", "All links"],
@@ -7640,6 +8335,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       function renderTopo() {
         const svg = $("#topo");
         svg.innerHTML = "";
+        topoFocus = null;
         const NS = "http://www.w3.org/2000/svg";
         const el = (t, a) => {
           const e = document.createElementNS(NS, t);
@@ -7660,6 +8356,35 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
 
         const eg = el("g", {});
         svg.append(eg);
+
+        const applyFocus = (id) => {
+          topoFocus = id;
+          const linked = new Set([id]);
+          edgeEls.forEach((e) => {
+            const hit = e.a === id || e.b === id;
+            e.path.classList.toggle("hl", hit);
+            e.path.classList.remove("muted");
+            if (hit) {
+              linked.add(e.a);
+              linked.add(e.b);
+            }
+          });
+          svg.querySelectorAll("g.nd").forEach((nd) => {
+            nd.classList.toggle("sel", nd.dataset.id === id);
+            nd.classList.toggle("dim", !linked.has(nd.dataset.id));
+          });
+        };
+        const clearFocus = () => {
+          topoFocus = null;
+          edgeEls.forEach((e) => {
+            e.path.classList.remove("hl");
+            if (topoFilter !== "all" && e.t !== topoFilter && e.t !== "planned")
+              e.path.classList.add("muted");
+          });
+          svg
+            .querySelectorAll("g.nd")
+            .forEach((nd) => nd.classList.remove("dim", "sel"));
+        };
 
         nodes
           .filter((n) => groups.includes(n[0]))
@@ -7690,7 +8415,13 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
             });
             t2.textContent = s;
             g.append(t, t2);
-            g.onclick = () => ref && openDrawer(ref);
+            g.onclick = (e) => {
+              e.stopPropagation();
+              if (topoFocus === id) {
+                clearFocus();
+                if (ref) openDrawer(ref);
+              } else applyFocus(id);
+            };
             svg.append(g);
           });
 
@@ -7772,6 +8503,10 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
               });
             };
             g.onmouseleave = () => {
+              if (topoFocus) {
+                applyFocus(topoFocus);
+                return;
+              }
               edgeEls.forEach((e) => {
                 e.path.classList.remove("hl");
                 if (
@@ -7785,9 +8520,17 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
                 .querySelectorAll("g.nd")
                 .forEach((nd) => nd.classList.remove("dim"));
             };
-            g.onclick = () => ref && openDrawer(ref);
+            g.onclick = (e) => {
+              e.stopPropagation();
+              if (topoFocus === id) {
+                clearFocus();
+                if (ref) openDrawer(ref);
+              } else applyFocus(id);
+            };
             svg.append(g);
           });
+
+        svg.onclick = () => clearFocus();
       }
 
       function panZoom(svg) {
@@ -8100,6 +8843,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       renderTopoControls();
       renderTopo();
       panZoom($("#topo"));
+      renderHw();
       renderDone();
     </script>
   </body>
