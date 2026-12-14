@@ -7,7 +7,7 @@ same commit. Owner runbook: `docs/OPERATIONS.md`.
 
 ## What this is
 
-Declarative infra for a hybrid Talos Linux cluster (Talos 1.14.7, K8s 1.37.3). One control plane in Oracle Cloud `eu-zurich-1` at `10.20.20.10` (oci). Two workers at home: `10.10.20.10` (rbpi, Pi 5) and `10.10.20.11` (rzbl, Razer Blade 15, i7-9750H, GTX 1660 Ti). Flux manages all cluster state from this repo.
+Declarative infra for a hybrid Talos Linux cluster (Talos 1.14.8, K8s 1.37.4). One control plane in Oracle Cloud `eu-zurich-1` at `10.20.20.10` (oci). Two workers at home: `10.10.20.10` (rbpi, Pi 5) and `10.10.20.11` (rzbl, Razer Blade 15, i7-9750H, GTX 1660 Ti). Flux manages all cluster state from this repo.
 
 ## Rules
 
