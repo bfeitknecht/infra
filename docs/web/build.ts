@@ -33,17 +33,17 @@ type Page = { slug: string; title: string; group: string; md?: string };
 // Nav order, in groups. A page with `md` renders that file; the others are
 // pages/*.html. Repo files without a page (README, AGENTS, the deck) link to GitHub.
 export const PAGES: Page[] = [
-  { slug: "index", title: "Atlas", group: "Cluster" },
+  { slug: "index", title: "Atlas", group: "Docs" },
   {
     slug: "components",
     title: "Components",
-    group: "Cluster",
+    group: "Docs",
     md: "docs/COMPONENTS.md",
   },
   {
     slug: "operations",
     title: "Operations",
-    group: "Cluster",
+    group: "Docs",
     md: "docs/OPERATIONS.md",
   },
   {
@@ -195,9 +195,10 @@ function nav(current: string): string {
     )
     .join("");
   return `<style>
-.site-nav{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:3px;margin-bottom:10px}
-.site-nav span{grid-column:1/-1;font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim,var(--muted));padding:5px 7px 1px}
-.site-nav a{font:12px var(--mono);text-decoration:none;color:var(--muted);padding:4px 7px;border-radius:3px}
+.site-nav{display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:4px 3px;margin-bottom:10px}
+.site-nav span{font:10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);opacity:.75;padding:6px 8px 2px}
+.site-nav span:first-child{padding-top:2px}
+.site-nav a{font:12px var(--mono);text-decoration:none;color:var(--muted);padding:3px 8px;border-radius:3px}
 .site-nav a:hover{color:var(--fg)}
 .site-nav a.on{background:var(--surface);color:var(--fg);box-shadow:inset 2px 0 0 var(--fg)}
 </style><nav class="site-nav" aria-label="Pages">${links}</nav>`;
