@@ -465,8 +465,8 @@ metadata:
 spec:
   dependsOn:
     - name: storage
-    # Ingress class tailscale (tailnet only, no Gateway API route).
-    - name: tailscale
+    # HTTPRoute litellm.internal.
+    - name: traefik
     # Schedule CRD only.
     - name: k8up-crds
   interval: 10m0s

@@ -40,7 +40,7 @@ kubernetes/
 └── applications/     one directory = one namespace = one Flux Kustomization
 ```
 
-Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, forgejo (`git`), pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, tailnet only), copyparty (`files`), dawarich (`locations`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222), homepage (off).
+Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, forgejo (`git`), pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`locations`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222), homepage (off).
 
 ## Naming conventions
 
@@ -89,7 +89,7 @@ apps: most depend on storage and traefik
 agh +dns; media, ollama +gpu; devil +kata
 qbittorrent +media; authentik +k8up-crds
 sshmux +traefik
-litellm: storage, tailscale, k8up-crds (no traefik)
+litellm +k8up-crds
 ```
 
 Dry-run validates all manifests in a Kustomization before apply. A CR without its CRD fails the dry-run, and then nothing in that Kustomization applies (also not the HelmRelease that would make the CRD). So:

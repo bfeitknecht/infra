@@ -108,6 +108,7 @@ spec:
     - immich.internal
     - jellyfin.internal
     - lidarr.internal
+    - litellm.internal
     - ntfy.internal
     - opencode.internal
     - prowlarr.internal

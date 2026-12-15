@@ -197,15 +197,13 @@ Left for the owner: the Rex key of the iPhone app (give its public key to the ag
 
 ### Model gateway (LiteLLM)
 
-One OpenAI-compatible endpoint for all API models: `https://litellm.tailac5960.ts.net`
-(tailnet only). Clients ask for `fast`, `cheap` or `smart`; each alias falls back to a second
+One OpenAI-compatible endpoint for all API models: `https://litellm.internal` (LAN and
+tailnet, internal CA). devil uses `http://litellm.litellm.svc.cluster.local` (it cannot
+resolve `*.internal`). Clients ask for `fast`, `cheap` or `smart`; each alias falls back to a second
 provider. The gateway holds the provider keys. Clients hold one gateway key (`clients`). Claude
 Code uses your Claude plan directly (`claude auth login`), never the gateway.
 
-1. Tailnet policy (admin console, Access controls), before the first release:
-   `tagOwners` `"tag:litellm": ["tag:k8s-operator"]`, and a grant from your devices and
-   `tag:devil` to `tag:litellm` on `tcp:443`.
-2. Provider keys (name "gateway", with a spend limit at the provider). One per provider:
+1. Provider keys (name "gateway", with a spend limit at the provider). One per provider:
    ```nu
    let f = "kubernetes/applications/litellm/litellm-secrets.sops.yaml"
    input -s "Mistral key: " | encode base64 | to json | sops set --value-stdin $f '["data"]["MISTRAL_API_KEY"]'
@@ -214,14 +212,14 @@ Code uses your Claude plan directly (`claude auth login`), never the gateway.
    ```
    Commit, release, then `kubectl -n litellm rollout restart deployment litellm` (envFrom does
    not roll the pod).
-3. The client key, once after the first start. No `models` list on it: a key that lists only
+2. The client key, once after the first start. No `models` list on it: a key that lists only
    the aliases may not call their fallbacks.
    ```nu
    let mk = (sops -d $f | from yaml | get data.LITELLM_MASTER_KEY | decode base64 | decode)
-   http post --content-type application/json --headers [Authorization $"Bearer ($mk)"] https://litellm.tailac5960.ts.net/key/generate {key_alias: clients, max_budget: 70, budget_duration: 30d} | get key
+   http post --content-type application/json --headers [Authorization $"Bearer ($mk)"] https://litellm.internal/key/generate {key_alias: clients, max_budget: 180, budget_duration: 30d} | get key
    ```
    Put the key into omni sops (the agent wires it into opencode and aichat).
-4. Spend: admin UI at `https://litellm.tailac5960.ts.net/ui` (user `admin`, password = master
+3. Spend: admin UI at `https://litellm.internal/ui` (user `admin`, password = master
    key), or `GET /provider/budgets`. Logs and the database keep metadata only, no prompts.
 
 ## 6. Git hosting

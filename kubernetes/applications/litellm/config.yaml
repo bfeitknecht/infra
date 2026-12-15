@@ -1,14 +1,14 @@
 # LiteLLM proxy config. Clients ask for an alias: fast, cheap or smart.
 # Each alias has an ordered fallback chain (router_settings.fallbacks).
-# Prices are per token in USD (2026-12-15, OpenRouter list). They feed the
-# budgets: a model without a price counts as free.
+# Prices are per token in USD (2026-12-15, Mistral and OpenRouter lists).
+# They feed the budgets: a model without a price counts as free.
 model_list:
   - model_name: fast
     litellm_params:
-      model: mistral/mistral-small-latest
+      model: mistral/zai-glm-5-3-flash
       api_key: os.environ/MISTRAL_API_KEY
       input_cost_per_token: 0.00000015
-      output_cost_per_token: 0.0000006
+      output_cost_per_token: 0.0000005
   - model_name: fast-fallback
     litellm_params:
       model: openrouter/google/gemini-3.8-flash
@@ -17,16 +17,16 @@ model_list:
       output_cost_per_token: 0.000004125
   - model_name: cheap
     litellm_params:
-      model: mistral/ministral-8b-latest
+      model: mistral/zai-glm-5-3
       api_key: os.environ/MISTRAL_API_KEY
-      input_cost_per_token: 0.00000015
-      output_cost_per_token: 0.00000015
+      input_cost_per_token: 0.0000014
+      output_cost_per_token: 0.0000044
   - model_name: cheap-fallback
     litellm_params:
-      model: openrouter/z-ai/glm-5.3-flash
+      model: openrouter/z-ai/glm-5.3
       api_key: os.environ/OPENROUTER_API_KEY
-      input_cost_per_token: 0.000000074
-      output_cost_per_token: 0.00000024
+      input_cost_per_token: 0.0000000697
+      output_cost_per_token: 0.0000014
   - model_name: smart
     litellm_params:
       model: anthropic/claude-opus-5-5
@@ -58,13 +58,13 @@ router_settings:
   # (in the database). "1mo" is not parsed: use days.
   provider_budget_config:
     mistral:
-      budget_limit: 10
+      budget_limit: 150
       time_period: 30d
     openrouter:
-      budget_limit: 20
+      budget_limit: 10
       time_period: 30d
     anthropic:
-      budget_limit: 40
+      budget_limit: 20
       time_period: 30d
 
 litellm_settings:

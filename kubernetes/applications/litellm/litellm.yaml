@@ -78,23 +78,27 @@ spec:
       port: 80
       targetPort: 4000
 ---
-# Tailnet only: the Tailscale operator serves https://litellm.<tailnet>.ts.net
-# with a Tailscale cert. No Gateway API route: the gateway must not be on the
-# LAN or WAN. Access comes from the tailnet policy (grants to tag:litellm).
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+# LAN and tailnet only (internal CA). devil cannot resolve *.internal: its
+# clients use http://litellm.litellm.svc.cluster.local.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
   name: litellm
   namespace: litellm
-  annotations:
-    tailscale.com/tags: tag:litellm
 spec:
-  ingressClassName: tailscale
-  defaultBackend:
-    service:
-      name: litellm
-      port:
-        number: 80
-  tls:
-    - hosts:
-        - litellm
+  parentRefs:
+    - name: traefik-gateway
+      namespace: ingress
+      sectionName: websecure-internal
+  hostnames:
+    - litellm.internal
+  rules:
+    - filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: internal-allowlist
+      backendRefs:
+        - name: litellm
+          port: 80

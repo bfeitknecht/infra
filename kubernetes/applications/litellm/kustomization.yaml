@@ -4,6 +4,7 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - db.yaml
+  - middleware.yaml
   - litellm.yaml
   - backup-schedule.yaml
   - litellm-secrets.sops.yaml
