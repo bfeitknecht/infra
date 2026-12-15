@@ -12,7 +12,7 @@ resources:
   - kube-prometheus-stack.yaml
   - grafana.yaml
   - gatus.yaml
-  - middleware.yaml
+  - internal-allowlist
   - authentik.yaml
   - gpu-exporter.yaml
   - servicemonitors.yaml

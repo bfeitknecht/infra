@@ -2,12 +2,12 @@ apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   name: internal-allowlist
-  namespace: litellm
 spec:
   ipAllowList:
     sourceRange:
+      # LAN
       - 10.10.0.0/16
-      # Middleware must be in the route namespace. Copy of the ingress one.
+      # tailnet clients through the advertised subnet routes
       - 100.64.0.0/10
-      # pods (devil) reach the gateway LB IP with their pod IP
+      # pods (devil) reach the gateway LB IP with their pod IP (no SNAT)
       - 10.244.0.0/16

@@ -1,0 +1,7 @@
+# The one internal-allowlist. A Gateway API ExtensionRef finds a Middleware
+# only in the route's namespace, so each user pulls this in and kustomize
+# sets the namespace (the user's top-level `namespace:`).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - middleware.yaml

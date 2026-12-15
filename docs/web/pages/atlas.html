@@ -4690,7 +4690,7 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
           "2026-12-15",
-          "*.internal from pods: CoreDNS forwards internal. to kresd, every internal-allowlist admits the pod CIDR (devil got NXDOMAIN, then 403); omni puts the internal CA on devil",
+          "*.internal from pods: CoreDNS forwards internal. to kresd, one shared internal-allowlist (components/, with the pod CIDR) instead of 9 copies (devil got NXDOMAIN, then 403); placement every 2 min and after just talos, Gatus dns pods internal; omni puts the internal CA on devil",
         ],
         [
           "2026-12-15",

@@ -35,6 +35,7 @@ docs/                 COMPONENTS.md (full notes), OPERATIONS.md (runbook and dai
 kubernetes/
 ├── flux/             source.yaml (OCIRepository), sync.yaml (root Kustomization)
 ├── cluster/          root Kustomizations: crds.yaml (pinned CRD sources), infrastructure.yaml, applications.yaml
+├── components/       shared kustomize bases without a namespace (internal-allowlist)
 ├── infrastructure/   storage, backup (k8up), egress (tailscale-relay), gpu, kata, keel, knative,
 │                     monitoring, network (cilium, ipam), ingress (cert-manager, traefik, tailscale)
 └── applications/     one directory = one namespace = one Flux Kustomization
@@ -105,7 +106,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Cilium:** `kubeProxyReplacement: true` with `socketLB.hostNamespaceOnly: true` (Kata VMs bypass socket hooks). `gatewayAPI.enabled: false` (Traefik owns Gateway API). Do not vendor Cilium CRDs. **NetBIOS drop noise (2026-12-14):** since `l2announcements` went on (2026-11-30, commit ad587ef), rbpi answers ARP for the LAN LB IPs `.128` (gateway), `.153` (AGH) and `.145` (Time Machine). The Zyxel (`10.10.10.1`) then probes each of them with NetBIOS Name Service (UDP 137) about every 75 s, forever (Windows-style discovery; Linux answers nothing, so it keeps probing). Cilium has no Service on :137 and drops (`SERVICE_BACKEND_NOT_FOUND`): ~4000/day on rbpi only, visible in `hubble_drop_total` and nowhere else. Correct behavior, no impact: no NetBIOS in the cluster (Time Machine is SMB 445 only). Not fixable from the cluster: Cilium 1.20 has no per-reason drop-metric filter and policies only drop. Clean fix is on the router (disable SMB/NetBIOS discovery).
 - **Traefik:** values schema is strict (`global`, not `globalArguments`; `http.redirections.entryPoint`, not `redirectTo`). Listeners use entrypoint ports `8000/8443/22/2222`, not Service ports. `experimentalChannel: true` (TCPRoute). To change the Gateway API channel, delete the `safe-upgrades` VAP and binding first. Do not add a hostname filter to `websecure`: it breaks the bare domain.
 - **Router:** the Zyxel forwards WAN only to DHCP-known devices, so Traefik binds `hostPort` 80/443/22/2222 on rbpi. DNS is grey-cloud only; the owner rejects the Cloudflare proxy.
-- **DNS:** do not point the router DNS at the LAN resolver (ISP firmware hijack, loop). AGH at `10.10.20.153` is the LAN edge; kresd Service pinned at `10.96.0.53`. CoreDNS forwards `internal.` to it (`infrastructure/placement/coredns-config.yaml`); keep that block after a Talos Kubernetes upgrade.
+- **DNS:** do not point the router DNS at the LAN resolver (ISP firmware hijack, loop). AGH at `10.10.20.153` is the LAN edge; kresd Service pinned at `10.96.0.53`. CoreDNS forwards `internal.` to it (`infrastructure/placement/coredns-config.yaml`); `upgrade-k8s` can reset it, `just talos` reconciles placement after it, Gatus `dns pods internal` shows it.
 - **Internal CA:** name-constrained to `.internal`; `internal-hosts` lists explicit names (no `*.internal`). After a CA re-issue, delete Secret `internal-hosts-tls` and re-install the CA on devices.
 - **Tailscale operator:** do not rename Secret `operator-oauth`. OAuth client tags are fixed at creation.
 - **Tailscale nodes:** an extra home node needs `--accept-routes --advertise-routes=<ip>/32` Rule 5200 (`dst 10.10.0.0/16 table main`, `talos/patches/worker/02-lan-direct.yaml`) is on every home node: without it a peer's advertised LAN route in table 52 sends LAN traffic (Cilium VXLAN too) through WireGuard (rbpi until 2026-12-08). Keep rule 5190 (`talos/patches/all/04-tailscale-loop.yaml`): without it tailscaled picks the cilium_host IP as a path, loops through VXLAN and stalls the API every 1-2 min.
@@ -161,6 +162,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **The 0xbf mark (owner rule, broken several times):** dark theme = black circle (the page background), white ^, white box, black @ (apex `brand/mark.svg`). Light theme = the inverse (`mark-dark.svg`). In the docs site SVG: circle and @ `var(--bg)`, ^ and box `currentColor` (`var(--fg)`). Do not flip it.
 - Format with `just fmt` (treefmt, `treefmt.toml`, plus the talos/ fingerprint; also `nix fmt` and Zed's format on save). Cluster YAML: yamlfmt with `.yamlfmt` (2-space indent, comments and key order kept). Markdown, other YAML, JSON, CSS, HTML, TypeScript: prettier. Sops files and `docs/web/bun.lock` are excluded.
 - Use Gateway API for all routing. The Traefik dashboard IngressRoute is the only exception.
+- An internal route uses `internal-allowlist`: add `../../components/internal-allowlist` to the app's `resources:` (the app kustomization sets `namespace:`). Never copy the Middleware.
 - Do not vendor manifests. Operators and charts are pinned.
 - Keep YAML comments only for load-bearing facts.
 - No hardcoded IPs in Helm values. Keep cluster-specific values in git resources (ipam pool, middlewares).

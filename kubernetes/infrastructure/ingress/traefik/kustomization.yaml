@@ -6,3 +6,4 @@ resources:
   - certificates.yaml
   - gateway.yaml
   - middleware.yaml
+  - internal-allowlist
