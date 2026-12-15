@@ -11,4 +11,3 @@ customization:
     officialExtensions:
       - siderolabs/nvme-cli
       - siderolabs/tailscale
-      - siderolabs/kata-containers

@@ -42,7 +42,7 @@ kubernetes/
 └── applications/     one directory = one namespace = one Flux Kustomization
 ```
 
-Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, forgejo (`git`), pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`locations`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), spindle (Tangled CI, `spindle.0xbf.ch`).
+Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, forgejo (`git`), pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), spindle (Tangled CI, `spindle.0xbf.ch`).
 
 ## Naming conventions
 
@@ -54,7 +54,7 @@ One rule per kind. New resources must follow them.
 - **StorageClass by role:** `data`/`db`/`cache` on `local-path-nvme`, `files` on `local-path-ssd` (rzbl). rbpi apps use `local-path`.
 - **Secret = `<app>-secrets`** (env keys) or `<app>-config` (whole config file). **File = `<secret-name>.sops.yaml`.** Exception: GHCR pull secret `dockerconfigjson` in `ghcr.sops.yaml`.
 - **ConfigMap = `<app>-config`** (`configMapGenerator`, hash suffix).
-- **Hostnames:** public services by **purpose** (`git`, `auth`, `blog`, `gallery`, `videos`, `files`, `photos`, `locations`, `music`). The authentik launcher shows them as `Purpose (Software)`, e.g. `Git (Forgejo)`. Avoid names with two meanings. Internal tools by **software**: `<app>.internal`. Every new `*.internal` name goes into the `internal-hosts` certificate `dnsNames` in the same PR.
+- **Hostnames:** public services by **purpose** (`git`, `auth`, `blog`, `gallery`, `videos`, `files`, `photos`, `places`, `music`). The authentik launcher shows them as `Purpose (Software)`, e.g. `Git (Forgejo)`. Avoid names with two meanings. Internal tools by **software**: `<app>.internal`. Every new `*.internal` name goes into the `internal-hosts` certificate `dnsNames` in the same PR.
 - **LB IPs:** last octet = `100 + (port mod 100)`. Check for a clash first. Gateway is `.128`.
 - **Flux Kustomization = app directory name.**
 - Known exceptions: Service `pds-http` (a Service `pds` injects `PDS_PORT` and breaks the image); Service `resolver` in `dns`; qbittorrent runs in ns `media` (shares PVC `media-files`).
@@ -147,7 +147,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 ## Cluster access
 
 - `kubectl --kubeconfig kubeconfig ...` (repo root, gitignored; 24 h cert, renew with `topf kubeconfig`). Endpoint: oci tailscale IP `100.73.186.19:6443`. Manage from a tailnet device only.
-- `talosctl --talosconfig talos/talosconfig -e 10.20.20.10 -n <node-ip>` for node work (the root `talosconfig` is an empty stub).
+- `talosctl --talosconfig talos/talosconfig -e 10.20.20.10 -n <node-ip>` for node work.
 - Storage: rbpi `/var/mnt/storage-nvme0|1`; rzbl `/var/mnt/storage-nvme0` and `/var/mnt/storage-ssd0` (4 TB). rzbl Talos is on a USB stick.
 
 ## Debugging playbook

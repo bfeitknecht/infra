@@ -39,7 +39,7 @@ spec:
             - name: DATABASE_NAME
               value: dawarich
             - name: APPLICATION_HOSTS
-              value: locations.0xbf.ch
+              value: places.0xbf.ch
             - name: APPLICATION_PROTOCOL
               value: http
             - name: TIME_ZONE
@@ -58,7 +58,7 @@ spec:
             - name: OIDC_ISSUER
               value: https://auth.0xbf.ch/application/o/dawarich/
             - name: OIDC_REDIRECT_URI
-              value: https://locations.0xbf.ch/users/auth/openid_connect/callback
+              value: https://places.0xbf.ch/users/auth/openid_connect/callback
             - name: OIDC_PROVIDER_NAME
               value: "0xbf"
             - name: OIDC_AUTO_REGISTER
@@ -137,7 +137,7 @@ spec:
   # Public so the phone app can post points from anywhere. Web login is
   # authentik (OIDC); the app authenticates with the user's Dawarich API key.
   hostnames:
-    - locations.0xbf.ch
+    - places.0xbf.ch
   rules:
     - backendRefs:
         - name: dawarich

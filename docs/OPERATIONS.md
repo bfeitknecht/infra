@@ -32,7 +32,7 @@ authentik".
 | Jellyfin                           | videos.0xbf.ch                  | OIDC via SSO plugin; "Sign in with 0xbf"     | family, friends, developers; authentik Admins = admin |
 | copyparty                          | files.0xbf.ch                   | forward auth; share links `/shr/` open       | family, developers                                    |
 | Gallery upload                     | gallery.0xbf.ch/upload          | forward auth                                 | user bf only                                          |
-| Dawarich                           | locations.0xbf.ch               | OIDC (PKCE)                                  | family, developers                                    |
+| Dawarich                           | places.0xbf.ch                  | OIDC (PKCE)                                  | family, developers                                    |
 | Navidrome                          | music.0xbf.ch                   | forward auth; `/rest` open for Subsonic apps | family, friends, developers                           |
 | *arr, qBittorrent, Gatus           | *.internal                      | forward auth                                 | authentik Admins                                      |
 | PDS, atuin, AGH, Traefik dashboard |                                 | own login                                    |                                                       |
@@ -152,7 +152,7 @@ By hand, in the *arr apps:
   Share links use the public name. No "back up all photos" before section 9.
 - **Immich -> Dawarich** (photo locations on the map, per user, by hand: the key is yours).
   Immich > Account Settings > API Keys > New API Key (name `dawarich`, permission
-  `asset.read` is enough), copy it. Dawarich (`locations.0xbf.ch`) > Settings > Integrations:
+  `asset.read` is enough), copy it. Dawarich (`places.0xbf.ch`) > Settings > Integrations:
   Immich URL `http://immich-server.immich.svc.cluster.local` (in-cluster, no public hop),
   paste the key, save. Then Imports > Immich to pull the GPS points of existing photos.
 - **copyparty** (`files.0xbf.ch`): login through authentik. Your folder `/u/bf`, the family's

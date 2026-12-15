@@ -28,6 +28,18 @@ spec:
         runAsNonRoot: true
       # The knot drains in-flight clones and pushes for up to 40 s.
       terminationGracePeriodSeconds: 60
+      # The knot does not create its directories (upstream NixOS uses tmpfiles).
+      initContainers:
+        - name: dirs
+          image: docker.io/busybox:1.38.0
+          command: ["mkdir", "-p", "/data/repos", "/data/lfs", "/data/secrets"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
       containers:
         - name: knot
           image: ghcr.io/bfeitknecht/knot:1.20.2
