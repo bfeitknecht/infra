@@ -65,7 +65,7 @@ One node failure must take down one role only.
 
 - **oci:** control plane, Flux (tolerates the taint), one CoreDNS. The taint stays. No other workloads.
 - **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (forgejo, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. Flux prefers oci and CoreDNS runs one per node (`infrastructure/placement`).
-- **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich), the Kata VM (devil). It boots from USB: do not make the cluster depend on it to heal.
+- **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich, litellm), the Kata VM (devil). It boots from USB: do not make the cluster depend on it to heal. It is a laptop with a battery: it rides through short power cuts, so authentik and the Postgres apps stay here (owner, 2026-12-16).
 - Stateless apps float. Stateful apps follow their PVC (local-path PVs are node-bound).
 
 ## Git and Renovate
