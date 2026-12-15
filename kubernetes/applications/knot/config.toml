@@ -1,0 +1,29 @@
+# knot2 config (docs: tangled.org/docs/reference/knot-config). The hostname is
+# the knot's identity, did:web:knot.0xbf.ch: never change it.
+[server]
+hostname = "knot.0xbf.ch"
+admins = ["did:plc:hqauco76tcremv5twwv5jl6r"]
+listen_addr = "[::]:5555"
+ssh_listen_addr = "[::]:2222"
+ssh_host_key_file = "/data/ssh_host_key"
+
+[repo]
+scan_path = "/data/repos"
+
+[lfs]
+store_path = "/data/lfs"
+
+[secrets]
+sealed_key_file = "/data/secrets/sealed.bin"
+master_key_env = "KNOT_MASTER_KEY"
+
+[atproto]
+plc_directory = "https://plc.directory"
+
+# Traefik is the only proxy; it connects from a pod IP.
+[xrpc]
+trusted_proxy_header = "x-forwarded-for"
+trusted_proxies = ["10.244.0.0/16"]
+
+[contact]
+email = "admin@0xbf.ch"
