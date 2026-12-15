@@ -38,7 +38,7 @@ endpoints:
   - {!!merge <<: *public, name: auth, url: 'https://auth.0xbf.ch/-/health/live/'}
   - {!!merge <<: *public, name: videos, url: 'https://videos.0xbf.ch/health'}
   - {!!merge <<: *public, name: photos, url: 'https://photos.0xbf.ch/api/server/ping'}
-  - {!!merge <<: *public, name: locations, url: 'https://locations.0xbf.ch/api/v1/health'}
+  - {!!merge <<: *public, name: places, url: 'https://places.0xbf.ch/api/v1/health'}
   # copyparty answers 401/403 without login; any non-5xx is up.
   - name: files
     group: public

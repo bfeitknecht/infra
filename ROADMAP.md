@@ -7,7 +7,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 - **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.126.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
 - **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme): push, CI, GHCR, Typst releases. Forgejo `git.0xbf.ch` keeps pull mirrors (1 h) as a backup. Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`); it has opened no PR yet. One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (Kata NixOS VM on rzbl) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
-- **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), forgejo (SSO only), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `locations`, authentik. sshmux on WAN 2222: any username reaches apex.
+- **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), forgejo (SSO only), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, ntfy (`ntfy.internal` only since v1.115.0), devil, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
 - **Backup:** nightly k8up to Garage for atuin, authentik, etcd, forgejo, immich, pds. Restore drill not done.
 
@@ -16,7 +16,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [ ] **After 2026-12-05:** delete the Postgres rollbacks: authentik-db `pgdata/` + `dump-pg17-20261128.sql`, immich-db `pgdata/` + `dump-pg14-20261128.sql`; Forgejo `forgejo-16.0.7-20261128.db`, Prowlarr `prowlarr-2.7.0-20261128.db`.
 - [ ] **Backup path:** restore drill (forgejo, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
 - [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
-- [ ] **Dawarich phone setup:** app on `locations.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
+- [ ] **Dawarich phone setup:** app on `places.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
 
 ## Plan: AI, forge and keys (2026-12-15)

@@ -2696,7 +2696,7 @@
           tier: "1",
           ns: "dawarich",
           ks: "dawarich",
-          host: "https://locations.0xbf.ch",
+          host: "https://places.0xbf.ch",
           image: "freikin/dawarich:1.25.0 + postgis 17 + redis 8",
           desc: "Self-hosted location history with Immich photo GPS integration.",
           ports: "HTTP 3000",
@@ -3265,7 +3265,7 @@
           prio: 2,
           cat: "manual",
           t: "Dawarich: connect phone app & disable password login",
-          d: "Paste API key from locations.0xbf.ch into phone app; once points arrive, set ALLOW_EMAIL_PASSWORD_LOGIN=false.",
+          d: "Paste API key from places.0xbf.ch into phone app (server URL https://places.0xbf.ch); once points arrive, set ALLOW_EMAIL_PASSWORD_LOGIN=false.",
           svc: "dawarich",
         },
         {
@@ -3416,7 +3416,7 @@
           "public",
           "Navidrome (forward auth + /rest Subsonic)",
         ],
-        ["locations.0xbf.ch", "public", "Dawarich (OIDC + API key)"],
+        ["places.0xbf.ch", "public", "Dawarich (OIDC + API key)"],
         ["pds.0xbf.ch, *.pds.0xbf.ch", "public", "ATProto PDS + handles"],
         ["atuin.0xbf.ch", "public", "Atuin E2EE shell history"],
         ["<ksvc>.0xbf.ch", "public", "Knative Serving tier-3 whims"],
@@ -4696,6 +4696,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-16",
+          "Renamed: locations.0xbf.ch -> places.0xbf.ch (Dawarich), no redirect; authentik app Places (Dawarich), Gatus check places; homepage app deleted; cleanup (Kata off rbpi, ROADMAP)",
+        ],
         [
           "2026-12-15",
           "*.internal from pods: CoreDNS forwards internal. to kresd, one shared internal-allowlist (components/, with the pod CIDR) instead of 9 copies (devil got NXDOMAIN, then 403); placement every 2 min and after just talos, Gatus dns pods internal; omni puts the internal CA on devil",
@@ -7524,7 +7528,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["gpu", "GPU plugin", "4 slots", 1218, 305, 102, "gpu"],
         ["auth", "authentik", "auth · PG 19", 665, 368, 115, "authentik"],
         ["immich", "Immich", "photos · GPU ML", 792, 368, 120, "immich"],
-        ["daw", "Dawarich", "locations", 924, 368, 105, "dawarich"],
+        ["daw", "Dawarich", "places", 924, 368, 105, "dawarich"],
         ["cp", "copyparty", "files.0xbf.ch", 1041, 368, 115, "copyparty"],
         ["devil", "devil", "Kata NixOS VM", 1168, 368, 152, "devil"],
         [

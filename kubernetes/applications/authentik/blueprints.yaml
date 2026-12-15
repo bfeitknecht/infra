@@ -683,7 +683,7 @@ data:
           client_id: dawarich
           redirect_uris:
             - matching_mode: strict
-              url: https://locations.0xbf.ch/users/auth/openid_connect/callback
+              url: https://places.0xbf.ch/users/auth/openid_connect/callback
               redirect_uri_type: authorization
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
@@ -697,9 +697,9 @@ data:
         identifiers:
           slug: dawarich
         attrs:
-          name: Locations (Dawarich)
+          name: Places (Dawarich)
           provider: !KeyOf provider-dawarich
-          meta_launch_url: https://locations.0xbf.ch
+          meta_launch_url: https://places.0xbf.ch
       - model: authentik_policies.policybinding
         identifiers:
           target: !KeyOf app-dawarich
