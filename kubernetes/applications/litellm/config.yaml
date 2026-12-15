@@ -1,0 +1,78 @@
+# LiteLLM proxy config. Clients ask for an alias: fast, cheap or smart.
+# Each alias has an ordered fallback chain (router_settings.fallbacks).
+# Prices are per token in USD (2026-12-15, OpenRouter list). They feed the
+# budgets: a model without a price counts as free.
+model_list:
+  - model_name: fast
+    litellm_params:
+      model: mistral/mistral-small-latest
+      api_key: os.environ/MISTRAL_API_KEY
+      input_cost_per_token: 0.00000015
+      output_cost_per_token: 0.0000006
+  - model_name: fast-fallback
+    litellm_params:
+      model: openrouter/google/gemini-3.8-flash
+      api_key: os.environ/OPENROUTER_API_KEY
+      input_cost_per_token: 0.000000825
+      output_cost_per_token: 0.000004125
+  - model_name: cheap
+    litellm_params:
+      model: mistral/ministral-8b-latest
+      api_key: os.environ/MISTRAL_API_KEY
+      input_cost_per_token: 0.00000015
+      output_cost_per_token: 0.00000015
+  - model_name: cheap-fallback
+    litellm_params:
+      model: openrouter/z-ai/glm-5.3-flash
+      api_key: os.environ/OPENROUTER_API_KEY
+      input_cost_per_token: 0.000000074
+      output_cost_per_token: 0.00000024
+  - model_name: smart
+    litellm_params:
+      model: anthropic/claude-opus-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      input_cost_per_token: 0.000004
+      output_cost_per_token: 0.00002
+  - model_name: smart-fallback
+    litellm_params:
+      model: openrouter/google/gemini-4-carbon
+      api_key: os.environ/OPENROUTER_API_KEY
+      input_cost_per_token: 0.000004
+      output_cost_per_token: 0.00002
+  - model_name: smart-fallback-2
+    litellm_params:
+      model: openrouter/google/gemini-4-neon
+      api_key: os.environ/OPENROUTER_API_KEY
+      input_cost_per_token: 0.000003
+      output_cost_per_token: 0.000015
+
+router_settings:
+  fallbacks:
+    - fast: [fast-fallback]
+    - cheap: [cheap-fallback]
+    - smart: [smart-fallback, smart-fallback-2]
+  num_retries: 1
+  timeout: 600
+  # Spend per provider. Held in memory (no Redis): a restart resets it. The
+  # hard caps are the spend limits on the provider keys and the client key
+  # (in the database). "1mo" is not parsed: use days.
+  provider_budget_config:
+    mistral:
+      budget_limit: 10
+      time_period: 30d
+    openrouter:
+      budget_limit: 20
+      time_period: 30d
+    anthropic:
+      budget_limit: 40
+      time_period: 30d
+
+litellm_settings:
+  # Logs and the spend table keep metadata only: no prompts, no responses.
+  turn_off_message_logging: true
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  store_model_in_db: false
+  store_prompts_in_spend_logs: false

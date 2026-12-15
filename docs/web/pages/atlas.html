@@ -2636,6 +2636,29 @@
           ],
         },
         {
+          id: "litellm",
+          name: "LiteLLM",
+          cat: "ai",
+          status: "planned",
+          exp: "tailnet",
+          node: "rzbl",
+          tier: "1",
+          ns: "litellm",
+          ks: "litellm",
+          host: "https://litellm.tailac5960.ts.net",
+          image: "berriai/litellm-database:v1.108.31-lts + postgres 19",
+          desc: "Model gateway: one OpenAI-compatible endpoint, aliases fast, cheap, smart with fallbacks. Holds all provider keys.",
+          ports:
+            "HTTP 4000 (Tailscale operator Ingress, tag:litellm; no Gateway API route)",
+          deps: ["tailscale-op", "storage"],
+          secrets: ["litellm/litellm-secrets.sops.yaml"],
+          storage: "litellm-db 5Gi (rzbl nvme0, pg_dump in k8up)",
+          runbook: "docs/OPERATIONS.md",
+          notes: [
+            "Master key = admin; one virtual key 'clients' (no models list, or fallbacks are refused). Metadata-only logs. Claude Code never goes through it.",
+          ],
+        },
+        {
           id: "immich",
           name: "Immich",
           cat: "media",
@@ -3158,6 +3181,14 @@
 
       const NEEDS = [
         {
+          id: "litellm-owner",
+          prio: 1,
+          cat: "manual",
+          t: "LiteLLM gateway: tailnet policy, provider keys, client key",
+          d: "Before the release: tagOwners tag:litellm = tag:k8s-operator, grant bf's devices and tag:devil to tag:litellm:443. Then new keys named gateway with spend limits (Mistral API scope, OpenRouter, Anthropic) into litellm-secrets, release, restart the pod, create the clients key. Steps: OPERATIONS.md section 5.",
+          svc: "litellm",
+        },
+        {
           id: "ntfy-phone",
           prio: 1,
           cat: "manual",
@@ -3507,6 +3538,7 @@
           "live",
         ],
         ["ollama", "ollama-cache", "100Gi", "rzbl", "storage-nvme0", "live"],
+        ["litellm", "litellm-db", "5Gi", "rzbl", "storage-nvme0", "planned"],
         [
           "egress",
           "tailscale-relay-data",
@@ -3560,7 +3592,7 @@ cluster/infrastructure.yaml
        ▼
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
   dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil (+kata)
-  sshmux (+traefik) · authentik (+k8up-crds)
+  sshmux (+traefik) · authentik (+k8up-crds) · litellm (+tailscale, +k8up-crds)
   apex · glob · exhib · forgejo · pds · atuin · immich · dawarich · copyparty · samba · ntfy · ddns`;
 
       const REQUEST_PATHS = [
@@ -4622,6 +4654,12 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "POSTGRES_PASSWORD, SECRET_KEY_BASE (seeded by agent)",
         ],
         [
+          "applications/litellm/litellm-secrets.sops.yaml",
+          "litellm",
+          "exists",
+          "master key, salt key, DB password (seeded by agent); provider keys unset until the owner sets them",
+        ],
+        [
           "applications/copyparty/copyparty-config.sops.yaml",
           "copyparty",
           "exists",
@@ -4650,6 +4688,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-15",
+          "litellm: model gateway on rzbl, tailnet only (Tailscale Ingress, tag:litellm), Postgres + pg_dump backup, aliases fast/cheap/smart with fallbacks, provider budgets, metadata-only logs; tested in podman (fallback chain, no prompt in logs or DB)",
+        ],
         [
           "2026-12-15",
           "docs site: mark colors per the owner rule (dark theme: black circle, white box), mark on every doc page, menu in one column (Docs, Hardware, History), the delivery box is a short list",

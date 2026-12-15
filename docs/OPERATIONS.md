@@ -195,6 +195,35 @@ devil is your NixOS VM in the cluster (Kata on rzbl).
 
 Left for the owner: the Rex key of the iPhone app (give its public key to the agent).
 
+### Model gateway (LiteLLM)
+
+One OpenAI-compatible endpoint for all API models: `https://litellm.tailac5960.ts.net`
+(tailnet only). Clients ask for `fast`, `cheap` or `smart`; each alias falls back to a second
+provider. The gateway holds the provider keys. Clients hold one gateway key (`clients`). Claude
+Code uses your Claude plan directly (`claude auth login`), never the gateway.
+
+1. Tailnet policy (admin console, Access controls), before the first release:
+   `tagOwners` `"tag:litellm": ["tag:k8s-operator"]`, and a grant from your devices and
+   `tag:devil` to `tag:litellm` on `tcp:443`.
+2. Provider keys (name "gateway", with a spend limit at the provider). One per provider:
+   ```nu
+   let f = "kubernetes/applications/litellm/litellm-secrets.sops.yaml"
+   input -s "Mistral key: " | encode base64 | to json | sops set --value-stdin $f '["data"]["MISTRAL_API_KEY"]'
+   input -s "OpenRouter key: " | encode base64 | to json | sops set --value-stdin $f '["data"]["OPENROUTER_API_KEY"]'
+   input -s "Anthropic key: " | encode base64 | to json | sops set --value-stdin $f '["data"]["ANTHROPIC_API_KEY"]'
+   ```
+   Commit, release, then `kubectl -n litellm rollout restart deployment litellm` (envFrom does
+   not roll the pod).
+3. The client key, once after the first start. No `models` list on it: a key that lists only
+   the aliases may not call their fallbacks.
+   ```nu
+   let mk = (sops -d $f | from yaml | get data.LITELLM_MASTER_KEY | decode base64 | decode)
+   http post --content-type application/json --headers [Authorization $"Bearer ($mk)"] https://litellm.tailac5960.ts.net/key/generate {key_alias: clients, max_budget: 70, budget_duration: 30d} | get key
+   ```
+   Put the key into omni sops (the agent wires it into opencode and aichat).
+4. Spend: admin UI at `https://litellm.tailac5960.ts.net/ui` (user `admin`, password = master
+   key), or `GET /provider/budgets`. Logs and the database keep metadata only, no prompts.
+
 ## 6. Git hosting
 
 GitHub (`github.com/bfeitknecht/<repo>`) is the origin for apex, exhib, glob, infra, omni and

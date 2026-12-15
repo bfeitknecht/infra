@@ -89,6 +89,7 @@ endpoints:
   - {!!merge <<: *internal, name: prowlarr, url: 'http://prowlarr.media.svc.cluster.local/ping'}
   - {!!merge <<: *internal, name: bazarr, url: 'http://bazarr.media.svc.cluster.local/'}
   - {!!merge <<: *internal, name: ollama, url: 'http://ollama.ollama.svc.cluster.local:11434/'}
+  - {!!merge <<: *internal, name: litellm, url: 'http://litellm.litellm.svc.cluster.local/health/liveliness'}
   - {!!merge <<: *internal, name: agh, url: 'http://agh.agh.svc.cluster.local/'}
   - {!!merge <<: *internal, name: immich, url: 'http://immich-server.immich.svc.cluster.local/api/server/ping'}
   # ---- platform

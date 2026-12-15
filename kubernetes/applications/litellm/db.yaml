@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: litellm-db
+  namespace: litellm
+  labels:
+    app.kubernetes.io/name: litellm-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: litellm-db
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: litellm-db
+      # k8up backs up a pg_dump stream, not the live data files.
+      annotations:
+        k8up.io/backupcommand: sh -c 'pg_dump -U litellm litellm'
+        k8up.io/file-extension: .sql
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: rzbl
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: docker.io/library/postgres:19.0-trixie
+          env:
+            - name: POSTGRES_USER
+              value: litellm
+            - name: POSTGRES_DB
+              value: litellm
+            # A major upgrade = a new PGDATA directory, never the old one.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pg19
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-secrets
+                  key: POSTGRES_PASSWORD
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "litellm", "-d", "litellm"]
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: litellm-db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: litellm-db
+  namespace: litellm
+spec:
+  selector:
+    app.kubernetes.io/name: litellm-db
+  ports:
+    - name: postgres
+      port: 5432
