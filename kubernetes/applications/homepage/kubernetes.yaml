@@ -1,9 +1,0 @@
-kubernetes:
-  cluster:
-    show: true
-    cpu: true
-    memory: true
-  nodes:
-    show: true
-    cpu: true
-    memory: true
