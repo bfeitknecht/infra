@@ -197,9 +197,8 @@ Left for the owner: the Rex key of the iPhone app (give its public key to the ag
 
 ### Model gateway (LiteLLM)
 
-One OpenAI-compatible endpoint for all API models: `https://litellm.internal` (LAN and
-tailnet, internal CA). devil uses `http://litellm.litellm.svc.cluster.local` (it cannot
-resolve `*.internal`). Clients ask for `fast`, `cheap` or `smart`; each alias falls back to a second
+One OpenAI-compatible endpoint for all API models: `https://litellm.internal` (LAN,
+tailnet and devil, internal CA). Clients ask for `fast`, `cheap` or `smart`; each alias falls back to a second
 provider. The gateway holds the provider keys. Clients hold one gateway key (`clients`). Claude
 Code uses your Claude plan directly (`claude auth login`), never the gateway.
 

@@ -2649,7 +2649,7 @@
           image: "berriai/litellm-database:v1.108.31-lts + postgres 19",
           desc: "Model gateway: one OpenAI-compatible endpoint, aliases fast, cheap, smart with fallbacks. Holds all provider keys.",
           ports:
-            "HTTP 4000 (websecure-internal, internal-allowlist; devil uses the cluster Service)",
+            "HTTP 4000 (websecure-internal, internal-allowlist incl. pod CIDR)",
           deps: ["traefik", "storage"],
           secrets: ["litellm/litellm-secrets.sops.yaml"],
           storage: "litellm-db 5Gi (rzbl nvme0, pg_dump in k8up)",
@@ -4688,6 +4688,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-15",
+          "*.internal from pods: CoreDNS forwards internal. to kresd, every internal-allowlist admits the pod CIDR (devil got NXDOMAIN, then 403); omni puts the internal CA on devil",
+        ],
         [
           "2026-12-15",
           "litellm: model gateway on rzbl at litellm.internal, Postgres + pg_dump backup, aliases fast/cheap/smart with fallbacks, provider budgets, metadata-only logs; tested in podman (fallback chain, no prompt in logs or DB)",

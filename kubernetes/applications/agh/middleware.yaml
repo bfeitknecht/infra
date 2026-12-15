@@ -10,3 +10,5 @@ spec:
       # Middleware must be in the route namespace. HTTPRoute ExtensionRef
       # has no namespace field. Copy the ingress middleware here.
       - 100.64.0.0/10
+      # pods (devil) reach the gateway LB IP with their pod IP
+      - 10.244.0.0/16

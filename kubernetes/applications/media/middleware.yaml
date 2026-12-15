@@ -9,6 +9,8 @@ spec:
       - 10.10.0.0/16
       # Middleware must be in the route namespace. Copy of the ingress one.
       - 100.64.0.0/10
+      # pods (devil) reach the gateway LB IP with their pod IP
+      - 10.244.0.0/16
 ---
 # 403 for everyone: no client comes from 127.0.0.1 through the gateway.
 apiVersion: traefik.io/v1alpha1

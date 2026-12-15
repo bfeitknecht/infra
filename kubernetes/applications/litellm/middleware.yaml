@@ -9,3 +9,5 @@ spec:
       - 10.10.0.0/16
       # Middleware must be in the route namespace. Copy of the ingress one.
       - 100.64.0.0/10
+      # pods (devil) reach the gateway LB IP with their pod IP
+      - 10.244.0.0/16

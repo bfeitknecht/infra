@@ -78,8 +78,7 @@ spec:
       port: 80
       targetPort: 4000
 ---
-# LAN and tailnet only (internal CA). devil cannot resolve *.internal: its
-# clients use http://litellm.litellm.svc.cluster.local.
+# LAN, tailnet and pods (internal-allowlist), internal CA.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

@@ -1,0 +1,45 @@
+# Talos owns this ConfigMap; Flux takes over the Corefile (server-side apply).
+# The internal: block sends *.internal to kresd (10.96.0.53, applications/dns),
+# so pods (devil) resolve the internal names. Rest = the Talos default.
+# talosctl upgrade-k8s may reset it until the next placement reconcile.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns
+  namespace: kube-system
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+data:
+  Corefile: |-
+    .:53 {
+        errors
+        health {
+            lameduck 5s
+        }
+        ready
+        log . {
+            class error
+        }
+        prometheus :9153
+
+        kubernetes cluster.local in-addr.arpa ip6.arpa {
+            pods insecure
+            fallthrough in-addr.arpa ip6.arpa
+            ttl 30
+        }
+        forward . /etc/resolv.conf {
+           max_concurrent 1000
+        }
+        cache 30 {
+           disable success cluster.local
+           disable denial cluster.local
+        }
+        loop
+        reload
+        loadbalance
+    }
+    internal:53 {
+        errors
+        cache 30
+        forward . 10.96.0.53
+    }

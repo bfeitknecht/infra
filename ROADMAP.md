@@ -33,7 +33,7 @@ heading. Step numbers are the plan's.
 
 **1. Gateway (LiteLLM)** — `applications/litellm/`, COMPONENTS note.
 
-- [x] Agent: app at `litellm.internal` (LAN and tailnet; devil uses the cluster Service),
+- [x] Agent: app at `litellm.internal` (LAN, tailnet, devil),
       Postgres with a `pg_dump` in k8up, metadata-only logs (commits 893e497, 2832ce4).
 - [x] Agent: aliases with fallbacks. fast = GLM 5.3 Flash (Mistral) -> Gemini 3.8 Flash;
       cheap = GLM 5.3 (Mistral) -> GLM 5.3 (OpenRouter); smart = Claude Opus 5.5 (Anthropic)
