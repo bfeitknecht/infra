@@ -1,0 +1,86 @@
+# Build the Tangled knot and spindle images from images/flake.nix and push
+# them to GHCR. knot is multi-arch (it runs on rbpi, arm64); spindle is amd64
+# only (rzbl, KVM). The tag is the Tangled release in images/flake.nix.
+name: Publish Tangled images
+
+on:
+  push:
+    branches: [master, tangled]
+    paths:
+      - images/**
+      - .github/workflows/publish-tangled.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  knot:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-26.04
+            arch: amd64
+            system: x86_64-linux
+          - runner: ubuntu-26.04-arm
+            arch: arm64
+            system: aarch64-linux
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
+      - name: Build
+        run: |
+          nix build ./images#packages.${{ matrix.system }}.knot
+          ./result > knot.tar
+          echo "TAG=$(nix eval --raw ./images#packages.${{ matrix.system }}.knot.imageTag)" >> "$GITHUB_ENV"
+      - name: Push
+        run: |
+          skopeo copy --dest-creds "${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}" \
+            docker-archive:knot.tar "docker://${REGISTRY}/knot:${TAG}-${{ matrix.arch }}"
+
+  knot-manifest:
+    needs: knot
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Multi-arch tag
+        run: |
+          tag="$(nix eval --raw ./images#packages.x86_64-linux.knot.imageTag)"
+          docker buildx imagetools create -t "${REGISTRY}/knot:${tag}" \
+            "${REGISTRY}/knot:${tag}-amd64" "${REGISTRY}/knot:${tag}-arm64"
+
+  spindle:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # The NixOS guest image (disk image build) needs KVM and disk space.
+      - name: Enable KVM, free disk
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
+        with:
+          extra_nix_config: system-features = nixos-test benchmark big-parallel kvm
+      - name: Build
+        run: |
+          nix build ./images#packages.x86_64-linux.spindle
+          ./result > spindle.tar
+          echo "TAG=$(nix eval --raw ./images#packages.x86_64-linux.spindle.imageTag)" >> "$GITHUB_ENV"
+      - name: Push
+        run: |
+          skopeo copy --dest-creds "${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}" \
+            docker-archive:spindle.tar "docker://${REGISTRY}/spindle:${TAG}"
