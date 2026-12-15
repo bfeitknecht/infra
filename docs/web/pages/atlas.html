@@ -3181,6 +3181,14 @@
 
       const NEEDS = [
         {
+          id: "devil-ca-switch",
+          prio: 1,
+          cat: "manual",
+          t: "devil: switch for the internal CA",
+          d: "As bf on devil: cd ~/Projects/omni; git pull; nh os switch . (omni 85b6399 puts the internal CA into devil's trust store). Until then TLS to *.internal fails on devil; DNS and the allowlist already work (v1.126.0).",
+          svc: "devil",
+        },
+        {
           id: "litellm-owner",
           prio: 1,
           cat: "manual",
