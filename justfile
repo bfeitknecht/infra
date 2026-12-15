@@ -133,6 +133,10 @@ talos *flags:
     echo "==> Kubernetes ${k8s}"
     run talosctl --talosconfig talosconfig -e 10.20.20.10 -n 10.20.20.10 \
         upgrade-k8s --to "$k8s" $dry
+    # upgrade-k8s re-applies the Talos manifests and can reset the fields
+    # that placement owns (CoreDNS Corefile with the internal: block, CoreDNS
+    # replicas). Put them back now, not at the next interval.
+    [ -n "$dry" ] || run flux reconcile kustomization placement --with-source
 
     # 3. Machine config. topf waits until the static pods run their new
     # manifests (LAN core on the workers) and the node stays ready.

@@ -119,6 +119,9 @@ endpoints:
     conditions: ["[DNS_RCODE] == NOERROR"]
   # Edge resolver: AGH forwards to kresd.
   - {!!merge <<: *dns, name: dns edge, url: 10.10.20.153}
+  # Pods: CoreDNS forwards internal. to kresd (placement/coredns-config.yaml).
+  # Red = upgrade-k8s reset the Corefile and placement did not restore it.
+  - {!!merge <<: *dns, name: dns pods internal, url: 10.96.0.10}
   # LAN fallback resolvers (static pods lan-dns).
   - {!!merge <<: *dns, name: dns lan rbpi, url: 10.10.20.10}
   - {!!merge <<: *dns, name: dns lan rzbl, url: 10.10.20.11}
