@@ -1,10 +1,10 @@
 # Roadmap
 
-Status as of 2026-12-07. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps and day-to-day use: `docs/OPERATIONS.md` and the atlas "Needs you"; where things run: `README.md`.
+Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps and day-to-day use: `docs/OPERATIONS.md` and the atlas "Needs you"; where things run: `README.md`.
 
 ## Where things stand
 
-- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.125.1`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
+- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.126.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
 - **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme): push, CI, GHCR, Typst releases. Forgejo `git.0xbf.ch` keeps pull mirrors (1 h) as a backup. Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`); it has opened no PR yet. One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (Kata NixOS VM on rzbl) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), forgejo (SSO only), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `locations`, authentik. sshmux on WAN 2222: any username reaches apex.
@@ -14,17 +14,10 @@ Status as of 2026-12-07. Three lanes: **infra** (this repo), **omni** (nix), **w
 ## NOW
 
 - [ ] **After 2026-12-05:** delete the Postgres rollbacks: authentik-db `pgdata/` + `dump-pg17-20261128.sql`, immich-db `pgdata/` + `dump-pg14-20261128.sql`; Forgejo `forgejo-16.0.7-20261128.db`, Prowlarr `prowlarr-2.7.0-20261128.db`.
-- [x] **Renovate:** no PR and no Dependency Dashboard issue on apex, exhib, glob, infra (checked 2026-12-03). Owner checks developer.mend.io (atlas `renovate-mend`); then the agent reviews every PR it opens.
 - [ ] **Backup path:** restore drill (forgejo, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
-- [x] **Age key backup** off the Mac (omni NOW). It decrypts omni and infra; `talos/talosconfig` and `kubeconfig` regenerate from it.
 - [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
 - [ ] **Dawarich phone setup:** app on `locations.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
-- [x] **Resume devil** (2026-11-28): rzbl on Talos 1.14.7, devil runs with `default_memory` 1024 and `page_reporting_order=5`.
-- [x] **CLI logins** (2026-12-03): `gh`, `tea`, `glab` on devil and anti.
-- [x] **Time Machine on anti** (2026-12-01): first full backup done.
-- [x] **thyme 0.2.0** on Universe (merged 2026-11-30); thyme is at 0.6.0, glob at 0.1.10.
-- [x] **LG TV** online again after the LAN core move (2026-12-03).
 
 ## Plan: AI, forge and keys (2026-12-15)
 
@@ -100,10 +93,7 @@ Decide (heavy or forbidden):
 
 - [ ] **UDP from rzbl pods to rbpi's node IP is lost (2026-12-04).** DNS to `lan-dns` on 10.10.20.10:53 from any pod on rzbl (devil, sonarr) times out; AGH logs the query (client 10.10.20.11) and answers in < 10 ms, so the reply is lost on the way back. TCP on the same path works; rbpi pods -> rzbl UDP works; LAN clients (anti) get answers from both nodes; not AGH 1.0.1 (both nodes run it, only one direction fails). rbpi routing rules send 10.10.20.11 to `main` (LAN). Likely related to the item below. No effect today: pods use CoreDNS/kresd.
 
-- [x] **API timeouts from home to oci** (2026-11-27): tailscaled used the `cilium_host` IP (pod CIDR) as a path; it loops through Cilium VXLAN over Tailscale and stalled ~7 s every 1-2 min. etcd was fast (all lease writes < 0.4 s). Fixed with Talos rule 5190 (`talos/patches/all/04-tailscale-loop.yaml`) on all nodes. Watch k8up restarts and the apiserver lease 504 count.
 - [ ] **rbpi -> rzbl kubelet (`10.10.20.11:10250`) partly over Tailscale**, not the LAN. Looks like the route-hijack trap: check rbpi's `RoutingRuleConfig` (priority 5200, `dst 10.10.0.0/16 table main`).
-- [x] **devil rollout hangs (cause found 2026-11-28):** SIGTERM to systemd (PID 1) is ignored, and the `preStop` exec cannot enter the Kata guest. Fix: image `STOPSIGNAL SIGRTMIN+3` (omni README, 8da0841); the owner rebuilds and pushes the image on anti. Check: the next devil restart ends by itself.
-- [x] **podman on devil:** undecided (omni SOMEDAY).
 
 ## NEXT
 
@@ -127,6 +117,16 @@ Decide (heavy or forbidden):
 
 ## Done (recent)
 
+- [x] **Renovate:** no PR and no Dependency Dashboard issue on apex, exhib, glob, infra (checked 2026-12-03). Owner checks developer.mend.io (atlas `renovate-mend`); then the agent reviews every PR it opens.
+- [x] **Age key backup** off the Mac (omni NOW). It decrypts omni and infra; `talos/talosconfig` and `kubeconfig` regenerate from it.
+- [x] **Resume devil** (2026-11-28): rzbl on Talos 1.14.7, devil runs with `default_memory` 1024 and `page_reporting_order=5`.
+- [x] **CLI logins** (2026-12-03): `gh`, `tea`, `glab` on devil and anti.
+- [x] **Time Machine on anti** (2026-12-01): first full backup done.
+- [x] **thyme 0.2.0** on Universe (merged 2026-11-30); thyme is at 0.6.0, glob at 0.1.10.
+- [x] **LG TV** online again after the LAN core move (2026-12-03).
+- [x] **API timeouts from home to oci** (2026-11-27): tailscaled used the `cilium_host` IP (pod CIDR) as a path; it loops through Cilium VXLAN over Tailscale and stalled ~7 s every 1-2 min. etcd was fast (all lease writes < 0.4 s). Fixed with Talos rule 5190 (`talos/patches/all/04-tailscale-loop.yaml`) on all nodes. Watch k8up restarts and the apiserver lease 504 count.
+- [x] **devil rollout hangs (cause found 2026-11-28):** SIGTERM to systemd (PID 1) is ignored, and the `preStop` exec cannot enter the Kata guest. Fix: image `STOPSIGNAL SIGRTMIN+3` (omni README, 8da0841); the owner rebuilds and pushes the image on anti. Check: the next devil restart ends by itself.
+- [x] **podman on devil:** undecided (omni SOMEDAY).
 - [x] 2026-12-13 Alerting (v1.124.0): stock overcommit and client-cert rules replaced by `NodeRequestsHigh` and `CertificateExpiring`; `FluxNotReady`, `BackupStale`, Gatus Watchdog check; ntfy priority by severity. Media: indexers off FlareSolverr, 1337x off, qBittorrent skips executables, Decluttarr with config in git.
 - [x] 2026-12-05 Jellyfin enhanced (v1.120.4 to v1.120.8): theme Jellyfish with the Coal palette (self-hosted, pinned), Media Bar, Home Screen Sections, Intro Skipper, File Transformation, Trickplay on the GPU, Jellyfin Enhanced with Seerr requests (since 2026-11-20) (`docs/COMPONENTS.md`, jellyfin).
 - [x] 2026-12-04 Post-quantum sops (v1.120.0): 27 files re-keyed to `age1pq1` (anti, devil, Flux-only key) with new data keys; Flux decrypts with `pq.agekey` only, old key removed from `sops-age`. qBittorrent loop fixed (gluetun stale ip rules, 535 restarts since 2026-11-30). Renovate in mode full; 11 PRs merged (kps 94.4.1, tailscale 1.106.3, knative operator 1.24.2 (Serving stays 1.24.0: the operator has no 1.24.1, and v1.120.0 failed on it; Renovate now skips Serving patches), AGH 1.0.1 incl. LAN core, navidrome 0.65.0, dawarich 1.24.0, atuin 18.26.0, actions pinned). `talos-rev` uses `sha256sum` (devil has no `shasum`).
