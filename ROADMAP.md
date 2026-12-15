@@ -26,6 +26,43 @@ Status as of 2026-12-07. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [x] **thyme 0.2.0** on Universe (merged 2026-11-30); thyme is at 0.6.0, glob at 0.1.10.
 - [x] **LG TV** online again after the LAN core move (2026-12-03).
 
+## Plan: AI, forge and keys (2026-12-15)
+
+The infra part of one plan. Decisions, facts and the omni steps: omni `ROADMAP.md`, same
+heading. Step numbers are the plan's.
+
+**1. Gateway (LiteLLM)** — `applications/litellm/`, COMPONENTS note.
+
+- [x] Agent: app at `litellm.internal` (LAN and tailnet; devil uses the cluster Service),
+      Postgres with a `pg_dump` in k8up, metadata-only logs (commits 893e497, 2832ce4).
+- [x] Agent: aliases with fallbacks. fast = GLM 5.3 Flash (Mistral) -> Gemini 3.8 Flash;
+      cheap = GLM 5.3 (Mistral) -> GLM 5.3 (OpenRouter); smart = Claude Opus 5.5 (Anthropic)
+      -> Gemini 4 Carbon -> Gemini 4 Neon (OpenRouter).
+- [x] Agent: budgets per 30 days: Mistral 150, Anthropic 20, OpenRouter 10 USD; client key 180.
+- [x] Agent: auth (bf): master key for admin, one gateway key `clients` for all clients.
+- [ ] bf: new provider keys named "gateway" with spend limits (Mistral API scope, OpenRouter,
+      Anthropic) into `litellm-secrets`; revoke the old keys.
+- [ ] bf: release, restart the pod, create the `clients` key (OPERATIONS section 5).
+
+**3. Backups**
+
+- [ ] bf: a recovery rotation key for the PDS `did:plc`, offline and in sops.
+- [ ] Restore drill: PDS, then etcd (with the NOW item "Backup path"). Gate for steps 4 and 7.
+
+**4. Knot and spindle**
+
+- [ ] Knot `knot.0xbf.ch`, tag >= 1.20.2. Master key in sops plus an off-machine copy. Repos
+      and keys in k8up.
+- [ ] WAN 22: Traefik `gitssh` route from Forgejo to the knot's SSH (2222). HTTPS through
+      Traefik. Name clash: `knot` is also the Knot DNS server in `applications/dns`.
+- [ ] Spindle on rzbl (KVM), signing key in sops plus a copy.
+
+**7. Move the repos (infra part)**
+
+- [ ] GitHub Actions: publish only (OCI artifact, GHCR). Checks move to spindle.
+- [ ] Remove `renovate/` and `renovate.json5`.
+- [ ] Retire Forgejo (`git.0xbf.ch`) and its backups.
+
 ## PQ rotation (since 2026-12-04)
 
 All 27 sops files are post-quantum now (v1.120.0): `age1pq1` recipients only (anti, devil, a Flux-only key), new data keys, Flux holds only `pq.agekey`. Git history still holds every older value under the old X25519 keys: a future quantum attacker who has the history reads them. Rotate each value to close that. omni: atuin and devil password done (owner). One commit per group; seed random values with the AGENTS recipe. Files that mix agent and owner values need a decrypt: the agent has no sops key since the re-key (2026-12-04), so those wait for an owner decision.
