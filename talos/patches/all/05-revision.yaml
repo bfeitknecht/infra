@@ -3,4 +3,4 @@
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 annotations:
-  0xbf.ch/talos-rev: "626610d6966b"
+  0xbf.ch/talos-rev: "2e28c29144a0"

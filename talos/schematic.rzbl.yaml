@@ -4,6 +4,5 @@ customization:
       - siderolabs/tailscale
       - siderolabs/intel-ucode
       - siderolabs/nvme-cli
-      - siderolabs/kata-containers
       - siderolabs/nvidia-open-gpu-kernel-modules-lts
       - siderolabs/nvidia-container-toolkit-lts
