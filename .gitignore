@@ -8,3 +8,4 @@ docs/web/dist
 docs/web/node_modules
 result
 result-*
+.ruff_cache/
