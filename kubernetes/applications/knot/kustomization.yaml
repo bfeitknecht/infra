@@ -11,3 +11,4 @@ configMapGenerator:
   - name: knot-config
     files:
       - config.toml
+      - homepage.html

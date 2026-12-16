@@ -4,17 +4,17 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## Where things stand
 
-- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.128.1`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
-- **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme): push, CI, GHCR, Typst releases. Forgejo `git.0xbf.ch` keeps pull mirrors (1 h) as a backup. Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`); it has opened no PR yet. One formatter for every file: treefmt (`just fmt`, CI gate).
+- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.129.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
+- **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme): push, CI, GHCR, Typst releases. Forgejo is gone (2026-12-16); the Tangled knot `knot.0xbf.ch` is live (v1.128). Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`); it has opened no PR yet. One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (Kata NixOS VM on rzbl) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
-- **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), forgejo (SSO only), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
+- **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), knot (Tangled), spindle (CI), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, ntfy (`ntfy.internal` only since v1.115.0), devil, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
-- **Backup:** nightly k8up to Garage for atuin, authentik, etcd, forgejo, immich, pds. Restore drill not done.
+- **Backup:** nightly k8up to Garage for atuin, authentik, etcd, immich, knot, pds. Restore drill not done.
 
 ## NOW
 
 - [ ] **After 2026-12-05:** delete the Postgres rollbacks: authentik-db `pgdata/` + `dump-pg17-20261128.sql`, immich-db `pgdata/` + `dump-pg14-20261128.sql`; Forgejo `forgejo-16.0.7-20261128.db`, Prowlarr `prowlarr-2.7.0-20261128.db`.
-- [ ] **Backup path:** restore drill (forgejo, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
+- [ ] **Backup path:** restore drill (PDS, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
 - [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
 - [ ] **Dawarich phone setup:** app on `places.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
@@ -55,7 +55,7 @@ heading. Step numbers are the plan's.
 
 - [ ] GitHub Actions: publish only (OCI artifact, GHCR). Checks move to spindle.
 - [ ] Remove `renovate/` and `renovate.json5`.
-- [ ] Retire Forgejo (`git.0xbf.ch`) and its backups.
+- [x] Retire Forgejo (`git.0xbf.ch`): app, data, authentik objects (2026-12-16). Its restic snapshots age out with k8up prune.
 
 ## PQ rotation (since 2026-12-04)
 
@@ -68,7 +68,7 @@ Agent (random values, no third party):
 - [ ] dawarich `SECRET_KEY_BASE`: dawarich derives its Active Record encryption keys from it (2FA secrets, service and instance settings, trip sources); first pin `OTP_ENCRYPTION_PRIMARY_KEY` and `OTP_ENCRYPTION_DETERMINISTIC_KEY` to the derived old values.
 - [x] `immich-secrets` `DB_PASSWORD` (v1.120.2, `ALTER ROLE`).
 - [x] `forgejo-secrets` `internal-token` (live `app.ini` too), `admin-password` (`change-password`) (v1.120.3).
-- [ ] forgejo `secret-key`: it encrypts 2FA and OAuth secrets in the DB; check what uses it first.
+- [x] forgejo `secret-key`: moot, Forgejo is gone (2026-12-16).
 - [x] `pds-secrets` `PDS_JWT_SECRET`, `PDS_ADMIN_PASSWORD` (v1.120.3; sessions ended).
 - [ ] pds `PDS_PLC_ROTATION_KEY…`: new key via a PLC operation signed by the old one; plan it separately.
 - [x] ntfy publisher tokens alertmanager and gatus (v1.120.3, both tested).
@@ -82,7 +82,7 @@ Owner (third-party tokens; make a new one, the agent swaps it, revoke the old on
 - [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`.
 - [ ] GHCR PATs: `cluster/ghcr-pat`, `devil/ghcr`, `knative/operator/ghcr`.
 - [ ] Tailscale: `operator-oauth` (new OAuth client, same tags), `tailscale-relay-secrets`, Talos `02-tailscale` auth key (topf apply).
-- [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, forgejo `mailer-password`, `PDS_EMAIL_SMTP_URL`), Proton WireGuard key (`qbittorrent-secrets`).
+- [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, `PDS_EMAIL_SMTP_URL`), Proton WireGuard key (`qbittorrent-secrets`).
 - [ ] Garage S3 keys in `k8up-secrets` (`access-key-id`, `secret-access-key`; friend's NAS).
 
 Decide (heavy or forbidden):
@@ -167,7 +167,7 @@ Decide (heavy or forbidden):
 
 - [ ] **radio.0xbf.ch** — internet radio. Music made with **Strudel** (live-coded patterns in the browser); the station plays recorded sets and the library (Navidrome). Likely Icecast + Liquidsoap on rzbl, public by purpose (`radio`).
 - [ ] **exhib: playlist content type** (maybe) — a collection of tracks next to photos and writing, possibly fed by radio sets.
-- [ ] **Second brain** — Obsidian as the editor; a public digital garden plus a private wiki of everything known. Vault in git on Forgejo; garden published as a static site (Quartz or thyme-based), wiki internal behind authentik.
+- [ ] **Second brain** — Obsidian as the editor; a public digital garden plus a private wiki of everything known. Vault in git on the knot; garden published as a static site (Quartz or thyme-based), wiki internal behind authentik.
 - [ ] **Comments for blog and gallery** — own project (owner builds it), replaces the identity-rollout idea of third-party comments.
 
 ## SOMEDAY / ideas
@@ -190,7 +190,7 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 | Node | Path                     | Disk          | Users                                                                          |
 | ---- | ------------------------ | ------------- | ------------------------------------------------------------------------------ |
 | rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, ntfy, exhib, monitoring                                       |
-| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | forgejo                                                                        |
+| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | (free since Forgejo left, 2026-12-16)                                          |
 | rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, devil, immich db/models, dawarich         |
 | rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`) |
 

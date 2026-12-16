@@ -69,7 +69,7 @@ spec:
         expose:
           default: true
         exposedPort: 22
-        # Git on the clean 22: ssh://git@git.0xbf.ch/<owner>/<repo>.git.
+        # Git on the clean 22: the Tangled knot, git@knot.0xbf.ch:<handle>/<repo>.
         # Router forwards 22 to rbpi:22 for WAN (rule unchanged since the
         # apex era).
         hostPort: 22
@@ -84,7 +84,7 @@ spec:
     providers:
       kubernetesGateway:
         enabled: true
-        # TCPRoute needs experimental channel. Forgejo git-ssh uses TCPRoute.
+        # TCPRoute needs experimental channel. The knot's git SSH uses TCPRoute.
         experimentalChannel: true
       kubernetesCRD:
         enabled: true

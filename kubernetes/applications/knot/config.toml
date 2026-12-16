@@ -27,3 +27,7 @@ trusted_proxies = ["10.244.0.0/16"]
 
 [contact]
 email = "admin@0xbf.ch"
+
+# One user's knot: / forwards browsers to the Tangled profile.
+[homepage]
+path = "/etc/knot/homepage.html"

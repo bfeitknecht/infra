@@ -4,7 +4,7 @@ metadata:
   name: pds-backup
   namespace: pds
 spec:
-  # Times use Europe/Zurich. Stagger 30m behind forgejo. Jobs fail until
+  # Times use Europe/Zurich. Stagger 15m behind knot (03:15). Jobs fail until
   # NAS path is fixed.
   backup:
     schedule: "30 3 * * *"

@@ -22,7 +22,7 @@ flowchart LR
       edge[Traefik, sshmux]
       agh[AGH .153]
       res[kresd, knotd]
-      small[forgejo, pds, atuin, ntfy, apex, exhib]
+      small[knot, pds, atuin, ntfy, apex, exhib]
       mon[Prometheus, Grafana, Gatus]
     end
     subgraph rzbl[rzbl]
@@ -112,7 +112,7 @@ is infrastructure, zone 20 is the nodes. Load balancer addresses are in
 ## Backups
 
 k8up (restic) writes to an off-site NAS each night: atuin, authentik, etcd,
-forgejo, immich, pds. The media library has no backup.
+knot, immich, pds. The media library has no backup.
 
 ## Secrets
 

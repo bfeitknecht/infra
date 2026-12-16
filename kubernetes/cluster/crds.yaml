@@ -21,7 +21,7 @@ spec:
   wait: true
   prune: false
   # Experimental bundle adds TCPRoute. Standard is subset. Same tag v1.6.2.
-  # Forgejo git-ssh needs TCPRoute.
+  # The knot's git SSH and the sshmux need TCPRoute.
   path: ./config/crd/experimental
   sourceRef:
     kind: GitRepository

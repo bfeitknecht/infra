@@ -42,7 +42,7 @@ kubernetes/
 └── applications/     one directory = one namespace = one Flux Kustomization
 ```
 
-Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, forgejo (`git`), pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), spindle (Tangled CI, `spindle.0xbf.ch`).
+Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), spindle (Tangled CI, `spindle.0xbf.ch`).
 
 ## Naming conventions
 
@@ -54,7 +54,7 @@ One rule per kind. New resources must follow them.
 - **StorageClass by role:** `data`/`db`/`cache` on `local-path-nvme`, `files` on `local-path-ssd` (rzbl). rbpi apps use `local-path`.
 - **Secret = `<app>-secrets`** (env keys) or `<app>-config` (whole config file). **File = `<secret-name>.sops.yaml`.** Exception: GHCR pull secret `dockerconfigjson` in `ghcr.sops.yaml`.
 - **ConfigMap = `<app>-config`** (`configMapGenerator`, hash suffix).
-- **Hostnames:** public services by **purpose** (`git`, `auth`, `blog`, `gallery`, `videos`, `files`, `photos`, `places`, `music`). The authentik launcher shows them as `Purpose (Software)`, e.g. `Git (Forgejo)`. Avoid names with two meanings. Internal tools by **software**: `<app>.internal`. Every new `*.internal` name goes into the `internal-hosts` certificate `dnsNames` in the same PR.
+- **Hostnames:** public services by **purpose** (`git`, `auth`, `blog`, `gallery`, `videos`, `files`, `photos`, `places`, `music`). The authentik launcher shows them as `Purpose (Software)`, e.g. `Photos (Immich)`. Avoid names with two meanings. Internal tools by **software**: `<app>.internal`. Every new `*.internal` name goes into the `internal-hosts` certificate `dnsNames` in the same PR.
 - **LB IPs:** last octet = `100 + (port mod 100)`. Check for a clash first. Gateway is `.128`.
 - **Flux Kustomization = app directory name.**
 - Known exceptions: Service `pds-http` (a Service `pds` injects `PDS_PORT` and breaks the image); Service `resolver` in `dns`; qbittorrent runs in ns `media` (shares PVC `media-files`).
@@ -65,14 +65,13 @@ One rule per kind. New resources must follow them.
 One node failure must take down one role only.
 
 - **oci:** control plane, Flux (tolerates the taint), one CoreDNS. The taint stays. No other workloads.
-- **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (forgejo, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. Flux prefers oci and CoreDNS runs one per node (`infrastructure/placement`).
+- **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (knot, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. Flux prefers oci and CoreDNS runs one per node (`infrastructure/placement`).
 - **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich, litellm), the Kata VM (devil). It boots from USB: do not make the cluster depend on it to heal. It is a laptop with a battery: it rides through short power cuts, so authentik and the Postgres apps stay here (owner, 2026-12-16).
 - Stateless apps float. Stateful apps follow their PVC (local-path PVs are node-bound).
 
 ## Git and Renovate
 
 - **GitHub is the origin** (`git@github.com:bfeitknecht/<repo>.git`) for apex, exhib, glob, infra, omni, thyme (since 2026-11-28). Push there. CI runs there.
-- **Forgejo is a backup:** `bf/<repo>` on `git.0xbf.ch` are pull mirrors of GitHub (every 1 h). Remote `forgejo`, read only. A push to it fails.
 - **Renovate** is the Mend GitHub App on apex, exhib, glob, infra (not thyme, not omni). Shared preset: `renovate/default.json5`. Each repo extends it in `renovate.json5`. No automerge. Infra PRs still go PR -> merge -> tag.
 
 ## Kustomization dependency tree
@@ -121,15 +120,14 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **devil:** stays Kata (owner, 2026-11-23). Tailscale SSH only (`ssh bf@devil`): no sshd, no Service, no backend route. A hostPort 41641/udp (WireGuard only) gives LAN peers a direct path, not DERP; omni offers `10.10.20.11:41641` as its endpoint, so it follows the rzbl nodeSelector. The one HTTPRoute is the `opencode.internal` redirect to Tailscale Serve (`https://devil.tailac5960.ts.net/`). devil's uids are pinned in omni (bf 1000, ai 1001): `/var` is not on the PVC. `register-nix-paths.service` stays masked in omni (it hangs the systemd job queue). After a move: no qemu on the old node, and `rex whoami` matches.
 - **Tier-2 (apex, glob, exhib):** `:latest` + Keel; the Kustomization must ignore the image field, or Flux reverts Keel. No Keel on tier 1, tier 3 or Knative.
 - **Knative:** all config in the `KnativeServing` CR `spec.config` (the operator overwrites ConfigMaps). Istio plugin disabled. Its PDBs block drains: `topf upgrade --delete-if-eviction-fails`. Whims (`whimsy` ns) are outside Flux: deploy with `kn`.
-- **Forgejo:** app.ini edits go into the ConfigMap seed **and** the live `/data/gitea/conf/app.ini` (as `su-exec git`). `ACCOUNT_LINKING = login`, never `auto`. SSO only; clear local 2FA with `forgejo admin user reset-mfa` (`--skip-local-2fa` is a no-op in 16).
 - **Web client patches** (jellyfin, immich): initContainer `web` copies the image's web root and patches it with sed. Its image tag must equal the server's. After an upgrade, check its log for "did not match".
-- **Seeded configs** (AGH, jellyfin SSO, forgejo app.ini) are copied only if absent; the app owns the file after. Configs from Secrets (copyparty, ntfy) need a `0xbf.ch/config-rev` bump.
+- **Seeded configs** (AGH, jellyfin SSO) are copied only if absent; the app owns the file after. Configs from Secrets (copyparty, ntfy) need a `0xbf.ch/config-rev` bump.
 - **Services:** a Service named like an app can inject `<NAME>_PORT` env and break images (pds, atuin): use `enableServiceLinks: false` or another name.
 - **authentik:** rename blueprint objects in the blueprint, never in the GUI (a GUI rename ends in a duplicate).
 - **Header trust:** apps that trust `X-authentik-*` (navidrome, copyparty, exhib upload) need a CNP that admits only Traefik.
 - **sshmux:** any username goes to apex, no prompt; a new SSH TUI = a name in `routes.lua`, never a new WAN port. The apps must be public. Git is not on the mux.
 - **Tangled:** the knot hostname is its identity (`did:web:knot.0xbf.ch`): never rename it. `KNOT_MASTER_KEY` unseals its keys: never rotate or lose it. Images come from `images/flake.nix` (no public upstream image); keep knot and spindle on the same Tangled version. spindle is privileged and its VMs count against rzbl RAM.
-- **Binary files:** Flux drops `*.png`, `*.jpg`, `*.gif`, `*.zip` (and more) twice: `flux push artifact` and the source-controller ignore list of the OCIRepository (out of tree). `just check` does not see it. Ship PNGs as `binaryData` in a plain ConfigMap YAML (`*-branding-png.yaml`: forgejo, jellyfin, immich). v1.95.0 broke media and immich this way.
+- **Binary files:** Flux drops `*.png`, `*.jpg`, `*.gif`, `*.zip` (and more) twice: `flux push artifact` and the source-controller ignore list of the OCIRepository (out of tree). `just check` does not see it. Ship PNGs as `binaryData` in a plain ConfigMap YAML (`*-branding-png.yaml`: jellyfin, immich). v1.95.0 broke media and immich this way.
 - **YAML:** quote `"0xbf"` (unquoted it is the number 191).
 - **Talos:** `just talos` is the one way to the nodes: Talos version and image, Kubernetes (`talosctl upgrade-k8s`, before the config), machine config; one node at a time (rzbl, rbpi, oci), stops at the first unhealthy node, skips nodes that match. `--dry-run` shows the changes; `--bootstrap` makes a new cluster (`docs/OPERATIONS.md` section 11). Do not bump `kubernetesVersion` and run a bare `topf apply`: it sets the version without skew checks. topf has no reboot mode: use auto, then `talosctl reboot`.
 - **Talos change:** edit `talos/`, `just fmt` (it updates the fingerprint), commit, owner runs `just talos`, then release. Wait out a `try` apply before the real one: while `try` is active topf sees no change.
@@ -169,5 +167,5 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - Keep YAML comments only for load-bearing facts.
 - No hardcoded IPs in Helm values. Keep cluster-specific values in git resources (ipam pool, middlewares).
 - Mail: one address, `noreply@0xbf.ch` (Proton SMTP). Bot users take a plus-address. Admin mail to `admin@0xbf.ch`.
-- Identities: personal account `bf` / `Basil` / `io@0xbf.ch` everywhere (it is the authentik user). Native admin accounts are `admin` / `admin@0xbf.ch`, never `bf`. Forgejo has no separate admin (`bf`).
+- Identities: personal account `bf` / `Basil` / `io@0xbf.ch` everywhere (it is the authentik user). Native admin accounts are `admin` / `admin@0xbf.ch`, never `bf`.
 - authentik is the IdP for every app that supports it. Table: `docs/OPERATIONS.md` section 1.

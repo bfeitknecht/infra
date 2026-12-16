@@ -1538,9 +1538,7 @@
                   GHCR → Flux applies it
                 </div>
                 <div>tier 1 apps</div>
-                <div>
-                  image tags pinned in git (forgejo, authentik, immich, …)
-                </div>
+                <div>image tags pinned in git (knot, authentik, immich, …)</div>
                 <div>tier 2 sites</div>
                 <div>
                   <code>:latest</code>, Keel pulls new digests (apex, glob,
@@ -1880,9 +1878,9 @@
         <div class="note good">
           <b>Backup status:</b> Working since <code>2026-11-25</code> (NAS on
           <code>100.101.234.110:3900</code>). Nightly Schedules green for
-          <code>atuin</code>, <code>authentik</code>, <code>forgejo</code>,
-          <code>pds</code>. Remaining gate before real family data: Forgejo
-          restore drill + bulk Schedules for <code>immich</code>,
+          <code>atuin</code>, <code>authentik</code>, <code>knot</code>,
+          <code>pds</code>. Remaining gate before real family data: PDS restore
+          drill + bulk Schedules for <code>immich</code>,
           <code>copyparty</code>, <code>samba</code>, <code>exhib</code>.
         </div>
         <div class="grid disk-grid" id="diskcards"></div>
@@ -2049,7 +2047,7 @@
    DATA — Current as of 2026-12-14 (v1.125.1)
    ============================================================ */
       const ASOF = "2026-12-16";
-      const INFRA_TAG = "v1.128.1";
+      const INFRA_TAG = "v1.129.0";
 
       const NODES = [
         {
@@ -2108,7 +2106,11 @@
               size: "256 GB",
               use: "agh, pds, atuin, ntfy, exhib, monitoring",
             },
-            { path: "/var/mnt/storage-nvme1", size: "250 GB", use: "forgejo" },
+            {
+              path: "/var/mnt/storage-nvme1",
+              size: "250 GB",
+              use: "free (Forgejo left 2026-12-16)",
+            },
           ],
           routing:
             "Tailscale subnet router for 10.10.10.0/24 & 10.10.20.0/24. Cilium L2 announce on end0. Rule 5190 anti-loop. Router forwards WAN 80/443/22/2222 here.",
@@ -2118,7 +2120,7 @@
             "dns (kresd + knotd)",
             "lan-dhcp + lan-dns (static pods)",
             "sshmux (:2222)",
-            "Forgejo",
+            "Tangled knot (:22)",
             "ATProto PDS",
             "Atuin",
             "ntfy",
@@ -2289,29 +2291,6 @@
           notes: [
             "Single container runs `exhib serve` supervising static-web-server, processor, and web editor.",
             "CNP exhib-ingress admits only Traefik so X-authentik-username cannot be forged.",
-          ],
-        },
-        {
-          id: "forgejo",
-          name: "Forgejo",
-          cat: "dev",
-          status: "live",
-          exp: "public",
-          node: "rbpi",
-          tier: "1",
-          ns: "forgejo",
-          ks: "forgejo",
-          host: "https://git.0xbf.ch · ssh://git@git.0xbf.ch",
-          image: "codeberg.org/forgejo/forgejo:17.0.3",
-          desc: "Self-hosted Git forge (hourly pull mirrors of GitHub repos; SSO only).",
-          ports: "HTTP 3000, SSH 22 (WAN 22)",
-          deps: ["traefik", "storage"],
-          secrets: ["forgejo/forgejo-secrets.sops.yaml"],
-          storage: "forgejo-data 10Gi (rbpi nvme1)",
-          notes: [
-            "GitHub is origin since 2026-11-28; Forgejo keeps hourly read-only pull mirrors as backup.",
-            "SSO only (ENABLE_INTERNAL_SIGNIN=false, ACCOUNT_LINKING=login), Actions off, nightly k8up backup green.",
-            "Custom 0xbf monochrome theme + circle mark shipped via binaryData ConfigMap.",
           ],
         },
         {
@@ -3070,7 +3049,7 @@
           deps: ["k8up-crds", "egress-tailscale"],
           secrets: ["backup/k8up/k8up-secrets.sops.yaml"],
           notes: [
-            "Nightly backups green since 2026-11-26 for atuin, authentik, forgejo, pds.",
+            "Nightly backups green since 2026-11-26 for atuin, authentik, pds; knot since 2026-12-16.",
             "Never rotate restic repo password. Next: restore drill + bulk Schedules.",
           ],
         },
@@ -3284,8 +3263,8 @@
           id: "restore-drill",
           prio: 1,
           cat: "gate",
-          t: "Restore drill: forgejo, then etcd",
-          d: "Nightlies are green for atuin, authentik, etcd, forgejo, immich, pds. No restore is proven. Do it with the agent before real photos go into immich.",
+          t: "Restore drill: PDS, then etcd",
+          d: "Nightlies are green for atuin, authentik, etcd, immich, knot, pds. No restore is proven. Do it with the agent before real photos go into immich.",
           svc: "k8up",
         },
         {
@@ -3431,7 +3410,12 @@
           "WAN + LB .128",
           "Traefik websecure (8443): *.0xbf.ch, *.pds.0xbf.ch, *.internal",
         ],
-        ["22", "TCP", "WAN + LB .128", "Forgejo git SSH (TCPRoute gitssh)"],
+        [
+          "22",
+          "TCP",
+          "WAN + LB .128",
+          "Tangled knot git SSH (TCPRoute gitssh)",
+        ],
         ["2222", "TCP", "WAN + LB .128", "sshmux (sshpiper) → apex-tui"],
         [
           "53",
@@ -3455,9 +3439,9 @@
         ["blog.0xbf.ch", "public", "glob (Typst blog)"],
         ["gallery.0xbf.ch", "public", "exhib (Hugo gallery + /upload editor)"],
         [
-          "git.0xbf.ch",
+          "knot.0xbf.ch",
           "public",
-          "Forgejo (hourly GitHub pull mirrors, SSH :22)",
+          "Tangled knot (git over SSH :22 and HTTPS; / forwards to tangled.org/0xbf.ch)",
         ],
         ["auth.0xbf.ch", "public", "authentik SSO IdP"],
         ["videos.0xbf.ch", "public", "Jellyfin (OIDC SSO + Quick Connect)"],
@@ -3571,7 +3555,6 @@
       ];
 
       const PVS = [
-        ["forgejo", "forgejo-data", "10Gi", "rbpi", "storage-nvme1", "live"],
         ["pds", "pds-data", "10Gi", "rbpi", "storage-nvme0", "live"],
         ["exhib", "exhib-data", "50Gi", "rbpi", "storage-nvme0", "live"],
         ["agh", "agh-data", "1Gi", "rbpi", "storage-nvme0", "live"],
@@ -3655,7 +3638,7 @@ cluster/infrastructure.yaml
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
   dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil (+kata)
   sshmux (+traefik) · authentik (+k8up-crds) · litellm (+k8up-crds) · knot (+k8up-crds) · spindle
-  apex · glob · exhib · forgejo · pds · atuin · immich · dawarich · copyparty · samba · ntfy · ddns`;
+  apex · glob · exhib · knot · pds · atuin · immich · dawarich · copyparty · samba · ntfy · ddns`;
 
       const REQUEST_PATHS = [
         {
@@ -3766,7 +3749,7 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
             {
               n: "01",
               t: "git push / clone",
-              d: "ssh://git@git.0xbf.ch/bf/infra.git (backup mirrors; GitHub is origin)",
+              d: "git@knot.0xbf.ch:0xbf.ch/<repo>",
             },
             {
               n: "02",
@@ -3780,11 +3763,11 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
             },
             {
               n: "04",
-              t: "Forgejo (rbpi)",
-              d: "Terminates SSH with PVC host keys (/data/ssh) and verifies user keys",
+              t: "Tangled knot (rbpi)",
+              d: "Terminates SSH (host keys on knot-data) and checks the key from the user's PDS",
             },
           ],
-          note: "Git deliberately stays off sshmux because Forgejo must authenticate each push by the end user's SSH key.",
+          note: "Git stays off sshmux: the knot must authenticate each push by the user's own SSH key.",
         },
         {
           id: "sshmux",
@@ -4662,12 +4645,6 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "Cloudflare zone token",
         ],
         [
-          "applications/forgejo/forgejo-secrets.sops.yaml",
-          "forgejo",
-          "exists",
-          "[security] block, admin, SMTP token (mailer-password)",
-        ],
-        [
           "applications/pds/pds-secrets.sops.yaml",
           "pds",
           "exists",
@@ -4762,6 +4739,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-16",
+          "Forgejo removed (app, data, authentik app and provider, Gatus); knot homepage forwards to tangled.org/0xbf.ch; dead authentik blueprint entries dropped",
+        ],
         [
           "2026-12-16",
           "Tangled knot (rbpi, WAN 22 from Forgejo) and spindle (rzbl, microVM CI) prepared on branch tangled; images built from the Tangled tag in images/flake.nix; homepage app deleted",
@@ -6138,7 +6119,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
           [
             "Nightly Backups",
             "6",
-            "atuin authentik etcd forgejo immich pds",
+            "atuin authentik etcd immich knot pds",
             "storage",
           ],
           ["SOPS Secrets", SECRETS.length, "age-encrypted in git", "secrets"],
@@ -7547,7 +7528,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           "traefik",
         ],
         ["sshmux", "sshmux", "sshpiper :2222", 240, 305, 115, "sshmux"],
-        ["forgejo", "Forgejo", "git.0xbf.ch :22", 370, 305, 115, "forgejo"],
+        ["knot", "knot", "knot.0xbf.ch :22", 370, 305, 115, "knot"],
         ["pds", "PDS", "pds.0xbf.ch", 498, 305, 98, "pds"],
         ["apex", "apex + TUI", "0xbf.ch · Anubis", 50, 368, 112, "apex"],
         ["exhib", "exhib", "gallery.0xbf.ch", 170, 368, 110, "exhib"],
@@ -7695,7 +7676,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["lb", "tm", "lan"],
         ["traefik", "sshmux", "in"],
         ["sshmux", "apex", "in"],
-        ["traefik", "forgejo", "in"],
+        ["traefik", "knot", "in"],
         ["traefik", "pds", "in"],
         ["traefik", "atuin", "in"],
         ["traefik", "exhib", "in"],
@@ -8106,7 +8087,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           rows: [
             ["Model", "Samsung SSD 970 EVO 250 GB (verified on node)"],
             ["Mount", "/var/mnt/storage-nvme1 (xfs, by fs UUID)"],
-            ["Serves", "forgejo"],
+            ["Serves", "free (Forgejo left 2026-12-16)"],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],

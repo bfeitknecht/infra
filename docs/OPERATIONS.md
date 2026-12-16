@@ -17,16 +17,12 @@ authentik at `https://auth.0xbf.ch` is the login for every app that supports it.
 account, `bf`, for everything. Apps with SSO show "Login with 0xbf" or "Sign in with
 authentik".
 
-- **Forgejo is the same account.** Your Forgejo user `bf` is linked to authentik. Use "Sign in
-  with authentik" on `git.0xbf.ch`. The local Forgejo password (and its own passkey from
-  2026-09-29) is only the emergency fallback for the Forgejo admin.
 - **The login asks for the password, then a passkey** (your second factor). The passkey must be
-  the one registered _at authentik_ (`auth.0xbf.ch`, made 2026-11-17). Apple Passwords can
-  confuse it with Forgejo's passkey for `git.0xbf.ch`.
+  the one registered _at authentik_ (`auth.0xbf.ch`, made 2026-11-17). Delete the old `git.0xbf.ch`
+  passkey and password from Apple Passwords: Forgejo is gone (2026-12-16).
 
 | App                                | Address                         | How                                          | Who                                                   |
 | ---------------------------------- | ------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
-| Forgejo                            | git.0xbf.ch                     | OIDC                                         | developers                                            |
 | Grafana                            | grafana.internal                | OIDC (PKCE)                                  | developers; authentik Admins = Grafana admin          |
 | Immich                             | photos.0xbf.ch, immich.internal | OIDC                                         | family, developers                                    |
 | Jellyfin                           | videos.0xbf.ch                  | OIDC via SSO plugin; "Sign in with 0xbf"     | family, friends, developers; authentik Admins = admin |
@@ -62,8 +58,7 @@ Test mail: `kubectl -n authentik exec deploy/authentik-worker -- ak test_email <
    - **TOTP**: enroll an authenticator app (Proton Pass or Apple Passwords codes).
    - **Static recovery codes**: enroll "Static tokens" and keep them in Proton Pass.
 4. In the Passwords app: search `0xbf`. For `auth.0xbf.ch` keep the password and the _new_
-   passkey only. For `git.0xbf.ch` you may delete the passkey (you sign in through authentik);
-   keep the Forgejo password as a break-glass entry, ideally in Proton Pass.
+   passkey only.
 
 ### PDS password (Bluesky, tangled.org)
 
@@ -243,17 +238,13 @@ One-time steps:
 
 Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 
-GitHub (`github.com/bfeitknecht/<repo>`) is the origin for apex, exhib, glob, infra, omni and
-thyme. Clone and push over SSH: `git@github.com:bfeitknecht/<repo>.git`. CI, GHCR images and the
-Typst Universe flow run there.
-
-Forgejo (`git.0xbf.ch/bf/<repo>`) is a backup: each repo is a pull mirror of GitHub (every 1 h).
-Do not push to it. Sync one now: Forgejo > repo > Settings > Mirror settings > Synchronize now.
+GitHub (`github.com/bfeitknecht/<repo>`) is the mirror: CI, GHCR images and the Typst Universe
+flow run there. Until a repo moves to the knot (omni ROADMAP plan), GitHub is still its origin.
 
 Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on apex, exhib, glob and infra
 (not thyme, not omni). It reads `renovate.json5` in
 each repo (shared preset: infra `renovate/default.json5`) and opens PRs; the Dependency Dashboard
-is an issue in each repo. Left for you: revoke the GitHub tokens that only Forgejo and the old
+is an issue in each repo. Left for you: revoke the GitHub tokens that only the old Forgejo and the old
 CronJob used (push mirror token in `.private/github-mirror-token.sops.yaml`, Renovate's
 `GITHUB_COM_TOKEN`) in GitHub > Settings > Developer settings > Personal access tokens.
 
@@ -298,8 +289,8 @@ straight to apex. Remove Anubis and the prefix goes with it.
 k8up (restic) to Garage on a friend's NAS, through the `tailscale-relay` (details in
 `docs/COMPONENTS.md`, k8up). **Works again (2026-11-25):** the NAS rejoined the
 friend's tailnet with a new IP (`100.101.234.110`, relay forwarder in v1.93.0) and the bucket
-`k8up` exists again. A manual atuin Backup wrote snapshot `aee77223`. Left: a forgejo restore
-drill and Schedules for immich, copyparty, samba and the app databases. If the NAS IP changes
+`k8up` exists again. A manual atuin Backup wrote snapshot `aee77223`. Left: a restore
+drill (PDS, then etcd) and Schedules for immich, copyparty, samba and the app databases. If the NAS IP changes
 again: `tailscale status | find ugreen`, update `egress/tailscale/relay.yaml`, tag.
 
 ## 10. Workspace conventions
@@ -369,7 +360,7 @@ follow from this repo, but nobody has run them end to end.
 
 What must exist outside the cluster:
 
-- This repo on GitHub (the Forgejo mirror runs in the cluster).
+- This repo on GitHub (the knot runs in the cluster).
 - The owner age key (anti). It opens every `*.sops.yaml`, also `talos/secrets.sops.yaml`
   and `recovery/sops-age.sops.yaml`. With the same Talos secrets the cluster keeps its CAs,
   so the kubeconfig and talosconfig stay valid.
@@ -417,5 +408,5 @@ Secret, PV and Flux object, and the PVC data is still on the node disks.
    `*.sops.yaml`, release, create Secret `sops-age` (key `pq.agekey`) from it, and back it
    up as above.
 4. Restore app data with k8up (`k8up.io/v1` Restore per PVC, newest snapshot first:
-   authentik, forgejo, immich). Postgres apps: restore the dump, not the data directory.
+   authentik, knot, pds, immich). Postgres apps: restore the dump, not the data directory.
 5. `just talos --dry-run` must show no changes.
