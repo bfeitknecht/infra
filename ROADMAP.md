@@ -13,7 +13,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## NOW
 
-- [ ] **devil off rzbl (2026-12-16):** the old devil is gone from the cluster (v1.130.0; ns `devil` + `rbac.yaml` stay). Left: owner runs `just talos` (rzbl without the Kata extension, reboot), then no qemu on rzbl; owner deletes the GHCR package `devil`; omni cleanup (`devil-old.nix`, `kata.nix`).
+- [ ] **GHCR package `devil`** (image of the old Kata devil): owner deletes it. The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (PDS, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
 - [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
