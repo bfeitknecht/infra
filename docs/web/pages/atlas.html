@@ -2659,6 +2659,50 @@
           ],
         },
         {
+          id: "knot",
+          name: "Tangled knot",
+          cat: "dev",
+          status: "planned",
+          exp: "public",
+          node: "rbpi",
+          tier: "1",
+          ns: "knot",
+          ks: "knot",
+          host: "https://knot.0xbf.ch · git@knot.0xbf.ch",
+          image: "ghcr.io/bfeitknecht/knot:1.20.2 (images/flake.nix)",
+          desc: "Tangled git server (knot2): repos over SSH (WAN 22) and HTTPS, did:web:knot.0xbf.ch.",
+          ports: "SSH 2222 (gitssh listener, WAN 22), HTTP 5555",
+          deps: ["traefik", "storage"],
+          secrets: ["knot/knot-secrets.sops.yaml"],
+          storage: "knot-data 20Gi (rbpi, k8up)",
+          runbook: "docs/OPERATIONS.md",
+          notes: [
+            "KNOT_MASTER_KEY unseals the key store: owner keeps an offline copy. New repos are SHA-256.",
+          ],
+        },
+        {
+          id: "spindle",
+          name: "Tangled spindle",
+          cat: "dev",
+          status: "planned",
+          exp: "public",
+          node: "rzbl",
+          tier: "1",
+          ns: "spindle",
+          ks: "spindle",
+          host: "https://spindle.0xbf.ch",
+          image: "ghcr.io/bfeitknecht/spindle:1.20.2 (images/flake.nix)",
+          desc: "Tangled CI runner: each workflow in a QEMU microVM (KVM), privileged pod.",
+          ports: "HTTP 6555",
+          deps: ["traefik", "storage"],
+          secrets: ["spindle/spindle-secrets.sops.yaml"],
+          storage: "spindle-data 30Gi (rzbl nvme0, no backup)",
+          runbook: "docs/OPERATIONS.md",
+          notes: [
+            "One workflow at a time (4.5 GiB) while devil shares rzbl; raise after the devil move.",
+          ],
+        },
+        {
           id: "immich",
           name: "Immich",
           cat: "media",
@@ -3181,6 +3225,14 @@
 
       const NEEDS = [
         {
+          id: "tangled-owner",
+          prio: 1,
+          cat: "manual",
+          t: "Tangled: image visibility, master key copy, register knot and spindle",
+          d: "Make the GHCR packages knot and spindle public after the first CI build; keep an offline copy of KNOT_MASTER_KEY; after the release add knot.0xbf.ch and spindle.0xbf.ch on tangled.org (Settings > Knots, Spindles). Steps: OPERATIONS.md section 6.",
+          svc: "knot",
+        },
+        {
           id: "devil-ca-switch",
           prio: 1,
           cat: "manual",
@@ -3547,6 +3599,8 @@
         ],
         ["ollama", "ollama-cache", "100Gi", "rzbl", "storage-nvme0", "live"],
         ["litellm", "litellm-db", "5Gi", "rzbl", "storage-nvme0", "planned"],
+        ["knot", "knot-data", "20Gi", "rbpi", "local-path", "planned"],
+        ["spindle", "spindle-data", "30Gi", "rzbl", "storage-nvme0", "planned"],
         [
           "egress",
           "tailscale-relay-data",
@@ -3600,7 +3654,7 @@ cluster/infrastructure.yaml
        ▼
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
   dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil (+kata)
-  sshmux (+traefik) · authentik (+k8up-crds) · litellm (+k8up-crds)
+  sshmux (+traefik) · authentik (+k8up-crds) · litellm (+k8up-crds) · knot (+k8up-crds) · spindle
   apex · glob · exhib · forgejo · pds · atuin · immich · dawarich · copyparty · samba · ntfy · ddns`;
 
       const REQUEST_PATHS = [
@@ -4668,6 +4722,18 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "master key, salt key, DB password (seeded by agent); provider keys unset until the owner sets them",
         ],
         [
+          "applications/knot/knot-secrets.sops.yaml",
+          "knot",
+          "exists",
+          "KNOT_MASTER_KEY (seeded by agent; owner keeps an offline copy)",
+        ],
+        [
+          "applications/spindle/spindle-secrets.sops.yaml",
+          "spindle",
+          "exists",
+          "spindle-key.pem, EC P-256 signing key (seeded by agent)",
+        ],
+        [
           "applications/copyparty/copyparty-config.sops.yaml",
           "copyparty",
           "exists",
@@ -4696,6 +4762,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-16",
+          "Tangled knot (rbpi, WAN 22 from Forgejo) and spindle (rzbl, microVM CI) prepared on branch tangled; images built from the Tangled tag in images/flake.nix; homepage app deleted",
+        ],
         [
           "2026-12-16",
           "Renamed: locations.0xbf.ch -> places.0xbf.ch (Dawarich), no redirect; authentik app Places (Dawarich), Gatus check places; homepage app deleted; cleanup (Kata off rbpi, ROADMAP)",

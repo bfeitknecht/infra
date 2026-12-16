@@ -35,9 +35,9 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: internal-hosts-tls
-    # TCP for forgejo git SSH on the clean 22. Port must match the gitssh
+    # TCP for the Tangled knot (git SSH) on the clean 22. Port must match the gitssh
     # entrypoint. WAN 22 (already forwarded) ends here:
-    # ssh://git@git.0xbf.ch/owner/repo.git
+    # git@knot.0xbf.ch:<handle>/<repo>
     - name: gitssh
       protocol: TCP
       port: 22

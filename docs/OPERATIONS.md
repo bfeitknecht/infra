@@ -223,6 +223,26 @@ Code uses your Claude plan directly (`claude auth login`), never the gateway.
 
 ## 6. Git hosting
 
+### Tangled knot and spindle (since 2026-12)
+
+`knot.0xbf.ch` is your Tangled knot (git over SSH on port 22 and HTTPS), `spindle.0xbf.ch` runs
+CI for your repos. Your account stays on your PDS (handle `0xbf.ch`).
+
+One-time steps:
+
+1. The first image build publishes `ghcr.io/bfeitknecht/knot` and `spindle` as private packages.
+   Make both public: GitHub > Packages > knot (spindle) > Package settings > Change visibility.
+2. Keep an offline copy of the knot master key (password manager). Without it the knot cannot
+   control your repos, and the backup is useless:
+   ```nu
+   sops -d kubernetes/applications/knot/knot-secrets.sops.yaml | from yaml | get data.KNOT_MASTER_KEY | decode base64 | decode
+   ```
+3. After the release: tangled.org > Settings > Knots > add `knot.0xbf.ch`; Settings > Spindles >
+   add `spindle.0xbf.ch`. Pick the spindle per repo in the repo's Settings > Pipelines.
+4. Your SSH public key must be on your profile (Settings > Keys): the knot reads it from your PDS.
+
+Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
+
 GitHub (`github.com/bfeitknecht/<repo>`) is the origin for apex, exhib, glob, infra, omni and
 thyme. Clone and push over SSH: `git@github.com:bfeitknecht/<repo>.git`. CI, GHCR images and the
 Typst Universe flow run there.

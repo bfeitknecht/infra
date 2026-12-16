@@ -29,6 +29,7 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 
 ```
 flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, bun (docs site only), python3 + uv (scripts), treefmt (all formatters)
+images/               flake for the Tangled knot and spindle images (CI publish-tangled.yaml, own flake.lock)
 hardware/             CAD (not in the Flux artifact): rbpi/ SolidCraft case, part STEP, print/laser exports, drawings, renders; rbpi/cad `rbpi-case` uv tool (`just case`)
 talos/                topf config, schematics, node patches (talos/patches/node/<node>/)
 docs/                 COMPONENTS.md (full notes), OPERATIONS.md (runbook and daily use), HARDWARE.md (parts, datasheets in references/), CASE.md (rbpi case design and build), journey.md, presentation/, web/ (docs site: pages/, build.ts, serve.ts)
@@ -41,7 +42,7 @@ kubernetes/
 └── applications/     one directory = one namespace = one Flux Kustomization
 ```
 
-Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, forgejo (`git`), pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222).
+Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, forgejo (`git`), pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), spindle (Tangled CI, `spindle.0xbf.ch`).
 
 ## Naming conventions
 
@@ -90,7 +91,7 @@ apps: most depend on storage and traefik
 agh +dns; media, ollama +gpu; devil +kata
 qbittorrent +media; authentik +k8up-crds
 sshmux +traefik
-litellm +k8up-crds
+litellm +k8up-crds; knot +k8up-crds; spindle (storage, traefik)
 ```
 
 Dry-run validates all manifests in a Kustomization before apply. A CR without its CRD fails the dry-run, and then nothing in that Kustomization applies (also not the HelmRelease that would make the CRD). So:
@@ -127,6 +128,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **authentik:** rename blueprint objects in the blueprint, never in the GUI (a GUI rename ends in a duplicate).
 - **Header trust:** apps that trust `X-authentik-*` (navidrome, copyparty, exhib upload) need a CNP that admits only Traefik.
 - **sshmux:** any username goes to apex, no prompt; a new SSH TUI = a name in `routes.lua`, never a new WAN port. The apps must be public. Git is not on the mux.
+- **Tangled:** the knot hostname is its identity (`did:web:knot.0xbf.ch`): never rename it. `KNOT_MASTER_KEY` unseals its keys: never rotate or lose it. Images come from `images/flake.nix` (no public upstream image); keep knot and spindle on the same Tangled version. spindle is privileged and its VMs count against rzbl RAM.
 - **Binary files:** Flux drops `*.png`, `*.jpg`, `*.gif`, `*.zip` (and more) twice: `flux push artifact` and the source-controller ignore list of the OCIRepository (out of tree). `just check` does not see it. Ship PNGs as `binaryData` in a plain ConfigMap YAML (`*-branding-png.yaml`: forgejo, jellyfin, immich). v1.95.0 broke media and immich this way.
 - **YAML:** quote `"0xbf"` (unquoted it is the number 191).
 - **Talos:** `just talos` is the one way to the nodes: Talos version and image, Kubernetes (`talosctl upgrade-k8s`, before the config), machine config; one node at a time (rzbl, rbpi, oci), stops at the first unhealthy node, skips nodes that match. `--dry-run` shows the changes; `--bootstrap` makes a new cluster (`docs/OPERATIONS.md` section 11). Do not bump `kubernetesVersion` and run a bare `topf apply`: it sets the version without skew checks. topf has no reboot mode: use auto, then `talosctl reboot`.

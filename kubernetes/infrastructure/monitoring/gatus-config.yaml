@@ -33,6 +33,8 @@ endpoints:
   - {!!merge <<: *public, name: blog, url: 'https://blog.0xbf.ch'}
   - {!!merge <<: *public, name: gallery, url: 'https://gallery.0xbf.ch'}
   - {!!merge <<: *public, name: git, url: 'https://git.0xbf.ch/api/healthz'}
+  - {!!merge <<: *public, name: knot, url: 'https://knot.0xbf.ch/xrpc/_health'}
+  - {!!merge <<: *public, name: spindle, url: 'https://spindle.0xbf.ch/_health'}
   - {!!merge <<: *public, name: pds, url: 'https://pds.0xbf.ch/xrpc/_health'}
   - {!!merge <<: *public, name: atuin, url: 'https://atuin.0xbf.ch/healthz'}
   - {!!merge <<: *public, name: auth, url: 'https://auth.0xbf.ch/-/health/live/'}
@@ -53,11 +55,11 @@ endpoints:
     interval: 2m
     conditions: ["[STATUS] < 500", "[CERTIFICATE_EXPIRATION] > 240h"]
     alerts: [{type: ntfy}]
-  # ---- SSH fronts: git on the clean 22, the mux on 2222 (apex). Avoid probing through the mux: it would
+  # ---- SSH fronts: the knot on the clean 22, the mux on 2222 (apex). Avoid probing through the mux: it would
   # start real sessions. TCP connects are enough.
-  - name: git ssh
+  - name: knot ssh
     group: public
-    url: tcp://git.0xbf.ch:22
+    url: tcp://knot.0xbf.ch:22
     interval: 2m
     conditions: ["[CONNECTED] == true"]
     alerts: [{type: ntfy}]
