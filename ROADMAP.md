@@ -13,6 +13,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## NOW
 
+- [ ] **devil off rzbl (in progress, 2026-12-16):** the VSOS VM runs with both homes; delete the old devil in infra and omni. Exact list (what to keep: ns `devil` + `rbac.yaml`, the agents' cluster access): omni `docs/devil-vm.md` step 4.
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (PDS, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
 - [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
