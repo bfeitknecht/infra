@@ -3214,6 +3214,14 @@
           svc: "jellyfin-hooks",
         },
         {
+          id: "livetv-source",
+          prio: 3,
+          cat: "decision",
+          t: "Jellyfin live TV: pick the source",
+          d: "Free public M3U (iptv-org CH: no SRF/RTS/RSI, mostly regional and Pluto), ISP IPTV (M3U from the ISP), or tuner hardware (DVB-C HDHomeRun or Sat>IP; no DVB-T in CH since 2019). Then the agent adds the tuner and XMLTV guide.",
+          svc: "jellyfin",
+        },
+        {
           id: "tangled-owner",
           prio: 1,
           cat: "manual",
