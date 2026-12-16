@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <ServerUrl>https://videos.0xbf.ch</ServerUrl>
+  <DiscordOptions />
+  <GenericOptions>
+    <GenericOption>
+      <NotificationTypes>
+        <NotificationType>ItemDeleted</NotificationType>
+      </NotificationTypes>
+      <WebhookName>jellyfin-hooks cleanup</WebhookName>
+      <WebhookUri>http://jellyfin-hooks.media.svc.cluster.local/</WebhookUri>
+      <EnableMovies>true</EnableMovies>
+      <EnableEpisodes>false</EnableEpisodes>
+      <EnableSeries>true</EnableSeries>
+      <EnableSeasons>false</EnableSeasons>
+      <EnableAlbums>false</EnableAlbums>
+      <EnableSongs>false</EnableSongs>
+      <EnableVideos>false</EnableVideos>
+      <SendAllProperties>true</SendAllProperties>
+      <TrimWhitespace>false</TrimWhitespace>
+      <SkipEmptyMessageBody>false</SkipEmptyMessageBody>
+      <EnableWebhook>true</EnableWebhook>
+      <UserFilter />
+      <Headers>
+        <GenericOptionValue>
+          <Key>Content-Type</Key>
+          <Value>application/json</Value>
+        </GenericOptionValue>
+      </Headers>
+      <Fields />
+    </GenericOption>
+  </GenericOptions>
+  <GenericFormOptions />
+  <GotifyOptions />
+  <PushbulletOptions />
+  <PushoverOptions />
+  <SlackOptions />
+  <SmtpOptions />
+  <MqttOptions />
+</PluginConfiguration>
