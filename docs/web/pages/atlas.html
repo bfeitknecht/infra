@@ -2109,7 +2109,7 @@
             {
               path: "/var/mnt/storage-nvme1",
               size: "250 GB",
-              use: "free (Forgejo left 2026-12-16)",
+              use: "knot",
             },
           ],
           routing:
@@ -3282,14 +3282,6 @@
           t: "Off-site space: 1 TB in total",
           d: "immich photos go to the friend NAS and may grow to 1 TiB. Time Machine stays local. Set a limit before a large import.",
           svc: "immich",
-        },
-        {
-          id: "pg-cleanup",
-          prio: 2,
-          cat: "manual",
-          t: "After 2026-12-05: clean up upgrade rollback dumps",
-          d: "Remove old Postgres pgdata/ + SQL dumps (authentik PG17, immich PG14) and Forgejo 16 / Prowlarr 2 SQLite backups once burn-in passes.",
-          svc: "authentik",
         },
         {
           id: "dawarich-phone",
@@ -4739,6 +4731,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-16",
+          "Cleanup with the admin token: 15 Traefik Hub CRDs, pipes.sshpiper.com and ciliumexternalworkloads (schema 1.28, unmanaged by Cilium 1.20) deleted; Postgres rollbacks (authentik pgdata + PG17 dump, immich pgdata + PG14 dump) and the Prowlarr 2.7 copy deleted; Forgejo PV and data wiped; authentik Forgejo app, provider and blueprint instance deleted; Dawarich login checked on places.0xbf.ch",
+        ],
         [
           "2026-12-16",
           "Forgejo removed (app, data, authentik app and provider, Gatus); knot homepage forwards to tangled.org/0xbf.ch; dead authentik blueprint entries dropped",
@@ -8087,7 +8083,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           rows: [
             ["Model", "Samsung SSD 970 EVO 250 GB (verified on node)"],
             ["Mount", "/var/mnt/storage-nvme1 (xfs, by fs UUID)"],
-            ["Serves", "free (Forgejo left 2026-12-16)"],
+            ["Serves", "knot"],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],
