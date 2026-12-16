@@ -4,7 +4,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## Where things stand
 
-- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.127.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
+- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.128.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
 - **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme): push, CI, GHCR, Typst releases. Forgejo `git.0xbf.ch` keeps pull mirrors (1 h) as a backup. Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`); it has opened no PR yet. One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (Kata NixOS VM on rzbl) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), forgejo (SSO only), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
@@ -44,11 +44,12 @@ heading. Step numbers are the plan's.
 
 **4. Knot and spindle**
 
-- [ ] Knot `knot.0xbf.ch`, tag >= 1.20.2. Master key in sops plus an off-machine copy. Repos
+- [x] Knot `knot.0xbf.ch`, tag >= 1.20.2. Master key in sops plus an off-machine copy. Repos
       and keys in k8up.
-- [ ] WAN 22: Traefik `gitssh` route from Forgejo to the knot's SSH (2222). HTTPS through
-      Traefik. Name clash: `knot` is also the Knot DNS server in `applications/dns`.
-- [ ] Spindle on rzbl (KVM), signing key in sops plus a copy.
+- [x] WAN 22: Traefik `gitssh` route from Forgejo to the knot's SSH (2222). HTTPS through
+      Traefik. No clash: the DNS server is `knotd` in ns `dns`. (v1.128.0)
+- [x] Spindle on rzbl (KVM), signing key in sops (v1.128.0; images from `images/flake.nix`).
+- [ ] bf: offline copy of `KNOT_MASTER_KEY`; register knot and spindle on tangled.org.
 
 **7. Move the repos (infra part)**
 

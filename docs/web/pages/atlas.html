@@ -2049,7 +2049,7 @@
    DATA — Current as of 2026-12-14 (v1.125.1)
    ============================================================ */
       const ASOF = "2026-12-16";
-      const INFRA_TAG = "v1.127.0";
+      const INFRA_TAG = "v1.128.0";
 
       const NODES = [
         {
@@ -2662,7 +2662,7 @@
           id: "knot",
           name: "Tangled knot",
           cat: "dev",
-          status: "planned",
+          status: "live",
           exp: "public",
           node: "rbpi",
           tier: "1",
@@ -2684,7 +2684,7 @@
           id: "spindle",
           name: "Tangled spindle",
           cat: "dev",
-          status: "planned",
+          status: "live",
           exp: "public",
           node: "rzbl",
           tier: "1",
@@ -3599,8 +3599,8 @@
         ],
         ["ollama", "ollama-cache", "100Gi", "rzbl", "storage-nvme0", "live"],
         ["litellm", "litellm-db", "5Gi", "rzbl", "storage-nvme0", "planned"],
-        ["knot", "knot-data", "20Gi", "rbpi", "local-path", "planned"],
-        ["spindle", "spindle-data", "30Gi", "rzbl", "storage-nvme0", "planned"],
+        ["knot", "knot-data", "20Gi", "rbpi", "local-path", "live"],
+        ["spindle", "spindle-data", "30Gi", "rzbl", "storage-nvme0", "live"],
         [
           "egress",
           "tailscale-relay-data",
