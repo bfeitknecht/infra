@@ -21,6 +21,19 @@
 .ss-settings-toggle {
   display: none !important;
 }
+/* Header logo (the server button, a link home): no hover pill. MUI gives a
+   text button a grey rounded hover fill and a ripple; the mark stays bare.
+   Keyboard focus keeps the theme's focus-visible ring. */
+.MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img):not(.Mui-focusVisible),
+.MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img):not(.Mui-focusVisible):hover {
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img) .MuiTouchRipple-root {
+  display: none !important;
+}
 /* Logo. The header logo is Jellyfish's own (--logo above); these two places
    are outside the theme. */
 .adminDrawerLogo img, .loginPage .loginLogo {
