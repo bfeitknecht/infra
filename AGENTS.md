@@ -32,7 +32,7 @@ flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, k
 images/               flake for the Tangled knot and spindle images (CI publish-tangled.yaml, own flake.lock)
 hardware/             CAD (not in the Flux artifact): rbpi/ SolidCraft case, part STEP, print/laser exports, drawings, renders; rbpi/cad `rbpi-case` uv tool (`just case`)
 talos/                topf config, schematics, node patches (talos/patches/node/<node>/)
-docs/                 COMPONENTS.md (full notes), OPERATIONS.md (runbook and daily use), HARDWARE.md (parts, datasheets in references/), CASE.md (rbpi case design and build), journey.md, presentation/, web/ (docs site: pages/, build.ts, serve.ts)
+docs/                 (not in the Flux artifact: kustomize-controller fetches it every reconcile) COMPONENTS.md (full notes), OPERATIONS.md (runbook and daily use), HARDWARE.md (parts, datasheets in references/), CASE.md (rbpi case design and build), journey.md, presentation/, web/ (docs site: pages/, build.ts, serve.ts)
 kubernetes/
 ├── flux/             source.yaml (OCIRepository), sync.yaml (root Kustomization)
 ├── cluster/          root Kustomizations: crds.yaml (pinned CRD sources), infrastructure.yaml, applications.yaml
