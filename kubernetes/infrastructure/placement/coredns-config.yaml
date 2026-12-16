@@ -1,6 +1,6 @@
 # Talos owns this ConfigMap; Flux takes over the Corefile (server-side apply).
 # The internal: block sends *.internal to kresd (10.96.0.53, applications/dns),
-# so pods (devil) resolve the internal names. Rest = the Talos default.
+# so pods resolve the internal names. Rest = the Talos default.
 # talosctl upgrade-k8s may reset it: `just talos` reconciles placement right
 # after it, the interval is 2 min, Gatus "dns pods internal" turns red.
 apiVersion: v1

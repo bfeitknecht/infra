@@ -161,20 +161,22 @@ By hand, in the *arr apps:
 
 ## 5. Remote development (devil, Rex, agents)
 
-devil is your NixOS VM in the cluster (Kata on rzbl).
+devil is your NixOS VM on VSOS (Proxmox at ETH, since 2026-12-16; omni `hosts/devil-vsos.nix`). It is not
+in the cluster: it reaches the cluster API and `*.internal` over the tailnet.
 
 ```
  Mac:    Ghostty / Zed ──Tailscale SSH──┐
  iPhone: Rex app ──Tailscale SSH───────┤
                                         v
-                 devil (Kata VM on rzbl, your user bf)
+                 devil (VM on VSOS, your user bf; agents as ai)
                    opencode (background service: one set of sessions)
                    claude (Claude Code)
                    git: your own keys ──SSH──> GitHub
 ```
 
 - **ssh:** `ssh bf@devil` (Tailscale SSH: no key, no port; the tailnet policy lets your own Macs
-  and phones in). Zed remote and ish use the same host. devil has no sshd since 2026-11-24.
+  and phones in). Zed remote and ish use the same host. devil has no sshd. Break-glass: the VSOS
+  serial console, `ssh devil@sshportal.sos.ethz.ch`.
   anti runs Tailscale SSH too (open-source tailscaled, `tag:anti`): `ssh anti` from devil.
 - **Rex** keeps terminal sessions alive on devil: start something, close the laptop, pick it
   up from another device. Every client uses Tailscale SSH: `ssh://devil` (Mac app, CLI,
@@ -184,9 +186,13 @@ devil is your NixOS VM in the cluster (Kata on rzbl).
   devil's disk, so closing the laptop stops nothing. Zed remote on `devil` reaches the same
   opencode sessions. Model keys come from omni sops, read as files, never as env vars. Local
   fallback: Qwen 2.5 Coder 7B on the GPU (Ollama).
+- **opencode desktop app (anti):** add an SSH server `ai@devil` (ai's opencode, no password).
+  The browser and the phone use `https://devil.tailac5960.ts.net/` (Tailscale Serve, tailnet
+  only; sign in with `agent pair`). The app and devil must run the same opencode version: when
+  the app asks for a server update, click Cancel and update omni's nixpkgs, then
+  `nh os switch` on devil and `opencode service restart` as ai.
 - **No isolation wall:** the agents act with the rights of their account on devil. Review what
-  an agent pushes. The isolated server (`opencode.internal`, own Kata VM) was removed
-  2026-11-27 to free memory on rzbl.
+  an agent pushes. ai has no sudo and no access to bf's home.
 
 Left for the owner: the Rex key of the iPhone app (give its public key to the agent).
 

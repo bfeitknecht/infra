@@ -29,7 +29,6 @@ flowchart LR
       gpu[jellyfin, ollama, immich]
       data[authentik, dawarich, copyparty]
       media[arr, qbittorrent, navidrome]
-      vm[devil: Kata VM]
     end
     lan[lan-dhcp, lan-dns on both nodes]
   end

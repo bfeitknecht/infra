@@ -3,8 +3,4 @@ kind: Kustomization
 namespace: devil
 resources:
   - namespace.yaml
-  - deployment.yaml
-  - pvc.yaml
   - rbac.yaml
-  - opencode-internal.yaml
-  - ghcr.sops.yaml

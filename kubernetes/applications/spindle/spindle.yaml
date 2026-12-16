@@ -46,10 +46,10 @@ spec:
               value: /var/lib/spindle/artifacts
             - name: SPINDLE_MICROVM_PIPELINES_OVERLAY_DIR
               value: /var/lib/spindle/overlay
-            # One workflow VM at a time (2 vCPU, 4 GiB) while devil still
-            # shares rzbl. Raise with the pod memory limit.
+            # Two workflow VMs at a time (2 vCPU, 4 GiB each). Raise with
+            # the pod memory limit.
             - name: SPINDLE_MICROVM_PIPELINES_MAX_TOTAL_MEMORY_MIB
-              value: "4608"
+              value: "9216"
             - name: SPINDLE_MICROVM_PIPELINES_MAX_TOTAL_VCPUS
               value: "4"
             - name: SPINDLE_MICROVM_PIPELINES_WORKFLOW_TIMEOUT
@@ -68,7 +68,7 @@ spec:
               memory: 512Mi
             # The workflow VMs (qemu) run in this cgroup.
             limits:
-              memory: 6Gi
+              memory: 11Gi
           securityContext:
             privileged: true
           volumeMounts:

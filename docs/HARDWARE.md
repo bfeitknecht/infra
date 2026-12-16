@@ -7,7 +7,7 @@ Home-lab Talos Linux Kubernetes cluster. One control plane `oci` in cloud. Two w
 ### Host OS
 
 - **Talos Linux 1.14.8** on Pi 5 (upgraded by `topf`, latest `just talos`). Boot from microSD.
-- **System extensions are in image:** `tailscale`, `nvme-cli`, `kata-containers`. See `talos/schematic.rbpi.yaml` with `rpi_5` overlay. See Cluster topology below.
+- **System extensions are in image:** `tailscale`, `nvme-cli`. See `talos/schematic.rbpi.yaml` with `rpi_5` overlay. See Cluster topology below.
 - **NVMe support:** NVMe driver is in Talos kernel `CONFIG_BLK_DEV_NVME=y`. `nvme-cli` extension adds userspace tool. It is not a driver.
 - Talos on Pi 5 is community-tested. It is not officially supported. Example is `rpi_5` imager target and community talos-rpi5 builder.
 - Note: `dtparam=pciex1`, `dtparam=pciex1_gen=3`, `dtoverlay=pcie-32bit-dma-pi5` are Pi `config.txt` params. On Talos, bake them into image via imager `config.txt` mechanism or SBC overlay. Do not edit on running system.
@@ -27,7 +27,6 @@ Home-lab Talos Linux Kubernetes cluster. One control plane `oci` in cloud. Two w
 - **Wireless:** Intel Wireless-AC 9560 (802.11ac, Bluetooth 5)
 - **Role in cluster:** Talos **worker** node `rzbl` at `10.10.20.11`. Control plane is OCI Ampere A1 `oci` at `10.20.20.10`. Pi `rbpi` is also worker. GTX 1660 Ti is the only discrete GPU in cluster. No other node has GPU.
 - Note: 1660 Ti is CUDA-capable (Turing). It works with NVIDIA device plugin and GPU operator in Kubernetes. On Turing, Talos uses open-source NVIDIA modules `nvidia-open-gpu-kernel-modules-lts` + `nvidia-container-toolkit-lts` (580.x LTS). See `talos/schematic.rzbl.yaml`. Modules are baked into installer image. You cannot add extensions on running node.
-- Note: `kata-containers` is also present (as on Pi). It provides `kata-qemu` handler and RuntimeClass `kata-qemu` for sandboxed workloads. Host GPU is not passed to kata VMs. That needs VFIO passthrough. It is not configured.
 
 ## Control-plane node `oci`: Oracle Cloud Ampere A1 (arm64)
 
@@ -45,11 +44,11 @@ Home-lab Talos Linux Kubernetes cluster. One control plane `oci` in cloud. Two w
 
 Three nodes. All three are enrolled in `talos/topf.yaml` (oci, rbpi, rzbl). Applied with [topf](https://postfinance.github.io/topf).
 
-| Node   | Role                          | Address                                 | Board                            | Talos extensions (schematic file)                                                                                                                             |
-| ------ | ----------------------------- | --------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `oci`  | control-plane (tainted, none) | `10.20.20.10` (tailnet `100.73.186.19`) | Oracle Cloud Ampere A1 (arm64)   | `tailscale` (`talos/schematic.oci.yaml`, `bootloader: sd-boot`)                                                                                               |
-| `rbpi` | worker                        | `10.10.20.10`                           | Raspberry Pi 5 (arm64)           | `nvme-cli`, `tailscale`, `kata-containers` + `rpi_5` overlay (`talos/schematic.rbpi.yaml`)                                                                    |
-| `rzbl` | worker                        | `10.10.20.11`                           | Razer Blade 15 Base 2019 (amd64) | `tailscale`, `intel-ucode`, `nvme-cli`, `kata-containers`, `nvidia-open-gpu-kernel-modules-lts`, `nvidia-container-toolkit-lts` (`talos/schematic.rzbl.yaml`) |
+| Node   | Role                          | Address                                 | Board                            | Talos extensions (schematic file)                                                                                                          |
+| ------ | ----------------------------- | --------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `oci`  | control-plane (tainted, none) | `10.20.20.10` (tailnet `100.73.186.19`) | Oracle Cloud Ampere A1 (arm64)   | `tailscale` (`talos/schematic.oci.yaml`, `bootloader: sd-boot`)                                                                            |
+| `rbpi` | worker                        | `10.10.20.10`                           | Raspberry Pi 5 (arm64)           | `nvme-cli`, `tailscale` + `rpi_5` overlay (`talos/schematic.rbpi.yaml`)                                                                    |
+| `rzbl` | worker                        | `10.10.20.11`                           | Razer Blade 15 Base 2019 (amd64) | `tailscale`, `intel-ucode`, `nvme-cli`, `nvidia-open-gpu-kernel-modules-lts`, `nvidia-container-toolkit-lts` (`talos/schematic.rzbl.yaml`) |
 
 - Extensions are baked into installer image. They are selected by schematic ID. You cannot install them on running node. `topf` hashes each `schematic.*.yaml` to image-factory ID. Edit to schematic changes node image on next `topf upgrade`.
 - Flow: Boot generic Talos media to maintenance mode. Run `topf apply` (a new cluster: `just talos --bootstrap`) to write machine config. After that, `just talos` runs `topf upgrade` to re-image a node when declared Talos version or schematic differs from running version. Custom boot media is needed only for first boot or recovery.
@@ -146,7 +145,7 @@ Measurements and wiring facts from [CASE.md](CASE.md) and the part photos above.
 Zyxel AX7501 (10 GbE plan; Pi caps at 1 GbE) ── Ethernet ── Raspberry Pi 5 16GB
                                       │  Host OS: Talos Linux 1.14.8 (community port)
                                       │  Role: worker node (control plane = OCI Ampere A1)
-                                      │  Extensions: tailscale, nvme-cli, kata-containers
+                                      │  Extensions: tailscale, nvme-cli
                                       │  Boot: Imou 64GB microSD (UHS-I U3)
                                       │  config.txt params baked into Talos image:
                                       │    dtparam=pciex1, dtparam=pciex1_gen=3,
@@ -192,7 +191,7 @@ Worker node rzbl (same tailnet / Talos cluster):
     ├─ RAM: 16GB DDR4-2667 (max 32GB)
     ├─ Storage: M.2 NVMe PCIe 3.0 x4 + 2.5" SATA slot
     ├─ Network: GbE / Wi-Fi 5 (AC 9560). Joins over Tailscale
-    ├─ Extensions: tailscale, intel-ucode, nvme-cli, kata-containers, nvidia-open-gpu-kernel-modules-lts, nvidia-container-toolkit-lts
+    ├─ Extensions: tailscale, intel-ucode, nvme-cli, nvidia-open-gpu-kernel-modules-lts, nvidia-container-toolkit-lts
     └─ Role: AI/GPU workloads (NVIDIA device plugin), heavy compute
 ```
 
@@ -217,7 +216,7 @@ Sources: [Razer Blade 15" Base GTX1660 Ti (2019) RZ09-03009 specs](https://mysup
 Goal: a fourth node, off-site (family location), that runs only the media
 stack and holds ~30 TB usable for the family. It takes jellyfin, the *arr
 apps, qbittorrent, navidrome, seerr and the bulk files off rzbl; rzbl keeps
-devil, ollama, authentik, immich and dawarich. Owner idea; nothing is
+ollama, authentik, immich and dawarich. Owner idea; nothing is
 decided.
 
 ### Candidates

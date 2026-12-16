@@ -9,5 +9,5 @@ spec:
       - 10.10.0.0/16
       # tailnet clients through the advertised subnet routes
       - 100.64.0.0/10
-      # pods (devil) reach the gateway LB IP with their pod IP (no SNAT)
+      # pods reach the gateway LB IP with their pod IP (no SNAT)
       - 10.244.0.0/16

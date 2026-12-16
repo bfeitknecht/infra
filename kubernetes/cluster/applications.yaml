@@ -131,9 +131,6 @@ metadata:
   name: devil
   namespace: flux-system
 spec:
-  dependsOn:
-    - name: kata
-    - name: traefik
   interval: 10m0s
   path: ./kubernetes/applications/devil
   prune: true
@@ -141,10 +138,6 @@ spec:
   sourceRef:
     kind: OCIRepository
     name: flux-system
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

@@ -6,14 +6,14 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 - **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.129.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
 - **Git:** GitHub is the origin for the six repos (apex, exhib, glob, infra, omni, thyme): push, CI, GHCR, Typst releases. Forgejo is gone (2026-12-16); the Tangled knot `knot.0xbf.ch` is live (v1.128). Renovate is the Mend GitHub App with one shared preset (infra `renovate/default.json5`); it has opened no PR yet. One formatter for every file: treefmt (`just fmt`, CI gate).
-- **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (Kata NixOS VM on rzbl) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
+- **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), knot (Tangled), spindle (CI), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
-- **Internal:** AGH, knot/kresd, ntfy (`ntfy.internal` only since v1.115.0), devil, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
+- **Internal:** AGH, knot/kresd, ntfy (`ntfy.internal` only since v1.115.0), *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
 - **Backup:** nightly k8up to Garage for atuin, authentik, etcd, immich, knot, pds. Restore drill not done.
 
 ## NOW
 
-- [ ] **devil off rzbl (in progress, 2026-12-16):** the VSOS VM runs with both homes; delete the old devil in infra and omni. Exact list (what to keep: ns `devil` + `rbac.yaml`, the agents' cluster access): omni `docs/devil-vm.md` step 4.
+- [ ] **devil off rzbl (2026-12-16):** the old devil is gone from the cluster (v1.130.0; ns `devil` + `rbac.yaml` stay). Left: owner runs `just talos` (rzbl without the Kata extension, reboot), then no qemu on rzbl; owner deletes the GHCR package `devil`; omni cleanup (`devil-old.nix`, `kata.nix`).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (PDS, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
 - [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
@@ -82,7 +82,7 @@ Agent (random values, no third party):
 Owner (third-party tokens; make a new one, the agent swaps it, revoke the old one):
 
 - [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`.
-- [ ] GHCR PATs: `cluster/ghcr-pat`, `devil/ghcr`, `knative/operator/ghcr`.
+- [ ] GHCR PATs: `cluster/ghcr-pat`, `knative/operator/ghcr`.
 - [ ] Tailscale: `operator-oauth` (new OAuth client, same tags), `tailscale-relay-secrets`, Talos `02-tailscale` auth key (topf apply).
 - [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, `PDS_EMAIL_SMTP_URL`), Proton WireGuard key (`qbittorrent-secrets`).
 - [ ] Garage S3 keys in `k8up-secrets` (`access-key-id`, `secret-access-key`; friend's NAS).
@@ -120,6 +120,7 @@ Decide (heavy or forbidden):
 
 ## Done (recent)
 
+- [x] 2026-12-16 devil is a NixOS VM on VSOS, outside the cluster. Removed: its Deployment, PVC, GHCR secret, `opencode.internal`, the Kata RuntimeClass. Tailnet policy: tag:devil reaches oci:6443, the gateway :443 and AGH :53 only. spindle runs two workflows (11Gi).
 - [x] **Renovate:** no PR and no Dependency Dashboard issue on apex, exhib, glob, infra (checked 2026-12-03). Owner checks developer.mend.io (atlas `renovate-mend`); then the agent reviews every PR it opens.
 - [x] **Age key backup** off the Mac (omni NOW). It decrypts omni and infra; `talos/talosconfig` and `kubeconfig` regenerate from it.
 - [x] **Resume devil** (2026-11-28): rzbl on Talos 1.14.7, devil runs with `default_memory` 1024 and `page_reporting_order=5`.
@@ -193,7 +194,7 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 | ---- | ------------------------ | ------------- | ------------------------------------------------------------------------------ |
 | rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, ntfy, exhib, monitoring                                       |
 | rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot (since 2026-12-16)                                                        |
-| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, devil, immich db/models, dawarich         |
+| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/models, dawarich, spindle       |
 | rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`) |
 
 ## Conventions for every new application

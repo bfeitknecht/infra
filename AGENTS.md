@@ -37,12 +37,12 @@ kubernetes/
 ├── flux/             source.yaml (OCIRepository), sync.yaml (root Kustomization)
 ├── cluster/          root Kustomizations: crds.yaml (pinned CRD sources), infrastructure.yaml, applications.yaml
 ├── components/       shared kustomize bases without a namespace (internal-allowlist)
-├── infrastructure/   storage, backup (k8up), egress (tailscale-relay), gpu, kata, keel, knative,
+├── infrastructure/   storage, backup (k8up), egress (tailscale-relay), gpu, keel, knative,
 │                     monitoring, network (cilium, ipam), ingress (cert-manager, traefik, tailscale)
 └── applications/     one directory = one namespace = one Flux Kustomization
 ```
 
-Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (Kata NixOS VM, tailnet only), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), spindle (Tangled CI, `spindle.0xbf.ch`).
+Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (ns + RBAC only: the agents' cluster access; devil itself is a VM on VSOS, omni), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), spindle (Tangled CI, `spindle.0xbf.ch`).
 
 ## Naming conventions
 
@@ -66,7 +66,7 @@ One node failure must take down one role only.
 
 - **oci:** control plane, Flux (tolerates the taint), one CoreDNS. The taint stays. No other workloads.
 - **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (knot, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. Flux prefers oci and CoreDNS runs one per node (`infrastructure/placement`).
-- **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich, litellm), the Kata VM (devil). It boots from USB: do not make the cluster depend on it to heal. It is a laptop with a battery: it rides through short power cuts, so authentik and the Postgres apps stay here (owner, 2026-12-16).
+- **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich, litellm), spindle. It boots from USB: do not make the cluster depend on it to heal. It is a laptop with a battery: it rides through short power cuts, so authentik and the Postgres apps stay here (owner, 2026-12-16).
 - Stateless apps float. Stateful apps follow their PVC (local-path PVs are node-bound).
 
 ## Git and Renovate
@@ -84,10 +84,10 @@ traefik also dependsOn gateway-api-crds, traefik-crds
 monitoring dependsOn prometheus-crds, traefik
 backup dependsOn k8up-crds, egress-tailscale
 knative-operator dependsOn knative-operator-crds; knative-serving dependsOn knative-operator
-keel, gpu, kata: no dependencies
+keel, gpu: no dependencies
 
 apps: most depend on storage and traefik
-agh +dns; media, ollama +gpu; devil +kata
+agh +dns; media, ollama +gpu; devil: none
 qbittorrent +media; authentik +k8up-crds
 sshmux +traefik
 litellm +k8up-crds; knot +k8up-crds; spindle (storage, traefik)
@@ -103,7 +103,7 @@ Dry-run validates all manifests in a Kustomization before apply. A CR without it
 
 Each line broke something once. Details in `docs/COMPONENTS.md`.
 
-- **Cilium:** `kubeProxyReplacement: true` with `socketLB.hostNamespaceOnly: true` (Kata VMs bypass socket hooks). `gatewayAPI.enabled: false` (Traefik owns Gateway API). Do not vendor Cilium CRDs. **NetBIOS drop noise (2026-12-14):** since `l2announcements` went on (2026-11-30, commit ad587ef), rbpi answers ARP for the LAN LB IPs `.128` (gateway), `.153` (AGH) and `.145` (Time Machine). The Zyxel (`10.10.10.1`) then probes each of them with NetBIOS Name Service (UDP 137) about every 75 s, forever (Windows-style discovery; Linux answers nothing, so it keeps probing). Cilium has no Service on :137 and drops (`SERVICE_BACKEND_NOT_FOUND`): ~4000/day on rbpi only, visible in `hubble_drop_total` and nowhere else. Correct behavior, no impact: no NetBIOS in the cluster (Time Machine is SMB 445 only). Not fixable from the cluster: Cilium 1.20 has no per-reason drop-metric filter and policies only drop. Clean fix is on the router (disable SMB/NetBIOS discovery).
+- **Cilium:** `kubeProxyReplacement: true` with `socketLB.hostNamespaceOnly: true` (set for Kata VMs, which bypassed socket hooks; no Kata since 2026-12-16). `gatewayAPI.enabled: false` (Traefik owns Gateway API). Do not vendor Cilium CRDs. **NetBIOS drop noise (2026-12-14):** since `l2announcements` went on (2026-11-30, commit ad587ef), rbpi answers ARP for the LAN LB IPs `.128` (gateway), `.153` (AGH) and `.145` (Time Machine). The Zyxel (`10.10.10.1`) then probes each of them with NetBIOS Name Service (UDP 137) about every 75 s, forever (Windows-style discovery; Linux answers nothing, so it keeps probing). Cilium has no Service on :137 and drops (`SERVICE_BACKEND_NOT_FOUND`): ~4000/day on rbpi only, visible in `hubble_drop_total` and nowhere else. Correct behavior, no impact: no NetBIOS in the cluster (Time Machine is SMB 445 only). Not fixable from the cluster: Cilium 1.20 has no per-reason drop-metric filter and policies only drop. Clean fix is on the router (disable SMB/NetBIOS discovery).
 - **Traefik:** values schema is strict (`global`, not `globalArguments`; `http.redirections.entryPoint`, not `redirectTo`). Listeners use entrypoint ports `8000/8443/22/2222`, not Service ports. `experimentalChannel: true` (TCPRoute). To change the Gateway API channel, delete the `safe-upgrades` VAP and binding first. Do not add a hostname filter to `websecure`: it breaks the bare domain.
 - **Router:** the Zyxel forwards WAN only to DHCP-known devices, so Traefik binds `hostPort` 80/443/22/2222 on rbpi. DNS is grey-cloud only; the owner rejects the Cloudflare proxy.
 - **DNS:** do not point the router DNS at the LAN resolver (ISP firmware hijack, loop). AGH at `10.10.20.153` is the LAN edge; kresd Service pinned at `10.96.0.53`. CoreDNS forwards `internal.` to it (`infrastructure/placement/coredns-config.yaml`); `upgrade-k8s` can reset it, `just talos` reconciles placement after it, Gatus `dns pods internal` shows it.
@@ -115,9 +115,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **L2 announce:** keep Cilium `l2announcements.enabled: true`, or LB IPs answer only via Tailscale. Test with Tailscale off.
 - **Home node DNS:** rbpi/rzbl must resolve via the router, not DHCP/AGH: `ResolverConfig` `10.10.10.1` in `talos/patches/node/*/05-resolver.yaml`. AGH `10.10.20.153` is a Cilium LB IP that needs kubelet+cilium up; kubelet waits for NTP which needs DNS — circular, the node never boots (rzbl stuck "Waiting for time sync", 2026-11-30).
 - **Tagged nodes cannot reach shared-in machines.** Use the untagged `tailscale-relay` (ns `egress`) for shared targets (Garage).
-- **Kata memory:** each Kata VM is 1 GiB (`default_memory`, since the rzbl reboot after 2026-11-28; 2 GiB before) plus its memory limit, backed by rzbl `/dev/shm` (8.3 GB). A full shm kills qemu (SIGBUS, no guest log). Keep the sum of all Kata limits + 2 GiB per VM below shm: today devil alone (5Gi, 6 GiB). Add a second Kata VM only after that sum. rzbl runs its own qemu config (`reclaim_guest_freed_memory`, `talos/patches/node/rzbl/08-kata.yaml`). The VM keeps every guest page it ever touched in shm until the guest reports it free; devil sets `page_reporting.page_reporting_order=5` (Kata annotation) so free blocks from 128 KiB return. rzbl RAM creeping up while devil works hard is this, capped at the VM size.
-- **Kata pods:** a clean shutdown still leaves the pod `Error` (exit 143); with `strategy: Recreate` it blocks the rollout until deleted. Each force-delete can leave an orphan qemu: check `talosctl -n <node> ps | grep qemu`. The stop can also hang with the guest still up (devil, v1.92.0: Terminating for 15 min): `ssh bf@devil sudo systemctl poweroff` ends it cleanly, no orphan.
-- **devil:** stays Kata (owner, 2026-11-23). Tailscale SSH only (`ssh bf@devil`): no sshd, no Service, no backend route. A hostPort 41641/udp (WireGuard only) gives LAN peers a direct path, not DERP; omni offers `10.10.20.11:41641` as its endpoint, so it follows the rzbl nodeSelector. The one HTTPRoute is the `opencode.internal` redirect to Tailscale Serve (`https://devil.tailac5960.ts.net/`). devil's uids are pinned in omni (bf 1000, ai 1001): `/var` is not on the PVC. `register-nix-paths.service` stays masked in omni (it hangs the systemd job queue). After a move: no qemu on the old node, and `rex whoami` matches.
+- **devil:** a NixOS VM on VSOS since 2026-12-16 (omni `hosts/devil-vsos.nix`), not in the cluster. ns `devil` holds only ai's RBAC (`rbac.yaml`): do not delete the namespace, that revokes `ai-token`. opencode on devil: Tailscale Serve `https://devil.tailac5960.ts.net/` or SSH `ai@devil`; no route in the cluster.
 - **Tier-2 (apex, glob, exhib):** `:latest` + Keel; the Kustomization must ignore the image field, or Flux reverts Keel. No Keel on tier 1, tier 3 or Knative.
 - **Knative:** all config in the `KnativeServing` CR `spec.config` (the operator overwrites ConfigMaps). Istio plugin disabled. Its PDBs block drains: `topf upgrade --delete-if-eviction-fails`. Whims (`whimsy` ns) are outside Flux: deploy with `kn`.
 - **Web client patches** (jellyfin, immich): initContainer `web` copies the image's web root and patches it with sed. Its image tag must equal the server's. After an upgrade, check its log for "did not match".

@@ -1701,7 +1701,7 @@
             <p class="lead">
               Fourth Talos worker at a family location (~30 TB usable on ZFS
               RAIDZ2) absorbing the entire media stack so <code>rzbl</code> can
-              focus on GPU AI, Postgres, and <code>devil</code>.
+              focus on GPU AI and Postgres.
             </p>
           </div>
           <span class="pill s-planned">Research phase · 2026-11-28</span>
@@ -1743,7 +1743,6 @@
               Stays on rzbl (+ 16 → 32 GB RAM)
             </div>
             <div class="chips" style="gap: 6px">
-              <span class="tag">devil (Kata NixOS VM)</span>
               <span class="tag">Ollama (GTX 1660 Ti)</span>
               <span class="tag">authentik (PG 19)</span>
               <span class="tag">Immich (PG 16 + GPU ML)</span>
@@ -2098,7 +2097,7 @@
           k8s: "1.37.4",
           ramPct: 29,
           schematic: "schematic.rbpi.yaml",
-          ext: ["tailscale", "nvme-cli", "kata-containers", "rpi_5 overlay"],
+          ext: ["tailscale", "nvme-cli", "rpi_5 overlay"],
           taint: "none",
           storage: [
             {
@@ -2152,7 +2151,6 @@
             "tailscale",
             "intel-ucode",
             "nvme-cli",
-            "kata-containers",
             "nvidia-open-gpu-kernel-modules-lts",
             "nvidia-container-toolkit-lts",
           ],
@@ -2171,7 +2169,7 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "893 GB",
-              use: "local-path-nvme: DBs, configs, models, devil",
+              use: "local-path-nvme: DBs, configs, models, spindle",
             },
             {
               path: "/var/mnt/storage-ssd0",
@@ -2188,7 +2186,7 @@
             "qBittorrent + gluetun (Proton VPN)",
             "Navidrome",
             "Ollama (GPU)",
-            "devil (Kata NixOS VM)",
+            "spindle (Tangled CI microVMs)",
             "authentik (PG 19)",
             "Immich (PG 16 + GPU ML)",
             "Dawarich (PostGIS)",
@@ -2201,7 +2199,7 @@
           ],
           notes: [
             "GTX 1660 Ti time-sliced into 4 virtual nvidia.com/gpu slots (shared 6 GB VRAM).",
-            "Rebooted onto Talos 1.14.7 on 2026-11-28 with Kata default_memory=1024 and reclaim_guest_freed_memory=true.",
+            "Kata removed 2026-12-16 (devil moved to VSOS): the extension leaves with the next just talos.",
             "Next: upgrade RAM 16 → 32 GB (< 100 CHF) and offload media stack to the planned off-site NAS.",
           ],
         },
@@ -2678,7 +2676,7 @@
           storage: "spindle-data 30Gi (rzbl nvme0, no backup)",
           runbook: "docs/OPERATIONS.md",
           notes: [
-            "One workflow at a time (4.5 GiB) while devil shares rzbl; raise after the devil move.",
+            "Two workflows at a time (9 GiB, pod limit 11Gi) since devil left rzbl (2026-12-16).",
           ],
         },
         {
@@ -2867,26 +2865,25 @@
         },
         {
           id: "devil",
-          name: "devil (Kata VM)",
+          name: "devil (ai RBAC)",
           cat: "dev",
           status: "live",
           exp: "tailnet",
-          node: "rzbl",
+          node: "VSOS (outside)",
           tier: "1",
           ns: "devil",
           ks: "devil",
-          host: "ssh bf@devil · Rex ssh://devil",
-          image: "ghcr.io/bfeitknecht/devil:latest (omni NixOS VM, kata-qemu)",
-          desc: "Persistent NixOS dev VM & coding-agent host inside a Kata QEMU pod.",
+          host: "ssh bf@devil · Rex ssh://devil · opencode ssh ai@devil",
+          image: "— (devil is a NixOS VM on VSOS, omni hosts/devil-vsos.nix)",
+          desc: "Namespace and RBAC for ai, the coding agents' account on devil. devil itself left the cluster on 2026-12-16.",
           ports:
-            "Tailscale SSH only (tag:devil) — no sshd, no Service, no backend route; hostPort 41641/udp WireGuard for a direct LAN path; opencode.internal redirects to Tailscale Serve (devil.tailac5960.ts.net)",
-          deps: ["kata", "storage"],
-          secrets: ["devil/ghcr.sops.yaml"],
-          storage: "devil-data 20Gi (rzbl nvme0: /nix + /home)",
+            "none in the cluster; devil reaches the API and *.internal over the tailnet",
+          deps: [],
+          secrets: [],
+          storage: "—",
           notes: [
-            "/nix lives on PVC so `nh os switch` survives pod restarts. Hosts the coding agents (opencode).",
-            "Uses page_reporting_order=5 + Kata default_memory=1024 to return freed guest pages to rzbl /dev/shm.",
-            "Resumed 2026-12-13 after the rzbl Talos 1.14.8 reboot (was suspended for the 1.14.7 reboot).",
+            "Do not delete ns devil: that revokes ai-token (omni ai.sops.yaml).",
+            "opencode: Tailscale Serve https://devil.tailac5960.ts.net/ or SSH ai@devil (desktop app).",
           ],
         },
         {
@@ -2988,7 +2985,7 @@
           deps: ["storage", "prometheus-crds"],
           secrets: [],
           notes: [
-            "socketLB.hostNamespaceOnly: true required for Kata VMs.",
+            "socketLB.hostNamespaceOnly: true (set for Kata VMs; no Kata since 2026-12-16).",
             "L2 announce on rbpi end0 for 10.10.20.128/25. VXLAN to oci traverses Tailscale.",
           ],
         },
@@ -3134,26 +3131,6 @@
           ],
         },
         {
-          id: "kata",
-          name: "Kata Containers",
-          cat: "platform",
-          status: "live",
-          exp: "cluster",
-          node: "rbpi + rzbl",
-          tier: "infra",
-          ns: "—",
-          ks: "kata",
-          host: "—",
-          image: "kata-containers 4.3.1 (Talos ext)",
-          desc: "RuntimeClass kata-qemu providing lightweight QEMU VMs for devil.",
-          ports: "—",
-          deps: [],
-          secrets: [],
-          notes: [
-            "rzbl overrides configuration-qemu.toml: default_memory=1024, reclaim_guest_freed_memory=true.",
-          ],
-        },
-        {
           id: "monitoring",
           name: "Prometheus · Grafana · Gatus",
           cat: "platform",
@@ -3260,14 +3237,6 @@
           svc: "k8up",
         },
         {
-          id: "devil-check",
-          prio: 2,
-          cat: "manual",
-          t: "devil: check the tools after the switch",
-          d: "omni master removed claude-code and nix-ld from devil, and opencode is 2.3.0 (2.4.0 before). If you miss one, tell the agent.",
-          svc: "devil",
-        },
-        {
           id: "immich-limit",
           prio: 2,
           cat: "decision",
@@ -3296,7 +3265,7 @@
           prio: 3,
           cat: "hardware",
           t: "Upgrade rzbl RAM 16 → 32 GB (< 100 CHF)",
-          d: "2× 16 GB DDR4-2667 SODIMM gives immediate Kata + Postgres headroom until the media NAS arrives.",
+          d: "2× 16 GB DDR4-2667 SODIMM gives immediate Postgres headroom until the media NAS arrives.",
           svc: null,
         },
         {
@@ -3466,7 +3435,7 @@
         [
           "devil (tailnet)",
           "tailnet",
-          "NixOS Kata VM — Tailscale SSH (`ssh bf@devil`) & Rex",
+          "NixOS VM on VSOS — Tailscale SSH (`ssh bf@devil`), Rex, opencode (`ssh ai@devil`)",
         ],
       ];
 
@@ -3493,7 +3462,7 @@
           "devil",
           "tailnet",
           "tag:devil",
-          "Userspace Tailscale SSH + Rex (`ssh://devil`)",
+          "VSOS VM, kernel Tailscale: SSH + Rex (`ssh://devil`) + Serve (opencode 443, Rex 7297)",
         ],
         [
           "k8s-relay",
@@ -3552,7 +3521,6 @@
           "storage-nvme0",
           "live",
         ],
-        ["devil", "devil-data", "20Gi", "rzbl", "storage-nvme0", "live"],
         ["authentik", "authentik-db", "10Gi", "rzbl", "storage-nvme0", "live"],
         ["media", "media-files", "2Ti", "rzbl", "storage-ssd0", "live"],
         ["media", "jellyfin-data", "20Gi", "rzbl", "storage-nvme0", "live"],
@@ -3616,11 +3584,11 @@ cluster/infrastructure.yaml
   │                                       └──▶ monitoring (+prometheus-crds)
   └──▶ egress-tailscale ──▶ backup (+k8up-crds)
   knative-operator (+knative-operator-crds) ──▶ knative-serving
-  keel · gpu · kata  (no dependencies)
+  keel · gpu  (no dependencies)
        │
        ▼
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
-  dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil (+kata)
+  dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil
   sshmux (+traefik) · authentik (+k8up-crds) · litellm (+k8up-crds) · knot (+k8up-crds) · spindle
   apex · glob · exhib · knot · pds · atuin · immich · dawarich · copyparty · samba · ntfy · ddns`;
 
@@ -3819,8 +3787,8 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
             },
             {
               n: "03",
-              t: "Kata QEMU VM",
-              d: "devil pod on rzbl (NixOS, systemd PID 1, /nix + /home on PVC)",
+              t: "devil VM",
+              d: "NixOS on VSOS (Proxmox at ETH), outside the cluster",
             },
             {
               n: "04",
@@ -3828,7 +3796,7 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
               d: "Persistent Rex sessions running opencode, Claude Code, and nix flakes",
             },
           ],
-          note: "No sshd, no Kubernetes Service, no HTTPRoute. Guest RAM is reclaimed back to rzbl /dev/shm via page_reporting_order=5.",
+          note: "No sshd, no route in the cluster. The opencode desktop app connects over SSH as ai@devil.",
         },
         {
           id: "naspath",
@@ -4617,12 +4585,6 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "mux host key (port 2222 known_hosts)",
         ],
         [
-          "applications/devil/ghcr.sops.yaml",
-          "devil",
-          "exists",
-          "GHCR pull (devil image is private)",
-        ],
-        [
           "applications/ddns/ddns-secrets.sops.yaml",
           "ddns",
           "exists",
@@ -4723,6 +4685,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-16",
+          "devil off the cluster: now a NixOS VM on VSOS. Deployment, PVC, opencode.internal, GHCR secret, Kata RuntimeClass and rzbl Kata config removed; ns devil + ai RBAC kept; spindle runs two workflows (11Gi)",
+        ],
         [
           "2026-12-16",
           "Grafana home: network panels count the physical NIC only, no lxc veths or tunnels",
@@ -6154,7 +6120,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
             "var(--live)",
           ],
           [
-            "rzbl · GPU, Postgres, bulk & devil",
+            "rzbl · GPU, Postgres, bulk & CI",
             SERVICES.filter((s) => s.node.includes("rzbl")).length,
             "var(--accent)",
           ],
@@ -7585,7 +7551,15 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["immich", "Immich", "photos · GPU ML", 792, 368, 120, "immich"],
         ["daw", "Dawarich", "places", 924, 368, 105, "dawarich"],
         ["cp", "copyparty", "files.0xbf.ch", 1041, 368, 115, "copyparty"],
-        ["devil", "devil", "Kata NixOS VM", 1168, 368, 152, "devil"],
+        [
+          "spindle",
+          "spindle",
+          "Tangled CI · microVMs",
+          1168,
+          368,
+          152,
+          "spindle",
+        ],
         [
           "tm",
           "Time Machine",
@@ -7707,7 +7681,6 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["tsc", "rbpi", "tail"],
         ["tsc", "rzbl", "tail"],
         ["tsc", "oci", "tail"],
-        ["tsc", "devil", "tail"],
         ["flux", "api", "in"],
         ["ctl", "api", "in"],
       ];

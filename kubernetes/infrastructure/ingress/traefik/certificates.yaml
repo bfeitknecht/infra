@@ -110,7 +110,6 @@ spec:
     - lidarr.internal
     - litellm.internal
     - ntfy.internal
-    - opencode.internal
     - prowlarr.internal
     - seerr.internal
     - qbittorrent.internal
