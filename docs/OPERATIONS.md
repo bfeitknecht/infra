@@ -317,7 +317,8 @@ needs `talos/talosconfig` (`cd talos; topf talosconfig`) and the tailnet.
 
 1. Edit `talos/` (or merge a Renovate PR that changes it), `just fmt`, commit, push.
 2. `just talos --dry-run`: read the diff.
-3. `just talos`. topf shows each diff and asks before it applies it.
+3. `just talos`. topf shows each diff and asks before it applies it. After a dry-run you
+   have read: `just talos --yes` answers every prompt with yes.
 4. `just release X.Y.Z` (the drift alert compares the nodes with the new fingerprint).
 
 If a node stops the run, fix the cause and run `just talos` again.

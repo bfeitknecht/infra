@@ -87,21 +87,27 @@ fingerprint *flags:
     rm -f "$out.bak" "$rule.bak"
     echo "fingerprint: ${rev}: commit, then 'just talos'"
 
-# Bring every node to talos/: Talos version and image, Kubernetes version, machine config. One node at a time, rzbl, rbpi, oci; stops at the first error or unhealthy node. Run it again at any time: a node that matches is skipped. `--dry-run` only shows the changes. `--bootstrap` sets up a new cluster from nodes in maintenance mode (docs/OPERATIONS.md, section 11).
+# Bring every node to talos/: Talos version and image, Kubernetes version, machine config. One node at a time, rzbl, rbpi, oci; stops at the first error or unhealthy node. Run it again at any time: a node that matches is skipped. `--dry-run` only shows the changes. `--yes` answers every topf [y/n] prompt with yes. `--bootstrap` sets up a new cluster from nodes in maintenance mode (docs/OPERATIONS.md, section 11).
 talos *flags:
     #!/usr/bin/env sh
     set -eu
     cd talos
     dry=""
-    case "{{ flags }}" in
-      "") ;;
-      --dry-run) dry=--dry-run ;;
-      --bootstrap)
+    bootstrap=""
+    for flag in {{ flags }}; do
+        case "$flag" in
+          --dry-run) dry=--dry-run ;;
+          --bootstrap) bootstrap=1 ;;
+          # topf asks [y/n] before each change; --yes answers them all
+          --yes) export TOPF_CONFIRM=false ;;
+          *) echo "talos: flags are --dry-run, --bootstrap, --yes" >&2; exit 1 ;;
+        esac
+    done
+    if [ -n "$bootstrap" ]; then
+        [ -z "$dry" ] || { echo "talos: --bootstrap has no --dry-run" >&2; exit 1; }
         topf apply --auto-bootstrap
         exit 0
-        ;;
-      *) echo "talos: use no flag, --dry-run or --bootstrap" >&2; exit 1 ;;
-    esac
+    fi
 
     # rbpi is the always-on edge: a bad change stops on rzbl first. The
     # control plane goes last.
