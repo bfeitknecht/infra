@@ -106,6 +106,10 @@ Decide (heavy or forbidden):
 - [ ] **Usenet:** a provider (owner asks a friend) + an indexer in Prowlarr + SABnzbd in ns `media`; Sonarr/Radarr prefer Usenet, torrents stay as fallback. Decluttarr gets the SABnzbd client.
 - [ ] **Unwatched media cleanup** (owner, 2026-12-13: not watched by anyone in ~30 days, nothing spared; not now): needs a tool with config in git (Janitorr: `application.yml`; Maintainerr keeps rules in its UI).
 - [ ] **Music streaming:** connect qBittorrent in Lidarr, Navidrome app on the phone (`music.0xbf.ch` is public since 2026-11-23).
+- [ ] **Jellyfin screen time** (owner, 2026-12-16): limit the user `holyscorpionz` to 3 hours per day. Jellyfin 10.x has only a parental access schedule by time of day, no daily budget. Check: plugin or API watcher.
+- [ ] **Jellyfin delete of requests** (owner, 2026-12-16): a delete in Jellyfin must also remove the show or movie from Sonarr, Radarr and Seerr. Today a delete in Jellyfin alone comes back. Check: "allow media deletion" per user plus Sonarr/Radarr cleanup, or a plugin or automation.
+- [ ] **Jellyfin live TV** (owner, 2026-12-16): Live TV with an M3U tuner and an XMLTV guide. Source to decide: legal IPTV/M3U lists (for example public free-to-air streams), or TV tuner hardware.
+- [ ] **Jellyfin UI** (owner, 2026-12-16): a smoother look. On hover, the 0xbf mark shows a grey rounded pill with a lighter border: remove it. Keep the mark rule in AGENTS.md ("The 0xbf mark"). The web patch is in `applications/media` (initContainer `web`, `docs/COMPONENTS.md` jellyfin).
 - [ ] Nix dev shells per repo from omni (`docs/OPERATIONS.md`, section 10).
 - [ ] glob post descriptions (wording).
 
@@ -117,6 +121,8 @@ Decide (heavy or forbidden):
 ## LATER
 
 - [ ] Identity: atproto login source.
+- [ ] **Renovate the new way** (owner, 2026-12-16): one way for all repos. Decide after the move to the Tangled knot, when GitHub becomes a mirror and the Mend app goes. See omni `ROADMAP.md` plan step 8 "dependency updates" (opencode automation: `upd`, `nix flake update`, build, Tangled PR).
+- [ ] **DX sweep across all repos** (owner, 2026-12-16): apex, exhib, glob, thyme, syndicate, cv, finma, spicky, infra, omni. Unify developer experience and API surfaces: same justfile recipes (fmt, check, release), same flake and devShell shape, same CI, same docs layout, same look and feel.
 
 ## Done (recent)
 
