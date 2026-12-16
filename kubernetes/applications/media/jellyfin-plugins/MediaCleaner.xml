@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <ConfigVersion>2</ConfigVersion>
+  <Rules>
+    <CleanupRuleConfiguration>
+      <Id>unwatched-shows</Id>
+      <Name>Shows nobody watched in 30 days</Name>
+      <Enabled>true</Enabled>
+      <Trigger>
+        <Kind>NotPlayed</Kind>
+        <Days>30</Days>
+        <PlayedKeepKind>AnyUser</PlayedKeepKind>
+        <CountAsNotPlayedAfter>30</CountAsNotPlayedAfter>
+      </Trigger>
+      <Filters>
+        <MediaKinds>
+          <RuleMediaKind>Episode</RuleMediaKind>
+        </MediaKinds>
+        <UserIds />
+        <UsersMode>Ignore</UsersMode>
+        <FavoriteUserIds />
+        <FavoriteUsersMode>Ignore</FavoriteUsersMode>
+        <FavoriteFilter>Ignore</FavoriteFilter>
+        <Locations />
+        <LocationsMode>Exclude</LocationsMode>
+        <EnableTagFilter>false</EnableTagFilter>
+        <TagFilterMode>Exclusion</TagFilterMode>
+        <Tags />
+        <DeleteEpisodes>Series</DeleteEpisodes>
+        <KeepSeriesKind>None</KeepSeriesKind>
+      </Filters>
+      <Actions>
+        <Kind>Delete</Kind>
+        <MarkAsUnplayed>false</MarkAsUnplayed>
+      </Actions>
+    </CleanupRuleConfiguration>
+  </Rules>
+  <LeavingSoon>
+    <Enabled>true</Enabled>
+    <NoticeDays>7</NoticeDays>
+    <CollectionName>Leaving Soon</CollectionName>
+    <NoticeGeneration>initial</NoticeGeneration>
+  </LeavingSoon>
+</PluginConfiguration>

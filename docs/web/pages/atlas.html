@@ -3181,11 +3181,19 @@
 
       const NEEDS = [
         {
+          id: "sonarr-unmonitor",
+          prio: 1,
+          cat: "manual",
+          t: "Sonarr: Unmonitor Deleted Episodes on",
+          d: "Sonarr, Settings, Media Management, Show Advanced, File Management: Unmonitor Deleted Episodes on, save. Without it, decluttarr's weekly missing search downloads the shows again that Media Cleaner deleted.",
+          svc: "jellyfin",
+        },
+        {
           id: "livetv-source",
           prio: 3,
           cat: "decision",
-          t: "Jellyfin live TV: pick the source",
-          d: "Free public M3U (iptv-org CH: no SRF/RTS/RSI, mostly regional and Pluto), ISP IPTV (M3U from the ISP), or tuner hardware (DVB-C HDHomeRun or Sat>IP; no DVB-T in CH since 2019). Then the agent adds the tuner and XMLTV guide.",
+          t: "Jellyfin live TV: Swiss channels",
+          d: "No free M3U has SRF, RTS or RSI; Adult Swim live streams are US-only (403 from CH). Options: DVB-C tuner (HDHomeRun, needs a cable TV socket; SRG channels are free on Swiss cable) or ISP IPTV with an M3U (for example Init7 TV7). Then the agent adds the tuner and the guide.",
           svc: "jellyfin",
         },
         {

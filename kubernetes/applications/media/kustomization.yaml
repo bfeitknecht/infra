@@ -40,3 +40,5 @@ configMapGenerator:
       - jellyfin-branding/manifest.json
       - jellyfin-branding/favicon.svg
       - jellyfin-branding/favicon.ico
+      # Media Cleaner rules (initContainer settings copies them).
+      - jellyfin-plugins/MediaCleaner.xml
