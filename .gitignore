@@ -9,3 +9,4 @@ docs/web/node_modules
 result
 result-*
 .ruff_cache/
+__pycache__/
