@@ -40,6 +40,14 @@ spec:
         KubeCPUOvercommit: true
         KubeMemoryOvercommit: true
         KubeClientCertificateExpiration: true
+    # Scrape traffic: the apiserver sends 92k samples per scrape from oci over
+    # Tailscale, used only by the stock SLO rules (5m windows and longer).
+    kubeApiServer:
+      serviceMonitor:
+        interval: 2m
+    kubelet:
+      serviceMonitor:
+        cAdvisorInterval: 30s
     kubeControllerManager:
       enabled: false
     kubeScheduler:
