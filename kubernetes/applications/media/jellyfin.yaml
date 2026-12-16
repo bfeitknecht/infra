@@ -90,6 +90,9 @@ spec:
         #     home rows (Continue Watching, Next Up, Recently Added, ...).
         #   MediaCleaner: deletes shows nobody watched in 30 days (rules from
         #     git, jellyfin-plugins/MediaCleaner.xml). Build for ABI 12.0.
+        #   Allowance: daily screen time per user (minutes per weekday,
+        #     warnings, bedtime, parent +15 min). Rules in its dashboard page
+        #     (they need user ids; not git). Source reviewed 2026-12-17.
         # Theme: Jellyfish (CSS only), pinned to one commit, each file
         # sha256-checked, CDN URLs rewritten to /web/0xbf/jellyfish (initContainer
         # `web` copies it there): no browser loads a CDN. Dropped: the Druidblack
@@ -118,6 +121,7 @@ spec:
               FileTransformation 3.0.3.0 https://github.com/IAmParadox27/jellyfin-plugin-file-transformation/releases/download/3.0.3.0/Release-12.4.0.zip c608b2ccf802a2cd5fa48632565488a3f0d3ac52cbb51a9ea0c1b8849f8819e9
               MediaBar 3.0.2.0 https://github.com/IAmParadox27/jellyfin-plugin-media-bar/releases/download/3.0.2.0/Release-12.4.0.zip 39a58e2644cc513a6bacb17ab48dea062ab288d4e9d5e460d5429ef5f6bbe79d
               HomeScreenSections 3.0.4.0 https://github.com/IAmParadox27/jellyfin-plugin-home-sections/releases/download/3.0.4.0/Release-12.4.0.zip 4159d80ec83bc36dc9ab018ae805ef7919a5c113b3ee8ad160d9fb8525844ca8
+              Allowance 1.0.0.0 https://whatclaudedid.com/nights/038-allowance/dist/allowance_1.0.0.0.zip 18f0ed695163237f2792be65d4a4eba11498f4ca34098d5096483dd9cc72286b
               MediaCleaner 3.8.0.120000 https://github.com/shemanaev/jellyfin-plugin-media-cleaner/releases/download/v3.8.0/MediaCleaner-12.0.zip 5df3f76aec1c02568c91c9f78d0dbbe3615c3d7317d41ed918f3125c7361f654
               EOF
               ref=06d56fd5cff7fe98f41895f5227d87b8c043cfb7
