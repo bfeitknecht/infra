@@ -938,6 +938,7 @@
       "id": 17,
       "type": "timeseries",
       "title": "Network throughput by node",
+      "description": "Physical NIC only (eth0, end0, enp2s0). Pod-to-pod traffic on one node and tunnels (Tailscale, VXLAN) are not counted twice.",
       "gridPos": {
         "x": 0,
         "y": 30,
@@ -955,7 +956,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(node_network_receive_bytes_total{device!=\"lo\"}[2m]))",
+          "expr": "sum by (instance) (rate(node_network_receive_bytes_total{device=~\"e.*\"}[2m]))",
           "legendFormat": "{{instance}} rx"
         },
         {
@@ -964,7 +965,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "- sum by (instance) (rate(node_network_transmit_bytes_total{device!=\"lo\"}[2m]))",
+          "expr": "- sum by (instance) (rate(node_network_transmit_bytes_total{device=~\"e.*\"}[2m]))",
           "legendFormat": "{{instance}} tx"
         }
       ],
@@ -1011,7 +1012,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(node_network_receive_errs_total{device!=\"lo\"}[2m]) + rate(node_network_receive_drop_total{device!=\"lo\"}[2m]))",
+          "expr": "sum by (instance) (rate(node_network_receive_errs_total{device=~\"e.*\"}[2m]) + rate(node_network_receive_drop_total{device=~\"e.*\"}[2m]))",
           "legendFormat": "{{instance}} rx"
         },
         {
@@ -1020,7 +1021,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(node_network_transmit_errs_total{device!=\"lo\"}[2m]) + rate(node_network_transmit_drop_total{device!=\"lo\"}[2m]))",
+          "expr": "sum by (instance) (rate(node_network_transmit_errs_total{device=~\"e.*\"}[2m]) + rate(node_network_transmit_drop_total{device=~\"e.*\"}[2m]))",
           "legendFormat": "{{instance}} tx"
         }
       ],
