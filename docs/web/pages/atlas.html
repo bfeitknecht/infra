@@ -4725,6 +4725,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
           "2026-12-16",
+          "monitoring: apiserver scraped every 2m, cAdvisor every 30s (v1.129.2): Prometheus scrape traffic 189 to about 120 KB/s, oci Tailscale tx 60 to 37 KB/s",
+        ],
+        [
+          "2026-12-16",
           "Flux artifact without docs/ (30 MB of PDFs and PNGs): kustomize-controller fetched it on every reconcile, 1.7 MB/s pod traffic, on oci since Flux moved there",
         ],
         [
