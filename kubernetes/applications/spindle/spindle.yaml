@@ -30,6 +30,8 @@ spec:
               value: spindle.0xbf.ch
             - name: SPINDLE_SERVER_OWNER
               value: did:plc:hqauco76tcremv5twwv5jl6r
+            - name: SPINDLE_CONTACT_EMAIL
+              value: admin@0xbf.ch
             - name: SPINDLE_SERVER_LISTEN_ADDR
               value: 0.0.0.0:6555
             - name: SPINDLE_SERVER_KEY_PATH
