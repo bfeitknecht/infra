@@ -2569,31 +2569,6 @@
           ],
         },
         {
-          id: "jellyfin-hooks",
-          name: "Jellyfin hooks",
-          cat: "media",
-          status: "planned",
-          exp: "internal",
-          node: "rzbl",
-          tier: "1",
-          ns: "media",
-          ks: "media",
-          host: "",
-          image: "python:3.15-alpine",
-          desc: "Screen time (holyscorpionz 3 h/day) and delete cleanup (Jellyfin delete -> Radarr, Sonarr, Seerr). Python stdlib, scripts in git.",
-          ports: "HTTP 8080 (Jellyfin only, CNP)",
-          deps: ["storage"],
-          secrets: [
-            "media/media-secrets.sops.yaml",
-            "media/jellyfin-hooks-secrets.sops.yaml (owner, to do)",
-          ],
-          storage: "jellyfin-hooks-data 64Mi (nvme), media-files at /data (ro)",
-          notes: [
-            "Idle until the owner adds jellyfin-hooks-secrets (Jellyfin and Seerr API keys).",
-            "Cleanup acts only when no video file is left in the Radarr/Sonarr folder (scans also send ItemDeleted).",
-          ],
-        },
-        {
           id: "qbittorrent",
           name: "qBittorrent + gluetun",
           cat: "media",
@@ -3205,14 +3180,6 @@
       const ROADMAP = __ROADMAP__;
 
       const NEEDS = [
-        {
-          id: "jellyfin-hooks-owner",
-          prio: 1,
-          cat: "manual",
-          t: "Jellyfin hooks: API keys, Sonarr setting",
-          d: "Jellyfin API key (Dashboard, API Keys, name jellyfin-hooks) and the Seerr API key (Settings, General) into jellyfin-hooks-secrets.sops.yaml, add it to the media kustomization. Sonarr: Settings, Media Management, Unmonitor Deleted Episodes on. Steps: COMPONENTS.md, jellyfin-hooks.",
-          svc: "jellyfin-hooks",
-        },
         {
           id: "livetv-source",
           prio: 3,

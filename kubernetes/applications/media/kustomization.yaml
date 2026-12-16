@@ -9,7 +9,6 @@ resources:
   - jellyfin.yaml
   - jellyfin-branding-png.yaml
   - jellyfin-sso-config.sops.yaml
-  - jellyfin-hooks.yaml
   - sonarr.yaml
   - radarr.yaml
   - lidarr.yaml
@@ -41,11 +40,3 @@ configMapGenerator:
       - jellyfin-branding/manifest.json
       - jellyfin-branding/favicon.svg
       - jellyfin-branding/favicon.ico
-      # Webhook plugin config: ItemDeleted to jellyfin-hooks.
-      - jellyfin-hooks/webhook.xml
-  # jellyfin-hooks scripts. Hash suffix rolls the pod.
-  - name: jellyfin-hooks-config
-    namespace: media
-    files:
-      - jellyfin-hooks/limit.py
-      - jellyfin-hooks/cleanup.py

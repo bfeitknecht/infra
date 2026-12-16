@@ -90,17 +90,3 @@ spec:
   resources:
     requests:
       storage: 2Gi
----
-# jellyfin-hooks: the screen time counter (one small JSON file).
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: jellyfin-hooks-data
-  namespace: media
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path-nvme
-  resources:
-    requests:
-      storage: 64Mi

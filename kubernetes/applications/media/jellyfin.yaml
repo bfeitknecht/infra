@@ -34,10 +34,9 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # Git owns branding.xml (logo, CSS, login note), the Webhook plugin
-        # config, the server name (tab title, name in the apps) and the
-        # Trickplay settings: written on every start, so dashboard edits to
-        # them do not last.
+        # Git owns branding.xml (logo, CSS, login note), the server name (tab
+        # title, name in the apps) and the Trickplay settings: written on every
+        # start, so dashboard edits to them do not last.
         - name: settings
           image: docker.io/library/busybox:1.38.0
           command:
@@ -45,9 +44,8 @@ spec:
             - -c
             - |
               set -eu
-              mkdir -p /config/config /config/plugins/configurations
+              mkdir -p /config/config
               cp /branding/branding.xml /config/config/branding.xml
-              cp /branding/webhook.xml /config/plugins/configurations/Jellyfin.Plugin.Webhook.xml
               if [ -f /config/config/system.xml ]; then
                 sed -i \
                   -e 's|<ServerName>[^<]*</ServerName>|<ServerName>0xbf videos</ServerName>|' \
@@ -88,8 +86,6 @@ spec:
         #   FileTransformation: lets the two below change the web client.
         #   MediaBar: hero slideshow on the home page. HomeScreenSections: the
         #     home rows (Continue Watching, Next Up, Recently Added, ...).
-        #   Webhook (official): ItemDeleted to jellyfin-hooks (cleanup in
-        #     Radarr, Sonarr, Seerr); config from git (initContainer settings).
         # Theme: Jellyfish (CSS only), pinned to one commit, each file
         # sha256-checked, CDN URLs rewritten to /web/0xbf/jellyfish (initContainer
         # `web` copies it there): no browser loads a CDN. Dropped: the Druidblack
@@ -118,7 +114,6 @@ spec:
               FileTransformation 3.0.3.0 https://github.com/IAmParadox27/jellyfin-plugin-file-transformation/releases/download/3.0.3.0/Release-12.4.0.zip c608b2ccf802a2cd5fa48632565488a3f0d3ac52cbb51a9ea0c1b8849f8819e9
               MediaBar 3.0.2.0 https://github.com/IAmParadox27/jellyfin-plugin-media-bar/releases/download/3.0.2.0/Release-12.4.0.zip 39a58e2644cc513a6bacb17ab48dea062ab288d4e9d5e460d5429ef5f6bbe79d
               HomeScreenSections 3.0.4.0 https://github.com/IAmParadox27/jellyfin-plugin-home-sections/releases/download/3.0.4.0/Release-12.4.0.zip 4159d80ec83bc36dc9ab018ae805ef7919a5c113b3ee8ad160d9fb8525844ca8
-              Webhook 22.0.0.0 https://github.com/jellyfin/jellyfin-plugin-webhook/releases/download/v22/webhook_22.0.0.0.zip 05d2cc60a3c702163bd4cdb87828f23f2597c449a497dd84de05954163631259
               EOF
               ref=06d56fd5cff7fe98f41895f5227d87b8c043cfb7
               t=/config/theme/jellyfish
