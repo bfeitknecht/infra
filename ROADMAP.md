@@ -49,7 +49,8 @@ heading. Step numbers are the plan's.
 - [x] WAN 22: Traefik `gitssh` route from Forgejo to the knot's SSH (2222). HTTPS through
       Traefik. No clash: the DNS server is `knotd` in ns `dns`. (v1.128.0)
 - [x] Spindle on rzbl (KVM), signing key in sops (v1.128.0; images from `images/flake.nix`).
-- [ ] bf: offline copy of `KNOT_MASTER_KEY`; register knot and spindle on tangled.org.
+- [x] bf: knot and spindle registered on tangled.org (2026-12-16).
+- [ ] bf: offline copy of `KNOT_MASTER_KEY`.
 
 **7. Move the repos (infra part)**
 

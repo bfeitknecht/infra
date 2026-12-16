@@ -3207,17 +3207,9 @@
           id: "tangled-owner",
           prio: 1,
           cat: "manual",
-          t: "Tangled: image visibility, master key copy, register knot and spindle",
-          d: "Make the GHCR packages knot and spindle public after the first CI build; keep an offline copy of KNOT_MASTER_KEY; after the release add knot.0xbf.ch and spindle.0xbf.ch on tangled.org (Settings > Knots, Spindles). Steps: OPERATIONS.md section 6.",
+          t: "Tangled: knot master key offline copy",
+          d: "Packages public and knot + spindle registered (2026-12-16). Left: keep an offline copy of KNOT_MASTER_KEY (OPERATIONS.md section 6). The rehash waits for the devil move.",
           svc: "knot",
-        },
-        {
-          id: "devil-ca-switch",
-          prio: 1,
-          cat: "manual",
-          t: "devil: switch for the internal CA",
-          d: "As bf on devil: cd ~/Projects/omni; git pull; nh os switch . (omni 85b6399 puts the internal CA into devil's trust store). Until then TLS to *.internal fails on devil; DNS and the allowlist already work (v1.126.0).",
-          svc: "devil",
         },
         {
           id: "litellm-owner",
@@ -4731,6 +4723,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-16",
+          "just talos: Kata extension off rbpi, all nodes on fingerprint 626610d6966b; knot and spindle registered on tangled.org (owner)",
+        ],
         [
           "2026-12-16",
           "Cleanup with the admin token: 15 Traefik Hub CRDs, pipes.sshpiper.com and ciliumexternalworkloads (schema 1.28, unmanaged by Cilium 1.20) deleted; Postgres rollbacks (authentik pgdata + PG17 dump, immich pgdata + PG14 dump) and the Prowlarr 2.7 copy deleted; Forgejo PV and data wiped; authentik Forgejo app, provider and blueprint instance deleted; Dawarich login checked on places.0xbf.ch",
