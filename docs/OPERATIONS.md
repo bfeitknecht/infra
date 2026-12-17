@@ -245,9 +245,11 @@ One-time steps:
 Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 
 GitHub (`github.com/bfeitknecht/<repo>`) is the origin for apex, exhib, finma, glob, infra,
-spicky, syndicate and thyme: CI, GHCR images, the Typst Universe flow and Renovate run there. bf's
-mirror timer on devil (omni `hosts/devil.nix`) copies them to the knot every 5 minutes. Do not push
-to the knot copy: the next run overwrites it. cv, omni and personal projects live on the knot only.
+spicky, syndicate and thyme: CI, GHCR images, the Typst Universe flow and Renovate run there. On
+every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.yaml` in infra)
+copies all branches and tags to the knot. It authenticates with the repo secret `KNOT_SSH_KEY`
+(Ed25519 key "github-actions mirror" on bf's Tangled profile). Do not push to the knot copy: the
+next run overwrites it. cv, omni and personal projects live on the knot only.
 
 Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on apex, exhib, glob and infra
 (not thyme, not omni). The Mend account was deleted on 2026-12-17: install the app again. It reads `renovate.json5` in

@@ -1,0 +1,48 @@
+name: Mirror to the knot
+
+# Reusable workflow: copy all branches and tags of the caller repository to
+# the Tangled knot (git@knot.0xbf.ch:0xbf.ch/<repo>). GitHub is primary; the
+# knot copy is a mirror and nobody pushes there. --prune: a branch deleted
+# on GitHub goes from the knot too.
+#
+# Caller (.github/workflows/mirror.yaml):
+#   on: [push, delete]
+#   jobs:
+#     mirror:
+#       uses: bfeitknecht/infra/.github/workflows/mirror-knot.yaml@<sha>
+#       secrets: inherit
+#
+# Secret KNOT_SSH_KEY (per repo): the Ed25519 key "github-actions mirror" on
+# bf's Tangled profile.
+
+on:
+  workflow_call:
+    secrets:
+      KNOT_SSH_KEY:
+        required: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    # each run pushes the full state: the newest run wins
+    concurrency:
+      group: mirror-knot-${{ github.repository }}
+      cancel-in-progress: true
+    steps:
+      - name: Push to the knot
+        env:
+          KNOT_SSH_KEY: ${{ secrets.KNOT_SSH_KEY }}
+          REPO: ${{ github.event.repository.name }}
+          # the knot's host key (infra applications/knot, /data/ssh_host_key)
+          KNOT_HOST_KEY: knot.0xbf.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBxKtMUCcwJlKyw714Xdnw9XfgBb4Hawn7ta4SnbvxjV
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/knot"
+          (umask 077 && printf '%s\n' "$KNOT_SSH_KEY" > "$key")
+          printf '%s\n' "$KNOT_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          git clone --quiet --bare "https://github.com/$GITHUB_REPOSITORY.git" repo.git
+          git -C repo.git push --prune "git@knot.0xbf.ch:0xbf.ch/$REPO" \
+            '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'

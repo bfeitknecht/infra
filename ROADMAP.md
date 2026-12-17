@@ -5,7 +5,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 ## Where things stand
 
 - **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.129.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
-- **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`; reinstall pending, account deleted 2026-12-17). bf's mirror timer on devil copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects live on the knot only. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
+- **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`; reinstall pending, account deleted 2026-12-17). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects live on the knot only. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), knot (Tangled), spindle (CI), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, ntfy (`ntfy.internal` only since v1.115.0), *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
@@ -55,7 +55,7 @@ heading. Step numbers are the plan's.
 
 **7. Move the repos (infra part)**
 
-- [x] Split (owner, 2026-12-17): GitHub stays primary for apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases); the mirror timer on devil copies them to the knot. cv, omni and personal projects live on the knot only. Checks stay on GitHub Actions.
+- [x] Split (owner, 2026-12-17): GitHub stays primary for apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases); on every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the knot (secret `KNOT_SSH_KEY`, key "github-actions mirror" on bf's Tangled profile; was a timer on devil). cv, omni and personal projects live on the knot only. Checks stay on GitHub Actions.
 - [ ] bf: install the Mend Renovate app again (account deleted 2026-12-17).
 - [x] Retire Forgejo (`git.0xbf.ch`): app, data, authentik objects (2026-12-16). Its restic snapshots age out with k8up prune.
 
