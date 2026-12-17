@@ -16,7 +16,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [ ] **GHCR package `devil`** (image of the old Kata devil): owner deletes it. The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (PDS, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
-- [ ] **ntfy app** on the phone: move to `https://ntfy.internal` (atlas `ntfy-phone`).
+- [ ] **Discord replaces ntfy:** alerts and Gatus on Discord (2026-12-18); next: *arr apps and Seerr to `#media`, then remove ntfy.
 - [ ] **Dawarich phone setup:** app on `places.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
 

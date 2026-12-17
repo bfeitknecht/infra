@@ -104,15 +104,15 @@ spec:
                 requests:
                   storage: 20Gi
     alertmanager:
-      # Alerts go to ntfy topic alerts (phone). Token file from Secret
-      # alertmanager-secrets; ntfy formats the payload (?template=alertmanager).
-      # Severity sets the ntfy priority: critical 5 (breaks through), warning
-      # 2 (silent, in the list). Tap opens the Grafana alert list.
+      # Alerts go to Discord (private category infra). Severity
+      # sets the channel: critical -> #critical (phone: all messages), warning
+      # -> #alerts (phone: muted). Webhook URLs are files from Secret
+      # alertmanager-secrets.
       config:
         global:
           resolve_timeout: 5m
         route:
-          receiver: ntfy-warning
+          receiver: discord-warning
           group_by: [alertname, namespace]
           group_wait: 30s
           group_interval: 5m
@@ -125,7 +125,7 @@ spec:
               matchers: ['alertname =~ "Watchdog|InfoInhibitor"']
             - receiver: "null"
               matchers: ['severity = "info"']
-            - receiver: ntfy-critical
+            - receiver: discord-critical
               matchers: ['severity = "critical"']
               repeat_interval: 4h
         inhibit_rules:
@@ -138,26 +138,14 @@ spec:
             equal: [node]
         receivers:
           - name: "null"
-          - name: ntfy-critical
-            webhook_configs:
-              - url: http://ntfy.ntfy.svc.cluster.local/alerts?template=alertmanager&priority=5&tags=rotating_light&click=https://grafana.internal/alerting/list
+          - name: discord-critical
+            discord_configs:
+              - webhook_url_file: /etc/alertmanager/secrets/alertmanager-secrets/discord-critical
                 send_resolved: true
-                # ntfy rejects a templated message over its size limit (400):
-                # a group of 11 failed Jobs never reached the phone.
-                max_alerts: 5
-                http_config:
-                  authorization:
-                    type: Bearer
-                    credentials_file: /etc/alertmanager/secrets/alertmanager-secrets/ntfy-token
-          - name: ntfy-warning
-            webhook_configs:
-              - url: http://ntfy.ntfy.svc.cluster.local/alerts?template=alertmanager&priority=2&tags=warning&click=https://grafana.internal/alerting/list
+          - name: discord-warning
+            discord_configs:
+              - webhook_url_file: /etc/alertmanager/secrets/alertmanager-secrets/discord-warning
                 send_resolved: true
-                max_alerts: 5
-                http_config:
-                  authorization:
-                    type: Bearer
-                    credentials_file: /etc/alertmanager/secrets/alertmanager-secrets/ntfy-token
       alertmanagerSpec:
         secrets:
           - alertmanager-secrets

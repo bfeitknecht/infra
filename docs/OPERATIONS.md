@@ -88,13 +88,7 @@ device fails ("This request was initiated from another device", then "Unknown re
    tailscale on nodes).
 4. **Immich admin:** sign up first at `https://immich.internal` (LAN or tailnet). The first
    account becomes admin; `photos.0xbf.ch` blocks admin sign-up on purpose.
-5. **ntfy on the phone:** server `https://ntfy.internal` (Tailscale on, internal CA installed), user `bf`, topic `alerts`. Priority 5 (critical alert) breaks through; priority 4 is a Gatus check down; priority 2 (warning) arrives silent. Tap opens the Grafana alert list.
-   iOS gets only a wake-up from ntfy.sh (no content) and then fetches the message from
-   `ntfy.internal`. If the phone cannot reach it at that moment (Tailscale off, not on the
-   LAN, CA not trusted, old password in the app), the notification says only "New message".
-   Fix: Tailscale on the iPhone with "VPN On Demand" (always on), and the current password
-   in the ntfy app.
-   Password: in the password manager (`ntfy bf`). To change it: `nix run nixpkgs#ntfy-sh -- user hash`, put the hash into the `bf:` line of `auth-users` (`sops kubernetes/applications/ntfy/ntfy-config.sops.yaml`), bump `0xbf.ch/config-rev`, release.
+5. **Discord on the phone:** the owner's server, private category `infra`. Notification settings: `#critical` and `#status` all messages, `#alerts` nothing (read when you want), `#media` your choice. A new webhook: Edit Channel > Integrations > Webhooks, URL into `.private/discord-webhooks.env`, the agent regenerates the Secret (`docs/COMPONENTS.md`, Discord).
 6. **Dawarich:** log in with the rotated demo admin (`.private/dawarich-admin.sops.yaml`) and
    change the email.
 

@@ -1,6 +1,6 @@
 # Own alert rules. Each one replaces a stock rule that does not fit this
 # cluster (defaultRules.disabled in kube-prometheus-stack.yaml) or fills a gap.
-# Severity sets the ntfy priority: critical buzzes, warning is silent.
+# Severity sets the Discord channel: critical (#critical) buzzes, warning (#alerts) is silent.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:

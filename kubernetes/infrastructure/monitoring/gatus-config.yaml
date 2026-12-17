@@ -2,14 +2,11 @@
 # through the real edge (DNS, WAN, Traefik, TLS); internal = services in the
 # cluster; platform = DNS, gateway, monitoring; backup = the path to the NAS.
 metrics: true
-# Push to ntfy (topic alerts) after 3 failed checks, and again when resolved.
-# NTFY_TOKEN comes from Secret gatus-secrets (publisher, write-only).
+# Post to Discord #status after 3 failed checks, and again when resolved.
+# DISCORD_WEBHOOK_URL comes from Secret gatus-secrets.
 alerting:
-  ntfy:
-    url: http://ntfy.ntfy.svc.cluster.local
-    topic: alerts
-    token: ${NTFY_TOKEN}
-    priority: 4
+  discord:
+    webhook-url: ${DISCORD_WEBHOOK_URL}
     default-alert:
       enabled: true
       failure-threshold: 3
@@ -29,7 +26,7 @@ endpoints:
     url: https://0xbf.ch
     interval: 2m
     conditions: ["[STATUS] == 200", "[CERTIFICATE_EXPIRATION] > 240h"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   - {!!merge <<: *public, name: blog, url: 'https://blog.0xbf.ch'}
   - {!!merge <<: *public, name: gallery, url: 'https://gallery.0xbf.ch'}
   - {!!merge <<: *public, name: knot, url: 'https://knot.0xbf.ch/xrpc/_health'}
@@ -45,14 +42,14 @@ endpoints:
     url: https://files.0xbf.ch/
     interval: 2m
     conditions: ["[STATUS] < 500", "[CERTIFICATE_EXPIRATION] > 240h"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   # music.0xbf.ch: forward auth answers 401/302 without login; any non-5xx is up.
   - name: music
     group: public
     url: https://music.0xbf.ch/
     interval: 2m
     conditions: ["[STATUS] < 500", "[CERTIFICATE_EXPIRATION] > 240h"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   # ---- SSH fronts: the knot on the clean 22, the mux on 2222 (apex). Avoid probing through the mux: it would
   # start real sessions. TCP connects are enough.
   - name: knot ssh
@@ -60,13 +57,13 @@ endpoints:
     url: tcp://knot.0xbf.ch:22
     interval: 2m
     conditions: ["[CONNECTED] == true"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   - name: sshmux
     group: public
     url: tcp://0xbf.ch:2222
     interval: 2m
     conditions: ["[CONNECTED] == true"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   - &internal
     # ---- internal: cluster services
     name: jellyfin
@@ -74,7 +71,7 @@ endpoints:
     url: http://jellyfin.media.svc.cluster.local/health
     interval: 1m
     conditions: ["[STATUS] == 200"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   - {!!merge <<: *internal, name: sonarr, url: 'http://sonarr.media.svc.cluster.local/ping'}
   - {!!merge <<: *internal, name: radarr, url: 'http://radarr.media.svc.cluster.local/ping'}
   - {!!merge <<: *internal, name: lidarr, url: 'http://lidarr.media.svc.cluster.local/ping'}
@@ -85,7 +82,7 @@ endpoints:
     url: tcp://10.10.20.145:445
     interval: 2m
     conditions: ["[CONNECTED] == true"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   - {!!merge <<: *internal, name: prowlarr, url: 'http://prowlarr.media.svc.cluster.local/ping'}
   - {!!merge <<: *internal, name: bazarr, url: 'http://bazarr.media.svc.cluster.local/'}
   - {!!merge <<: *internal, name: ollama, url: 'http://ollama.ollama.svc.cluster.local:11434/'}
@@ -100,7 +97,7 @@ endpoints:
     client:
       insecure: true
     conditions: ["[STATUS] == 404"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   - &dns
     name: dns internal
     group: platform
@@ -110,7 +107,7 @@ endpoints:
       query-name: traefik.internal
       query-type: A
     conditions: ["[DNS_RCODE] == NOERROR", "[BODY] == 10.10.20.128"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   - !!merge <<: *dns
     name: dns public
     dns:
@@ -135,7 +132,7 @@ endpoints:
     url: 'http://monitoring-kube-prometheus-alertmanager.monitoring.svc.cluster.local:9093/api/v2/alerts?filter=alertname%3D%22Watchdog%22'
     interval: 2m
     conditions: ["[STATUS] == 200", "[BODY][0].labels.alertname == Watchdog"]
-    alerts: [{type: ntfy}]
+    alerts: [{type: discord}]
   # ---- backup: Garage on the friend's NAS through the relay. HTTP, not TCP:
   # a TCP connect only reaches socat in the relay pod. Garage answers an
   # anonymous request with 403. Red until it listens on 3900.

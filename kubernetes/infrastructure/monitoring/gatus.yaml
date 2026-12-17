@@ -43,11 +43,11 @@ spec:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.38.0
           env:
-            - name: NTFY_TOKEN
+            - name: DISCORD_WEBHOOK_URL
               valueFrom:
                 secretKeyRef:
                   name: gatus-secrets
-                  key: NTFY_TOKEN
+                  key: DISCORD_WEBHOOK_URL
           ports:
             - containerPort: 8080
               name: http
