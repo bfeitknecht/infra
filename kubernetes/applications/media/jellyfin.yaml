@@ -175,9 +175,10 @@ spec:
               mountPath: /sso
               readOnly: true
         # The web client, patched: tab title, description, 0xbf icons, app
-        # manifest, and login.css (hides the password form). A copy of the
-        # image's own jellyfin-web, so it follows every Jellyfin upgrade. Same
-        # image tag as the server. If the sed patterns stop matching after an
+        # manifest, login.css (hides the password form) and the branding CSS
+        # in <head> (the app loads it late; the theme and logo would flash in).
+        # A copy of the image's own jellyfin-web, so it follows every Jellyfin
+        # upgrade. Same image tag as the server. If the sed patterns stop matching after an
         # upgrade, the log says so and Jellyfin starts unbranded.
         - name: web
           image: docker.io/jellyfin/jellyfin:12.4
@@ -202,7 +203,7 @@ spec:
                 -e 's|<title>[^<]*</title>|<title>0xbf videos</title><meta name="description" content="Films and series. Invite only.">|' \
                 -e 's|<meta name="application-name" content="[^"]*">|<meta name="application-name" content="0xbf videos">|' \
                 -e 's|<link rel="apple-touch-icon"[^>]*>|<link rel="apple-touch-icon" sizes="180x180" href="0xbf/apple-touch-icon.png">|' \
-                -e 's|<link rel="shortcut icon"[^>]*>|<link rel="icon" type="image/svg+xml" href="0xbf/favicon.svg"><link rel="icon" sizes="32x32" href="0xbf/favicon.ico"><link rel="stylesheet" href="0xbf/login.css">|' \
+                -e 's|<link rel="shortcut icon"[^>]*>|<link rel="icon" type="image/svg+xml" href="0xbf/favicon.svg"><link rel="icon" sizes="32x32" href="0xbf/favicon.ico"><link rel="stylesheet" href="0xbf/login.css"><link rel="stylesheet" href="/Branding/Css">|' \
                 -e 's|<meta name="msapplication-TileImage"[^>]*>||' \
                 index.html
               grep -q '0xbf/login.css' index.html || echo "web: index.html patterns did not match; jellyfin-web is unbranded" >&2
