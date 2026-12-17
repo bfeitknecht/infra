@@ -45,8 +45,11 @@ jobs:
           key="$RUNNER_TEMP/knot"
           (umask 077 && printf '%s\n' "$KNOT_SSH_KEY" > "$key")
           printf '%s\n' "$KNOT_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
-          ssh="$(nix build --no-link --print-out-paths nixpkgs#openssh)/bin/ssh"
-          export GIT_SSH_COMMAND="$ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          # ^out: the man output is a second path
+          ssh="$(nix build --no-link --print-out-paths 'nixpkgs#openssh^out')/bin/ssh"
+          # -F /dev/null: the runner's /etc/ssh/ssh_config has GSSAPI options
+          # that Nix's OpenSSH does not know
+          export GIT_SSH_COMMAND="$ssh -F /dev/null -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
           git clone --quiet --bare "https://github.com/$GITHUB_REPOSITORY.git" repo.git
           git -C repo.git push --prune "git@knot.0xbf.ch:0xbf.ch/$REPO" \
             '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
