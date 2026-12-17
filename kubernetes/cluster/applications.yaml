@@ -453,24 +453,4 @@ spec:
     provider: sops
     secretRef:
       name: sops-age
----
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: spindle
-  namespace: flux-system
-spec:
-  dependsOn:
-    - name: storage
-    - name: traefik
-  interval: 10m0s
-  path: ./kubernetes/applications/spindle
-  prune: true
-  wait: true
-  sourceRef:
-    kind: OCIRepository
-    name: flux-system
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age
+

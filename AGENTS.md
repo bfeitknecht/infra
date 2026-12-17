@@ -29,7 +29,7 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 
 ```
 flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, bun (docs site only), python3 + uv (scripts), treefmt (all formatters)
-images/               flake for the Tangled knot and spindle images (CI publish-tangled.yaml, own flake.lock)
+images/               flake for the Tangled knot image (CI publish-tangled.yaml, own flake.lock)
 vendor/               third-party source the cluster runs as a binary, unchanged (Allowance plugin); not formatted, not in the Flux artifact
 hardware/             CAD (not in the Flux artifact): rbpi/ SolidCraft case, part STEP, print/laser exports, drawings, renders; rbpi/cad `rbpi-case` uv tool (`just case`)
 talos/                topf config, schematics, node patches (talos/patches/node/<node>/)
@@ -43,7 +43,7 @@ kubernetes/
 └── applications/     one directory = one namespace = one Flux Kustomization
 ```
 
-Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (ns + RBAC only: the agents' cluster access; devil itself is a VM on VSOS, omni), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), spindle (Tangled CI, `spindle.0xbf.ch`).
+Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (ns + RBAC only: the agents' cluster access; devil itself is a VM on VSOS, omni), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22).
 
 ## Naming conventions
 
@@ -67,13 +67,13 @@ One node failure must take down one role only.
 
 - **oci:** control plane, Flux (tolerates the taint), one CoreDNS. The taint stays. No other workloads.
 - **rbpi** (always-on edge): Traefik (pinned), AGH, tier-1 small-state apps (knot, pds, atuin), tier-2 sites, monitoring. Platform controllers **prefer** rbpi (`preferredDuringScheduling`, weight 100): cert-manager, Keel, tailscale operator, local-path-provisioner. Flux prefers oci and CoreDNS runs one per node (`infrastructure/placement`).
-- **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich, litellm), spindle. It boots from USB: do not make the cluster depend on it to heal. It is a laptop with a battery: it rides through short power cuts, so authentik and the Postgres apps stay here (owner, 2026-12-16).
+- **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich, litellm). It boots from USB: do not make the cluster depend on it to heal. It is a laptop with a battery: it rides through short power cuts, so authentik and the Postgres apps stay here (owner, 2026-12-16).
 - Stateless apps float. Stateful apps follow their PVC (local-path PVs are node-bound).
 
 ## Git
 
 - **GitHub is the origin** (`bfeitknecht/<repo>`, again since 2026-12-17) for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate. SHA-1, default branch `main`. On every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.yaml`) copies all branches and tags to the knot (`knot.0xbf.ch/0xbf.ch/<repo>`): never push to the knot copy, the next run overwrites it. A new GitHub-primary repo needs `mirror.yaml` and the secret `KNOT_SSH_KEY`.
-- **Knot primary:** cv, omni and personal projects (`git@knot.0xbf.ch:0xbf.ch/<repo>`). For cv and omni, a spindle workflow (`.tangled/workflows/mirror.yml`, spindle secret `GITHUB_DEPLOY_KEY`) copies cv and omni to GitHub on every push: never push to their GitHub copy.
+- **Knot primary:** cv, omni and personal projects (`git@knot.0xbf.ch:0xbf.ch/<repo>`). For cv and omni, a workflow on Tangled's hosted spindle (`.tangled/workflows/mirror.yaml`, spindle secret `GITHUB_DEPLOY_KEY`) copies cv and omni to GitHub on every push: never push to their GitHub copy.
 - **Renovate** is the Mend GitHub App with the shared preset `renovate/default.json5`. The Mend account was deleted on 2026-12-17; bf installs the app again.
 
 ## Kustomization dependency tree
@@ -92,7 +92,7 @@ apps: most depend on storage and traefik
 agh +dns; media, ollama +gpu; devil: none
 qbittorrent +media; authentik +k8up-crds
 sshmux +traefik
-litellm +k8up-crds; knot +k8up-crds; spindle (storage, traefik)
+litellm +k8up-crds; knot +k8up-crds
 ```
 
 Dry-run validates all manifests in a Kustomization before apply. A CR without its CRD fails the dry-run, and then nothing in that Kustomization applies (also not the HelmRelease that would make the CRD). So:

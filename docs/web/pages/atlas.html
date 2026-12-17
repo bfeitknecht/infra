@@ -2169,7 +2169,7 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "893 GB",
-              use: "local-path-nvme: DBs, configs, models, spindle",
+              use: "local-path-nvme: DBs, configs, models",
             },
             {
               path: "/var/mnt/storage-ssd0",
@@ -2186,7 +2186,6 @@
             "qBittorrent + gluetun (Proton VPN)",
             "Navidrome",
             "Ollama (GPU)",
-            "spindle (Tangled CI microVMs)",
             "authentik (PG 19)",
             "Immich (PG 16 + GPU ML)",
             "Dawarich (PostGIS)",
@@ -2655,28 +2654,6 @@
           runbook: "docs/OPERATIONS.md",
           notes: [
             "KNOT_MASTER_KEY unseals the key store: owner keeps an offline copy. New repos are SHA-256.",
-          ],
-        },
-        {
-          id: "spindle",
-          name: "Tangled spindle",
-          cat: "dev",
-          status: "live",
-          exp: "public",
-          node: "rzbl",
-          tier: "1",
-          ns: "spindle",
-          ks: "spindle",
-          host: "https://spindle.0xbf.ch",
-          image: "ghcr.io/bfeitknecht/spindle:1.20.2 (images/flake.nix)",
-          desc: "Tangled CI runner: each workflow in a QEMU microVM (KVM), privileged pod.",
-          ports: "HTTP 6555",
-          deps: ["traefik", "storage"],
-          secrets: ["spindle/spindle-secrets.sops.yaml"],
-          storage: "spindle-data 30Gi (rzbl nvme0, no backup)",
-          runbook: "docs/OPERATIONS.md",
-          notes: [
-            "Two workflows at a time (9 GiB, pod limit 11Gi) since devil left rzbl (2026-12-16).",
           ],
         },
         {
@@ -3543,7 +3520,6 @@
         ["ollama", "ollama-cache", "100Gi", "rzbl", "storage-nvme0", "live"],
         ["litellm", "litellm-db", "5Gi", "rzbl", "storage-nvme0", "planned"],
         ["knot", "knot-data", "20Gi", "rbpi", "local-path", "live"],
-        ["spindle", "spindle-data", "30Gi", "rzbl", "storage-nvme0", "live"],
         [
           "egress",
           "tailscale-relay-data",
@@ -3597,7 +3573,7 @@ cluster/infrastructure.yaml
        ▼
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
   dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil
-  sshmux (+traefik) · authentik (+k8up-crds) · litellm (+k8up-crds) · knot (+k8up-crds) · spindle
+  sshmux (+traefik) · authentik (+k8up-crds) · litellm (+k8up-crds) · knot (+k8up-crds)
   apex · glob · exhib · knot · pds · atuin · immich · dawarich · copyparty · samba · ntfy · ddns`;
 
       const REQUEST_PATHS = [
@@ -4659,12 +4635,6 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "KNOT_MASTER_KEY (seeded by agent; owner keeps an offline copy)",
         ],
         [
-          "applications/spindle/spindle-secrets.sops.yaml",
-          "spindle",
-          "exists",
-          "spindle-key.pem, EC P-256 signing key (seeded by agent)",
-        ],
-        [
           "applications/copyparty/copyparty-config.sops.yaml",
           "copyparty",
           "exists",
@@ -4695,11 +4665,15 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         // every completed task: [date, what], newest first. Add one line per finished task.
         [
           "2026-12-17",
+          "spindle removed (rzbl has user namespaces off, microVMs cannot start): cv and omni mirror to GitHub on Tangled's hosted spindle",
+        ],
+        [
+          "2026-12-17",
           "spindle (v1.134.1): initContainer makes its state directories; the first microVM pipeline failed with no overlay directory",
         ],
         [
           "2026-12-17",
-          "Mirrors without timers: GitHub workflow mirror.yaml copies the 8 GitHub repos to the knot; spindle workflow mirror.yml copies cv and omni to GitHub; Renovate back on all 8 GitHub repos",
+          "Mirrors without timers: GitHub workflow mirror.yaml copies the 8 GitHub repos to the knot; spindle workflow mirror.yaml copies cv and omni to GitHub; Renovate back on all 8 GitHub repos",
         ],
         [
           "2026-12-17",
@@ -7587,15 +7561,6 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["immich", "Immich", "photos · GPU ML", 792, 368, 120, "immich"],
         ["daw", "Dawarich", "places", 924, 368, 105, "dawarich"],
         ["cp", "copyparty", "files.0xbf.ch", 1041, 368, 115, "copyparty"],
-        [
-          "spindle",
-          "spindle",
-          "Tangled CI · microVMs",
-          1168,
-          368,
-          152,
-          "spindle",
-        ],
         [
           "tm",
           "Time Machine",

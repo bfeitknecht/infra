@@ -1,10 +1,10 @@
 {
-  # Container images for the Tangled knot and spindle, built from the Tangled
-  # source at one release tag. Upstream has no public image for either: the
-  # knot image on atcr.io needs an ATProto login to pull, spindle has none.
-  # CI (.github/workflows/publish-tangled.yaml) pushes them to GHCR.
+  # Container image for the Tangled knot, built from the Tangled source at one
+  # release tag. Upstream has no public image: the knot image on atcr.io needs
+  # an ATProto login to pull. CI (.github/workflows/publish-tangled.yaml)
+  # pushes it to GHCR.
   # Bump: change the tag in tangled.url, `nix flake lock`, and `version`.
-  description = "Tangled knot and spindle images";
+  description = "Tangled knot image";
 
   inputs = {
     tangled.url = "git+https://tangled.org/tangled.org/core?ref=refs/tags/v1.20.2";
@@ -52,51 +52,6 @@
               };
             };
           };
-        }
-        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
-          # spindle with the microVM engine: the tools the upstream NixOS
-          # module puts on its PATH, and the NixOS guest image under
-          # /images/nixos (SPINDLE_MICROVM_PIPELINES_IMAGE_DIR=/images).
-          # Needs a privileged pod: /dev/kvm, /dev/vhost-vsock, /dev/net/tun.
-          spindle =
-            let
-              images = pkgs.runCommand "spindle-images" { } ''
-                mkdir -p $out/images
-                ln -s ${t.spindle-nixos-image} $out/images/nixos
-              '';
-            in
-            pkgs.dockerTools.streamLayeredImage {
-              name = "spindle";
-              tag = version;
-              contents = [
-                images
-                pkgs.bashInteractive
-                pkgs.coreutils
-                pkgs.cacert
-                pkgs.dockerTools.fakeNss
-                pkgs.dockerTools.usrBinEnv
-                pkgs.git
-                pkgs.qemu_kvm
-                pkgs.nftables
-                pkgs.e2fsprogs
-                pkgs.slirp4netns
-                pkgs.iproute2
-                pkgs.util-linux
-                pkgs.nix
-              ];
-              extraCommands = "mkdir -p tmp var/log/spindle && chmod 1777 tmp";
-              config = {
-                Entrypoint = [ "${t.spindle}/bin/spindle" ];
-                WorkingDir = "/var/lib/spindle";
-                Env = [
-                  "PATH=/bin"
-                  "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-                  "SPINDLE_MICROVM_PIPELINES_IMAGE_DIR=/images"
-                  "SPINDLE_MICROVM_PIPELINES_DEFAULT_IMAGE=nixos"
-                ];
-                ExposedPorts."6555/tcp" = { };
-              };
-            };
         }
       );
     };

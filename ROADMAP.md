@@ -5,9 +5,9 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 ## Where things stand
 
 - **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.129.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
-- **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a spindle workflow mirrors cv and omni to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
+- **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors cv and omni to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
-- **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), knot (Tangled), spindle (CI), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
+- **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, ntfy (`ntfy.internal` only since v1.115.0), *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
 - **Backup:** nightly k8up to Garage for atuin, authentik, etcd, immich, knot, pds. Restore drill not done.
 
@@ -55,7 +55,7 @@ heading. Step numbers are the plan's.
 
 **7. Move the repos (infra part)**
 
-- [x] Split (owner, 2026-12-17): GitHub stays primary for apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases); on every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the knot (secret `KNOT_SSH_KEY`, key "io@0xbf.ch github actions mirror" (mldsa44-ed25519) on bf's Tangled profile; was a timer on devil). cv, omni and personal projects have the knot as origin; a spindle workflow mirrors cv and omni to GitHub. Checks stay on GitHub Actions.
+- [x] Split (owner, 2026-12-17): GitHub stays primary for apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases); on every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the knot (secret `KNOT_SSH_KEY`, key "io@0xbf.ch github actions mirror" (mldsa44-ed25519) on bf's Tangled profile; was a timer on devil). cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors cv and omni to GitHub. Checks stay on GitHub Actions.
 - [x] Mend Renovate app reinstalled (2026-12-17); `renovate.json5` in all 8 GitHub-primary repos.
 - [x] Retire Forgejo (`git.0xbf.ch`): app, data, authentik objects (2026-12-16). Its restic snapshots age out with k8up prune.
 
@@ -200,7 +200,7 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 | ---- | ------------------------ | ------------- | ------------------------------------------------------------------------------ |
 | rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, ntfy, exhib, monitoring                                       |
 | rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot (since 2026-12-16)                                                        |
-| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/models, dawarich, spindle       |
+| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/models, dawarich                |
 | rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`) |
 
 ## Conventions for every new application

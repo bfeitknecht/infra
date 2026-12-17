@@ -33,7 +33,6 @@ endpoints:
   - {!!merge <<: *public, name: blog, url: 'https://blog.0xbf.ch'}
   - {!!merge <<: *public, name: gallery, url: 'https://gallery.0xbf.ch'}
   - {!!merge <<: *public, name: knot, url: 'https://knot.0xbf.ch/xrpc/_health'}
-  - {!!merge <<: *public, name: spindle, url: 'https://spindle.0xbf.ch/_health'}
   - {!!merge <<: *public, name: pds, url: 'https://pds.0xbf.ch/xrpc/_health'}
   - {!!merge <<: *public, name: atuin, url: 'https://atuin.0xbf.ch/healthz'}
   - {!!merge <<: *public, name: auth, url: 'https://auth.0xbf.ch/-/health/live/'}

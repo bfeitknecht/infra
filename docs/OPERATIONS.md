@@ -224,22 +224,23 @@ Code uses your Claude plan directly (`claude auth login`), never the gateway.
 
 ## 6. Git hosting
 
-### Tangled knot and spindle (since 2026-12)
+### Tangled knot (since 2026-12)
 
-`knot.0xbf.ch` is your Tangled knot (git over SSH on port 22 and HTTPS), `spindle.0xbf.ch` runs
-CI for your repos. Your account stays on your PDS (handle `0xbf.ch`).
+`knot.0xbf.ch` is your Tangled knot (git over SSH on port 22 and HTTPS). CI for knot repos runs on
+Tangled's hosted spindle (own spindle removed 2026-12-17: rzbl has user namespaces off, so its
+microVMs could not start). Your account stays on your PDS (handle `0xbf.ch`).
 
 One-time steps:
 
-1. The first image build publishes `ghcr.io/bfeitknecht/knot` and `spindle` as private packages.
-   Make both public: GitHub > Packages > knot (spindle) > Package settings > Change visibility.
+1. The first image build publishes `ghcr.io/bfeitknecht/knot` as a private package. Make it
+   public: GitHub > Packages > knot > Package settings > Change visibility.
 2. Keep an offline copy of the knot master key (password manager). Without it the knot cannot
    control your repos, and the backup is useless:
    ```nu
    sops -d kubernetes/applications/knot/knot-secrets.sops.yaml | from yaml | get data.KNOT_MASTER_KEY | decode base64 | decode
    ```
-3. After the release: tangled.org > Settings > Knots > add `knot.0xbf.ch`; Settings > Spindles >
-   add `spindle.0xbf.ch`. Pick the spindle per repo in the repo's Settings > Pipelines.
+3. After the release: tangled.org > Settings > Knots > add `knot.0xbf.ch`. Pick the hosted spindle
+   per repo in the repo's Settings > Pipelines.
 4. Your SSH public key must be on your profile (Settings > Keys): the knot reads it from your PDS.
 
 Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
@@ -250,7 +251,7 @@ every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.
 copies all branches and tags to the knot. It authenticates with the repo secret `KNOT_SSH_KEY`
 (mldsa44-ed25519 key "io@0xbf.ch github actions mirror" on bf's Tangled profile). Do not push to the knot copy: the
 next run overwrites it. cv, omni and personal projects have the knot as origin; for cv and omni,
-a spindle workflow (`.tangled/workflows/mirror.yml`, spindle secret `GITHUB_DEPLOY_KEY`) copies cv and omni to GitHub on every push.
+a workflow on Tangled's hosted spindle (`.tangled/workflows/mirror.yaml`, spindle secret `GITHUB_DEPLOY_KEY`) copies cv and omni to GitHub on every push.
 
 Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on the 8 GitHub-primary repos
 (reinstalled 2026-12-17). It reads `renovate.json5` in
