@@ -170,8 +170,9 @@ spec:
             - name: sso
               mountPath: /sso
               readOnly: true
-        # The web client, patched: tab title, description, 0xbf icons, app
-        # manifest, and login.css (hides the password form). A copy of the
+        # The web client, patched: tab title, description, 0xbf icons, the
+        # circle mark (mark.svg: header and login logo), app manifest, and
+        # login.css (hides the password form). A copy of the
         # image's own jellyfin-web, so it follows every Jellyfin upgrade. Same
         # image tag as the server. If the sed patterns stop matching after an
         # upgrade, the log says so and Jellyfin starts unbranded.
@@ -185,7 +186,7 @@ spec:
               cp -R /jellyfin/jellyfin-web/. /web/
               cd /web
               mkdir -p 0xbf
-              for f in login.css favicon.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png; do
+              for f in login.css favicon.svg mark.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png; do
                 cp "/branding/$f" "0xbf/$f"
               done
               : > 0xbf/empty.css

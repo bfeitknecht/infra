@@ -13,7 +13,15 @@
   --0xbf-bg: oklch(17% 0 0);
   --0xbf-fg: oklch(95% 0 0);
   --0xbf-muted: oklch(70% 0 0);
-  --logo: url(&quot;/web/0xbf/favicon.svg&quot;);
+  /* Accent: near-white, not Coal's mid grey (hovers were grey fills with
+     black text). Jellyfish derives every accent from these three. */
+  --primary-r: 236;
+  --primary-g: 236;
+  --primary-b: 236;
+  --logo: url(&quot;/web/0xbf/mark.svg&quot;);
+  /* Login: flat dark, no Coal photo (grey text on a light photo was hard
+     to read; the 0xbf sites are flat). */
+  --background-image: none;
   --footer-message: &quot;&quot;;
 }
 /* Media Bar: no per-user slideshow settings (the gear); the admin config
@@ -21,23 +29,10 @@
 .ss-settings-toggle {
   display: none !important;
 }
-/* Header logo (the server button, a link home): no hover pill. MUI gives a
-   text button a grey rounded hover fill and a ripple; the mark stays bare.
-   Keyboard focus keeps the theme's focus-visible ring. */
-.MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img):not(.Mui-focusVisible),
-.MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img):not(.Mui-focusVisible):hover {
-  background: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-.MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img) .MuiTouchRipple-root {
-  display: none !important;
-}
-/* Logo. The header logo is Jellyfish's own (--logo above); these two places
-   are outside the theme. */
+/* The mark (AGENTS.md, "The 0xbf mark"; dark theme: black circle). The header
+   uses --logo above; these two places are outside the theme. */
 .adminDrawerLogo img, .loginPage .loginLogo {
-  content: url(&quot;data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzIgMzIiIHdpZHRoPSIzMnB0IiBoZWlnaHQ9IjMycHQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbG5zOmg1PSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIj48cGF0aCBmaWxsPSIjMDAwMDAwIiBmaWxsLXJ1bGU9Im5vbnplcm8iIGQ9Ik0gMCAwbSAwIDE2YyAwIC04LjgyODU0NCA3LjE3MTQ1NiAtMTYgMTYgLTE2YyA4LjgyODU0NCAwIDE2IDcuMTcxNDU2IDE2IDE2YyAwIDguODI4NTQ0IC03LjE3MTQ1NiAxNiAtMTYgMTZjIC04LjgyODU0NCAwIC0xNiAtNy4xNzE0NTYgLTE2IC0xNiIvPjxnIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIC0xIDMuOCAyMi43NSkiPjx1c2UgeGxpbms6aHJlZj0iI2c5QzEwREI0Mzc4ODA4NDdEMDNFRTk5RTFENzI1QzMyOSIgeD0iMCIgeT0iMCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1ydWxlPSJub256ZXJvIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1LjIgOS40NSkiPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGZpbGwtcnVsZT0ibm9uemVybyIgZD0iTSAwIDB2IDEzLjNoIDExLjR2IC0xMy4zWiAiLz48ZyB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAtMSAwIDEzLjMpIj48dXNlIHhsaW5rOmhyZWY9IiNnMTc3QzE5RDZBQUUxRUY0QjFENjBERTI3RDNFQ0JCOTgiIHg9IjAiIHk9IjAiIGZpbGw9IiMwMDAwMDAiIGZpbGwtcnVsZT0ibm9uemVybyIvPjwvZz48L2c+PGRlZnM+PHN5bWJvbCBpZD0iZzlDMTBEQjQzNzg4MDg0N0QwM0VFOTlFMUQ3MjVDMzI5IiBvdmVyZmxvdz0idmlzaWJsZSI+PHBhdGggZD0iTSAwIDBtIDEuNTc3IDcuMTgyaCAxLjYzNGwgMi40ODkgNC42OTNsIDIuNDg5IC00LjY5M2ggMS42MzRsIC0zLjIxMSA2LjExOGggLTEuODI0WiAiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJnMTc3QzE5RDZBQUUxRUY0QjFENjBERTI3RDNFQ0JCOTgiIG92ZXJmbG93PSJ2aXNpYmxlIj48cGF0aCBkPSJNIDAgMG0gNi45MTYgMi40N2MgMC44NzQgMCAxLjYzNCAwLjQzNyAyLjE0NyAxLjE3OGggMC4wNzZsIC0wLjA1NyAtMS4wNjRoIDEuMzg3bCAwLjI4NSA1LjQ1M2MgMC4xNTIgMi44MTIgLTEuNTM5IDQuNjkzIC00LjIzNyA0LjY5M2MgLTMuNDAxIDAgLTUuOTY2IC0zLjAyMSAtNS45NjYgLTcuMDExYyAwIC0zLjg5NSAyLjQ1MSAtNi42NjkgNS45MDkgLTYuNjY5YyAxLjQ4MiAwIDIuNzkzIDAuNTEzIDMuNzA1IDEuNDYzbCAtMC44NzQgMC44NzRjIC0wLjY0NiAtMC42NjUgLTEuNjkxIC0xLjA2NCAtMi43OTMgLTEuMDY0YyAtMi42NzkgMCAtNC41NzkgMi4yNjEgLTQuNTc5IDUuNDE1YyAwIDMuMjQ5IDEuOTk1IDUuNzM4IDQuNTk4IDUuNzM4YyAxLjg2MiAwIDMuMDIxIC0xLjI1NCAyLjk0NSAtMy4xMzVoIC0wLjA1N2MgLTAuNDM3IDAuODE3IC0xLjE3OCAxLjI5MiAtMi4xMDkgMS4yOTJjIC0xLjcyOSAwIC0zLjA3OCAtMS42NTMgLTMuMDc4IC0zLjc4MWMgMCAtMS45NTcgMS4xNCAtMy4zODIgMi42OTggLTMuMzgyWiBtIDAuNDM3IDEuMjczYyAtMC45NjkgMCAtMS42NzIgMC45MTIgLTEuNjcyIDIuMTQ3YyAwIDEuMzQ5IDAuODU1IDIuNDUxIDEuOTE5IDIuNDUxYyAwLjk2OSAwIDEuNjUzIC0wLjkxMiAxLjY1MyAtMi4xNjZjIDAgLTEuMzQ5IC0wLjgzNiAtMi40MzIgLTEuOSAtMi40MzJaICIvPjwvc3ltYm9sPjwvZGVmcz48L3N2Zz4=&quot;) !important;
+  content: url(&quot;/web/0xbf/mark.svg&quot;) !important;
 }
 /* Login. The 0xbf sign-in first, Quick Connect under it. The password
    form is hidden on videos.0xbf.ch only (web client login.css). */
@@ -45,7 +40,7 @@
   display: flex !important;
   flex-direction: column;
   max-width: 22em !important;
-  margin: 10vh auto 1em !important;
+  margin: 0 auto 1em !important;
 }
 .loginDisclaimerContainer { order: -1; margin: 0 0 .5em !important; }
 .loginDisclaimer {
@@ -55,6 +50,7 @@
   max-width: none !important;
 }
 .loginDisclaimer p { margin: .4em 0; }
+.loginDisclaimer, .loginDisclaimer * { text-shadow: none !important; }
 .oxbf-title {
   color: var(--0xbf-fg);
   font-size: 2.2em;
@@ -84,6 +80,52 @@
   color: var(--text-color) !important;
   font-weight: 600;
   border-radius: 14px;
+}
+/* Login buttons flat: no glow, no underline; hover dims a little. */
+#loginPage :is(.oxbf-signin, .emby-button.raised) {
+  box-shadow: none !important;
+  text-decoration: none !important;
+  transition: filter .15s ease !important;
+}
+#loginPage :is(.oxbf-signin, .emby-button.raised):hover {
+  filter: brightness(.88);
+}
+#loginPage :is(.oxbf-signin, .emby-button.raised):focus-visible {
+  outline: 2px solid rgb(255 255 255 / .9) !important;
+  outline-offset: 2px;
+}
+/* Header: one shape, one hover, one focus ring for every control. */
+.MuiAppBar-root .MuiToolbar-root :is(.MuiButtonBase-root, .headerButton) {
+  border-radius: 999px !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: background-color .15s ease, box-shadow .15s ease !important;
+}
+.MuiAppBar-root .MuiToolbar-root :is(.MuiButtonBase-root, .headerButton):not(.MuiButton-textPrimary):not(:hover):not(:focus-visible):not(.Mui-focusVisible) {
+  background-color: transparent !important;
+}
+.MuiAppBar-root .MuiToolbar-root :is(.MuiButtonBase-root, .headerButton):hover {
+  background-color: rgb(255 255 255 / .12) !important;
+}
+.MuiAppBar-root .MuiToolbar-root :is(.MuiButtonBase-root, .headerButton):is(:focus-visible, .Mui-focusVisible) {
+  background-color: rgb(255 255 255 / .12) !important;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / .9) !important;
+}
+.MuiAppBar-root .MuiTouchRipple-root {
+  display: none !important;
+}
+/* The mark (circle, dark theme): a round button just around it. */
+.MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img) {
+  padding: 4px !important;
+  margin-inline: 8px !important;
+}
+.MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img) .MuiButton-startIcon {
+  width: 44px !important;
+  height: 44px !important;
+}
+.layout-mobile .MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img) .MuiButton-startIcon {
+  width: 36px !important;
+  height: 36px !important;
 }
 </CustomCss>
   <SplashscreenEnabled>false</SplashscreenEnabled>
