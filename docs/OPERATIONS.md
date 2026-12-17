@@ -249,10 +249,11 @@ spicky, syndicate and thyme: CI, GHCR images, the Typst Universe flow and Renova
 every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.yaml` in infra)
 copies all branches and tags to the knot. It authenticates with the repo secret `KNOT_SSH_KEY`
 (mldsa44-ed25519 key "io@0xbf.ch github actions mirror" on bf's Tangled profile). Do not push to the knot copy: the
-next run overwrites it. cv, omni and personal projects live on the knot only.
+next run overwrites it. cv, omni and personal projects have the knot as origin; for cv and omni,
+a spindle workflow (`.tangled/workflows/mirror.yml`, spindle secret `GITHUB_DEPLOY_KEY`) copies cv and omni to GitHub on every push.
 
-Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on apex, exhib, glob and infra
-(not thyme, not omni). The Mend account was deleted on 2026-12-17: install the app again. It reads `renovate.json5` in
+Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on the 8 GitHub-primary repos
+(reinstalled 2026-12-17). It reads `renovate.json5` in
 each repo (shared preset: infra `renovate/default.json5`) and opens PRs; the Dependency Dashboard
 is an issue in each repo. Left for you: revoke the GitHub tokens that only the old Forgejo and the old
 CronJob used (push mirror token in `.private/github-mirror-token.sops.yaml`, Renovate's

@@ -73,7 +73,7 @@ One node failure must take down one role only.
 ## Git
 
 - **GitHub is the origin** (`bfeitknecht/<repo>`, again since 2026-12-17) for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate. SHA-1, default branch `main`. On every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.yaml`) copies all branches and tags to the knot (`knot.0xbf.ch/0xbf.ch/<repo>`): never push to the knot copy, the next run overwrites it. A new GitHub-primary repo needs `mirror.yaml` and the secret `KNOT_SSH_KEY`.
-- **Knot only:** cv, omni and personal projects (`git@knot.0xbf.ch:0xbf.ch/<repo>`), no mirror.
+- **Knot primary:** cv, omni and personal projects (`git@knot.0xbf.ch:0xbf.ch/<repo>`). For cv and omni, a spindle workflow (`.tangled/workflows/mirror.yml`, spindle secret `GITHUB_DEPLOY_KEY`) copies cv and omni to GitHub on every push: never push to their GitHub copy.
 - **Renovate** is the Mend GitHub App with the shared preset `renovate/default.json5`. The Mend account was deleted on 2026-12-17; bf installs the app again.
 
 ## Kustomization dependency tree
