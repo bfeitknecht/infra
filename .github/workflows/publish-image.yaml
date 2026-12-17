@@ -8,7 +8,7 @@ name: Publish Image
 #       permissions:
 #         contents: read
 #         packages: write
-#       uses: bfeitknecht/infra/.github/workflows/publish-image.yaml@master
+#       uses: bfeitknecht/infra/.github/workflows/publish-image.yaml@main
 #
 # Image name comes from caller repository. In called workflow github.context
 # belongs to caller. No inputs needed. App repo needs no extra config.
