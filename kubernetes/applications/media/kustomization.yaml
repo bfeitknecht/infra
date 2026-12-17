@@ -29,8 +29,8 @@ configMapGenerator:
     namespace: media
     files:
       - config.yaml=decluttarr-config.yaml
-  # Jellyfin branding: branding.xml (Jellyfish imports, logo, login; UI
-  # edits are overwritten on every start) and the web client patch (icons,
+  # Jellyfin branding: branding.xml (login note with the 0xbf sign-in; no
+  # custom CSS, stock Dark theme; UI edits are overwritten on every start) and the web client patch (icons,
   # manifest, login.css; initContainer `web`).
   - name: jellyfin-branding
     namespace: media
@@ -39,7 +39,6 @@ configMapGenerator:
       - jellyfin-branding/login.css
       - jellyfin-branding/manifest.json
       - jellyfin-branding/favicon.svg
-      - jellyfin-branding/mark.svg
       - jellyfin-branding/favicon.ico
       # Media Cleaner rules (initContainer settings copies them).
       - jellyfin-plugins/MediaCleaner.xml
