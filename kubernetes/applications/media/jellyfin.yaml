@@ -121,8 +121,8 @@ spec:
               Allowance 1.0.0.0 https://whatclaudedid.com/nights/038-allowance/dist/allowance_1.0.0.0.zip 18f0ed695163237f2792be65d4a4eba11498f4ca34098d5096483dd9cc72286b
               MediaCleaner 3.8.0.120000 https://github.com/shemanaev/jellyfin-plugin-media-cleaner/releases/download/v3.8.0/MediaCleaner-12.0.zip 5df3f76aec1c02568c91c9f78d0dbbe3615c3d7317d41ed918f3125c7361f654
               EOF
-              # Theme: Jellyfish with the Midnight palette (theme.css still
-              # imports its default JellyBlue first), pinned to one
+              # Theme: Jellyfish (palette: branding.xml; theme.css imports its
+              # default JellyBlue first), pinned to one
               # commit, each file sha256-checked, CDN URLs rewritten to
               # /web/0xbf/jellyfish (initContainer `web` copies it there): no
               # browser loads a CDN. Dropped: the Druidblack provider icons
@@ -133,7 +133,6 @@ spec:
               t=/config/theme/jellyfish
               files=$(cat <<'EOF'
               theme.css ce548ec3c34ae9c3a642991fed7e69c6c168a444bc1152e68ef4b000900abb89
-              colors/midnight.css f819ee2ff38eea7275e0ef0bee99a216b11c4e528398b3872ebe6ff92b685396
               colors/jellyblue.css 16bea5ac5fe86e27b1f3fa024a09b23e5f7cb3c115621698ecb3cc4cccc696ee
               colors/images/jellyblue.jpg 2cf7512eade95a3cbf7d4492653abe810fa2b12f369adaa49df67a330fcb4d51
               fonts/quicksand.css 131ec1adee93b0c82b44f3ef3f27a4c0f1b633e7ec7de5ff0f53e70596292d70

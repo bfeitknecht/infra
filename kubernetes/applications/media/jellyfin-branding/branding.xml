@@ -1,16 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <BrandingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <LoginDisclaimer>&lt;p&gt;&lt;img src="/web/0xbf/mark.svg" width="96" height="96" alt="0xbf"&gt;&lt;/p&gt;&lt;form action="/sso/OID/start/authentik"&gt;&lt;button class="raised block emby-button button-submit"&gt;Sign in with 0xbf&lt;/button&gt;&lt;/form&gt;&lt;p&gt;Invite only.&lt;/p&gt;&lt;p&gt;TV or phone app? Choose Quick Connect there. Then sign in here and enter the code under Quick Connect in your user menu.&lt;/p&gt;</LoginDisclaimer>
-  <CustomCss>/* Jellyfish (n00bcodr/Jellyfish), Midnight palette, served from this server
-   (initContainer `plugins` pins it). Settings: the 0xbf mark as logo, in a
-   round button that fits it (Jellyfish sizes the slot for wide logos). */
+  <CustomCss>/* Jellyfish (n00bcodr/Jellyfish), served from this server (initContainer
+   `plugins` pins it), with a 0xbf palette: the documented palette variables
+   (README "Making your own palette"); theme.css derives everything else. */
 @import url("/web/0xbf/jellyfish/theme.css");
-@import url("/web/0xbf/jellyfish/colors/midnight.css");
 @import url("/web/0xbf/jellyfish/jellyfin-enhanced.css");
 @import url("/web/0xbf/jellyfish/progress_bar.css");
 :root {
+  /* 0xbf palette: black and white. */
+  --primary-r: 255;
+  --primary-g: 255;
+  --primary-b: 255;
+  --primary-background-color: #000000;
+  --secondary-background-color: #111111;
+  --tertiary-background-color: #1c1c1c;
+  --text-color: #000000;
+  --header-background-color: #ffffff1f;
+  /* Page and panel tint: palettes set it to the accent at 20 %; with a
+     white accent that turns the black page grey. */
+  --secondary-background-transparent: rgba(255, 255, 255, .04);
   --logo: url("/web/0xbf/mark.svg");
 }
+/* The logo button is round and fits the mark (Jellyfish sizes the slot for
+   wide logos). */
 .MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img) {
   height: auto !important;
   min-width: 0 !important;
