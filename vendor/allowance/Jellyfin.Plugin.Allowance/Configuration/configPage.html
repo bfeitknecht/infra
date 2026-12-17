@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Allowance</title>
+</head>
+<body>
+<div id="AllowanceConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+<style>
+#AllowanceConfigPage .al-wrap { max-width: 64em; }
+#AllowanceConfigPage .al-tabs { display: flex; gap: .4em; margin: 0 0 1.4em; flex-wrap: wrap; }
+#AllowanceConfigPage .al-tab { background: rgba(255,255,255,.06); color: inherit; border: 1px solid rgba(255,255,255,.14); border-radius: 2em; padding: .5em 1.2em; font: inherit; cursor: pointer; }
+#AllowanceConfigPage .al-tab[aria-selected="true"] { background: #00a4dc; border-color: #00a4dc; color: #fff; }
+#AllowanceConfigPage .al-tab:focus-visible, #AllowanceConfigPage .al-mini:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#AllowanceConfigPage .al-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: 1em; }
+#AllowanceConfigPage .al-card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: .6em; padding: 1.1em 1.2em 1em; }
+#AllowanceConfigPage .al-card h3 { margin: 0 0 .2em; font-size: 1.15em; }
+#AllowanceConfigPage .al-big { font-size: 2em; font-weight: 600; line-height: 1.15; margin: .25em 0 .1em; font-variant-numeric: tabular-nums; }
+#AllowanceConfigPage .al-big.out { color: #ff7a6b; }
+#AllowanceConfigPage .al-big.bed { color: #a99bff; }
+#AllowanceConfigPage .al-sub { opacity: .75; font-size: .92em; min-height: 1.3em; }
+#AllowanceConfigPage .al-bar { height: .55em; background: rgba(255,255,255,.1); border-radius: 1em; overflow: hidden; margin: .7em 0 .5em; }
+#AllowanceConfigPage .al-bar > i { display: block; height: 100%; background: #00a4dc; border-radius: 1em; }
+#AllowanceConfigPage .al-bar.over > i { background: #ff7a6b; }
+#AllowanceConfigPage .al-now { font-size: .9em; margin: .4em 0; padding: .45em .6em; background: rgba(0,164,220,.12); border-radius: .4em; }
+#AllowanceConfigPage .al-btns { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .7em; }
+#AllowanceConfigPage .al-mini { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: inherit; border-radius: .35em; padding: .4em .75em; font: inherit; font-size: .9em; cursor: pointer; }
+#AllowanceConfigPage .al-mini:hover { background: rgba(255,255,255,.16); }
+#AllowanceConfigPage .al-week { display: flex; gap: 3px; align-items: flex-end; height: 3.2em; margin-top: .9em; }
+#AllowanceConfigPage .al-week > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+#AllowanceConfigPage .al-week b { display: block; width: 100%; background: rgba(0,164,220,.55); border-radius: 2px 2px 0 0; min-height: 1px; }
+#AllowanceConfigPage .al-week b.today { background: #00a4dc; }
+#AllowanceConfigPage .al-week span { font-size: .7em; opacity: .6; margin-top: 2px; }
+#AllowanceConfigPage .al-empty { opacity: .8; padding: 1.2em; border: 1px dashed rgba(255,255,255,.2); border-radius: .6em; }
+#AllowanceConfigPage .al-user { border: 1px solid rgba(255,255,255,.1); border-radius: .6em; margin-bottom: .8em; background: rgba(255,255,255,.03); }
+#AllowanceConfigPage .al-user > summary { cursor: pointer; padding: .9em 1.1em; font-size: 1.05em; list-style: none; display: flex; align-items: center; gap: .8em; }
+#AllowanceConfigPage .al-user > summary::-webkit-details-marker { display: none; }
+#AllowanceConfigPage .al-user > summary .al-pill { font-size: .8em; padding: .15em .7em; border-radius: 1em; background: rgba(255,255,255,.1); }
+#AllowanceConfigPage .al-user > summary .al-pill.on { background: rgba(0,164,220,.35); }
+#AllowanceConfigPage .al-user .al-body { padding: 0 1.1em 1.1em; }
+#AllowanceConfigPage .al-days { display: grid; grid-template-columns: repeat(7, minmax(5.5em, 1fr)); gap: .5em; overflow-x: auto; }
+#AllowanceConfigPage .al-days label { display: block; font-size: .85em; opacity: .75; margin-bottom: .25em; }
+#AllowanceConfigPage .al-days select { width: 100%; }
+#AllowanceConfigPage select.al-sel { background: #1c1c1c; color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .3em; padding: .45em .3em; font: inherit; font-size: .92em; }
+#AllowanceConfigPage .al-row { display: flex; flex-wrap: wrap; gap: 1em 1.6em; align-items: center; margin: .9em 0; }
+#AllowanceConfigPage .al-row label { display: inline-flex; gap: .5em; align-items: center; }
+#AllowanceConfigPage h4 { margin: 1.4em 0 .5em; font-size: 1em; }
+#AllowanceConfigPage .al-hint { opacity: .7; font-size: .88em; margin: .3em 0; }
+#AllowanceConfigPage .al-help p, #AllowanceConfigPage .al-help li { line-height: 1.55; max-width: 46em; }
+#AllowanceConfigPage .al-save { margin-top: 1.4em; }
+#AllowanceConfigPage .al-status { margin-left: 1em; opacity: .8; }
+#AllowanceConfigPage input.al-text { background: #1c1c1c; color: inherit; border: 1px solid rgba(255,255,255,.2); border-radius: .3em; padding: .45em .5em; font: inherit; width: 8em; }
+@media (max-width: 40em) { #AllowanceConfigPage .al-days { grid-template-columns: repeat(4, 1fr); } }
+</style>
+<div data-role="content">
+<div class="content-primary al-wrap">
+    <div class="verticalSection">
+        <h2 class="sectionTitle">Allowance</h2>
+        <p class="al-hint">A daily screen-time allowance for each person. Only time actually spent playing counts; paused time doesn't.</p>
+    </div>
+
+    <div class="al-tabs" role="tablist">
+        <button type="button" class="al-tab" role="tab" data-tab="today" aria-selected="true">Today</button>
+        <button type="button" class="al-tab" role="tab" data-tab="rules" aria-selected="false">Rules</button>
+        <button type="button" class="al-tab" role="tab" data-tab="help" aria-selected="false">How it works</button>
+    </div>
+
+    <section data-panel="today">
+        <div class="al-cards" id="alCards"></div>
+        <p class="al-hint" id="alUpdated"></p>
+    </section>
+
+    <section data-panel="rules" hidden>
+        <div class="al-row">
+            <label>A new day's allowance starts at
+                <select class="al-sel" id="alDayStart"></select>
+            </label>
+        </div>
+        <p class="al-hint">Server time. Starting the day at 4:00 AM means watching just after midnight still counts toward the evening before.</p>
+        <div id="alUsers"></div>
+        <div class="al-save">
+            <button is="emby-button" type="button" class="raised button-submit block emby-button" id="alSave"><span>Save</span></button>
+            <span class="al-status" id="alSaved" role="status"></span>
+        </div>
+    </section>
+
+    <section data-panel="help" class="al-help" hidden>
+        <h3>What counts</h3>
+        <ul>
+            <li>Time spent <b>playing</b> video, on any device signed in as that person. Paused time doesn't count.</li>
+            <li>Two devices playing at once count once: it's a clock, not a meter per screen.</li>
+            <li>Music, photos and books don't count unless you tick <i>Music counts</i>. Libraries you mark as free (say, a documentaries library) never count.</li>
+        </ul>
+        <h3>When time runs out</h3>
+        <ul>
+            <li>Warnings appear on the screen at the marks you set (10 and 2 minutes left, to start with).</li>
+            <li>At zero, playback stops with a message saying when more time comes. With <i>Let them finish what's on</i>, the episode or film that was already playing may finish (up to the cap you set); the next one won't start.</li>
+            <li>Starting something new with no time left stops it straight away.</li>
+            <li><b>Bedtime</b> stops everything, free libraries included, from that night's bedtime until the wake-up time.</li>
+        </ul>
+        <h3>Apps that ignore "stop"</h3>
+        <p>Allowance uses Jellyfin's own remote-control commands, the same ones as the dashboard's stop button. The official Jellyfin apps obey them. A few third-party players don't, or don't show messages. Allowance sends the stop again every 20 seconds, and with <i>Sign them out if the app won't stop</i> it signs that person out on every device after a minute of being ignored, so they have to sign in again (and get stopped again).</p>
+        <h3>Days and the clock</h3>
+        <p>Everything uses the server's clock and time zone, so changing the time on a phone or TV changes nothing. A day runs from the hour you choose on the Rules tab to the same hour the next day.</p>
+        <h3>Where things are kept</h3>
+        <p>Rules are in the plugin's settings file. Counted time is in <code>plugins/configurations/Allowance/usage.json</code> in the server's data folder, kept for 60 days. Nothing leaves your server.</p>
+    </section>
+</div>
+</div>
+<script type="text/javascript">
+(function () {
+    var pluginId = '078c36dc-46c0-4fa4-b9ff-b8d2a6387caa';
+    var page = document.querySelector('#AllowanceConfigPage');
+    var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var ORDER = [1, 2, 3, 4, 5, 6, 0];
+    var DEF_MIN = [120, 60, 60, 60, 60, 60, 120];
+    var DEF_BED = [1230, 1230, 1230, 1230, 1230, 1290, 1290];
+    var MINUTE_CHOICES = [0, 15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 480];
+    var config = null, users = [], libraries = [], timer = null, tab = 'today', loadSeq = 0, todaySeq = 0;
+    var CAP_CHOICES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
+
+    function esc(s) { return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function fmtMin(m) {
+        if (m < 0) return 'No limit';
+        if (m === 0) return 'None';
+        var h = Math.floor(m / 60), r = m % 60;
+        return h ? (h + ' h' + (r ? ' ' + r : '')) : (r + ' min');
+    }
+    function fmtLeft(sec) {
+        var m = Math.ceil(Math.max(0, sec) / 60);
+        if (m >= 60) { var h = Math.floor(m / 60), r = m % 60; return h + ' h ' + (r < 10 ? '0' : '') + r + ' m'; }
+        return m + ' min';
+    }
+    function fmtClock(mins) {
+        var h = Math.floor(mins / 60), m = mins % 60, ap = h >= 12 ? 'PM' : 'AM', hh = h % 12 || 12;
+        return hh + ':' + (m < 10 ? '0' : '') + m + ' ' + ap;
+    }
+    function api(method, path) {
+        return ApiClient.ajax({ type: method, url: ApiClient.getUrl(path), dataType: method === 'GET' ? 'json' : undefined });
+    }
+    function newRule(userId) {
+        return { UserId: userId, Enabled: true, MinutesByDay: DEF_MIN.slice(), BedtimeEnabled: false, BedtimeByDay: DEF_BED.slice(), WakeMinutes: 420, WarnAtMinutes: [10, 2], Grace: 'FinishCurrent', GraceCapMinutes: 30, CountMusic: false, FreeLibraryIds: [], ShowLeftOnStart: true, SignOutIfIgnored: false };
+    }
+    function fixRule(r) {
+        if (!r.MinutesByDay || r.MinutesByDay.length !== 7) r.MinutesByDay = DEF_MIN.slice();
+        if (!r.BedtimeByDay || r.BedtimeByDay.length !== 7) r.BedtimeByDay = DEF_BED.slice();
+        if (!r.WarnAtMinutes) r.WarnAtMinutes = [];
+        if (!r.FreeLibraryIds) r.FreeLibraryIds = [];
+        if (r.Grace === 0) r.Grace = 'None';
+        if (r.Grace === 1) r.Grace = 'FinishCurrent';
+        return r;
+    }
+    function ruleFor(userId) {
+        return config.Rules.filter(function (r) { return sameId(r.UserId, userId); })[0];
+    }
+    function sameId(a, b) { return String(a).replace(/-/g, '').toLowerCase() === String(b).replace(/-/g, '').toLowerCase(); }
+
+    // ---------- Today ----------
+    function loadToday() {
+        var mine = ++todaySeq;
+        return api('GET', 'Allowance/Status?days=7').then(function (list) {
+            if (mine !== todaySeq) return;
+            var box = page.querySelector('#alCards');
+            if (!list || !list.length) {
+                box.innerHTML = '<div class="al-empty">Nobody has an allowance yet. Open <b>Rules</b>, switch one on for someone, and save.</div>';
+                page.querySelector('#alUpdated').textContent = '';
+                return;
+            }
+            box.innerHTML = list.map(card).join('');
+            page.querySelector('#alUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString() + '. This page refreshes itself every 10 seconds.';
+        }, function () {
+            page.querySelector('#alCards').innerHTML = '<div class="al-empty">Couldn\'t reach the server.</div>';
+        });
+    }
+    function card(u) {
+        var big, cls = '', sub, pct = 0, over = false;
+        var allowed = u.AllowedMinutes, total = allowed < 0 ? -1 : allowed + u.BonusMinutes;
+        if (!u.Enabled) { big = 'Off'; sub = 'Allowance switched off'; }
+        else if (u.Bedtime) { big = 'Bedtime'; cls = 'bed'; sub = 'Until ' + esc(u.BedtimeEnds); }
+        else if (u.SecondsLeft == null) { big = 'No limit'; sub = 'today'; }
+        else if (u.SecondsLeft <= 0) { big = 'Time\'s up'; cls = 'out'; sub = 'More at ' + esc(u.NextDayStarts); }
+        else { big = fmtLeft(u.SecondsLeft) + ' left'; sub = 'of ' + fmtMin(total) + ' today'; }
+        if (total > 0) { pct = Math.min(100, u.UsedSeconds / (total * 60) * 100); over = u.UsedSeconds >= total * 60; }
+        var bonus = u.BonusMinutes ? ' (' + (u.BonusMinutes > 0 ? '+' : '') + u.BonusMinutes + ' min today)' : '';
+        var used = Math.round(u.UsedSeconds / 60);
+        var now = u.NowPlaying.map(function (n) {
+            return '<div class="al-now">' + (n.Paused ? 'Paused: ' : 'Watching: ') + esc(n.Title) + ' <span style="opacity:.7">on ' + esc(n.Device) + '</span></div>';
+        }).join('');
+        var maxH = Math.max(30, Math.max.apply(null, u.History.map(function (h) { return h.Minutes; })));
+        var week = u.History.map(function (h, i) {
+            var d = new Date(h.Day + 'T12:00:00');
+            var tip = DAYS[d.getDay()] + ' ' + h.Day + ': ' + Math.round(h.Minutes) + ' min';
+            return '<div title="' + esc(tip) + '"><b class="' + (i === u.History.length - 1 ? 'today' : '') + '" style="height:' + (h.Minutes / maxH * 100).toFixed(1) + '%"></b><span>' + DAYS[d.getDay()].charAt(0) + '</span></div>';
+        }).join('');
+        var id = esc(u.UserId);
+        return '<div class="al-card"><h3>' + esc(u.Name) + '</h3>' +
+            '<div class="al-big ' + cls + '">' + big + '</div>' +
+            '<div class="al-sub">' + sub + bonus + '</div>' +
+            (total > 0 ? '<div class="al-bar' + (over ? ' over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' : '') +
+            '<div class="al-sub">' + used + ' min watched today</div>' + now +
+            '<div class="al-btns">' +
+            (allowed < 0 ? '' :
+            '<button type="button" class="al-mini" data-bonus="15" data-user="' + id + '">+15 min</button>' +
+            '<button type="button" class="al-mini" data-bonus="30" data-user="' + id + '">+30 min</button>' +
+            '<button type="button" class="al-mini" data-bonus="-15" data-user="' + id + '">&minus;15 min</button>') +
+            '<button type="button" class="al-mini" data-reset="' + id + '">Start today again</button>' +
+            '</div><div class="al-week" aria-label="Last 7 days">' + week + '</div></div>';
+    }
+
+    // ---------- Rules ----------
+    function minuteSelect(value, attr) {
+        var opts = '<option value="-1"' + (value < 0 ? ' selected' : '') + '>No limit</option>';
+        var list = MINUTE_CHOICES.slice();
+        if (value >= 0 && list.indexOf(value) < 0) { list.push(value); list.sort(function (a, b) { return a - b; }); }
+        list.forEach(function (m) { opts += '<option value="' + m + '"' + (m === value ? ' selected' : '') + '>' + fmtMin(m) + '</option>'; });
+        return '<select class="al-sel" ' + attr + '>' + opts + '</select>';
+    }
+    function capSelect(value) {
+        var list = CAP_CHOICES.slice();
+        if (list.indexOf(value) < 0 && value > 0 && value <= 240) { list.push(value); list.sort(function (a, b) { return a - b; }); }
+        return '<select class="al-sel" data-k="cap">' + list.map(function (m) {
+            return '<option value="' + m + '"' + (m === value ? ' selected' : '') + '>' + fmtMin(m) + '</option>';
+        }).join('') + '</select>';
+    }
+    function timeSelect(value, from, to, attr, noneLabel) {
+        var opts = noneLabel ? '<option value="-1"' + (value < 0 ? ' selected' : '') + '>' + noneLabel + '</option>' : '';
+        var seen = false;
+        for (var t = from; t <= to; t += 15) { if (t === value) seen = true; opts += '<option value="' + t + '"' + (t === value ? ' selected' : '') + '>' + fmtClock(t) + '</option>'; }
+        if (!seen && value >= 0) opts += '<option value="' + value + '" selected>' + fmtClock(value) + '</option>';
+        return '<select class="al-sel" ' + attr + '>' + opts + '</select>';
+    }
+    function renderRules() {
+        var ds = page.querySelector('#alDayStart'), o = '';
+        for (var h = 0; h < 24; h++) o += '<option value="' + h + '"' + (h === config.DayStartsAtHour ? ' selected' : '') + '>' + fmtClock(h * 60) + '</option>';
+        ds.innerHTML = o;
+        var box = page.querySelector('#alUsers');
+        if (!users.length) { box.innerHTML = '<div class="al-empty">No users found.</div>'; return; }
+        box.innerHTML = users.map(function (u) {
+            var r = ruleFor(u.Id);
+            var on = !!(r && r.Enabled);
+            var rr = r || newRule(u.Id);
+            var admin = u.Policy && u.Policy.IsAdministrator;
+            var days = ORDER.map(function (d) {
+                return '<div><label>' + DAYS[d] + '</label>' + minuteSelect(rr.MinutesByDay[d], 'data-k="min" data-d="' + d + '"') + '</div>';
+            }).join('');
+            var beds = ORDER.map(function (d) {
+                return '<div><label>' + DAYS[d] + ' night</label>' + timeSelect(rr.BedtimeByDay[d], 720, 1425, 'data-k="bed" data-d="' + d + '"', 'None') + '</div>';
+            }).join('');
+            var libs = libraries.length ? libraries.map(function (l) {
+                var c = rr.FreeLibraryIds.some(function (x) { return sameId(x, l.ItemId); });
+                return '<label><input type="checkbox" is="emby-checkbox" data-k="free" data-lib="' + esc(l.ItemId) + '"' + (c ? ' checked' : '') + '><span>' + esc(l.Name) + '</span></label>';
+            }).join('') : '<span class="al-hint">No libraries yet.</span>';
+            return '<details class="al-user" data-user="' + esc(u.Id) + '"' + (on ? ' open' : '') + '>' +
+                '<summary><span class="al-pill' + (on ? ' on' : '') + '">' + (on ? 'Allowance on' : 'No allowance') + '</span><b>' + esc(u.Name) + '</b>' + (admin ? '<span class="al-hint">administrator</span>' : '') + '</summary>' +
+                '<div class="al-body">' +
+                '<div class="al-row"><label><input type="checkbox" is="emby-checkbox" data-k="enabled"' + (on ? ' checked' : '') + '><span>Give ' + esc(u.Name) + ' a daily allowance</span></label></div>' +
+                '<h4>Minutes each day</h4><div class="al-days">' + days + '</div>' +
+                '<div class="al-row"><button type="button" class="al-mini" data-copy="weekdays">Copy Monday to all weekdays</button><button type="button" class="al-mini" data-copy="weekend">Copy Saturday to Sunday</button></div>' +
+                '<h4>Bedtime</h4>' +
+                '<div class="al-row"><label><input type="checkbox" is="emby-checkbox" data-k="bedon"' + (rr.BedtimeEnabled ? ' checked' : '') + '><span>Nothing plays at bedtime, not even free libraries</span></label></div>' +
+                '<div class="al-days">' + beds + '</div>' +
+                '<div class="al-row"><label>Screen time is back in the morning at ' + timeSelect(rr.WakeMinutes, 240, 705, 'data-k="wake"') + '</label></div>' +
+                '<h4>Warnings and stopping</h4>' +
+                '<div class="al-row"><label>Warn at <input class="al-text" data-k="warn" value="' + esc(rr.WarnAtMinutes.join(', ')) + '" aria-label="Warning marks in minutes"> minutes left</label></div>' +
+                '<div class="al-row"><label>When time runs out <select class="al-sel" data-k="grace"><option value="FinishCurrent"' + (rr.Grace !== 'None' ? ' selected' : '') + '>Let them finish what\'s on</option><option value="None"' + (rr.Grace === 'None' ? ' selected' : '') + '>Stop straight away</option></select></label>' +
+                '<label>for up to ' + capSelect(rr.GraceCapMinutes) + '</label></div>' +
+                '<div class="al-row"><label><input type="checkbox" is="emby-checkbox" data-k="showleft"' + (rr.ShowLeftOnStart ? ' checked' : '') + '><span>Show the time left whenever something starts</span></label></div>' +
+                '<div class="al-row"><label><input type="checkbox" is="emby-checkbox" data-k="signout"' + (rr.SignOutIfIgnored ? ' checked' : '') + '><span>Sign them out if the app won\'t stop</span></label></div>' +
+                '<h4>What counts</h4>' +
+                '<div class="al-row"><label><input type="checkbox" is="emby-checkbox" data-k="music"' + (rr.CountMusic ? ' checked' : '') + '><span>Music counts</span></label></div>' +
+                '<p class="al-hint">Free libraries never count toward the allowance:</p><div class="al-row">' + libs + '</div>' +
+                '</div></details>';
+        }).join('');
+    }
+    function readRules() {
+        var rules = [];
+        page.querySelectorAll('#alUsers .al-user').forEach(function (el) {
+            var uid = el.getAttribute('data-user');
+            var existing = ruleFor(uid);
+            var on = el.querySelector('[data-k="enabled"]').checked;
+            if (!on && !existing) return;
+            var r = existing ? JSON.parse(JSON.stringify(existing)) : newRule(uid);
+            r.Enabled = on;
+            el.querySelectorAll('[data-k="min"]').forEach(function (s) { r.MinutesByDay[+s.getAttribute('data-d')] = +s.value; });
+            el.querySelectorAll('[data-k="bed"]').forEach(function (s) { r.BedtimeByDay[+s.getAttribute('data-d')] = +s.value; });
+            r.BedtimeEnabled = el.querySelector('[data-k="bedon"]').checked;
+            r.WakeMinutes = +el.querySelector('[data-k="wake"]').value;
+            r.WarnAtMinutes = el.querySelector('[data-k="warn"]').value.split(/[^0-9]+/).filter(Boolean).map(Number).filter(function (n) { return n > 0 && n <= 240; });
+            r.Grace = el.querySelector('[data-k="grace"]').value;
+            r.GraceCapMinutes = +el.querySelector('[data-k="cap"]').value || 30;
+            r.ShowLeftOnStart = el.querySelector('[data-k="showleft"]').checked;
+            r.SignOutIfIgnored = el.querySelector('[data-k="signout"]').checked;
+            r.CountMusic = el.querySelector('[data-k="music"]').checked;
+            r.FreeLibraryIds = [];
+            el.querySelectorAll('[data-k="free"]').forEach(function (c) { if (c.checked) r.FreeLibraryIds.push(c.getAttribute('data-lib')); });
+            rules.push(r);
+        });
+        // Keep rules for users who no longer exist, so their history isn't orphaned silently.
+        config.Rules.forEach(function (r) {
+            if (!users.some(function (u) { return sameId(u.Id, r.UserId); })) rules.push(r);
+        });
+        return rules;
+    }
+    function save() {
+        var btn = page.querySelector('#alSave');
+        btn.disabled = true;
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(pluginId).then(function (fresh) {
+            config.Rules = readRules();
+            fresh.Rules = config.Rules;
+            fresh.DayStartsAtHour = +page.querySelector('#alDayStart').value;
+            config.DayStartsAtHour = fresh.DayStartsAtHour;
+            return ApiClient.updatePluginConfiguration(pluginId, fresh);
+        }).then(function (result) {
+            Dashboard.processPluginConfigurationUpdateResult(result);
+            page.querySelector('#alSaved').textContent = 'Saved at ' + new Date().toLocaleTimeString() + '.';
+            renderRules();
+        }, function () {
+            page.querySelector('#alSaved').textContent = 'Couldn\'t save. Check the server is reachable and try again.';
+            Dashboard.hideLoadingMsg();
+        }).then(function () { btn.disabled = false; });
+    }
+
+    // ---------- Wiring ----------
+    function show(name) {
+        tab = name;
+        page.querySelectorAll('.al-tab').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
+        page.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+        if (name === 'today') loadToday();
+    }
+    function load() {
+        var mine = ++loadSeq;
+        Dashboard.showLoadingMsg();
+        Promise.all([
+            ApiClient.getPluginConfiguration(pluginId),
+            ApiClient.getUsers(),
+            ApiClient.getJSON(ApiClient.getUrl('Library/VirtualFolders')).catch(function () { return []; })
+        ]).then(function (res) {
+            if (mine !== loadSeq) return;
+            config = res[0] || {};
+            config.Rules = (config.Rules || []).map(fixRule);
+            if (config.DayStartsAtHour == null) config.DayStartsAtHour = 4;
+            users = (res[1] || []).slice().sort(function (a, b) { return a.Name.localeCompare(b.Name); });
+            libraries = res[2] || [];
+            renderRules();
+            return loadToday();
+        }).then(function () { Dashboard.hideLoadingMsg(); }, function () { Dashboard.hideLoadingMsg(); });
+        clearInterval(timer);
+        timer = setInterval(function () {
+            if (!document.body.contains(page) || page.classList.contains('hide') || page.offsetParent === null) return;
+            if (tab === 'today' && !document.hidden) loadToday();
+        }, 10000);
+    }
+
+    page.addEventListener('click', function (e) {
+        var t = e.target.closest('button');
+        if (!t) return;
+        if (t.classList.contains('al-tab')) { show(t.getAttribute('data-tab')); return; }
+        if (t.id === 'alSave') { save(); return; }
+        if (t.hasAttribute('data-bonus')) {
+            t.disabled = true;
+            api('POST', 'Allowance/Bonus?userId=' + encodeURIComponent(t.getAttribute('data-user')) + '&minutes=' + t.getAttribute('data-bonus')).then(loadToday, loadToday);
+            return;
+        }
+        if (t.hasAttribute('data-reset')) {
+            if (!window.confirm('Start today again for this person? Their counted time and today\'s bonus go back to zero.')) return;
+            api('POST', 'Allowance/Reset?userId=' + encodeURIComponent(t.getAttribute('data-reset'))).then(loadToday, loadToday);
+            return;
+        }
+        if (t.hasAttribute('data-copy')) {
+            var body = t.closest('.al-user');
+            var get = function (d) { return body.querySelector('[data-k="min"][data-d="' + d + '"]'); };
+            if (t.getAttribute('data-copy') === 'weekdays') { [2, 3, 4, 5].forEach(function (d) { get(d).value = get(1).value; }); }
+            else { get(0).value = get(6).value; }
+        }
+    });
+    page.addEventListener('change', function (e) {
+        if (e.target.getAttribute('data-k') === 'enabled') {
+            var pill = e.target.closest('.al-user').querySelector('.al-pill');
+            pill.textContent = e.target.checked ? 'Allowance on (save to apply)' : 'No allowance (save to apply)';
+        }
+    });
+    page.addEventListener('keydown', function (e) {
+        if (!e.target.classList || !e.target.classList.contains('al-tab')) return;
+        var tabs = Array.prototype.slice.call(page.querySelectorAll('.al-tab'));
+        var i = tabs.indexOf(e.target);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+            n.focus(); show(n.getAttribute('data-tab')); e.preventDefault();
+        }
+    });
+    // Jellyfin fires pageshow and/or viewshow depending on the version; load once per visit.
+    var lastStart = 0;
+    function start() {
+        if (Date.now() - lastStart < 1500) return;
+        lastStart = Date.now();
+        load();
+    }
+    function stopTimer() { clearInterval(timer); timer = null; lastStart = 0; }
+    page.addEventListener('pageshow', start);
+    page.addEventListener('viewshow', start);
+    page.addEventListener('pagehide', stopTimer);
+    page.addEventListener('viewhide', stopTimer);
+    if (window.ApiClient) setTimeout(start, 0);
+})();
+</script>
+</div>
+</body>
+</html>

@@ -30,6 +30,7 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 ```
 flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, kubectl, flux, helm, kn, cilium, sops, just, bun (docs site only), python3 + uv (scripts), treefmt (all formatters)
 images/               flake for the Tangled knot and spindle images (CI publish-tangled.yaml, own flake.lock)
+vendor/               third-party source the cluster runs as a binary, unchanged (Allowance plugin); not formatted, not in the Flux artifact
 hardware/             CAD (not in the Flux artifact): rbpi/ SolidCraft case, part STEP, print/laser exports, drawings, renders; rbpi/cad `rbpi-case` uv tool (`just case`)
 talos/                topf config, schematics, node patches (talos/patches/node/<node>/)
 docs/                 (not in the Flux artifact: kustomize-controller fetches it every reconcile) COMPONENTS.md (full notes), OPERATIONS.md (runbook and daily use), HARDWARE.md (parts, datasheets in references/), CASE.md (rbpi case design and build), journey.md, presentation/, web/ (docs site: pages/, build.ts, serve.ts)

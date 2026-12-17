@@ -1,6 +1,6 @@
 # One formatter per file type. `nix fmt`, `just fmt`, CI and Zed (format on
 # save, .zed/settings.json) all run treefmt with this file: the same output.
-excludes = ["*.sops.*", "flake.lock", "talos/output/*", "docs/web/bun.lock"]
+excludes = ["*.sops.*", "flake.lock", "talos/output/*", "docs/web/bun.lock", "vendor/**"]
 
 [formatter.nix]
 command = "nixfmt"

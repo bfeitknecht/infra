@@ -10,7 +10,7 @@
   flux: { managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"] },
   kubernetes: { managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"] },
   "helm-values": { managerFilePatterns: ["/^kubernetes/.+\\.ya?ml$/"] },
-  ignorePaths: ["**/*.sops.yaml", "docs/**", ".private/**"],
+  ignorePaths: ["**/*.sops.yaml", "docs/**", ".private/**", "vendor/**"],
   customManagers: [
     {
       // talos/topf.yaml: talosVersion and kubernetesVersion.
