@@ -12,8 +12,9 @@ name: Mirror to the knot
 #       uses: bfeitknecht/infra/.github/workflows/mirror-knot.yaml@<sha>
 #       secrets: inherit
 #
-# Secret KNOT_SSH_KEY (per repo): the Ed25519 key "github-actions mirror" on
-# bf's Tangled profile.
+# Secret KNOT_SSH_KEY (per repo): the mldsa44-ed25519 key "io@0xbf.ch github
+# actions mirror" on bf's Tangled profile. The runner's OpenSSH (10.2) cannot
+# use this key type: ssh comes from nixpkgs (10.6 and newer).
 
 on:
   workflow_call:
@@ -31,6 +32,8 @@ jobs:
       group: mirror-knot-${{ github.repository }}
       cancel-in-progress: true
     steps:
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
+
       - name: Push to the knot
         env:
           KNOT_SSH_KEY: ${{ secrets.KNOT_SSH_KEY }}
@@ -42,7 +45,8 @@ jobs:
           key="$RUNNER_TEMP/knot"
           (umask 077 && printf '%s\n' "$KNOT_SSH_KEY" > "$key")
           printf '%s\n' "$KNOT_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
-          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          ssh="$(nix build --no-link --print-out-paths nixpkgs#openssh)/bin/ssh"
+          export GIT_SSH_COMMAND="$ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
           git clone --quiet --bare "https://github.com/$GITHUB_REPOSITORY.git" repo.git
           git -C repo.git push --prune "git@knot.0xbf.ch:0xbf.ch/$REPO" \
             '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'

@@ -248,7 +248,7 @@ GitHub (`github.com/bfeitknecht/<repo>`) is the origin for apex, exhib, finma, g
 spicky, syndicate and thyme: CI, GHCR images, the Typst Universe flow and Renovate run there. On
 every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.yaml` in infra)
 copies all branches and tags to the knot. It authenticates with the repo secret `KNOT_SSH_KEY`
-(Ed25519 key "github-actions mirror" on bf's Tangled profile). Do not push to the knot copy: the
+(mldsa44-ed25519 key "io@0xbf.ch github actions mirror" on bf's Tangled profile). Do not push to the knot copy: the
 next run overwrites it. cv, omni and personal projects live on the knot only.
 
 Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on apex, exhib, glob and infra

@@ -55,7 +55,7 @@ heading. Step numbers are the plan's.
 
 **7. Move the repos (infra part)**
 
-- [x] Split (owner, 2026-12-17): GitHub stays primary for apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases); on every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the knot (secret `KNOT_SSH_KEY`, key "github-actions mirror" on bf's Tangled profile; was a timer on devil). cv, omni and personal projects live on the knot only. Checks stay on GitHub Actions.
+- [x] Split (owner, 2026-12-17): GitHub stays primary for apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases); on every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the knot (secret `KNOT_SSH_KEY`, key "io@0xbf.ch github actions mirror" (mldsa44-ed25519) on bf's Tangled profile; was a timer on devil). cv, omni and personal projects live on the knot only. Checks stay on GitHub Actions.
 - [ ] bf: install the Mend Renovate app again (account deleted 2026-12-17).
 - [x] Retire Forgejo (`git.0xbf.ch`): app, data, authentik objects (2026-12-16). Its restic snapshots age out with k8up prune.
 
