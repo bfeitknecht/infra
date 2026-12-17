@@ -104,12 +104,12 @@ Decide (heavy or forbidden):
 - [ ] **Off-site media node** (~30 TB usable, family): research in `docs/HARDWARE.md` (Aoostar WTR MAX, Minisforum N5 Pro, UGREEN DXP6800 Pro, DIY N355). Takes the media stack off rzbl. Open: site upload bandwidth, disk budget, remote power cycle.
 - [ ] **rzbl RAM 16 -> 32 GB** (2x 16 GB DDR4-2667 SODIMM, < 100 CHF): the cheapest headroom until the media node.
 - [ ] **Usenet:** a provider (owner asks a friend) + an indexer in Prowlarr + SABnzbd in ns `media`; Sonarr/Radarr prefer Usenet, torrents stay as fallback. Decluttarr gets the SABnzbd client.
-- [ ] **Unwatched shows cleanup** (owner, 2026-12-17: shows not watched by anyone in a month are deleted, no API keys): Media Cleaner plugin, rules in git (`docs/COMPONENTS.md`, Unwatched shows). Left: owner turns on Sonarr "Unmonitor Deleted Episodes", release, check the first Leaving Soon list.
+- [ ] **Unwatched shows cleanup** (owner, 2026-12-17: shows not watched by anyone in a month are deleted, no API keys): Media Cleaner live (v1.131.0; `docs/COMPONENTS.md`, Unwatched shows). Left: owner turns on Sonarr "Unmonitor Deleted Episodes" before the first deletion (Leaving Soon: 7 days), checks the first Leaving Soon list.
 - [ ] **Music streaming:** connect qBittorrent in Lidarr, Navidrome app on the phone (`music.0xbf.ch` is public since 2026-11-23).
-- [ ] **Jellyfin screen time** (owner, 2026-12-16/17): a real per-user watch time flow; `holyscorpionz` (regular user) 3 hours per day. Plugin Allowance (daily minutes per user, warnings, bedtime, parent +15 min; `docs/COMPONENTS.md`, Screen time). Left: release, owner sets the rule in Dashboard, Allowance, Rules.
+- [ ] **Jellyfin screen time** (owner, 2026-12-16/17): a real per-user watch time flow; `holyscorpionz` (regular user) 3 hours per day. Plugin Allowance live (v1.131.0; `docs/COMPONENTS.md`, Screen time). Left: owner sets the rule in Dashboard, Allowance, Rules.
 - [x] **Jellyfin delete of requests** (owner, 2026-12-16): dropped 2026-12-17 for the unwatched shows cleanup (the hook needed API keys; reverted).
 - [x] **Jellyfin live TV** (owner, 2026-12-16): dropped 2026-12-17. No free M3U has SRF, RTS or RSI; Adult Swim live is US-only. Adult Swim shows come on demand through Sonarr (EZTV).
-- [ ] **Jellyfin UI** (owner, 2026-12-16): a smoother look. On hover, the 0xbf mark shows a grey rounded pill with a lighter border: remove it. Keep the mark rule in AGENTS.md ("The 0xbf mark"). Built (2026-12-16): `branding.xml` removes the hover fill, border and ripple of the header logo button. Left: release, owner checks the hover; owner says what else "smoother" means.
+- [ ] **Jellyfin UI** (owner, 2026-12-16): a smoother look. On hover, the 0xbf mark shows a grey rounded pill with a lighter border: remove it. Keep the mark rule in AGENTS.md ("The 0xbf mark"). Built (2026-12-16): `branding.xml` removes the hover fill, border and ripple of the header logo button. Released v1.131.0. Left: owner checks the hover; owner says what else "smoother" means.
 - [ ] Nix dev shells per repo from omni (`docs/OPERATIONS.md`, section 10).
 - [ ] glob post descriptions (wording).
 
