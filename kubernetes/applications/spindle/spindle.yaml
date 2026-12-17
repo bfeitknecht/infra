@@ -22,6 +22,15 @@ spec:
         kubernetes.io/hostname: rzbl
       enableServiceLinks: false
       terminationGracePeriodSeconds: 120
+      # spindle does not create its state directories: without them every
+      # microVM workflow fails at setup (first pipeline, 2026-12-17)
+      initContainers:
+        - name: dirs
+          image: docker.io/library/busybox:1.38.0
+          command: ["mkdir", "-p", "/var/lib/spindle/logs", "/var/lib/spindle/overlay", "/var/lib/spindle/repos", "/var/lib/spindle/artifacts"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/spindle
       containers:
         - name: spindle
           image: ghcr.io/bfeitknecht/spindle:1.20.2
