@@ -43,7 +43,7 @@ kubernetes/
 └── applications/     one directory = one namespace = one Flux Kustomization
 ```
 
-Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (ns + RBAC only: the agents' cluster access; devil itself is a VM on VSOS, omni), ntfy (internal only), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22).
+Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (ns + RBAC only: the agents' cluster access; devil itself is a VM on VSOS, omni), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22).
 
 ## Naming conventions
 
@@ -121,7 +121,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Tier-2 (apex, glob, exhib):** `:latest` + Keel; the Kustomization must ignore the image field, or Flux reverts Keel. No Keel on tier 1, tier 3 or Knative.
 - **Knative:** all config in the `KnativeServing` CR `spec.config` (the operator overwrites ConfigMaps). Istio plugin disabled. Its PDBs block drains: `topf upgrade --delete-if-eviction-fails`. Whims (`whimsy` ns) are outside Flux: deploy with `kn`.
 - **Web client patches** (jellyfin, immich): initContainer `web` copies the image's web root and patches it with sed. Its image tag must equal the server's. After an upgrade, check its log for "did not match".
-- **Seeded configs** (AGH, jellyfin SSO) are copied only if absent; the app owns the file after. Configs from Secrets (copyparty, ntfy) need a `0xbf.ch/config-rev` bump.
+- **Seeded configs** (AGH, jellyfin SSO) are copied only if absent; the app owns the file after. Configs from Secrets (copyparty) need a `0xbf.ch/config-rev` bump.
 - **Services:** a Service named like an app can inject `<NAME>_PORT` env and break images (pds, atuin): use `enableServiceLinks: false` or another name.
 - **authentik:** rename blueprint objects in the blueprint, never in the GUI (a GUI rename ends in a duplicate).
 - **Header trust:** apps that trust `X-authentik-*` (navidrome, copyparty, exhib upload) need a CNP that admits only Traefik.

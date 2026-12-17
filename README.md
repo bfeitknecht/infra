@@ -22,7 +22,7 @@ flowchart LR
       edge[Traefik, sshmux]
       agh[AGH .153]
       res[kresd, knotd]
-      small[knot, pds, atuin, ntfy, apex, exhib]
+      small[knot, pds, atuin, apex, exhib]
       mon[Prometheus, Grafana, Gatus]
     end
     subgraph rzbl[rzbl]

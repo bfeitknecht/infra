@@ -109,7 +109,6 @@ spec:
     - jellyfin.internal
     - lidarr.internal
     - litellm.internal
-    - ntfy.internal
     - prowlarr.internal
     - seerr.internal
     - qbittorrent.internal

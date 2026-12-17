@@ -309,7 +309,7 @@ for d in ["Favicon Cache" "Touch Icons Cache" "Template Icons"] { let p = ($env.
 ```
 
 Firefox (quit it first): `glob ~/Library/"Application Support"/Firefox/Profiles/*/favicons.sqlite | each { rm $in }`.
-iPhone: Settings > Apps > Safari > Clear History and Website Data. Jellyfin, Immich and ntfy
+iPhone: Settings > Apps > Safari > Clear History and Website Data. Jellyfin and Immich
 keep their own icons.
 
 ### What is `/.within.website/`?

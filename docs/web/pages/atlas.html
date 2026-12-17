@@ -2103,7 +2103,7 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "256 GB",
-              use: "agh, pds, atuin, ntfy, exhib, monitoring",
+              use: "agh, pds, atuin, exhib, monitoring",
             },
             {
               path: "/var/mnt/storage-nvme1",
@@ -2122,7 +2122,6 @@
             "Tangled knot (:22)",
             "ATProto PDS",
             "Atuin",
-            "ntfy",
             "apex + apex-tui",
             "exhib",
             "cert-manager, Keel, tailscale-operator, local-path (preferred)",
@@ -2398,7 +2397,7 @@
           secrets: [],
           storage: "sonarr-data 2Gi, media-files at /data",
           notes: [
-            "Quality profile 4: 1080p else 720p, upgrades to WEB 1080p. Pushes to ntfy topic media.",
+            "Quality profile 4: 1080p else 720p, upgrades to WEB 1080p. Posts to Discord #media.",
           ],
         },
         {
@@ -2749,31 +2748,6 @@
           runbook: "docs/OPERATIONS.md",
           notes: [
             "LB IP rule: 100 + (445 mod 100) = .145. Connect by IP on anti.",
-          ],
-        },
-        {
-          id: "ntfy",
-          name: "ntfy",
-          cat: "platform",
-          status: "live",
-          exp: "internal",
-          node: "rbpi",
-          tier: "1",
-          ns: "ntfy",
-          ks: "ntfy",
-          host: "https://ntfy.internal",
-          image: "binwiederhier/ntfy:v2.38.4",
-          desc: "Push notification server delivering Alertmanager, Gatus & *arr alerts to iOS.",
-          ports: "HTTP 8080",
-          deps: ["traefik", "storage"],
-          secrets: [
-            "ntfy/ntfy-config.sops.yaml",
-            "monitoring/alertmanager-secrets.sops.yaml",
-            "monitoring/gatus-secrets.sops.yaml",
-          ],
-          storage: "ntfy-data 1Gi (rbpi nvme0)",
-          notes: [
-            "deny-all ACL; publisher token writes alerts*; iOS instant push via upstream ntfy.sh.",
           ],
         },
         {
@@ -3395,7 +3369,7 @@
         ["traefik.internal", "internal", "Traefik dashboard (LAN allowlist)"],
         ["agh.internal", "internal", "AdGuard Home UI"],
         [
-          "jellyfin.internal / immich.internal / copyparty.internal / ntfy.internal",
+          "jellyfin.internal / immich.internal / copyparty.internal",
           "internal",
           "Internal break-glass / admin endpoints",
         ],
@@ -3489,7 +3463,6 @@
         ["exhib", "exhib-data", "50Gi", "rbpi", "storage-nvme0", "live"],
         ["agh", "agh-data", "1Gi", "rbpi", "storage-nvme0", "live"],
         ["atuin", "atuin-data", "5Gi", "rbpi", "storage-nvme0", "live"],
-        ["ntfy", "ntfy-data", "1Gi", "rbpi", "storage-nvme0", "live"],
         [
           "monitoring",
           "prometheus-db",
@@ -3566,7 +3539,7 @@ cluster/infrastructure.yaml
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
   dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil
   sshmux (+traefik) · authentik (+k8up-crds) · litellm (+k8up-crds) · knot (+k8up-crds)
-  apex · glob · exhib · knot · pds · atuin · immich · dawarich · copyparty · samba · ntfy · ddns`;
+  apex · glob · exhib · knot · pds · atuin · immich · dawarich · copyparty · samba · ddns`;
 
       const REQUEST_PATHS = [
         {
@@ -4638,12 +4611,6 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "exists",
           "PASSWORD (seeded by agent)",
         ],
-        [
-          "applications/ntfy/ntfy-config.sops.yaml",
-          "ntfy",
-          "exists",
-          "server.yml: bcrypt hashes, publisher tokens (seeded by agent)",
-        ],
         ["talos/secrets.sops.yaml", "talos", "exists", "Talos secrets bundle"],
         [
           "talos/patches/all/02-tailscale.sops.yaml",
@@ -4655,6 +4622,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-18",
+          "ntfy removed (app, namespace, PVC ntfy-data, ntfy.internal); Discord #media for the *arr apps and Seerr",
+        ],
         [
           "2026-12-18",
           "Alerts to Discord: Alertmanager (#critical, #alerts) and Gatus (#status) by webhook; ntfy upstream refused the iOS topic fix (PR #2323)",
@@ -7514,7 +7485,6 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["exhib", "exhib", "gallery.0xbf.ch", 170, 368, 110, "exhib"],
         ["glob", "glob", "blog.0xbf.ch", 288, 368, 100, "glob"],
         ["atuin", "Atuin", "atuin.0xbf.ch", 396, 368, 95, "atuin"],
-        ["ntfy", "ntfy", "ntfy.internal", 499, 368, 97, "ntfy"],
         [
           "mon",
           "Prom · Grafana · Gatus",
@@ -7661,7 +7631,6 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["traefik", "exhib", "in"],
         ["traefik", "apex", "in"],
         ["traefik", "glob", "in"],
-        ["traefik", "ntfy", "in"],
         ["traefik", "jelly", "in"],
         ["traefik", "arr", "in"],
         ["traefik", "auth", "in"],
@@ -8054,7 +8023,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           rows: [
             ["Model", "Patriot M.2 P300 256 GB (verified on node)"],
             ["Mount", "/var/mnt/storage-nvme0 (xfs, by fs UUID)"],
-            ["Serves", "agh, pds, atuin, ntfy, exhib, monitoring"],
+            ["Serves", "agh, pds, atuin, exhib, monitoring"],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],

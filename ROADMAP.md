@@ -8,7 +8,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 - **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors cv and omni to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
-- **Internal:** AGH, knot/kresd, ntfy (`ntfy.internal` only since v1.115.0), *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
+- **Internal:** AGH, knot/kresd, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
 - **Backup:** nightly k8up to Garage for atuin, authentik, etcd, immich, knot, pds. Restore drill not done.
 
 ## NOW
@@ -16,7 +16,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [ ] **GHCR package `devil`** (image of the old Kata devil): owner deletes it. The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (PDS, then etcd); k8up Schedules for copyparty, samba, exhib and the other app databases; size limit for immich off-site. **Gate for real data.**
-- [ ] **Discord replaces ntfy:** alerts and Gatus on Discord (2026-12-18); next: *arr apps and Seerr to `#media`, then remove ntfy.
+- [ ] **Discord `#media`:** owner sets the webhook in Sonarr, Radarr, Lidarr, Prowlarr and Seerr (app config). Alerts and Gatus are on Discord; ntfy removed (2026-12-18).
 - [ ] **Dawarich phone setup:** app on `places.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
 
@@ -74,7 +74,6 @@ Agent (random values, no third party):
 - [x] `pds-secrets` `PDS_JWT_SECRET`, `PDS_ADMIN_PASSWORD` (v1.120.3; sessions ended).
 - [ ] pds `PDS_PLC_ROTATION_KEY…`: new key via a PLC operation signed by the old one; plan it separately.
 - [x] ntfy publisher tokens alertmanager and gatus (v1.120.3, both tested).
-- [ ] ntfy `bf` password and phone token (owner: not in use yet, rotate with the move to `ntfy.internal`); `media` token (lives in the *arr apps).
 - [x] `grafana-credentials` (reset in the pod, login tested), `copyparty-config` admin (v1.120.3). `agh-config` has no users.
 - [ ] `timemachine-secrets` (anti re-enters the password).
 - [x] SSH host keys `apex-ssh-host-key`, `sshmux-keys` (v1.120.2). New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once.
@@ -198,7 +197,7 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 
 | Node | Path                     | Disk          | Users                                                                          |
 | ---- | ------------------------ | ------------- | ------------------------------------------------------------------------------ |
-| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, ntfy, exhib, monitoring                                       |
+| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, exhib, monitoring                                             |
 | rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot (since 2026-12-16)                                                        |
 | rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/models, dawarich                |
 | rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`) |
