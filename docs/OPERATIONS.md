@@ -268,6 +268,35 @@ SOPS + age; Flux decrypts. Rules: `AGENTS.md`, Secrets. Full list: `docs/COMPONE
   ```
 - Random values: the agent seeds them straight into sops (allowed since 2026-11-17).
 
+### PQ rotation: the owner's tokens
+
+Why: git history holds the old values under the old X25519 keys (ROADMAP, PQ rotation). The agent has no sops key, so you set the new values. One group at a time: make the new token, test it, set it, commit, push, tell the agent. The agent adds the pod restarts, asks for the release, checks the service. Then you revoke the old token. On anti, in the repo:
+
+```nu
+# Set one value. data: keys are base64, stringData: keys are plain.
+def rot [file: string, path: string, --b64] {
+  let v = (input -s "new value: ")
+  sops set $file $path (if $b64 { $v | encode base64 } else { $v } | to json)
+}
+```
+
+1. **Cloudflare** (two tokens, "Edit zone DNS", zone `0xbf.ch` only). Test each: `http get -H [Authorization $"Bearer (input -s 'token: ')"] https://api.cloudflare.com/client/v4/user/tokens/verify | get success`.
+   `rot kubernetes/applications/ddns/ddns-secrets.sops.yaml '["stringData"]["token"]'`
+   `rot kubernetes/infrastructure/ingress/cert-manager/cert-manager-secrets.sops.yaml '["stringData"]["token"]'`
+2. **GHCR** (classic PAT, `read:packages` only). A bad Flux token stops every later reconcile, and the fix then needs `kubectl apply`: test first, `http get -u bfeitknecht -p (input -s 'PAT: ') "https://ghcr.io/token?scope=repository:bfeitknecht/infra:pull" | get token | is-not-empty`. Both files hold a docker config JSON:
+   ```nu
+   let p = (input -s "PAT: ")
+   let j = ({auths: {"ghcr.io": {username: "bfeitknecht", password: $p, auth: ($"bfeitknecht:($p)" | encode base64)}}} | to json -r)
+   sops set kubernetes/cluster/ghcr-pat.sops.yaml '["stringData"][".dockerconfigjson"]' ($j | to json)
+   ```
+   `kubernetes/infrastructure/knative/operator/ghcr.sops.yaml` has three documents: `sops edit` it and replace `.dockerconfigjson` with `$j`. Revoke the old PAT only after Flux has pulled the next tag.
+3. **Tailscale.** OAuth client with the same tags as the old one (AGENTS: tags are fixed at creation): `rot kubernetes/infrastructure/ingress/tailscale/operator-oauth.sops.yaml '["stringData"]["client_id"]'`, then the same for `client_secret`. Relay auth key: `rot kubernetes/infrastructure/egress/tailscale/tailscale-relay-secrets.sops.yaml '["stringData"]["authkey"]'`. Talos auth key: `sops edit talos/patches/all/02-tailscale.sops.yaml`, `just fmt`, commit, `just talos` (one node at a time). Logged-in nodes keep their state; the new keys matter only at the next login.
+4. **Proton SMTP** (new SMTP token for `noreply@0xbf.ch`): `rot kubernetes/applications/authentik/authentik-secrets.sops.yaml '["data"]["AUTHENTIK_EMAIL__PASSWORD"]' --b64`; `sops edit kubernetes/applications/pds/pds-secrets.sops.yaml` and swap the token inside `PDS_EMAIL_SMTP_URL`. **Proton WireGuard** (new config, same server class): `rot kubernetes/applications/qbittorrent/qbittorrent-secrets.sops.yaml '["data"]["WIREGUARD_PRIVATE_KEY"]' --b64`.
+5. **Garage S3** (friend makes a new key pair on the NAS with the same bucket rights): `rot kubernetes/infrastructure/backup/k8up/k8up-secrets.sops.yaml '["stringData"]["access-key-id"]'`, the same for `secret-access-key`. Never `password` (AGENTS).
+6. **Time Machine:** `rot kubernetes/applications/samba/timemachine-secrets.sops.yaml '["data"]["PASSWORD"]' --b64` with a new password, then enter it on anti (Time Machine, the disk, reconnect).
+
+Check after each `rot`: `sops -d <file> | from yaml | columns` (structure only; never print values).
+
 ## 8. Browser oddities
 
 ### Favicons look wrong

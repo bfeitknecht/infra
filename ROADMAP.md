@@ -79,7 +79,7 @@ Agent (random values, no third party):
 - [ ] `timemachine-secrets` (anti re-enters the password).
 - [x] SSH host keys `apex-ssh-host-key`, `sshmux-keys` (v1.120.2). New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once.
 
-Owner (third-party tokens; make a new one, the agent swaps it, revoke the old one):
+Owner (third-party tokens; you set the new value, the agent restarts and checks, you revoke the old one; steps: `docs/OPERATIONS.md` section 7, PQ rotation):
 
 - [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`.
 - [ ] GHCR PATs: `cluster/ghcr-pat`, `knative/operator/ghcr`.
