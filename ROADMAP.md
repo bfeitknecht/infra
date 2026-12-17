@@ -109,7 +109,7 @@ Decide (heavy or forbidden):
 - [ ] **Jellyfin screen time** (owner, 2026-12-16/17): a real per-user watch time flow; `holyscorpionz` (regular user) 3 hours per day. Plugin Allowance live (v1.131.0; `docs/COMPONENTS.md`, Screen time). Left: owner sets the rule in Dashboard, Allowance, Rules.
 - [x] **Jellyfin delete of requests** (owner, 2026-12-16): dropped 2026-12-17 for the unwatched shows cleanup (the hook needed API keys; reverted).
 - [x] **Jellyfin live TV** (owner, 2026-12-16): dropped 2026-12-17. No free M3U has SRF, RTS or RSI; Adult Swim live is US-only. Adult Swim shows come on demand through Sonarr (EZTV).
-- [ ] **Jellyfin UI** (owner, 2026-12-16/18): Jellyfish as it ships with the Midnight palette, no custom tweaks; the 0xbf mark as logo (round in the header and the TV layout); authentik the only way in; Media Bar without trailers. Left: release, owner checks (web and TV app).
+- [ ] **Jellyfin UI** (owner, 2026-12-16/18): Jellyfish with a 0xbf palette (dark monochrome, documented palette variables), no other tweaks; the 0xbf mark as logo (round in the header and the TV layout); authentik the only way in; Media Bar without trailers. Left: release, owner checks (web and TV app).
 - [ ] Nix dev shells per repo from omni (`docs/OPERATIONS.md`, section 10).
 - [ ] glob post descriptions (wording).
 
