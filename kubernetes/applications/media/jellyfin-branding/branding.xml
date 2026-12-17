@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <BrandingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <LoginDisclaimer>&lt;p&gt;&lt;img src="/web/0xbf/mark.svg" width="96" height="96" alt="0xbf"&gt;&lt;/p&gt;&lt;form action="/sso/OID/start/authentik"&gt;&lt;button class="raised block emby-button button-submit"&gt;Sign in with 0xbf&lt;/button&gt;&lt;/form&gt;&lt;p&gt;Invite only.&lt;/p&gt;&lt;p&gt;TV or phone app? Choose Quick Connect there. Then sign in here and enter the code under Quick Connect in your user menu.&lt;/p&gt;</LoginDisclaimer>
-  <CustomCss>/* Jellyfish (n00bcodr/Jellyfish), default palette, served from this server
+  <CustomCss>/* Jellyfish (n00bcodr/Jellyfish), Midnight palette, served from this server
    (initContainer `plugins` pins it). Settings: the 0xbf mark as logo, in a
    round button that fits it (Jellyfish sizes the slot for wide logos). */
 @import url("/web/0xbf/jellyfish/theme.css");
+@import url("/web/0xbf/jellyfish/colors/midnight.css");
 @import url("/web/0xbf/jellyfish/jellyfin-enhanced.css");
 @import url("/web/0xbf/jellyfish/progress_bar.css");
 :root {
@@ -24,6 +25,12 @@
 .layout-mobile .MuiToolbar-root .MuiButtonBase-root:has(.MuiButton-startIcon img) .MuiButton-startIcon {
   width: 2em !important;
   height: 2em !important;
+}
+/* TV layout header: the mark keeps its round shape (Jellyfish stretches
+   the logo to the full slot width). */
+.pageTitleWithDefaultLogo {
+  background-size: contain !important;
+  background-position: left center !important;
 }
 </CustomCss>
   <SplashscreenEnabled>false</SplashscreenEnabled>
