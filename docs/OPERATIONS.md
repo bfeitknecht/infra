@@ -244,11 +244,13 @@ One-time steps:
 
 Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 
-GitHub (`github.com/bfeitknecht/<repo>`) is the mirror: CI, GHCR images and the Typst Universe
-flow run there. Until a repo moves to the knot (omni ROADMAP plan), GitHub is still its origin.
+GitHub (`github.com/bfeitknecht/<repo>`) is the origin for apex, exhib, finma, glob, infra,
+spicky, syndicate and thyme: CI, GHCR images, the Typst Universe flow and Renovate run there. bf's
+mirror timer on devil (omni `hosts/devil.nix`) copies them to the knot every 5 minutes. Do not push
+to the knot copy: the next run overwrites it. cv, omni and personal projects live on the knot only.
 
 Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on apex, exhib, glob and infra
-(not thyme, not omni). It reads `renovate.json5` in
+(not thyme, not omni). The Mend account was deleted on 2026-12-17: install the app again. It reads `renovate.json5` in
 each repo (shared preset: infra `renovate/default.json5`) and opens PRs; the Dependency Dashboard
 is an issue in each repo. Left for you: revoke the GitHub tokens that only the old Forgejo and the old
 CronJob used (push mirror token in `.private/github-mirror-token.sops.yaml`, Renovate's

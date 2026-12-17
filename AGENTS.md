@@ -72,8 +72,9 @@ One node failure must take down one role only.
 
 ## Git
 
-- **The knot is the origin** (`git@knot.0xbf.ch:0xbf.ch/<repo>`, since 2026-12-17), SHA-1, default branch `main`. Push there. GitHub (`bfeitknecht/<repo>`) is a mirror: bf's mirror timer on devil pushes every 5 minutes, and Actions run there (GHCR, releases). A release tag reaches CI within about 5 minutes.
-- **No Renovate** (Mend account deleted 2026-12-17). `renovate/default.json5` and the `renovate.json5` files wait for removal; the replacement runs on Tangled.
+- **GitHub is the origin** (`bfeitknecht/<repo>`, again since 2026-12-17) for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate. SHA-1, default branch `main`. bf's mirror timer on devil copies them to the knot every 5 minutes (`knot.0xbf.ch/0xbf.ch/<repo>`): never push to the knot copy, the next run overwrites it.
+- **Knot only:** cv, omni and personal projects (`git@knot.0xbf.ch:0xbf.ch/<repo>`), no mirror.
+- **Renovate** is the Mend GitHub App with the shared preset `renovate/default.json5`. The Mend account was deleted on 2026-12-17; bf installs the app again.
 
 ## Kustomization dependency tree
 
