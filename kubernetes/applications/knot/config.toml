@@ -10,6 +10,10 @@ ssh_host_key_file = "/data/ssh_host_key"
 [repo]
 scan_path = "/data/repos"
 
+# Nix cannot read SHA-256 repos as flakes (NixOS/nix#9980): new repos are SHA-1.
+[git]
+object_format = "sha1"
+
 [lfs]
 store_path = "/data/lfs"
 

@@ -70,10 +70,10 @@ One node failure must take down one role only.
 - **rzbl** (heavy): GPU, bulk storage, Postgres apps (authentik, immich, dawarich, litellm), spindle. It boots from USB: do not make the cluster depend on it to heal. It is a laptop with a battery: it rides through short power cuts, so authentik and the Postgres apps stay here (owner, 2026-12-16).
 - Stateless apps float. Stateful apps follow their PVC (local-path PVs are node-bound).
 
-## Git and Renovate
+## Git
 
-- **GitHub is the origin** (`git@github.com:bfeitknecht/<repo>.git`) for apex, exhib, glob, infra, omni, thyme (since 2026-11-28). Push there. CI runs there.
-- **Renovate** is the Mend GitHub App on apex, exhib, glob, infra (not thyme, not omni). Shared preset: `renovate/default.json5`. Each repo extends it in `renovate.json5`. No automerge. Infra PRs still go PR -> merge -> tag.
+- **The knot is the origin** (`git@knot.0xbf.ch:0xbf.ch/<repo>`, since 2026-12-17), SHA-1, default branch `main`. Push there. GitHub (`bfeitknecht/<repo>`) is a mirror: bf's mirror timer on devil pushes every 5 minutes, and Actions run there (GHCR, releases). A release tag reaches CI within about 5 minutes.
+- **No Renovate** (Mend account deleted 2026-12-17). `renovate/default.json5` and the `renovate.json5` files wait for removal; the replacement runs on Tangled.
 
 ## Kustomization dependency tree
 
