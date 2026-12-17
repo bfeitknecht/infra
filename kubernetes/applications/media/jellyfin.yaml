@@ -34,8 +34,8 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # Git owns branding.xml (login note, empty CSS), the Media Cleaner
-        # rules, the server name (tab title, name in the apps) and the
+        # Git owns branding.xml (Jellyfish imports, login note), the Media Cleaner
+        # rules, the Media Bar settings (no trailers), the server name (tab title, name in the apps) and the
         # Trickplay settings: written on every start, so dashboard edits to
         # them do not last.
         - name: settings
@@ -48,6 +48,7 @@ spec:
               mkdir -p /config/config /config/plugins/configurations
               cp /branding/branding.xml /config/config/branding.xml
               cp /branding/MediaCleaner.xml /config/plugins/configurations/MediaCleaner.xml
+              cp /branding/MediaBar.xml /config/plugins/configurations/Jellyfin.Plugin.MediaBar.xml
               if [ -f /config/config/system.xml ]; then
                 sed -i \
                   -e 's|<ServerName>[^<]*</ServerName>|<ServerName>0xbf videos</ServerName>|' \
@@ -120,8 +121,47 @@ spec:
               Allowance 1.0.0.0 https://whatclaudedid.com/nights/038-allowance/dist/allowance_1.0.0.0.zip 18f0ed695163237f2792be65d4a4eba11498f4ca34098d5096483dd9cc72286b
               MediaCleaner 3.8.0.120000 https://github.com/shemanaev/jellyfin-plugin-media-cleaner/releases/download/v3.8.0/MediaCleaner-12.0.zip 5df3f76aec1c02568c91c9f78d0dbbe3615c3d7317d41ed918f3125c7361f654
               EOF
-              # Jellyfish theme dropped 2026-12-17 (stock Dark theme): its files go.
-              rm -rf /config/theme
+              # Theme: Jellyfish, its default palette (JellyBlue), pinned to one
+              # commit, each file sha256-checked, CDN URLs rewritten to
+              # /web/0xbf/jellyfish (initContainer `web` copies it there): no
+              # browser loads a CDN. Dropped: the Druidblack provider icons
+              # (third-party CDN) and the login page restyle (loginpage.css
+              # relabels the buttons with emoji). The Jellyfish logo becomes the
+              # 0xbf favicon.
+              ref=e10261a1aa18714fe93363a1355beed72e47a502
+              t=/config/theme/jellyfish
+              if [ "$(cat "$t/.0xbf-ref" 2>/dev/null)" != "$ref" ]; then
+                rm -rf "$t"
+                while read -r f sha; do
+                  [ -n "$f" ] || continue
+                  mkdir -p "$t/$(dirname "$f")"
+                  wget -q -O "$t/$f" "https://raw.githubusercontent.com/n00bcodr/Jellyfish/${ref}/${f}"
+                  echo "${sha}  $t/$f" | sha256sum -c -
+                done <<'EOF'
+              theme.css ce548ec3c34ae9c3a642991fed7e69c6c168a444bc1152e68ef4b000900abb89
+              colors/jellyblue.css 16bea5ac5fe86e27b1f3fa024a09b23e5f7cb3c115621698ecb3cc4cccc696ee
+              colors/images/jellyblue.jpg 2cf7512eade95a3cbf7d4492653abe810fa2b12f369adaa49df67a330fcb4d51
+              fonts/quicksand.css 131ec1adee93b0c82b44f3ef3f27a4c0f1b633e7ec7de5ff0f53e70596292d70
+              fonts/Quicksand-vietnamese.woff2 602d23d1e2cb8d416e336f184720c07d06497674c2876d05821f7839bba3e6c8
+              fonts/Quicksand-latin-ext.woff2 b5a37861949c4489894ff1e76d3657819830e91316b40effa16c5a6923bc0928
+              fonts/Quicksand-latin.woff2 2add7d60b1cd2ab84c9967e23d5ec08eb3fc9635c46855b17d59404dec6b410e
+              fonts/materialSymbolsRounded.css 3642685cf5f8098aa1c6cf87fea766a2ffc66a4d57e45fba70d4498d1722488d
+              fonts/MaterialSymbolsRounded.woff2 69ab06a48e669a4586d7ae9688c67c43e6c7f19658ad7cc4c16086361780fa3f
+              slideshow.css b553d9d507658604470b9ddf7c3a1a053df8f2f70697026187ede93036fb6465
+              jellyfin-enhanced.css 72ab51fb3451728392ef95fb5911c33dd75dbd744591fa6a60e094ae24cc10e0
+              progress_bar.css 47330db7aa4ea697976a25994cc4acc214f0f8a169c05906753d74952a5fb418
+              EOF
+                find "$t" -name '*.css' | while read -r f; do
+                  sed -i -E \
+                    -e '/Druidblack\/jellyfin-icon-metadata/d' \
+                    -e '/@import url\("loginpage\.css"\)/d' \
+                    -e 's#https://cdn\.jsdelivr\.net/gh/n00bcodr/[Jj]ellyfish(@[^/]*)?/#/web/0xbf/jellyfish/#g' \
+                    -e 's#/web/0xbf/jellyfish/logos/jellyfish\.png#/web/0xbf/favicon.svg#g' \
+                    -e 's#https://i\.imgur\.com/Ewk3Pqw\.png#/web/0xbf/jellyfish/colors/images/jellyblue.jpg#g' \
+                    "$f"
+                done
+                echo "$ref" > "$t/.0xbf-ref"
+              fi
               mkdir -p /config/plugins/configurations
               grep -q '<string>authentik</string>' /config/plugins/configurations/SSO-Auth.xml 2>/dev/null || cp /sso/SSO-Auth.xml /config/plugins/configurations/SSO-Auth.xml
           securityContext:
@@ -149,11 +189,15 @@ spec:
               cp -R /jellyfin/jellyfin-web/. /web/
               cd /web
               mkdir -p 0xbf
-              for f in login.css favicon.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png; do
+              for f in login.css favicon.svg mark.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png; do
                 cp "/branding/$f" "0xbf/$f"
               done
-              : > 0xbf/empty.css
               cp /branding/manifest.json manifest.json
+              if [ -f /config/theme/jellyfish/.0xbf-ref ]; then
+                cp -R /config/theme/jellyfish 0xbf/jellyfish
+              else
+                echo "web: no Jellyfish theme in /config/theme; Jellyfin starts unthemed" >&2
+              fi
               sed -i \
                 -e 's|<title>[^<]*</title>|<title>0xbf videos</title><meta name="description" content="Films and series. Invite only.">|' \
                 -e 's|<meta name="application-name" content="[^"]*">|<meta name="application-name" content="0xbf videos">|' \
@@ -171,6 +215,9 @@ spec:
               mountPath: /web
             - name: branding
               mountPath: /branding
+              readOnly: true
+            - name: config
+              mountPath: /config
               readOnly: true
       containers:
         - name: jellyfin
@@ -271,22 +318,18 @@ spec:
   hostnames:
     - jellyfin.internal
   rules:
-    # Internal only: the password form stays (native admin sign-in).
+    # No password sign-in here either (owner, 2026-12-17: authentik only).
+    # Same match as httproute-public.yaml.
     - matches:
         - path:
-            type: Exact
-            value: /web/0xbf/login.css
+            type: RegularExpression
+            value: "(?i)^/+(emby/+)?users/+(authenticatebyname|[^/]+/+authenticate)/*$"
       filters:
         - type: ExtensionRef
           extensionRef:
             group: traefik.io
             kind: Middleware
-            name: internal-allowlist
-        - type: URLRewrite
-          urlRewrite:
-            path:
-              type: ReplaceFullPath
-              replaceFullPath: /web/0xbf/empty.css
+            name: deny-all
       backendRefs:
         - name: jellyfin
           port: 80

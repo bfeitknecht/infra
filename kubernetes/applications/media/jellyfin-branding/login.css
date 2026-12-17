@@ -1,10 +1,12 @@
-/* videos.0xbf.ch: sign-in is authentik only. No password form, no user
-   cards, no "forgot password". Quick Connect stays (TV and phone apps).
-   jellyfin.internal gets an empty file instead (HTTPRoute rewrite), so the
-   native admin can still sign in with a password there. */
+/* Sign-in is authentik only (owner, 2026-12-17), on videos.0xbf.ch and
+   jellyfin.internal: no password form, no user cards, no "forgot password"
+   (the HTTPRoutes answer 403 on the password endpoints anyway), and no
+   Quick Connect button: a browser signs in with authentik. TV and phone
+   apps keep Quick Connect (approved from the user menu). */
 .manualLoginForm,
 .visualLoginForm,
 .btnManual,
-.btnForgotPassword {
+.btnForgotPassword,
+.btnQuick {
   display: none !important;
 }

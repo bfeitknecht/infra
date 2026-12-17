@@ -12,10 +12,9 @@ spec:
   hostnames:
     - videos.0xbf.ch
   rules:
-    # No password sign-in from the internet: authentik (SSO plugin) in the
-    # browser, Quick Connect in the apps. Jellyfin routes are
-    # case-insensitive, so the match is too. Password sign-in (native admin)
-    # works on jellyfin.internal only.
+    # No password sign-in (here and on jellyfin.internal): authentik (SSO
+    # plugin) in the browser, Quick Connect in the apps. Jellyfin routes are
+    # case-insensitive, so the match is too.
     - matches:
         - path:
             type: RegularExpression

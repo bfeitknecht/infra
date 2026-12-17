@@ -109,7 +109,7 @@ library with a **Request** button (also whole seasons). The request goes through
 Sonarr/Radarr; the title shows up in Jellyfin when the download is done. Nothing seeds: a torrent
 stops the moment it is complete. Admin view of all requests: `seerr.internal`.
 
-Jellyfin one-time settings at `jellyfin.internal` > Dashboard:
+Jellyfin one-time settings (sign in with 0xbf as an authentik admin; no password sign-in since 2026-12-17) > Dashboard:
 Playback > Transcoding = NVIDIA NVENC; Networking > Known proxies = `10.244.0.0/16`;
 Libraries: Movies `/data/media/movies`, Shows `/data/media/tv`, Music `/data/media/music`.
 

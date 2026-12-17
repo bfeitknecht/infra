@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Media Bar: still backdrops, no trailers (a YouTube player with its own
+     overlays). Other settings keep the plugin defaults. -->
+<PluginConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <WebConfig>
+    <EnableTrailers>false</EnableTrailers>
+  </WebConfig>
+</PluginConfiguration>
