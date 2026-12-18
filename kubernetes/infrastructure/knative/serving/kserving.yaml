@@ -21,8 +21,9 @@ spec:
       "0xbf.ch": ""
     network:
       # Use net-gateway-api layer. KSvc HTTPRoutes render on Traefik
-      # Gateway. No Kourier. No extra LoadBalancer.
-      ingress-class: "net-gateway-api"
+      # Gateway. No Kourier. No extra LoadBalancer. The class name is the
+      # controller's, not "net-gateway-api".
+      ingress-class: "gateway-api.ingress.networking.knative.dev"
       domainTemplate: "{{.Name}}.0xbf.ch"
     gateway:
       # Route Knative HTTPRoutes through Traefik Gateway. Wildcard DNS
