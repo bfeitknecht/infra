@@ -15,6 +15,10 @@ spec:
     gateway-api:
       enabled: true
   config:
+    # External domain suffix. Routes get <name>.0xbf.ch (domainTemplate);
+    # without it, they are cluster-local only and get no HTTPRoute.
+    domain:
+      "0xbf.ch": ""
     network:
       # Use net-gateway-api layer. KSvc HTTPRoutes render on Traefik
       # Gateway. No Kourier. No extra LoadBalancer.
