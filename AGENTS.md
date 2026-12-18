@@ -133,6 +133,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Talos change:** edit `talos/`, `just fmt` (it updates the fingerprint), commit, owner runs `just talos`, then release. Wait out a `try` apply before the real one: while `try` is active topf sees no change.
 - **Talos token rotation:** apply oci, reboot oci (trustd reads the machine token only at start), then apply the workers. Never print rendered configs.
 - **Backups:** Garage is a shared-in NAS: when its tailnet IP changes, update the relay forwarder (`egress/tailscale/relay.yaml`). Never rotate the restic repo password (`k8up-secrets` `password`).
+- **Backup as root:** every k8up Schedule sets `backup.podSecurityContext.runAsUser: 0`. A non-root restic skips files it cannot read (app user, mode 600/700) and still ends "Succeeded": until 2026-12-18 the knot keys, the etcd snapshot, jellyfin and part of exhib were never backed up. A new Schedule needs it too. Check `"errors": 0` in the backup pod log, not only the Backup status.
 
 ## Secrets
 

@@ -7,6 +7,10 @@ spec:
   # Times use Europe/Zurich. App configs and databases only: media-files is excluded (pvc.yaml).
   backup:
     schedule: "45 4 * * *"
+    # restic must read every file: apps keep keys and data as their own
+    # user, mode 600/700, and a non-root restic skips them with exit 0.
+    podSecurityContext:
+      runAsUser: 0
     failedJobsHistoryLimit: 3
   prune:
     schedule: "30 8 * * *"

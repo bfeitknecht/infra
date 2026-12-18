@@ -7,6 +7,10 @@ spec:
   # Photos (immich-files) and a pg_dump. Times use Europe/Zurich.
   backup:
     schedule: "30 5 * * *"
+    # restic must read every file: apps keep keys and data as their own
+    # user, mode 600/700, and a non-root restic skips them with exit 0.
+    podSecurityContext:
+      runAsUser: 0
     failedJobsHistoryLimit: 3
   prune:
     schedule: "30 7 * * *"
