@@ -32,3 +32,10 @@ spec:
         - class: traefik
           gateway: ingress/traefik-gateway
           service: ingress/ingress-traefik
+      # Cluster-local HTTPRoutes need a Gateway too. Without this, they
+      # target the default istio-system/knative-local-gateway (absent),
+      # stay unaccepted, and the KSvc stays Uninitialized.
+      local-gateways: |-
+        - class: traefik
+          gateway: ingress/traefik-gateway
+          service: ingress/ingress-traefik
