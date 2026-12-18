@@ -1,0 +1,18 @@
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: copyparty-backup
+  namespace: copyparty
+spec:
+  # Times use Europe/Zurich. copyparty-files: the uploads.
+  backup:
+    schedule: "0 4 * * *"
+    failedJobsHistoryLimit: 3
+  prune:
+    schedule: "0 8 * * *"
+    failedJobsHistoryLimit: 3
+    retention:
+      keepLast: 5
+      keepDaily: 14
+      keepWeekly: 8
+      keepMonthly: 6

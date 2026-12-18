@@ -2280,10 +2280,10 @@
           image: "ghcr.io/bfeitknecht/exhib:latest (v0.7.1, Keel)",
           desc: "Hugo gallery + upload processor + browser editor (/upload behind authentik).",
           ports: "HTTP 8080, editor 8081",
-          deps: ["traefik", "storage", "keel"],
+          deps: ["traefik", "storage", "keel", "k8up-crds"],
           secrets: [],
           repo: "exhib",
-          storage: "exhib-data 50Gi (rbpi nvme0)",
+          storage: "exhib-data 50Gi (rbpi nvme0, k8up)",
           notes: [
             "Single container runs `exhib serve` supervising static-web-server, processor, and web editor.",
             "CNP exhib-ingress admits only Traefik so X-authentik-username cannot be forged.",
@@ -2369,9 +2369,10 @@
           image: "jellyfin/jellyfin:12.4",
           desc: "Media streaming with NVENC GPU transcoding, authentik OIDC SSO & in-app requests.",
           ports: "HTTP 8096",
-          deps: ["gpu", "storage", "traefik"],
+          deps: ["gpu", "storage", "traefik", "k8up-crds"],
           secrets: ["media/jellyfin-sso-config.sops.yaml"],
-          storage: "jellyfin-data 20Gi (nvme), media-files 2Ti (ssd, shared)",
+          storage:
+            "jellyfin-data 20Gi (nvme, k8up), media-files 2Ti (ssd, shared, no backup)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "K0lin SSO plugin v5.1.1 + authentik OIDC; password endpoints 403 on videos.0xbf.ch (TV/phone use Quick Connect).",
@@ -2697,9 +2698,10 @@
           image: "freikin/dawarich:1.25.0 + postgis 17 + redis 8",
           desc: "Self-hosted location history with Immich photo GPS integration.",
           ports: "HTTP 3000",
-          deps: ["traefik", "storage"],
+          deps: ["traefik", "storage", "k8up-crds"],
           secrets: ["dawarich/dawarich-secrets.sops.yaml"],
-          storage: "dawarich-db 20Gi, dawarich-data 20Gi (nvme)",
+          storage:
+            "dawarich-db 20Gi, dawarich-data 20Gi (nvme; k8up: pg_dump + data)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "Web uses authentik OIDC; phone app posts via API key. Pulls photo GPS from immich-server in-cluster.",
@@ -2719,9 +2721,9 @@
           image: "copyparty/ac:1.20.29",
           desc: "File server & sharing behind authentik forward auth (/shr/ open share links).",
           ports: "HTTP 3923",
-          deps: ["traefik", "storage"],
+          deps: ["traefik", "storage", "k8up-crds"],
           secrets: ["copyparty/copyparty-config.sops.yaml"],
-          storage: "copyparty-files 500Gi (ssd)",
+          storage: "copyparty-files 500Gi (ssd, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "CNP copyparty-ingress admits only Traefik; strip-identity middleware cleans X-authentik-* on /shr/.",
@@ -2742,9 +2744,9 @@
           image: "mbentley/timemachine:smb-20261116",
           desc: "macOS Time Machine backups over SMB on deterministic LB IP .145.",
           ports: "SMB 445 (LoadBalancer 10.10.20.145)",
-          deps: ["storage"],
+          deps: ["storage", "k8up-crds"],
           secrets: ["samba/timemachine-secrets.sops.yaml"],
-          storage: "timemachine-files 1Ti (ssd)",
+          storage: "timemachine-files 1Ti (ssd, k8up 01:30)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "LB IP rule: 100 + (445 mod 100) = .145. Connect by IP on anti.",
@@ -3184,7 +3186,7 @@
           prio: 1,
           cat: "gate",
           t: "Restore drill: PDS, then etcd",
-          d: "Nightlies are green for atuin, authentik, etcd, immich, knot, pds. No restore is proven. Do it with the agent before real photos go into immich.",
+          d: "Nightlies for atuin, authentik, copyparty, dawarich, etcd, exhib, immich, knot, litellm, media (configs), pds, samba (Time Machine). No restore is proven. Do it with the agent before real photos go into immich.",
           svc: "k8up",
         },
         {
@@ -3538,7 +3540,7 @@ cluster/infrastructure.yaml
        ▼
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
   dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil
-  sshmux (+traefik) · authentik (+k8up-crds) · litellm (+k8up-crds) · knot (+k8up-crds)
+  sshmux (+traefik) · authentik · litellm · knot · exhib · dawarich · copyparty · media · samba (+k8up-crds)
   apex · glob · exhib · knot · pds · atuin · immich · dawarich · copyparty · samba · ddns`;
 
       const REQUEST_PATHS = [
@@ -4622,6 +4624,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         // every completed task: [date, what], newest first. Add one line per finished task.
+        [
+          "2026-12-18",
+          "Backups for exhib, dawarich (pg_dump), copyparty, media configs (media-files excluded) and Time Machine; authentik backs up its pg_dump only",
+        ],
         [
           "2026-12-18",
           "ntfy removed (app, namespace, PVC ntfy-data, ntfy.internal); Discord #media for the *arr apps and Seerr",

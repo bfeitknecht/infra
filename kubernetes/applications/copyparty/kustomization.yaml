@@ -9,6 +9,7 @@ resources:
   - pvc.yaml
   - copyparty.yaml
   - copyparty-config.sops.yaml
+  - backup-schedule.yaml
 configMapGenerator:
   # Tab title, name, favicon, description (merged into the Secret's config).
   - name: copyparty-branding

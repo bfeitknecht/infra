@@ -5,3 +5,4 @@ resources:
   - pvc.yaml
   - timemachine.yaml
   - timemachine-secrets.sops.yaml
+  - backup-schedule.yaml

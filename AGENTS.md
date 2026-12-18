@@ -92,7 +92,7 @@ apps: most depend on storage and traefik
 agh +dns; media, ollama +gpu; devil: none
 qbittorrent +media; authentik +k8up-crds
 sshmux +traefik
-litellm +k8up-crds; knot +k8up-crds
+litellm, knot, exhib, dawarich, copyparty, media, samba +k8up-crds
 ```
 
 Dry-run validates all manifests in a Kustomization before apply. A CR without its CRD fails the dry-run, and then nothing in that Kustomization applies (also not the HelmRelease that would make the CRD). So:

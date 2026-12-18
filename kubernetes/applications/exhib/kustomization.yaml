@@ -8,3 +8,4 @@ resources:
   - httproute.yaml
   - authentik.yaml
   - networkpolicy.yaml
+  - backup-schedule.yaml

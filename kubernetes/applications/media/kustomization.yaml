@@ -21,6 +21,7 @@ resources:
   - prowlarr.yaml
   - flaresolverr.yaml
   - seerr.yaml
+  - backup-schedule.yaml
   # Public videos.0xbf.ch (wizard done 2026-11-16).
   - httproute-public.yaml
 configMapGenerator:

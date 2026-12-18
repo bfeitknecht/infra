@@ -7,3 +7,4 @@ resources:
   - redis.yaml
   - app.yaml
   - dawarich-secrets.sops.yaml
+  - backup-schedule.yaml

@@ -5,6 +5,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: media-files
   namespace: media
+  annotations:
+    # Torrent media is replaceable; k8up backs up only the app configs.
+    k8up.io/backup: "false"
 spec:
   accessModes:
     - ReadWriteOnce

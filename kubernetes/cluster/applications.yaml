@@ -174,6 +174,7 @@ spec:
   dependsOn:
     - name: storage
     - name: traefik
+    - name: k8up-crds
   interval: 10m0s
   path: ./kubernetes/applications/exhib
   prune: true
@@ -202,6 +203,7 @@ spec:
     - name: storage
     - name: traefik
     - name: gpu
+    - name: k8up-crds
   interval: 10m0s
   path: ./kubernetes/applications/media
   prune: true
@@ -246,6 +248,7 @@ spec:
   dependsOn:
     - name: storage
     - name: traefik
+    - name: k8up-crds
   interval: 10m0s
   path: ./kubernetes/applications/dawarich
   prune: true
@@ -268,6 +271,7 @@ spec:
   dependsOn:
     - name: storage
     - name: traefik
+    - name: k8up-crds
   interval: 10m0s
   path: ./kubernetes/applications/copyparty
   prune: true
@@ -289,6 +293,7 @@ metadata:
 spec:
   dependsOn:
     - name: storage
+    - name: k8up-crds
   interval: 10m0s
   path: ./kubernetes/applications/samba
   prune: true

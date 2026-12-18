@@ -3,6 +3,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: authentik-db
   namespace: authentik
+  annotations:
+    # k8up takes a pg_dump (below), not the data files.
+    k8up.io/backup: "false"
 spec:
   accessModes:
     - ReadWriteOnce

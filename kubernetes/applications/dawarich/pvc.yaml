@@ -3,6 +3,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: dawarich-db
   namespace: dawarich
+  annotations:
+    # k8up takes a pg_dump (db.yaml), not the data files.
+    k8up.io/backup: "false"
 spec:
   accessModes:
     - ReadWriteOnce
