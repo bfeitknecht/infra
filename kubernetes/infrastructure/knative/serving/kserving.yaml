@@ -11,6 +11,9 @@ spec:
   ingress:
     istio:
       enabled: false
+    # Install net-gateway-api. Without it, KSvc Routes stay IngressNotConfigured.
+    gateway-api:
+      enabled: true
   config:
     network:
       # Use net-gateway-api layer. KSvc HTTPRoutes render on Traefik
