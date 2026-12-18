@@ -49,6 +49,10 @@ spec:
         expose:
           default: true
         exposedPort: 80
+        # Knative net-gateway-api probes the gateway by Endpoint port
+        # appProtocol/name. Without "http" it picks the first endpoint port
+        # (8443) and the probe fails.
+        appProtocol: http
         # Zyxel router does not forward to LB IP. Traefik binds to rbpi
         # for WAN access.
         hostPort: 80
