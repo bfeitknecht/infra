@@ -20,6 +20,88 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [ ] **Dawarich phone setup:** app on `places.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
 
+## Plan: Calendar, contacts, group invites and Immich v4 (2026-12-19)
+
+**A. Group-based invite flows (authentik)**
+
+- [ ] Agent: add flows `invite-family` and `invite-friends` in
+      `applications/authentik/blueprints.yaml`. Copy the `invitation.yaml` flow.
+      Use a unique slug, display name and stage names for each.
+      Names: `Join 0xbf.ch — Family`, `Join 0xbf.ch — Friends`.
+      Set on each User Write stage:
+      `create_users_group: !Find [authentik_core.group, [name, family]]`
+      (or `friends`).
+- [ ] bf: invite with Admin > Directory > Invitations > Create and pick the
+      flow for the group. Use single use for named people. Use multi-use links
+      only with a short expiry, and rotate them.
+- [ ] Agent: add the `groups` claim to the OIDC provider for Stalwart. Map it
+      in Stalwart (`claimGroups: groups`). Group names match: `family`,
+      `friends`.
+- [ ] Agent: keep flow `invite` for open links.
+- [ ] bf: retire flow `invite` after its open invitations expire.
+- [ ] Agent: update `docs/OPERATIONS.md` (invite steps) and `docs/COMPONENTS.md`
+      (authentik section).
+
+Security: a user keeps the group of the invitation. Removing a user from an
+Authentik group does not revoke Stalwart access or app passwords. Offboarding
+also needs a Stalwart step: revoke app passwords, change shares, or delete the
+account.
+
+**B. Stalwart 1.0 for calendar, contacts and tasks (trial)**
+
+Trial with test data for 1 to 2 weeks before family data moves. Fallback:
+Nextcloud, if the trial fails or built-in embeds are needed immediately. Skip
+Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
+
+- [ ] bf: confirm exposure: `stalwart.internal` (admin, LAN/tailnet) plus
+      `calendar.0xbf.ch` (family devices, public), or `stalwart.internal` first.
+- [ ] Agent: add `kubernetes/applications/stalwart/` (tier 1, pinned image):
+      Deployment `stalwart`, Service `stalwart`, PVC `stalwart-data`
+      (local-path-nvme), Secret `stalwart-secrets`, ConfigMap `stalwart-config`,
+      HTTPRoutes, k8up Schedule, Kustomization in `cluster/applications.yaml`
+      (depends on storage, traefik, k8up-crds).
+- [ ] Agent: `stalwart.internal`: HTTPRoute on listener `websecure-internal`
+      with the shared `internal-allowlist` base. Add `stalwart.internal` to
+      `internal-hosts` `dnsNames` in
+      `infrastructure/ingress/traefik/certificates.yaml` in the same PR.
+- [ ] Agent: `calendar.0xbf.ch`: HTTPRoute on `websecure` (LE wildcard cert).
+      No DNS record or cert change. Launcher label: `Calendar (Stalwart)`.
+- [ ] Agent: protect browser paths with Authentik forward auth. `/dav` and
+      `/.well-known/*` bypass it for DAV clients. Admin and account UI on
+      `stalwart.internal`.
+- [ ] Agent: OIDC provider for Stalwart in `blueprints.yaml` with the `groups`
+      claim. Groups `family` and `friends` in Stalwart match Authentik.
+      App passwords for DAV clients.
+- [ ] Agent: share the family calendar read/write with group `family`, and the
+      shared address book with group `family`. Tasks start as CalDAV `VTODO`.
+- [ ] Agent: verify in the trial with test data: - Thunderbird: calendar, contacts, tasks (VTODO). - iOS/macOS: Apple Calendar (CalDAV) and Contacts (CardDAV) as two
+      separate accounts with app passwords. Test `calendar.0xbf.ch` outside
+      the LAN. Test `stalwart.internal` with internal CA trust and LAN/tailnet.
+      Apple Reminders does not sync `VTODO`: tasks stay in Thunderbird or the
+      Stalwart UI. Evaluate Vikunja later for tasks. Keep one task store. - Firefox: `/account` app passwords, and `/admin` on `stalwart.internal`. - Read-only embeds: Stalwart has no anonymous public ICS feed, and its
+      booking and poll pages send `X-Frame-Options: DENY`. Record this limit.
+      Keep CalDAV, CardDAV and OIDC standard. Do not build a custom
+      when2meet-style frontend on Stalwart internals yet.
+- [ ] bf: after the trial, import Google Calendar, Contacts and Tasks. Give
+      family members the shared calendars and address book.
+- [ ] Agent: docs: Stalwart section in `docs/COMPONENTS.md`, app table and
+      device setup in `docs/OPERATIONS.md`, atlas DATA (`SERVICES`, `DONE`).
+
+**C. Immich v4**
+
+- [ ] Agent: upgrade Immich from v3.4.2 to the latest v4.x. Read the v4 release
+      notes first: breaking changes, Postgres and vectorchord images, ML CUDA
+      tag, env vars, web build paths.
+- [ ] Agent: take a `pg_dump` before the upgrade. Rollback is the old image tag
+      plus the dump if v4 changes the schema.
+- [ ] Agent: update `server.yaml` (initContainer `web` and server),
+      `machine-learning.yaml` (`v4.x-cuda`), and `db.yaml` if v4 needs a newer
+      Postgres or vectorchord image. Check that the web patch initContainer
+      paths (`/build/www`, `_app` chunks, manifest) still match v4. Update the
+      immich line in `docs/COMPONENTS.md`.
+- [ ] Agent: after the rollout check OIDC login, upload, thumbnails, ML search
+      and the 0xbf branding.
+
 ## Plan: AI, forge and keys (2026-12-15)
 
 The infra part of one plan. Decisions, facts and the omni steps: omni `ROADMAP.md`, same
