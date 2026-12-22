@@ -31,7 +31,7 @@ spec:
         # precompressed .br/.gz first: delete them for every patched file.
         # Unmatched patterns leave Immich unbranded, never broken.
         - name: web
-          image: ghcr.io/immich-app/immich-server:v3.4.2
+          image: ghcr.io/immich-app/immich-server:v4.0.1
           command:
             - sh
             - -c
@@ -60,6 +60,8 @@ spec:
               done
               rm -f icon.svg.br icon.svg.gz index.html.br index.html.gz manifest.json.br manifest.json.gz
               grep -q '0xbf photos' index.html || echo "web: index.html pattern did not match; Immich is unbranded" >&2
+              grep -q '0xbf photos' manifest.json || echo "web: manifest pattern did not match" >&2
+              grep -rq ' · 0xbf`' _app || echo "web: page title pattern did not match" >&2
           volumeMounts:
             - name: web
               mountPath: /web
@@ -68,7 +70,7 @@ spec:
               readOnly: true
       containers:
         - name: server
-          image: ghcr.io/immich-app/immich-server:v3.4.2
+          image: ghcr.io/immich-app/immich-server:v4.0.1
           env:
             # OIDC (authentik) and SMTP (Proton). Settings in this file are
             # read-only in the admin UI; edit immich-config instead.
@@ -106,6 +108,9 @@ spec:
           volumeMounts:
             - name: library
               mountPath: /data
+            - name: cache
+              mountPath: /cache
+              subPath: server
             - name: config
               mountPath: /config
               readOnly: true
@@ -114,6 +119,9 @@ spec:
               mountPath: /build/www
               readOnly: true
       volumes:
+        - name: cache
+          persistentVolumeClaim:
+            claimName: immich-cache
         - name: web
           emptyDir:
             sizeLimit: 512Mi

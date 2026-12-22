@@ -2668,7 +2668,7 @@
           ks: "immich",
           host: "https://photos.0xbf.ch · https://immich.internal",
           image:
-            "immich v3.4.2 (server, CUDA ML) + postgres:16 VectorChord + valkey 9",
+            "immich v4.0.1 (server, CUDA ML) + postgres:16 VectorChord + valkey 9",
           desc: "Self-hosted photo library with GPU machine learning & authentik OIDC.",
           ports: "HTTP 2283",
           deps: ["traefik", "storage", "gpu"],
@@ -4623,6 +4623,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-22",
+          "Immich v4.0.1: server, web and CUDA ML. Retain PostgreSQL 16 and VectorChord 0.4.3.",
+        ],
         [
           "2026-12-22",
           "authentik: separate invitations for family and friends",

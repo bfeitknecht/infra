@@ -89,12 +89,12 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
 
 **C. Immich v4**
 
-- [ ] Agent: upgrade Immich from v3.4.2 to the latest v4.x. Read the v4 release
+- [x] Agent: upgrade Immich from v3.4.2 to the latest v4.x. Read the v4 release
       notes first: breaking changes, Postgres and vectorchord images, ML CUDA
       tag, env vars, web build paths.
-- [ ] Agent: take a `pg_dump` before the upgrade. Rollback is the old image tag
+- [x] Agent: take a `pg_dump` before the upgrade. Rollback is the old image tag
       plus the dump if v4 changes the schema.
-- [ ] Agent: update `server.yaml` (initContainer `web` and server),
+- [x] Agent: update `server.yaml` (initContainer `web` and server),
       `machine-learning.yaml` (`v4.x-cuda`), and `db.yaml` if v4 needs a newer
       Postgres or vectorchord image. Check that the web patch initContainer
       paths (`/build/www`, `_app` chunks, manifest) still match v4. Update the
