@@ -104,6 +104,17 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
 - [ ] Agent: after the rollout check OIDC login, upload, thumbnails, ML search
       and the 0xbf branding.
 
+## Software factory pilot (proposal, 2026-12-22)
+
+Plan and sources: `omni/docs/software-factory.md`. Start with finma.
+
+- [ ] Check a published OCI artifact against Kustomize inputs. Demonstrate
+      failure with a missing branding asset. Link the check to the revision.
+- [ ] Use one atlas feature page to show the user path, last evidence and
+      next manual check. Start with the Jellyfin season picker.
+- [ ] After supervised trials, test a capped LiteLLM `agent` key and one
+      blocked task report in Discord `#pots`. Keep personal trials separate.
+
 ## Plan: AI, forge and keys (2026-12-15)
 
 The infra part of one plan. Decisions, facts and the omni steps: omni `ROADMAP.md`, same
