@@ -239,6 +239,318 @@ data:
           stage: !KeyOf user-login-stage
           order: 100
         model: authentik_flows.flowstagebinding
+  invitation-family.yaml: |
+    version: 1
+    metadata:
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+      name: 0xbf invitation family
+    entries:
+      - identifiers:
+          slug: invite-family
+        model: authentik_flows.flow
+        id: flow
+        attrs:
+          name: "Join 0xbf.ch — Family"
+          title: "Join 0xbf.ch — Family"
+          designation: enrollment
+          authentication: require_unauthenticated
+
+      - identifiers:
+          name: invite-family-stage
+        id: invitation-stage
+        model: authentik_stages_invitation.invitationstage
+        attrs:
+          continue_flow_without_invitation: false
+
+      - identifiers:
+          name: invitation-enrollment-field-username-invite-family
+        id: prompt-field-username
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: username
+          label: Username
+          type: username
+          required: true
+          placeholder: Username
+          placeholder_expression: false
+          order: 0
+
+      - identifiers:
+          name: invitation-enrollment-field-password-invite-family
+        id: prompt-field-password
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: password
+          label: Password
+          type: password
+          required: true
+          placeholder: Password
+          placeholder_expression: false
+          order: 1
+
+      - identifiers:
+          name: invitation-enrollment-field-password-repeat-invite-family
+        id: prompt-field-password-repeat
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: password_repeat
+          label: Password (repeat)
+          type: password
+          required: true
+          placeholder: Password (repeat)
+          placeholder_expression: false
+          order: 2
+
+      - identifiers:
+          name: invitation-enrollment-field-name-invite-family
+        id: prompt-field-name
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: name
+          label: Name
+          type: text
+          required: true
+          placeholder: Name
+          placeholder_expression: false
+          order: 0
+
+      - identifiers:
+          name: invitation-enrollment-field-email-invite-family
+        id: prompt-field-email
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: email
+          label: Email
+          type: email
+          required: true
+          placeholder: Email
+          placeholder_expression: false
+          order: 1
+
+      - identifiers:
+          name: invitation-enrollment-prompt-credentials-invite-family
+        id: prompt-stage-credentials
+        model: authentik_stages_prompt.promptstage
+        attrs:
+          fields:
+            - !KeyOf prompt-field-username
+            - !KeyOf prompt-field-password
+            - !KeyOf prompt-field-password-repeat
+
+      - identifiers:
+          name: invitation-enrollment-prompt-details-invite-family
+        id: prompt-stage-details
+        model: authentik_stages_prompt.promptstage
+        attrs:
+          fields:
+            - !KeyOf prompt-field-name
+            - !KeyOf prompt-field-email
+
+      - identifiers:
+          name: invitation-enrollment-user-write-invite-family
+        id: user-write-stage
+        model: authentik_stages_user_write.userwritestage
+        attrs:
+          create_users_group: !Find [authentik_core.group, [name, family]]
+          user_creation_mode: always_create
+          user_type: internal
+          user_path_template:
+            !Format ["users/%s", internal]
+
+      - identifiers:
+          name: invitation-enrollment-user-login-invite-family
+        id: user-login-stage
+        model: authentik_stages_user_login.userloginstage
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf invitation-stage
+          order: 5
+        model: authentik_flows.flowstagebinding
+        attrs:
+          evaluate_on_plan: true
+          re_evaluate_policies: true
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf prompt-stage-credentials
+          order: 10
+        model: authentik_flows.flowstagebinding
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf prompt-stage-details
+          order: 15
+        model: authentik_flows.flowstagebinding
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf user-write-stage
+          order: 20
+        model: authentik_flows.flowstagebinding
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf user-login-stage
+          order: 100
+        model: authentik_flows.flowstagebinding
+  invitation-friends.yaml: |
+    version: 1
+    metadata:
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+      name: 0xbf invitation friends
+    entries:
+      - identifiers:
+          slug: invite-friends
+        model: authentik_flows.flow
+        id: flow
+        attrs:
+          name: "Join 0xbf.ch — Friends"
+          title: "Join 0xbf.ch — Friends"
+          designation: enrollment
+          authentication: require_unauthenticated
+
+      - identifiers:
+          name: invite-friends-stage
+        id: invitation-stage
+        model: authentik_stages_invitation.invitationstage
+        attrs:
+          continue_flow_without_invitation: false
+
+      - identifiers:
+          name: invitation-enrollment-field-username-invite-friends
+        id: prompt-field-username
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: username
+          label: Username
+          type: username
+          required: true
+          placeholder: Username
+          placeholder_expression: false
+          order: 0
+
+      - identifiers:
+          name: invitation-enrollment-field-password-invite-friends
+        id: prompt-field-password
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: password
+          label: Password
+          type: password
+          required: true
+          placeholder: Password
+          placeholder_expression: false
+          order: 1
+
+      - identifiers:
+          name: invitation-enrollment-field-password-repeat-invite-friends
+        id: prompt-field-password-repeat
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: password_repeat
+          label: Password (repeat)
+          type: password
+          required: true
+          placeholder: Password (repeat)
+          placeholder_expression: false
+          order: 2
+
+      - identifiers:
+          name: invitation-enrollment-field-name-invite-friends
+        id: prompt-field-name
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: name
+          label: Name
+          type: text
+          required: true
+          placeholder: Name
+          placeholder_expression: false
+          order: 0
+
+      - identifiers:
+          name: invitation-enrollment-field-email-invite-friends
+        id: prompt-field-email
+        model: authentik_stages_prompt.prompt
+        attrs:
+          field_key: email
+          label: Email
+          type: email
+          required: true
+          placeholder: Email
+          placeholder_expression: false
+          order: 1
+
+      - identifiers:
+          name: invitation-enrollment-prompt-credentials-invite-friends
+        id: prompt-stage-credentials
+        model: authentik_stages_prompt.promptstage
+        attrs:
+          fields:
+            - !KeyOf prompt-field-username
+            - !KeyOf prompt-field-password
+            - !KeyOf prompt-field-password-repeat
+
+      - identifiers:
+          name: invitation-enrollment-prompt-details-invite-friends
+        id: prompt-stage-details
+        model: authentik_stages_prompt.promptstage
+        attrs:
+          fields:
+            - !KeyOf prompt-field-name
+            - !KeyOf prompt-field-email
+
+      - identifiers:
+          name: invitation-enrollment-user-write-invite-friends
+        id: user-write-stage
+        model: authentik_stages_user_write.userwritestage
+        attrs:
+          create_users_group: !Find [authentik_core.group, [name, friends]]
+          user_creation_mode: always_create
+          user_type: internal
+          user_path_template:
+            !Format ["users/%s", internal]
+
+      - identifiers:
+          name: invitation-enrollment-user-login-invite-friends
+        id: user-login-stage
+        model: authentik_stages_user_login.userloginstage
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf invitation-stage
+          order: 5
+        model: authentik_flows.flowstagebinding
+        attrs:
+          evaluate_on_plan: true
+          re_evaluate_policies: true
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf prompt-stage-credentials
+          order: 10
+        model: authentik_flows.flowstagebinding
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf prompt-stage-details
+          order: 15
+        model: authentik_flows.flowstagebinding
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf user-write-stage
+          order: 20
+        model: authentik_flows.flowstagebinding
+
+      - identifiers:
+          target: !KeyOf flow
+          stage: !KeyOf user-login-stage
+          order: 100
+        model: authentik_flows.flowstagebinding
   jellyfin.yaml: |
     # OIDC for Jellyfin (SSO plugin, K0lin fork). The client secret is
     # JELLYFIN_OIDC_CLIENT_SECRET in authentik-secrets; the same value is in

@@ -33,12 +33,12 @@ authentik".
 | *arr, qBittorrent, Gatus           | *.internal                      | forward auth                                 | authentik Admins                                      |
 | PDS, atuin, AGH, Traefik dashboard |                                 | own login                                    |                                                       |
 
-Groups: `family` and `friends` get media and photos, `developers` the dev tools,
-`authentik Admins` the admin tools.
-
-**Invite someone:** Admin > Directory > Invitations > Create, flow `invite`, single use.
-Use the send action (mail from `noreply@0xbf.ch`) or copy the link. After they join:
-Directory > Users > the user > Groups: `family` or `friends`. Jellyfin: they click
+**Invite someone:** Admin > Directory > Invitations > Create. Select `invite-family`
+or `invite-friends`. The flow adds the user to that group. Family also gets photos
+and files. Always bind the invitation to a flow. Use single use for one person.
+Give shared links a short expiry and rotate them. Send mail from `noreply@0xbf.ch`
+or copy the link. Keep `invite` until outstanding links expire. For those links,
+set the group manually under Directory > Users > Groups. Jellyfin: they click
 "Sign in with 0xbf"; for the TV or phone app they use Quick Connect from a logged-in
 browser.
 

@@ -24,7 +24,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 **A. Group-based invite flows (authentik)**
 
-- [ ] Agent: add flows `invite-family` and `invite-friends` in
+- [x] Agent: add flows `invite-family` and `invite-friends` in
       `applications/authentik/blueprints.yaml`. Copy the `invitation.yaml` flow.
       Use a unique slug, display name and stage names for each.
       Names: `Join 0xbf.ch — Family`, `Join 0xbf.ch — Friends`.
@@ -37,9 +37,9 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [ ] Agent: add the `groups` claim to the OIDC provider for Stalwart. Map it
       in Stalwart (`claimGroups: groups`). Group names match: `family`,
       `friends`.
-- [ ] Agent: keep flow `invite` for open links.
+- [x] Agent: keep flow `invite` for open links.
 - [ ] bf: retire flow `invite` after its open invitations expire.
-- [ ] Agent: update `docs/OPERATIONS.md` (invite steps) and `docs/COMPONENTS.md`
+- [x] Agent: update `docs/OPERATIONS.md` (invite steps) and `docs/COMPONENTS.md`
       (authentik section).
 
 Security: a user keeps the group of the invitation. Removing a user from an
