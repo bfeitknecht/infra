@@ -114,6 +114,7 @@ spec:
     - qbittorrent.internal
     - radarr.internal
     - sonarr.internal
+    - stalwart.internal
     - traefik.internal
 ---
 # Second-level wildcard for PDS handles. Pattern is <name>.pds.0xbf.ch.

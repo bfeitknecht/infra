@@ -21,17 +21,18 @@ authentik".
   the one registered _at authentik_ (`auth.0xbf.ch`, made 2026-11-17). Delete the old `git.0xbf.ch`
   passkey and password from Apple Passwords: Forgejo is gone (2026-12-16).
 
-| App                                | Address                         | How                                          | Who                                                   |
-| ---------------------------------- | ------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
-| Grafana                            | grafana.internal                | OIDC (PKCE)                                  | developers; authentik Admins = Grafana admin          |
-| Immich                             | photos.0xbf.ch, immich.internal | OIDC                                         | family, developers                                    |
-| Jellyfin                           | videos.0xbf.ch                  | OIDC via SSO plugin; "Sign in with 0xbf"     | family, friends, developers; authentik Admins = admin |
-| copyparty                          | files.0xbf.ch                   | forward auth; share links `/shr/` open       | family, developers                                    |
-| Gallery upload                     | gallery.0xbf.ch/upload          | forward auth                                 | user bf only                                          |
-| Dawarich                           | places.0xbf.ch                  | OIDC (PKCE)                                  | family, developers                                    |
-| Navidrome                          | music.0xbf.ch                   | forward auth; `/rest` open for Subsonic apps | family, friends, developers                           |
-| *arr, qBittorrent, Gatus           | *.internal                      | forward auth                                 | authentik Admins                                      |
-| PDS, atuin, AGH, Traefik dashboard |                                 | own login                                    |                                                       |
+| App                                | Address                             | How                                          | Who                                                   |
+| ---------------------------------- | ----------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
+| Calendar (Stalwart)                | calendar.0xbf.ch, stalwart.internal | DAV app passwords; OIDC for browser          | family, friends (trial)                               |
+| Grafana                            | grafana.internal                    | OIDC (PKCE)                                  | developers; authentik Admins = Grafana admin          |
+| Immich                             | photos.0xbf.ch, immich.internal     | OIDC                                         | family, developers                                    |
+| Jellyfin                           | videos.0xbf.ch                      | OIDC via SSO plugin; "Sign in with 0xbf"     | family, friends, developers; authentik Admins = admin |
+| copyparty                          | files.0xbf.ch                       | forward auth; share links `/shr/` open       | family, developers                                    |
+| Gallery upload                     | gallery.0xbf.ch/upload              | forward auth                                 | user bf only                                          |
+| Dawarich                           | places.0xbf.ch                      | OIDC (PKCE)                                  | family, developers                                    |
+| Navidrome                          | music.0xbf.ch                       | forward auth; `/rest` open for Subsonic apps | family, friends, developers                           |
+| *arr, qBittorrent, Gatus           | *.internal                          | forward auth                                 | authentik Admins                                      |
+| PDS, atuin, AGH, Traefik dashboard |                                     | own login                                    |                                                       |
 
 **Invite someone:** Admin > Directory > Invitations > Create. Select `invite-family`
 or `invite-friends`. The flow adds the user to that group. Family also gets photos
@@ -41,6 +42,17 @@ or copy the link. Keep `invite` until outstanding links expire. For those links,
 set the group manually under Directory > Users > Groups. Jellyfin: they click
 "Sign in with 0xbf"; for the TV or phone app they use Quick Connect from a logged-in
 browser.
+
+**Calendar trial:** Use test data for one to two weeks. Keep mail on Proton.
+On LAN or Tailscale, trust the internal CA. Open `https://stalwart.internal/account`
+in Firefox. Create one app password per client. The admin UI is `/admin`.
+Use `username@0xbf.ch` and `calendar.0xbf.ch` with TLS on port 443.
+On Apple devices add CalDAV and CardDAV as separate accounts. Check both on
+mobile data. In Thunderbird also check `VTODO`. Keep one task store.
+Create a test calendar and address book. Give `family` read/write access.
+Verify a second family member can edit and a friend cannot. Before importing
+Google data, check the restore and record the trial results in ROADMAP.
+When a person leaves, revoke app passwords and shares in Stalwart too.
 
 **Forgot password:** login page > "Forgot password?" mails a reset link (30 min).
 Test mail: `kubectl -n authentik exec deploy/authentik-worker -- ak test_email <address>`.

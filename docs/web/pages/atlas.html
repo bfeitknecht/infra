@@ -2635,6 +2635,26 @@
           ],
         },
         {
+          id: "stalwart",
+          name: "Calendar (Stalwart)",
+          cat: "platform",
+          status: "live",
+          exp: "public",
+          node: "rbpi",
+          tier: "1",
+          ns: "stalwart",
+          ks: "stalwart",
+          host: "https://calendar.0xbf.ch",
+          image: "ghcr.io/stalwartlabs/stalwart:v1.3.2",
+          desc: "CalDAV and CardDAV trial. Browser access at stalwart.internal.",
+          ports: "HTTP 8081",
+          deps: ["traefik", "storage", "authentik", "k8up-crds"],
+          secrets: ["stalwart/stalwart-secrets.sops.yaml"],
+          storage: "stalwart-data 5Gi (rbpi nvme0, k8up)",
+          runbook: "docs/OPERATIONS.md",
+          notes: ["Test data only. Mail stays on Proton."],
+        },
+        {
           id: "knot",
           name: "Tangled knot",
           cat: "dev",
@@ -3520,6 +3540,7 @@
           "live",
         ],
         ["samba", "timemachine-files", "1Ti", "rzbl", "storage-ssd0", "live"],
+        ["stalwart", "stalwart-data", "5Gi", "rbpi", "storage-nvme0", "live"],
       ];
 
       const KS_TREE = `cluster/crds.yaml  (pinned upstream GitRepositories, prune: false)
@@ -4488,6 +4509,12 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "untagged authkey for k8s-relay",
         ],
         [
+          "applications/stalwart/stalwart-secrets.sops.yaml",
+          "stalwart",
+          "exists",
+          "Local recovery password for the init container",
+        ],
+        [
           "infrastructure/backup/k8up/k8up-secrets.sops.yaml",
           "k8up",
           "exists",
@@ -4623,6 +4650,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-22",
+          "Stalwart trial: public DAV and internal browser access via authentik",
+        ],
         [
           "2026-12-22",
           "Immich v4.0.1: server, web and CUDA ML. Retain PostgreSQL 16 and VectorChord 0.4.3.",

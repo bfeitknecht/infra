@@ -34,7 +34,7 @@ Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [ ] bf: invite with Admin > Directory > Invitations > Create and pick the
       flow for the group. Use single use for named people. Use multi-use links
       only with a short expiry, and rotate them.
-- [ ] Agent: add the `groups` claim to the OIDC provider for Stalwart. Map it
+- [x] Agent: add the `groups` claim to the OIDC provider for Stalwart. Map it
       in Stalwart (`claimGroups: groups`). Group names match: `family`,
       `friends`.
 - [x] Agent: keep flow `invite` for open links.
@@ -47,29 +47,31 @@ Authentik group does not revoke Stalwart access or app passwords. Offboarding
 also needs a Stalwart step: revoke app passwords, change shares, or delete the
 account.
 
-**B. Stalwart 1.0 for calendar, contacts and tasks (trial)**
+**B. Stalwart 1.3.2 for calendar, contacts and tasks (trial)**
+
+Decision (2026-12-22): public DAV, internal browser UI. Use test data only.
 
 Trial with test data for 1 to 2 weeks before family data moves. Fallback:
 Nextcloud, if the trial fails or built-in embeds are needed immediately. Skip
 Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
 
-- [ ] bf: confirm exposure: `stalwart.internal` (admin, LAN/tailnet) plus
+- [x] bf: confirm exposure: `stalwart.internal` (admin, LAN/tailnet) plus
       `calendar.0xbf.ch` (family devices, public), or `stalwart.internal` first.
-- [ ] Agent: add `kubernetes/applications/stalwart/` (tier 1, pinned image):
+- [x] Agent: add `kubernetes/applications/stalwart/` (tier 1, pinned image):
       Deployment `stalwart`, Service `stalwart`, PVC `stalwart-data`
       (local-path-nvme), Secret `stalwart-secrets`, ConfigMap `stalwart-config`,
       HTTPRoutes, k8up Schedule, Kustomization in `cluster/applications.yaml`
       (depends on storage, traefik, k8up-crds).
-- [ ] Agent: `stalwart.internal`: HTTPRoute on listener `websecure-internal`
+- [x] Agent: `stalwart.internal`: HTTPRoute on listener `websecure-internal`
       with the shared `internal-allowlist` base. Add `stalwart.internal` to
       `internal-hosts` `dnsNames` in
       `infrastructure/ingress/traefik/certificates.yaml` in the same PR.
-- [ ] Agent: `calendar.0xbf.ch`: HTTPRoute on `websecure` (LE wildcard cert).
+- [x] Agent: `calendar.0xbf.ch`: HTTPRoute on `websecure` (LE wildcard cert).
       No DNS record or cert change. Launcher label: `Calendar (Stalwart)`.
-- [ ] Agent: protect browser paths with Authentik forward auth. `/dav` and
+- [x] Agent: protect browser paths with Authentik forward auth. `/dav` and
       `/.well-known/*` bypass it for DAV clients. Admin and account UI on
       `stalwart.internal`.
-- [ ] Agent: OIDC provider for Stalwart in `blueprints.yaml` with the `groups`
+- [x] Agent: OIDC provider for Stalwart in `blueprints.yaml` with the `groups`
       claim. Groups `family` and `friends` in Stalwart match Authentik.
       App passwords for DAV clients.
 - [ ] Agent: share the family calendar read/write with group `family`, and the
@@ -84,7 +86,7 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
       when2meet-style frontend on Stalwart internals yet.
 - [ ] bf: after the trial, import Google Calendar, Contacts and Tasks. Give
       family members the shared calendars and address book.
-- [ ] Agent: docs: Stalwart section in `docs/COMPONENTS.md`, app table and
+- [x] Agent: docs: Stalwart section in `docs/COMPONENTS.md`, app table and
       device setup in `docs/OPERATIONS.md`, atlas DATA (`SERVICES`, `DONE`).
 
 **C. Immich v4**
