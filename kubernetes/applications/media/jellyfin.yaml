@@ -195,7 +195,7 @@ spec:
               cp -R /jellyfin/jellyfin-web/. /web/
               cd /web
               mkdir -p 0xbf
-              for f in login.css favicon.svg mark.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png; do
+              for f in login.css seasons.js favicon.svg mark.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png; do
                 cp "/branding/$f" "0xbf/$f"
               done
               cp /branding/manifest.json manifest.json
@@ -205,12 +205,14 @@ spec:
                 echo "web: no Jellyfish theme in /config/theme; Jellyfin starts unthemed" >&2
               fi
               sed -i \
+                -e 's|</head>|<script src="0xbf/seasons.js"></script></head>|' \
                 -e 's|<title>[^<]*</title>|<title>0xbf videos</title><meta name="description" content="Films and series. Invite only.">|' \
                 -e 's|<meta name="application-name" content="[^"]*">|<meta name="application-name" content="0xbf videos">|' \
                 -e 's|<link rel="apple-touch-icon"[^>]*>|<link rel="apple-touch-icon" sizes="180x180" href="0xbf/apple-touch-icon.png">|' \
                 -e 's|<link rel="shortcut icon"[^>]*>|<link rel="icon" type="image/svg+xml" href="0xbf/favicon.svg"><link rel="icon" sizes="32x32" href="0xbf/favicon.ico"><link rel="stylesheet" href="0xbf/login.css"><link rel="stylesheet" href="/Branding/Css">|' \
                 -e 's|<meta name="msapplication-TileImage"[^>]*>||' \
                 index.html
+              grep -q '0xbf/seasons.js' index.html
               grep -q '0xbf/login.css' index.html || echo "web: index.html patterns did not match; jellyfin-web is unbranded" >&2
           securityContext:
             allowPrivilegeEscalation: false

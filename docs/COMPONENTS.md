@@ -85,6 +85,8 @@ how and the why. Keep it current in the same commit as the change.
 
 - **Stalwart 1.3.2** (`applications/stalwart`, rbpi): calendar and contacts trial. Public `calendar.0xbf.ch` serves `/dav` and CalDAV/CardDAV discovery only. `stalwart.internal` requires LAN or Tailscale. Browser routes also use authentik forward auth. The public OIDC client `stalwart` maps the username to `username@0xbf.ch`. Only `family` and `friends` pass through the `groups` claim. Remove shares and revoke app passwords in Stalwart on departure. Mail stays on Proton. The init container loads `plan.ndjson` through a loopback recovery listener with `stalwart-secrets`. Only HTTP 8081 serves the running app. k8up copies the RocksDB volume at 06:00. Test data only until a restore proves consistency. Use DAV clients for the trial. Do not rely on anonymous ICS or embedded booking pages.
 
+- **Jellyfin season requests:** `jellyfin-branding/seasons.js` corrects the TV details used by Enhanced 12.16. Seerr request 3 means declined. Library 3 means processing. The Office had nine unknown seasons and one declined request. Ignore declined and completed requests. Keep the library state and block active requests per quality. Check the picker after plugin upgrades. Remove the patch when upstream handles both status types.
+
 ## Application tiers
 
 Apps deploy in 3 tiers with different release flows. Public edge is shared. Tier 2/3 platform (Keel, Knative Serving v1.23.0 via Operator with net-gateway-api, `{{.Name}}.0xbf.ch` template) is implemented.

@@ -39,6 +39,7 @@ configMapGenerator:
     files:
       - jellyfin-branding/branding.xml
       - jellyfin-branding/login.css
+      - jellyfin-branding/seasons.js
       - jellyfin-branding/manifest.json
       - jellyfin-branding/favicon.svg
       - jellyfin-branding/mark.svg
