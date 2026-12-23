@@ -13,9 +13,30 @@ lint: _deps
     cd docs/web && bun run typecheck
     just pins
 
-# Check the Flux payload and the Jellyfin request picker.
-test: artifact
+# Check the Flux payload and Jellyfin. On devil, --agent tests HEAD in a disposable VM.
+[arg("agent", long, value="yes")]
+test agent="no":
+    @just {{ if agent == "yes" { "_agent" } else { "_local" } }}
+
+_local: artifact
     bun test tests
+
+_agent:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    work=$(mktemp -d /tmp/infra-test.XXXXXXXX)
+    trap 'rm -f "$work"/{source.tar,output}; rmdir "$work"' EXIT
+    rev=$(git rev-parse HEAD)
+    worker=$(nix build --no-link --print-out-paths "$HOME/Projects/omni#agent")/bin/agent
+    git archive --format=tar "$rev" kubernetes justfile scripts/artifact.sh tests >"$work/source.tar"
+    status=0
+    SECONDS=0
+    "$worker" --archive "$work/source.tar" just test >"$work/output" || status=$?
+    # Only the output comes from the guest. Record the revision and result on the host.
+    jq -Rs --arg revision "$rev" --arg worker "$worker" --argjson seconds "$SECONDS" \
+      --argjson status "$status" \
+      '{task: "infra: just test", $revision, $worker, $seconds, $status, output: .}' "$work/output"
+    exit "$status"
 
 # Build all Kustomizations from the local Flux archive.
 artifact:

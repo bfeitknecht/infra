@@ -6,7 +6,7 @@ how and the why. Keep it current in the same commit as the change.
 
 ## Component notes
 
-- **Offline checks from omni:** `just test --infra` runs only the Flux payload and Jellyfin tests on the local infra HEAD. Run `just check` in infra for full CI, including formatting, lint and the docs build.
+- **Offline checks:** Infra owns its tests. `just test --agent` builds the worker from the trusted `~/Projects/omni` checkout and runs `just test` on infra HEAD in the guest. Use `just check` for full CI, including formatting, lint and the docs build.
 
 - **Regression checks:** `just artifact` rejects a rendered k8up backup Schedule without numeric UID 0. `just lint` compares the web init image with the server image for Immich and Jellyfin. For the restore drill see Operations section 9.
 
