@@ -1,15 +1,15 @@
 # Roadmap
 
-Status as of 2026-12-16. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps and day-to-day use: `docs/OPERATIONS.md` and the atlas "Needs you"; where things run: `README.md`.
+Status as of 2026-12-23. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps and day-to-day use: `docs/OPERATIONS.md` and the atlas "Needs you"; where things run: `README.md`.
 
 ## Where things stand
 
-- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4 on all of them. Infra tag `v1.129.0`. All Flux Kustomizations ready (2026-12-03). DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux); both nodes have static addresses and resolve via the router at boot. Talos machine token rotated (2026-11-30).
+- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4. Infra tag `v1.142.1`. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
 - **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors cv and omni to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU).
-- **Backup:** nightly k8up to Garage for atuin, authentik, etcd, immich, knot, pds. Restore drill not done.
+- **Backup:** 13 k8up schedules to Garage. PDS and etcd restore drills remain open (Operations section 9).
 
 ## NOW
 

@@ -29,10 +29,19 @@ while IFS= read -r path; do
     echo "Unexpected Flux path: $path" >&2; exit 1
     ;;
   esac
-  kubectl kustomize "$path" >/dev/null
+  # Test rendered resources. A patch can override the value in the source.
+  kubectl kustomize "$path" | yq -N '
+    select(.apiVersion == "k8up.io/v1" and .kind == "Schedule" and .spec.backup != null)
+    | select(.spec.backup.podSecurityContext.runAsUser != 0)
+    | .metadata.name + ": set backup.podSecurityContext.runAsUser to 0"
+  ' >>"$work/errors"
   ((count += 1))
 done <"$work/paths"
 ((count > 0)) || {
   echo "No Kustomizations found" >&2; exit 1
 }
 echo "Flux artifact: $count Kustomizations build"
+if [[ -s $work/errors ]]; then
+  cat "$work/errors" >&2
+  exit 1
+fi

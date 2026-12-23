@@ -50,6 +50,13 @@ pins:
     [ "$bad" = 0 ] || exit 1
     echo "all CRD tags match their charts"
 
+    # The init container copies the server's web client before patching it.
+    for file in kubernetes/applications/immich/server.yaml kubernetes/applications/media/jellyfin.yaml; do
+        yq -e 'select(.kind == "Deployment") | .spec.template.spec |
+          (.initContainers[] | select(.name == "web") | .image) == .containers[0].image' "$file" >/dev/null \
+          || { echo "check: match the web and server images in $file" >&2; exit 1; }
+    done
+
     # The LAN core static pods (topf) mirror the Flux DNS apps: same images, same zone records.
     lan=talos/patches/worker/01-lan-core.yaml.tpl
     for image in $(grep -hoE 'docker.io/(adguard/adguardhome|cznic/knot|cznic/knot-resolver):[^ ]+' kubernetes/applications/agh/deployment.yaml kubernetes/applications/dns/resolver.yaml); do

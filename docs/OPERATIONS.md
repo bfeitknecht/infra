@@ -167,7 +167,7 @@ By hand, in the *arr apps:
 
 ## 5. Remote development (devil, Rex, agents)
 
-devil is your NixOS VM on VSOS (Proxmox at ETH, since 2026-12-16; omni `hosts/devil-vsos.nix`). It is not
+devil is your NixOS VM on VSOS (Proxmox at ETH, since 2026-12-16; omni `modules/hosts/devil.nix`). It is not
 in the cluster: it reaches the cluster API and `*.internal` over the tailnet.
 
 ```
@@ -333,19 +333,35 @@ straight to apex. Remove Anubis and the prefix goes with it.
 
 ## 9. Backups
 
-k8up (restic) to Garage on a friend's NAS, through the `tailscale-relay` (details in
-`docs/COMPONENTS.md`, k8up). **Works again (2026-11-25):** the NAS rejoined the
-friend's tailnet with a new IP (`100.101.234.110`, relay forwarder in v1.93.0) and the bucket
-`k8up` exists again. A manual atuin Backup wrote snapshot `aee77223`. Left: a restore
-drill (PDS, then etcd) and Schedules for immich, copyparty, samba and the app databases. If the NAS IP changes
-again: `tailscale status | find ugreen`, update `egress/tailscale/relay.yaml`, tag.
+k8up sends restic snapshots to Garage through `tailscale-relay`. If the NAS IP
+changes, check `tailscale status | find ugreen` and update the relay in Git.
+`just artifact` rejects non-root backup jobs. A successful Job alone does not
+prove that restic read all files. Check for zero errors and plausible byte counts.
+
+### Restore drill (owner, pending)
+
+1. Select a PDS snapshot after the root fix on 2026-12-18. Record its ID,
+   date, source and expected size. Verify the backup log before proceeding.
+2. Restore only to a new encrypted scratch volume on an isolated machine.
+   Keep the live volume and repository read-only. Disable outbound networking
+   before opening the restored application. Never start a second public PDS.
+3. Check SQLite integrity on a copy. Compare repository and blob counts
+   with the source at the snapshot date. Record counts only. Do not print
+   accounts, keys or private records.
+4. Repeat with `etcd-backup-data`. Check the snapshot status, revision and
+   hash with a compatible `etcdutl`. Restore to a fresh directory offline.
+   Never attach the drill to the production cluster. Treat the entire
+   snapshot as secret. Do not pass it to an agent worker.
+5. Record elapsed time, snapshot age, validation results and missing data.
+   The owner handles disposal of the restored copies. Keep the migration
+   gate closed until both drills pass.
 
 ## 10. Workspace conventions
 
-Every repo: a `justfile` with `fmt` / `fmt --check`, `check` (everything CI runs), `release`
-(reads the version from the manifest, gates, tags, pushes; never commits) and `image` where
-it applies. CI runs the format check and the lint on every push. Open gaps: no per-repo nix
-dev shell yet; glob formats only its justfile and has no CI lint; omni has no justfile or CI.
+Use the repository flake and `just` to list its commands. Both infra and omni
+provide `fmt`, `fmt --check`, `lint`, `test` and `check`. Infra also has
+`artifact`, `build`, `serve` and `release`. On devil, run `just test-infra`
+from omni to check a committed infra revision in a disposable guest.
 
 ## 11. Talos and a rebuild
 
