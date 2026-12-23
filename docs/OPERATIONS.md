@@ -167,47 +167,27 @@ By hand, in the *arr apps:
 
 ## 5. Remote development (devil, Rex, agents)
 
-devil is your NixOS VM on VSOS (Proxmox at ETH, since 2026-12-16; omni `modules/hosts/devil.nix`). It is not
-in the cluster: it reaches the cluster API and `*.internal` over the tailnet.
+devil runs NixOS on VSOS outside the cluster. It reaches the cluster API
+and `*.internal` over Tailscale. See `omni/docs/devil.md` for recovery.
 
-```
- Mac:    Ghostty / Zed ──Tailscale SSH──┐
- iPhone: Rex app ──Tailscale SSH───────┤
-                                        v
-                 devil (VM on VSOS, your user bf; agents as ai)
-                   opencode (background service: one set of sessions)
-                   claude (Claude Code)
-                   git: your own keys ──SSH──> GitHub
-```
-
-- **ssh:** `ssh bf@devil` (Tailscale SSH: no key, no port; the tailnet policy lets your own Macs
-  and phones in). Zed remote and ish use the same host. devil has no sshd. Break-glass: the VSOS
-  serial console, `ssh devil@sshportal.sos.ethz.ch`.
-  anti runs Tailscale SSH too (open-source tailscaled, `tag:anti`): `ssh anti` from devil.
-- **Rex** keeps terminal sessions alive on devil: start something, close the laptop, pick it
-  up from another device. Every client uses Tailscale SSH: `ssh://devil` (Mac app, CLI,
-  iPhone), `ssh://anti`. The CLI hosts come from omni (`~/.config/rex/init.lua`). No browser
-  terminal.
-- **Agents:** `opencode` and `claude` run on devil (omni `hosts/devil.nix`). Sessions live on
-  devil's disk, so closing the laptop stops nothing. Zed remote on `devil` reaches the same
-  opencode sessions. Model keys come from omni sops, read as files, never as env vars. Local
-  fallback: Qwen 2.5 Coder 7B on the GPU (Ollama).
-- **opencode desktop app (anti):** add an SSH server `ai@devil` (ai's opencode, no password).
-  The browser and the phone use `https://devil.tailac5960.ts.net/` (Tailscale Serve, tailnet
-  only; sign in with `agent pair`). The app and devil must run the same opencode version: when
-  the app asks for a server update, click Cancel and update omni's nixpkgs, then
-  `nh os switch` on devil and `opencode service restart` as ai.
-- **No isolation wall:** the agents act with the rights of their account on devil. Review what
-  an agent pushes. ai has no sudo and no access to bf's home.
-
-Left for the owner: the Rex key of the iPhone app (give its public key to the agent).
+- **Rex:** On anti, use `rex -S devil` for `bf` or `rex -S ai` for agent
+  work. The login server uses Tailscale Serve on port 7297. Keep anti
+  user-owned. Tagged clients do not send the user identity to Serve.
+  If the login server fails, use `ssh://devil` or `ssh://ai@devil`.
+- **SSH:** Use `ssh bf@devil` or `ssh ai@devil` over Tailscale. For the
+  VSOS serial console, use `ssh devil@sshportal.sos.ethz.ch`.
+- **OpenCode:** The `ai` user service keeps sessions on devil. Run
+  `agent pair` on anti to pair a client with `https://devil.tailac5960.ts.net/`.
+  Keep client and server versions in sync through omni. See `omni/docs/ai.md`.
+- **Access:** `ai` has its own home and no sudo. Its default cluster context
+  can patch workloads. See [cluster access](COMPONENTS.md#cluster-access).
 
 ### Model gateway (LiteLLM)
 
 One OpenAI-compatible endpoint for all API models: `https://litellm.internal` (LAN,
 tailnet and devil, internal CA). Clients ask for `fast`, `cheap` or `smart`; each alias falls back to a second
-provider. The gateway holds the provider keys. Clients hold one gateway key (`clients`). Claude
-Code uses your Claude plan directly (`claude auth login`), never the gateway.
+provider. The gateway holds the provider keys. Clients hold one gateway key (`clients`). Keep personal
+subscriptions separate from metered API usage.
 
 1. Provider keys (name "gateway", with a spend limit at the provider). One per provider:
    ```nu
@@ -282,7 +262,7 @@ SOPS + age; Flux decrypts. Rules: `docs/CLUSTER.md`, Secrets. Full list: `docs/C
 
 ### PQ rotation: the owner's tokens
 
-Why: git history holds the old values under the old X25519 keys (ROADMAP, PQ rotation). The agent has no sops key, so you set the new values. One group at a time: make the new token, test it, set it, commit, push, tell the agent. The agent adds the pod restarts, asks for the release, checks the service. Then you revoke the old token. On anti, in the repo:
+Why: git history holds the old values under the old X25519 keys (ROADMAP, PQ rotation). Only the owner sets new provider credentials. One group at a time: make the new token, test it, set it, commit, push, tell the agent. The agent adds the pod restarts, asks for the release, checks the service. Then you revoke the old token. On anti, in the repo:
 
 ```nu
 # Set one value. data: keys are base64, stringData: keys are plain.

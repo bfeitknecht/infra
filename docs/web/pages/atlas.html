@@ -2634,7 +2634,7 @@
           storage: "litellm-db 5Gi (rzbl nvme0, pg_dump in k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
-            "Master key = admin; one virtual key 'clients' (no models list, or fallbacks are refused). Metadata-only logs. Claude Code never goes through it.",
+            "Master key = admin; one virtual key 'clients' (no models list, or fallbacks are refused). Metadata-only logs.",
           ],
         },
         {
@@ -2849,8 +2849,8 @@
           tier: "1",
           ns: "devil",
           ks: "devil",
-          host: "ssh bf@devil · Rex ssh://devil · opencode ssh ai@devil",
-          image: "— (devil is a NixOS VM on VSOS, omni hosts/devil-vsos.nix)",
+          host: "ssh bf@devil · Rex hosts devil and ai",
+          image: "NixOS VM on VSOS (omni modules/hosts/devil.nix)",
           desc: "Namespace and RBAC for ai, the coding agents' account on devil. devil itself left the cluster on 2026-12-16.",
           ports:
             "none in the cluster; devil reaches the API and *.internal over the tailnet",
@@ -3439,7 +3439,7 @@
           "devil",
           "tailnet",
           "tag:devil",
-          "VSOS VM, kernel Tailscale: SSH + Rex (`ssh://devil`) + Serve (opencode 443, Rex 7297)",
+          "VSOS VM with Tailscale SSH and Serve (OpenCode 443, Rex 7297)",
         ],
         [
           "k8s-relay",
@@ -3749,17 +3749,17 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         },
         {
           id: "devil",
-          label: "Devil (Tailscale SSH)",
+          label: "devil (Rex)",
           hops: [
             {
               n: "01",
               t: "Mac / iPhone",
-              d: "Ghostty, Zed remote, or Rex app opens ssh://devil",
+              d: "Select devil for bf or ai for supervised work",
             },
             {
               n: "02",
               t: "Tailscale Mesh",
-              d: "Direct WireGuard + Tailscale SSH ACL (only bf's patched devices)",
+              d: "Tailscale Serve forwards the user identity to Rex on port 7297",
             },
             {
               n: "03",
@@ -3769,10 +3769,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
             {
               n: "04",
               t: "Agents & Nix",
-              d: "Persistent Rex sessions running opencode, Claude Code, and nix flakes",
+              d: "Each account owns its terminal sessions. OpenCode runs as ai.",
             },
           ],
-          note: "No sshd, no route in the cluster. The opencode desktop app connects over SSH as ai@devil.",
+          note: "Use Tailscale SSH if the Rex login server is unavailable.",
         },
         {
           id: "naspath",
@@ -4654,6 +4654,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-23",
+          "Release checks reject unknown flags and verify the tested revision against origin/main. Updated the Rex access guide.",
+        ],
         [
           "2026-12-23",
           "Updated Flux alerts to point to the cluster playbook. Removed obsolete deployment instructions from manifest comments.",

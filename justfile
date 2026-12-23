@@ -22,11 +22,13 @@ artifact:
     bash scripts/artifact.sh
 
 # Format every file (treefmt.toml) and update the talos/ fingerprint. `just fmt --check` only reports.
+[positional-arguments]
 fmt *flags:
-    @treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
+    @if [ "$#" -eq 1 ] && [ "$1" = "--check" ]; then treefmt --ci; else treefmt "$@"; fi
     @just fingerprint {{ if flags == "--check" { "--check" } else { "" } }}
 
 # Compare the node annotation with the expected fingerprint without Talos credentials.
+[positional-arguments]
 [private]
 fingerprint *flags:
     #!/usr/bin/env sh
@@ -35,7 +37,7 @@ fingerprint *flags:
     rule=kubernetes/infrastructure/monitoring/talos-drift.yaml
     rev="$(git ls-files -co --exclude-standard talos | grep -vxF "$out" | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)"
     if grep -qF "\"${rev}\"" "$out" && grep -qF "\"${rev}\"" "$rule"; then exit 0; fi
-    case "{{ flags }}" in
+    case "${1:-}" in
       --check)
         echo "fingerprint: talos/ changed; run 'just fmt', commit, then 'just talos'" >&2
         exit 1
@@ -47,13 +49,14 @@ fingerprint *flags:
     echo "fingerprint: ${rev}: commit, then 'just talos'"
 
 # Update nodes one at a time. Use --dry-run to preview. See docs/OPERATIONS.md section 11 for --bootstrap and --yes.
+[positional-arguments]
 talos *flags:
     #!/usr/bin/env sh
     set -eu
     cd talos
     dry=""
     bootstrap=""
-    for flag in {{ flags }}; do
+    for flag do
         case "$flag" in
           --dry-run) dry=--dry-run ;;
           --bootstrap) bootstrap=1 ;;
@@ -123,32 +126,34 @@ serve port="4000": _deps
     cd docs/web && bun run serve {{ quote(port) }}
 
 # Tag vX.Y.Z and push. `--check` validates only. Never commits: tags a clean tree.
-release version *flags:
+[arg("version", pattern='[0-9]+\.[0-9]+\.[0-9]+')]
+[arg("check", long, value="yes")]
+release version check="no":
     #!/usr/bin/env sh
     set -eu
-    version="{{ version }}"
-    tag="v${version}"
-    flags="{{ flags }}"
-
-    printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
-      || { echo "release: version '${version}' is not X.Y.Z" >&2; exit 1; }
-    ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null \
-      || { echo "release: tag ${tag} exists" >&2; exit 1; }
+    tag=v{{ version }}
+    check={{ check }}
+    rev=$(git rev-parse HEAD)
     [ -z "$(git status --porcelain)" ] \
       || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
     git fetch -q origin
-    [ "$(git rev-parse HEAD)" = "$(git rev-parse '@{u}')" ] \
-      || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
+    if git show-ref --verify --quiet "refs/tags/$tag"; then
+      echo "release: tag $tag exists" >&2; exit 1
+    fi
+    [ "$rev" = "$(git rev-parse origin/main)" ] \
+      || { echo "release: HEAD differs from origin/main" >&2; exit 1; }
 
     just check
-    case "$flags" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
+    [ "$rev" = "$(git rev-parse HEAD)" ] && [ -z "$(git status --porcelain)" ] \
+      || { echo "release: checkout changed during checks" >&2; exit 1; }
+    if [ "$check" = yes ]; then echo "${tag} is ready"; exit 0; fi
 
     # A release tag triggers publication and Flux reconciliation.
-    git tag -a "${tag}" -m "Release ${version}"
-    # One push, so a failed tag push cannot leave the branch without its tag.
-    git push --atomic origin HEAD "${tag}"
+    git tag -a "$tag" "$rev" -m "Release {{ version }}"
+    git push origin "refs/tags/$tag"
     echo "release: pushed ${tag}; CI publishes ghcr.io/bfeitknecht/infra; Flux reconciles"
 
 # rbpi case CAD tool (hardware/rbpi/cad): stages, exports, drawings, renders. `just case --help`
+[positional-arguments]
 case *args:
-    cd hardware/rbpi/cad && uv run rbpi-case {{ args }}
+    cd hardware/rbpi/cad && uv run rbpi-case "$@"

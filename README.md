@@ -56,12 +56,13 @@ flowchart LR
   topf[just talos] -->|version, machine config| nodes[Talos nodes]
 ```
 
-```sh
+```nu
 just check          # format check, lint, Flux artifact test and docs build
 just test           # test the working tree locally
 just fmt            # format every file (treefmt.toml)
 just serve          # preview the docs at http://127.0.0.1:4000
-just release X.Y.Z  # check, tag, push
+just release X.Y.Z --check  # verify a clean checkout at origin/main
+just release X.Y.Z          # repeat the checks and push the tag
 ```
 
 | Tier | Image     | Deploy                                             |
