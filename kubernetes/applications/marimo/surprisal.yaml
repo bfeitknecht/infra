@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: marimo-surprisal
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: rbpi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: publish
+          image: ghcr.io/marimo-team/marimo:0.26.1
+          command: [python, -c]
+          args:
+            - |
+              from hashlib import sha256
+              from pathlib import Path
+              from subprocess import run
+              from tempfile import TemporaryDirectory
+              from urllib.request import urlopen
+
+              target = Path("/data/public/surprisal/index.html")
+              if target.exists():
+                  raise SystemExit(0)
+              url = "https://tangled.org/0xbf.ch/marimo/raw/ddc0875c2d6bf3f5a7062a4d48165b3269bb5a4e/surprisal.py"
+              with urlopen(url, timeout=30) as response:
+                  code = response.read(65536)
+              if sha256(code).hexdigest() != "9bd3e6a17d635b0339225734a820a26e3420ad65ba1bce916ccd3ddd43b7bee6":
+                  raise SystemExit("Unexpected notebook checksum")
+              with TemporaryDirectory(dir="/data") as work:
+                  source = Path(work, "surprisal.py")
+                  source.write_bytes(code)
+                  page = Path(work, "index.html")
+                  run(["marimo", "export", "html-wasm", source, "--single-file",
+                       "--mode", "run", "--no-execute", "-o", page], check=True)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.hardlink_to(page)
+          env:
+            - name: HOME
+              value: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: marimo-data
+        - name: tmp
+          emptyDir: {}

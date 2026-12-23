@@ -5,6 +5,7 @@ resources:
   - marimo.yaml
   - backup-schedule.yaml
   - publisher.yaml
+  - surprisal.yaml
 configMapGenerator:
   - name: marimo-config
     files:

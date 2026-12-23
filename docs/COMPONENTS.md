@@ -160,6 +160,8 @@ how and the why. Keep it current in the same commit as the change.
 
 ## Application tiers
 
+The `marimo-surprisal` Job seeds [Surprisal](https://marimo.0xbf.ch/surprisal/) once on rbpi. It checks the pinned notebook digest and exports without execution. It skips an existing page so later deployments take precedence. DistilGPT-2 runs in the visitor's browser.
+
 - **Marimo pages** (`applications/marimo/`, rbpi): Caddy serves public WASM exports at `marimo.0xbf.ch/<slug>/`. The [Hub header link](https://marimohub.docs.marimo.io/theming) opens `marimohub.internal/deploy`. The browser reads the saved source through the Hub API and sends it to the private publisher. Only Traefik can reach the publisher. It checks the authentik identity and origin, exports without execution and replaces one page on `marimo-data`. The [marimo repository](https://tangled.org/0xbf.ch/marimo) also supports local files via Kubernetes exec. Visitors download the runtime and packages in the browser.
 - **marimohub** (`applications/marimohub/`, rzbl): `marimohub.internal` uses the internal allowlist and authentik forward auth for `bf`. Only Traefik can send identity headers. One Hub process runs the API and maintenance because filesystem storage needs one writer. The init container installs the locked Kubernetes client that the upstream image omits. Hub proxies sessions to temporary pods in `marimo-kernels` on rzbl. The pods have no API token. k8up backs up `marimohub-data` and `marimo-data` separately. `marimohub-secrets.sops.yaml` holds the session signing secret. See [publishing](OPERATIONS.md#marimo-notebooks).
 

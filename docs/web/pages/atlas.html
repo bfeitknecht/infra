@@ -2659,6 +2659,7 @@
           runbook: "docs/OPERATIONS.md",
           notes: [
             "Use Deploy in Hub or just deploy with a local notebook path.",
+            "The marimo-surprisal Job publishes /surprisal/ once on rbpi.",
           ],
         },
         {
@@ -3228,7 +3229,7 @@
           prio: 1,
           cat: "manual",
           t: "Verify notebook editing and publishing after release",
-          d: "Sign in as bf, save a notebook with a slider and select Deploy in Hub. Test the public slider without a login.",
+          d: "Check /surprisal/ in a browser. Sign in as bf, save a notebook and select Deploy in Hub.",
           svc: "marimohub",
         },
         {
@@ -4727,6 +4728,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-23",
+          "Added Surprisal as the first public notebook. It compares the most and least likely next tokens in the browser.",
+        ],
         [
           "2026-12-23",
           "Updated KubeJobFailed to clear retained K8up prune failures after the same schedule succeeds.",
