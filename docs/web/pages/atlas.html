@@ -2377,6 +2377,9 @@
           notes: [
             "K0lin SSO plugin v5.1.1 + authentik OIDC; password endpoints 403 on videos.0xbf.ch (TV/phone use Quick Connect).",
             "Jellyfin Enhanced plugin surfaces Seerr Request buttons inside search.",
+            "Season check: Search → The Office (US) → Request. With the show missing and only a declined request, all nine seasons must be selectable.",
+            "Evidence: v1.142.1 (2026-12-22). Served picker code with the declined fixture: 0 blocked, previously 9. Repeat offline with `bun test tests/seasons.test.js` for the adapter.",
+            "After a plugin update: open the signed-in picker. Check a missing season and a pending one. Only the missing season should be selectable. Cancel before submission.",
             "Planned: move to off-site ZFS media NAS.",
           ],
         },
@@ -4650,6 +4653,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-23",
+          "Jellyfin: added offline request regression tests and a manual check to the atlas.",
+        ],
         [
           "2026-12-23",
           "Moved cluster rules to a searchable docs page. Kept checks and safety rules in AGENTS.md.",

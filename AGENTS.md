@@ -27,7 +27,7 @@ Flux deploys Talos cluster manifests from a tagged OCI artifact. GitHub is
 ## Finish
 
 - `just fmt` then `just check` (format, lint, Flux payload and docs).
-  `just test` runs the payload checks alone. `just serve` previews the docs.
+  `just artifact` checks the payload alone. `just serve` previews the docs.
 - For `kubernetes/cluster/` changes, also run the server dry-run on the
   changed files. Report any missing access.
 - Add each completed task to `DONE` in `docs/web/pages/atlas.html`, newest

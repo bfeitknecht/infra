@@ -111,7 +111,7 @@ Plan and sources: `omni/docs/software-factory.md`. Start with omni and infra.
 - [x] Validate the local Flux artifact before upload. A missing branding PNG
       failed the check even when the source built successfully.
 - [ ] After an approved release, check the published digest and Flux revision.
-- [ ] Use one atlas feature page to show the user path, last evidence and
+- [x] Use one atlas feature page to show the user path, last evidence and
       next manual check. Start with the Jellyfin season picker.
 - [ ] After supervised trials, test a capped LiteLLM `agent` key and one
       blocked task report in Discord `#pots`. Keep personal trials separate.

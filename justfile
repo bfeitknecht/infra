@@ -13,8 +13,12 @@ lint: _deps
     cd docs/web && bun run typecheck
     just pins
 
+# Check the Flux payload and the Jellyfin request picker.
+test: artifact
+    bun test tests
+
 # Build all Kustomizations from the local Flux archive.
-test:
+artifact:
     bash scripts/artifact.sh
 
 [private]
