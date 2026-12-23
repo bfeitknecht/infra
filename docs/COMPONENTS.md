@@ -6,9 +6,11 @@ how and the why. Keep it current in the same commit as the change.
 
 ## Component notes
 
+- **Docs site:** [build.ts](web/build.ts) checks the navigation placeholder and links between rendered HTML pages. Use `just serve` to preview the site. Keep naming, debugging and formatting rules in [Cluster](CLUSTER.md).
+
 - **Offline checks:** Infra owns its tests. `just test --agent` builds the worker from the trusted `~/Projects/omni` checkout and runs `just test` on infra HEAD in the guest. Use `just check` for full CI, including formatting, lint and the docs build.
 
-- **Regression checks:** `just artifact` rejects a rendered k8up backup Schedule without numeric UID 0. `just lint` compares the web init image with the server image for Immich and Jellyfin. For the restore drill see Operations section 9.
+- **Regression checks:** `just test` runs [pin checks](../scripts/pins.sh) and [regression fixtures](../tests/pins.test.js). Match chart and operator versions to CRD tags. Match the named web and server images for Immich and Jellyfin. Keep LAN images and A records in sync. `just artifact` rejects a rendered k8up backup Schedule without numeric UID 0. See [Operations](OPERATIONS.md) section 9 for the restore drill.
 
 - **Season picker checks:** `bun test tests/seasons.test.js` runs the deployed adapter source with simulated plugin load events and Seerr data. `just test` includes it. This does not exercise a live browser. See the Jellyfin card in the atlas for the manual check after an upgrade.
 
@@ -173,7 +175,7 @@ kubernetes/
 │   ├── egress/         tailscale-relay (user-owned egress for shared-in targets)
 │   ├── gpu/            nvidia device plugin (rzbl) + RuntimeClass nvidia
 │   ├── keel/           Keel updater for tier-2 :latest apps
-│   ├── knative/        Knative Operator v1.23.1 + Serving 1.23.0 (net-gateway-api)
+│   ├── knative/        Knative Operator and Serving (net-gateway-api)
 │   ├── monitoring/     kube-prometheus-stack + metrics-server + Gatus
 │   ├── network/
 │   │   ├── cilium/     Cilium HelmRelease
@@ -205,24 +207,7 @@ kubernetes/
 
 ## Naming conventions
 
-One rule per kind. New resources must follow them. Exceptions are listed below; fix them on the next migration of that app.
-
-- **Namespace = app directory name** (`applications/<app>/`). Platform parts use their component name (`ingress`, `egress`, `gpu`).
-- **Workload and Service = `<app>`** for the main component. Helpers are `<app>-<role>`: `<app>-db` (Postgres), `<app>-redis` (Redis or Valkey), `<app>-<component>` otherwise (`immich-server`, `immich-machine-learning`). File names match the role: `db.yaml`, `redis.yaml`.
-- **PVC = `<app>-<role>`**, role is one of:
-  - `data`: app state, config, SQLite (`knot-data`, `jellyfin-data`).
-  - `db`: Postgres data directory (`authentik-db`).
-  - `files`: bulk user content: media, photos, uploads, backups (`media-files`, `immich-files`, `timemachine-files`).
-  - `cache`: can be rebuilt or re-downloaded (`ollama-cache`, `immich-cache`).
-  - Shared volumes use the namespace as `<app>` (`media-files` is shared by jellyfin and the *arr apps).
-- **StorageClass by role:** `data`/`db`/`cache` on `local-path-nvme`, `files` on `local-path-ssd` (rzbl). rbpi apps use `local-path`.
-- **Secret = `<app>-secrets`** (env-style keys) or `<app>-config` (the whole value is a config file). **File name = `<secret-name>.sops.yaml`.** Exception by design: GHCR pull secret `dockerconfigjson` in `ghcr.sops.yaml`.
-- **ConfigMap = `<app>-config`** (from `configMapGenerator`, hash suffix).
-- **Hostnames:** public, user-facing services are named by **purpose**, not by software, so the URL survives a software swap and says what users do there: `git`, `auth`, `blog`, `gallery`, `videos` (Jellyfin), `files` (copyparty), `photos` (Immich), `places` (Dawarich). The authentik launcher shows public apps as `Purpose (Software)`, e.g. `Photos (Immich)`; internal tools keep the software name. Avoid names with two meanings (`watch` = clock, `media` = also photos). Internal and admin tools are named by **software**: `<app>.internal` (`sonarr.internal`, `agh.internal`). Every new `*.internal` name goes into the `internal-hosts` certificate.
-- **LB IPs:** last octet = `100 + (port mod 100)` (see cilium note).
-- **Flux Kustomization = app directory name.**
-
-No PVC exceptions left. Rename method without copying: set PV `Retain`, suspend + scale to 0, delete the PVC, set PV `claimRef` to the new name (no uid), tag the renamed manifest, resume. The disk directory keeps the old PVC name (cosmetic). Service `pds-http` (a Service named `pds` injects `PDS_PORT` and breaks the image). Service `resolver` in `dns`. qbittorrent runs in namespace `media` (dir `applications/qbittorrent/`): it must share PVC `media-files`.
+See [cluster naming rules and exceptions](CLUSTER.md#naming-conventions). A PVC rename keeps the old directory name on disk.
 
 ## Cluster access
 
@@ -242,22 +227,13 @@ restricted operation before automating live reconciliation.
 
 ## Debugging playbook
 
-1. `flux get kustomizations` Check first red/Unknown link.
-2. `kubectl -n flux-system describe kustomization <name>` Shows build, dry-run, apply, or health error.
-3. `kubectl -n <namespace> describe helmrelease <name>` Shows chart values schema error and bad key.
-4. All Flux controllers in CrashLoopBackOff with `dial tcp 10.96.0.1:443: no route to host` means in-cluster service routing is down (often after Cilium restart). Fix datapath, then `kubectl -n flux-system rollout restart deployment`. Pods can lose Cilium endpoint after agent restart and stay detached.
-5. Validate before tag: `just check` builds every Kustomization dir; `kubectl apply --dry-run=server -f <file>` for `cluster/*.yaml`. `just fmt --check` checks formatting.
-6. After chart bump, diff `values.yaml` against pinned values. Renamed key fails schema at install.
-7. Node upgrades (`topf upgrade`): drain deadlocks on knative-serving PDBs (`webhook-pdb`/`activator-pdb` with `minAvailable: 80%` on 1-replica Deployment). That allows zero disruptions. PDBs are in Serving release manifest. Operator recreates them. No CR disables them (`high-availability.replicas` does not help: 80% rounds up, activator is HPA-managed). Flux-patching fights operator. Use `topf upgrade --delete-if-eviction-fails` or `TOPF_DELETE_IF_EVICTION_FAILS=true`. Topf retries blocked evictions as deletes and bypasses PDBs.
+Start with the [cluster debugging playbook](CLUSTER.md#debugging-playbook). After a Cilium restart, check for pods that lost their endpoint.
+
+- Node upgrades (`topf upgrade`): drain deadlocks on knative-serving PDBs (`webhook-pdb`/`activator-pdb` with `minAvailable: 80%` on 1-replica Deployment). That allows zero disruptions. PDBs are in Serving release manifest. Operator recreates them. No CR disables them (`high-availability.replicas` does not help: 80% rounds up, activator is HPA-managed). Flux-patching fights operator. Use `topf upgrade --delete-if-eviction-fails` or `TOPF_DELETE_IF_EVICTION_FAILS=true`. Topf retries blocked evictions as deletes and bypasses PDBs.
 
 ## Conventions
 
-- Formatting is `just fmt` (treefmt, `treefmt.toml`: also `nix fmt`, CI and Zed's format on save). YAML style in `kubernetes/` and `talos/` is yamlfmt (config `.yamlfmt` at the repo root): 2-space indent, comments and key order preserved, one newline at EOF. Sops files are excluded: sops owns their layout. `just fmt --check` only reports. CI runs it. `just check` builds every Kustomization. `just release X.Y.Z` gates on both before it tags.
-- Use Gateway API for all routing. Traefik dashboard IngressRoute is the only exception.
-- Do not vendor manifests. Knative Serving uses Knative Operator (`infrastructure/knative/`): operator Deployment pinned to v1.23.1, `KnativeServing` CR (`kserving.yaml`) pinned to Serving 1.23.0. It creates CRDs, control plane, and net-gateway-api ingress at runtime. This follows Cilium pattern. Operator CRDs `KnativeServing`/`KnativeEventing` are NOT operator-created. They come from pinned upstream GitRepository in `cluster/crds.yaml` (knative/operator `knative-v1.23.1`, path `config/crd`). Without them, operator cannot watch CRs and dry-run fails. Operator Deployment has no probes. Upstream has none; it serves metrics on `9090`. Disable Istio plugin in CR (`spec.ingress.istio.enabled: false`). Without disable, install fails on missing Istio Gateway CRD. Keep all Knative config in CR `spec.config` block. Operator overwrites raw ConfigMap edits.
-- CRDs come from pinned upstream GitRepository, from Helm charts, or from operator runtime. Do not vendor YAML files.
-- Keep YAML comments only for load-bearing facts (listener port mapping, chart collisions, internal CA reason).
-- Do not put hardcoded IPs in Helm values. Keep cluster-specific values in git resources (ipam pool, middlewares).
+See [cluster conventions](CLUSTER.md#conventions) for formatting and routing.
+
+- Knative: Flux installs the operator CRDs from the upstream config/crd path in [crds.yaml](../kubernetes/cluster/crds.yaml). The operator needs them before it can watch resources. It installs Serving and net-gateway-api. The upstream operator exposes metrics on port 9090 and has no probes. Keep Istio off because the cluster lacks the Istio Gateway CRD.
 - `*.internal` resolves through AGH -> kresd -> knotd (see dns note). LAN DHCP and Tailscale split DNS point at AGH, so LAN clients need no hosts entry. A client with other DNS needs one.
-- Quote `"0xbf"` in YAML. Unquoted, `0xbf` is the hex number 191 (broke a Grafana annotation, a Dawarich env value and the authentik brand title).
-- Owner runs nushell. Write all owner-facing commands in nushell syntax, not POSIX sh (`let` for session-local, `$env.X` only for export, `http get`/`http post` not curl, `from json` not `jq`, quoted `"@nameserver"` args).

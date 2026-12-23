@@ -233,7 +233,7 @@ function rewriteLinks(html: string, mdPath: string): string {
     const [path = "", hash] = href.split("#");
     const target = normalize(join(dirname(mdPath), path)).replace(/^\.\//, "");
     if (target.startsWith("..")) return whole;
-    if (target === "docs/web" || target.startsWith("docs/web/"))
+    if (target === "docs/web" || target === "docs/web/")
       return `href="index.html${hash ? "#" + hash : ""}"`;
     const slug = pageOf.get(target);
     if (slug) return `href="${slug}.html${hash ? "#" + hash : ""}"`;
@@ -333,9 +333,13 @@ export function build(opts: { reload?: boolean } = {}) {
   const t0 = performance.now();
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(DIST, { recursive: true });
+  const pages = new Map<string, string>();
   const finish = (slug: string, html: string) => {
+    if (!html.includes("<!-- NAV -->"))
+      throw new Error(`${slug}: missing <!-- NAV --> in page template`);
     html = html.replace("<!-- NAV -->", () => nav(slug));
     if (opts.reload) html = html.replace("</body>", () => RELOAD + "</body>");
+    pages.set(`${slug}.html`, html);
     writeFileSync(join(DIST, `${slug}.html`), html);
   };
   // "<" escaped: a commit subject must not close the <script>.
@@ -355,6 +359,17 @@ export function build(opts: { reload?: boolean } = {}) {
   const template = read(join(WEB, "pages", "doc.html"));
   for (const page of PAGES.filter((p) => p.md))
     finish(page.slug, renderDoc(page, template));
+  for (const [file, html] of pages) {
+    for (const [, target, id] of html.matchAll(
+      /<a\b[^>]*\bhref="([\w-]+\.html)(?:#([\w-]+))?"/g,
+    )) {
+      const page = pages.get(target!);
+      if (!page || (id && !page.includes(`id="${id}"`)))
+        throw new Error(
+          `${file}: broken link to ${target}${id ? `#${id}` : ""}`,
+        );
+    }
+  }
   const ms = Math.round(performance.now() - t0);
   console.log(
     `web: ${PAGES.length} pages in ${relative(process.cwd(), DIST) || "."} (${data.commits.length} commits, ${data.tags.length} tags, ${data.roadmap.length} roadmap versions) in ${ms} ms`,

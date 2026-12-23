@@ -1,93 +1,32 @@
-# The commands for this repository.
-
-# List the recipes
+# List commands.
 default:
     @just --list
 
 # Run the same gates as CI. No cluster access.
 check: (fmt "--check") lint test build
 
-# Check scripts, docs types, CRD pins and the LAN core.
+# Check scripts and documentation types.
 lint: _deps
     shellcheck scripts/*.sh
     cd docs/web && bun run typecheck
-    just pins
 
-# Check the Flux payload and Jellyfin. On devil, --agent tests HEAD in a disposable VM.
+# Check pins, the Flux payload and regressions. On devil, --agent tests HEAD in a VM.
 [arg("agent", long, value="yes")]
 test agent="no":
     @just {{ if agent == "yes" { "_agent" } else { "_local" } }}
 
-_local: artifact
+_local: _pins artifact
     bun test tests
 
 _agent:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    work=$(mktemp -d /tmp/infra-test.XXXXXXXX)
-    trap 'rm -f "$work"/{source.tar,output}; rmdir "$work"' EXIT
-    rev=$(git rev-parse HEAD)
-    worker=$(nix build --no-link --print-out-paths "$HOME/Projects/omni#agent")/bin/agent
-    git archive --format=tar "$rev" kubernetes justfile scripts/artifact.sh tests >"$work/source.tar"
-    status=0
-    SECONDS=0
-    "$worker" --archive "$work/source.tar" just test >"$work/output" || status=$?
-    # Only the output comes from the guest. Record the revision and result on the host.
-    jq -Rs --arg revision "$rev" --arg worker "$worker" --argjson seconds "$SECONDS" \
-      --argjson status "$status" \
-      '{task: "infra: just test", $revision, $worker, $seconds, $status, output: .}' "$work/output"
-    exit "$status"
+    @bash scripts/agent.sh
+
+_pins:
+    bash scripts/pins.sh
 
 # Build all Kustomizations from the local Flux archive.
 artifact:
     bash scripts/artifact.sh
-
-[private]
-pins:
-    #!/usr/bin/env sh
-    set -eu
-    # A chart (or operator image) and its pinned CRD tag move together
-    # (AGENTS.md). Renovate groups them (renovate.json5); this catches a
-    # PR that bumps one alone. Columns: CRD GitRepository, tag prefix,
-    # the file with the chart version (or image tag).
-    crds=kubernetes/cluster/crds.yaml
-    bad=0
-    while read -r repo prefix file; do
-        tag="$(yq "select(.kind == \"GitRepository\" and .metadata.name == \"${repo}\") | .spec.ref.tag" "$crds")"
-        case "$file" in
-          *operator.yaml) version="v$(grep -o 'operator/cmd/operator:v[0-9.]*' "$file" | head -n1 | sed 's/.*:v//')" ;;
-          *) version="$(yq 'select(.kind == "HelmRelease") | .spec.chart.spec.version' "$file")" ;;
-        esac
-        if [ "$tag" != "${prefix}${version#v}" ] && [ "$tag" != "${prefix}${version}" ]; then
-            echo "check: ${repo} is ${tag}, but ${file} has ${version}" >&2
-            bad=1
-        fi
-    done <<'PAIRS'
-    traefik-crds v kubernetes/infrastructure/ingress/traefik/traefik.yaml
-    prometheus-crds kube-prometheus-stack- kubernetes/infrastructure/monitoring/kube-prometheus-stack.yaml
-    k8up-crds k8up- kubernetes/infrastructure/backup/k8up/k8up.yaml
-    knative-operator-crds knative-v kubernetes/infrastructure/knative/operator/operator.yaml
-    PAIRS
-    [ "$bad" = 0 ] || exit 1
-    echo "all CRD tags match their charts"
-
-    # The init container copies the server's web client before patching it.
-    for file in kubernetes/applications/immich/server.yaml kubernetes/applications/media/jellyfin.yaml; do
-        yq -e 'select(.kind == "Deployment") | .spec.template.spec |
-          (.initContainers[] | select(.name == "web") | .image) == .containers[0].image' "$file" >/dev/null \
-          || { echo "check: match the web and server images in $file" >&2; exit 1; }
-    done
-
-    # The LAN core static pods (topf) mirror the Flux DNS apps: same images, same zone records.
-    lan=talos/patches/worker/01-lan-core.yaml.tpl
-    for image in $(grep -hoE 'docker.io/(adguard/adguardhome|cznic/knot|cznic/knot-resolver):[^ ]+' kubernetes/applications/agh/deployment.yaml kubernetes/applications/dns/resolver.yaml); do
-        grep -qF "$image" "$lan" || { echo "check: ${lan} does not use ${image}" >&2; bad=1; }
-    done
-    a="$(grep -E '[[:space:]]IN[[:space:]]+A[[:space:]]' kubernetes/applications/dns/knot/internal.zone | awk '{print $1,$4}' | sort)"
-    b="$(grep -E '[[:space:]]IN[[:space:]]+A[[:space:]]' "$lan" | awk '{print $1,$4}' | sort)"
-    [ "$a" = "$b" ] || { echo "check: the zone in ${lan} differs from internal.zone" >&2; bad=1; }
-    [ "$bad" = 0 ] || exit 1
-    echo "LAN core matches the DNS apps"
 
 # Format every file (treefmt.toml) and update the talos/ fingerprint. `just fmt --check` only reports.
 fmt *flags:
