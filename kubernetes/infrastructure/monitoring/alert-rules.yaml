@@ -74,8 +74,36 @@ spec:
           annotations:
             summary: "Flux {{ $labels.customresource_kind }} {{ $labels.name }} is not ready: no change reaches the cluster"
             description: "Run flux get all -A. See docs/CLUSTER.md#debugging-playbook."
-    # Backups: k8up Jobs `backup-*` run daily. A failed Job fires KubeJobFailed;
-    # this catches a schedule that stops running.
+    # K8up retains failed Jobs after recovery. Compare starts so an older
+    # overlapping run cannot clear a newer failure.
+    - name: jobs
+      rules:
+        - record: job:k8up_prune_start_time:seconds
+          expr: |
+            label_replace(
+              kube_job_status_start_time{job="kube-state-metrics",job_name=~"prune-.+-prune-[a-z0-9]{5}"},
+              "schedule", "$1", "job_name", "prune-(.+)-prune-[a-z0-9]{5}"
+            )
+        - alert: KubeJobFailed
+          expr: |
+            (kube_job_failed{job="kube-state-metrics"} > 0)
+            unless on (namespace, job_name) (
+              job:k8up_prune_start_time:seconds
+              < on (namespace, schedule) group_left
+              max by (namespace, schedule) (
+                job:k8up_prune_start_time:seconds
+                and on (namespace, job_name)
+                (kube_job_status_completion_time{job="kube-state-metrics"} > 0)
+              )
+            )
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Job {{ $labels.namespace }}/{{ $labels.job_name }} failed"
+            description: "Check the Job and its pod logs. For K8up prune jobs, check the next run of the same schedule."
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubejobfailed
+    # A stopped schedule produces no failed Job.
     - name: backup
       rules:
         - alert: BackupStale

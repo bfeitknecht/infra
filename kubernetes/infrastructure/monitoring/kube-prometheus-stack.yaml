@@ -39,6 +39,7 @@ spec:
         KubeCPUOvercommit: true
         KubeMemoryOvercommit: true
         KubeClientCertificateExpiration: true
+        KubeJobFailed: true
     # Scrape traffic: the apiserver sends 92k samples per scrape from oci over
     # Tailscale, used only by the stock SLO rules (5m windows and longer).
     kubeApiServer:
