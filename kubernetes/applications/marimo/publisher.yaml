@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: marimo-publisher
+spec:
+  selector:
+    app.kubernetes.io/name: marimo
+  ports:
+    - port: 8081
+      targetPort: publisher
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: marimohub
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: marimohub
+  to:
+    - group: ""
+      kind: Service
+      name: marimo-publisher
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: marimo-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: marimo
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ingress
+            app.kubernetes.io/name: traefik
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "8081"
+              protocol: TCP

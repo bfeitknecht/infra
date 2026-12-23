@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploy a notebook</title>
+  <style>
+    body {
+      color-scheme: light dark;
+      background: Canvas;
+      color: CanvasText;
+      max-width: 32rem;
+      margin: 10vh auto;
+      padding: 1rem;
+      font: 1rem/1.5 system-ui;
+    }
+    select,
+    input,
+    button {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0.3rem 0 1rem;
+      padding: 0.6rem;
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+    }
+    a {
+      color: inherit;
+    }
+  </style>
+  <main>
+    <a href="/">Marimohub</a>
+    <h1>Deploy a notebook</h1>
+    <p>
+      The latest saved code becomes public. A deployment replaces any page at
+      the same address.
+    </p>
+    <form>
+      <label>Project<select id="project" required></select></label>
+      <label>Notebook<select id="notebook" required></select></label>
+      <label
+        >marimo.0xbf.ch/<input
+          id="slug"
+          required
+          maxlength="63"
+          pattern="[a-z]([a-z0-9\-]{0,61}[a-z0-9])?"
+          placeholder="mnist-study"
+      /></label>
+      <button disabled>Deploy</button>
+    </form>
+    <output aria-live="polite"></output>
+  </main>
+  <script type="module">
+    const project = document.querySelector("#project");
+    const notebook = document.querySelector("#notebook");
+    const slug = document.querySelector("#slug");
+    const button = document.querySelector("button");
+    const status = document.querySelector("output");
+    async function hub(path) {
+      const response = await fetch("/api/v1/projects" + path, {
+        redirect: "error",
+      });
+      if (!response.ok)
+        throw Error(
+          "Could not read the notebook list or source. Sign in again.",
+        );
+      return (await response.json()).data;
+    }
+    async function options(select, path, title) {
+      select.replaceChildren();
+      let cursor;
+      do {
+        const page = await hub(
+          path + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
+        );
+        for (const item of page.items) {
+          if (item.status === "active")
+            select.add(new Option(item[title], item.id));
+        }
+        cursor = page.next_cursor;
+      } while (cursor);
+    }
+    function suggest() {
+      status.textContent = "";
+      const title = notebook.selectedOptions[0]?.text || "";
+      slug.value = title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^[^a-z]+/, "")
+        .slice(0, 63)
+        .replace(/-+$/, "");
+      button.disabled = !notebook.value;
+    }
+    const path = () => `/${encodeURIComponent(project.value)}/notebooks`;
+    async function load() {
+      project.disabled = button.disabled = true;
+      status.textContent = "Loading notebooks…";
+      try {
+        await options(notebook, path(), "title");
+        suggest();
+        if (!notebook.value)
+          status.textContent = "No active notebooks in this project.";
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        project.disabled = false;
+      }
+    }
+    project.onchange = load;
+    notebook.onchange = suggest;
+    document.querySelector("form").onsubmit = async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      project.disabled =
+        notebook.disabled =
+        slug.disabled =
+        button.disabled =
+          true;
+      status.textContent = "Exporting…";
+      try {
+        const { code } = await hub(
+          `${path()}/${encodeURIComponent(notebook.value)}/content`,
+        );
+        if (!code) throw Error("Save the notebook before deploying.");
+        const response = await fetch(
+          `/deploy?slug=${encodeURIComponent(slug.value)}`,
+          { method: "POST", body: code, redirect: "error" },
+        );
+        if (!response.ok)
+          throw Error(`Deployment failed (${response.status}).`);
+        const link = document.createElement("a");
+        link.textContent = link.href = `https://marimo.0xbf.ch/${slug.value}/`;
+        status.replaceChildren(link);
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        project.disabled =
+          notebook.disabled =
+          slug.disabled =
+          button.disabled =
+            false;
+      }
+    };
+    try {
+      await options(project, "", "name");
+      if (project.value) await load();
+      else status.textContent = "Create a project in Hub first.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  </script>
+</html>

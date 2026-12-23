@@ -35,6 +35,25 @@ spec:
         - name: authentik-server
           namespace: authentik
           port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /deploy
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: internal-allowlist
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: authentik
+      backendRefs:
+        - name: marimo-publisher
+          namespace: marimo
+          port: 8081
     - filters:
         - type: ExtensionRef
           extensionRef:

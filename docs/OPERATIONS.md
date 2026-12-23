@@ -190,11 +190,14 @@ Run a cell. Check that Hub starts a pod in `marimo-kernels`.
 Save the notebook before closing the editor. Hub keeps the notebook source
 and `pyproject.toml`. Treat other kernel files as temporary.
 
-To publish, download the Python notebook to `~/Projects/marimo/<project>/app.py`.
-Use a cluster context with `pods/exec` access in `marimo`. In the project
-folder, run `just deploy`. This replaces only that page after a checksum
-check. Open `https://marimo.0xbf.ch/<project>/` without signing in.
-Test an interactive control. Visitors can read the source.
+Save the notebook. Select **Deploy** in the Hub header or open
+`https://marimohub.internal/deploy`. Select the project and notebook.
+Check the suggested page name. Select **Deploy** to replace that page.
+Only the saved code ships. Visitors can read it. Workspace files stay private.
+Open `https://marimo.0xbf.ch/<slug>/` without signing in. Test a control.
+
+For a local file, use a cluster context with `pods/exec` access in `marimo`.
+Run `just deploy ~/Projects/study.py` in `~/Projects/marimo`.
 
 ### Model gateway (LiteLLM)
 

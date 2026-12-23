@@ -2650,14 +2650,16 @@
           ns: "marimo",
           ks: "marimo",
           host: "https://marimo.0xbf.ch",
-          image: "caddy:2.11.9-alpine",
+          image: "caddy:2.11.9-alpine + marimo:0.26.1",
           desc: "Public interactive notebooks. Python runs in the browser.",
-          ports: "HTTP 8080",
+          ports: "HTTP 8080 (public), 8081 (private publisher)",
           deps: ["storage", "traefik", "k8up-crds"],
           secrets: [],
           storage: "marimo-data 2Gi (rbpi, k8up)",
           runbook: "docs/OPERATIONS.md",
-          notes: ["Run just deploy from a notebook folder."],
+          notes: [
+            "Use Deploy in Hub or just deploy with a local notebook path.",
+          ],
         },
         {
           id: "marimohub",
@@ -3226,7 +3228,7 @@
           prio: 1,
           cat: "manual",
           t: "Verify notebook editing and publishing after release",
-          d: "Sign in as bf, run a cell and publish wave. Test the slider without a login.",
+          d: "Sign in as bf, save a notebook with a slider and select Deploy in Hub. Test the public slider without a login.",
           svc: "marimohub",
         },
         {
@@ -4725,6 +4727,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-23",
+          "Added Deploy to the Hub header. Publish a saved notebook through the Hub API and the Marimo WASM exporter.",
+        ],
         [
           "2026-12-23",
           "Added shared public Marimo pages and a private marimohub workspace with isolated notebook pods.",

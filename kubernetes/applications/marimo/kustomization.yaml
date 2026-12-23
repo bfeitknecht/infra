@@ -4,3 +4,9 @@ namespace: marimo
 resources:
   - marimo.yaml
   - backup-schedule.yaml
+  - publisher.yaml
+configMapGenerator:
+  - name: marimo-config
+    files:
+      - deploy.html
+      - publisher.py
