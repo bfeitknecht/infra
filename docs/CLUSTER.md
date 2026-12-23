@@ -164,7 +164,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **The 0xbf mark (owner rule, broken several times):** dark theme = black circle (the page background), white ^, white box, black @ (apex `brand/mark.svg`). Light theme = the inverse (`mark-dark.svg`). In the docs site SVG: circle and @ `var(--bg)`, ^ and box `currentColor` (`var(--fg)`). Do not flip it.
 - Format with `just fmt` (treefmt, `treefmt.toml`, plus the talos/ fingerprint; also `nix fmt` and Zed's format on save). Cluster YAML: yamlfmt with `.yamlfmt` (2-space indent, comments and key order kept). Markdown, other YAML, JSON, CSS, HTML, TypeScript: prettier. Sops files and `docs/web/bun.lock` are excluded.
 - Use Gateway API for all routing. The Traefik dashboard IngressRoute is the only exception.
-- An internal route uses `internal-allowlist`: add `../../components/internal-allowlist` to the app's `resources:` (the app kustomization sets `namespace:`). Never copy the Middleware.
+- For each internal HTTPRoute, include `../../components/internal-allowlist` in the app's `resources:`. Set the app namespace. Reference that Middleware on every rule. Add the name to the `internal-hosts` certificate. `just artifact` checks the [rendered routes](COMPONENTS.md#internal-routes).
 - Do not vendor manifests. Operators and charts are pinned.
 - Keep YAML comments only for load-bearing facts.
 - No hardcoded IPs in Helm values. Keep cluster-specific values in git resources (ipam pool, middlewares).

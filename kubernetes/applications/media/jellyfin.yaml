@@ -333,6 +333,12 @@ spec:
             type: RegularExpression
             value: "(?i)^/+(emby/+)?users/+(authenticatebyname|[^/]+/+authenticate)/*$"
       filters:
+        - &internal
+          type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: internal-allowlist
         - type: ExtensionRef
           extensionRef:
             group: traefik.io
@@ -341,12 +347,7 @@ spec:
       backendRefs:
         - name: jellyfin
           port: 80
-    - filters:
-        - type: ExtensionRef
-          extensionRef:
-            group: traefik.io
-            kind: Middleware
-            name: internal-allowlist
+    - filters: [*internal]
       backendRefs:
         - name: jellyfin
           port: 80

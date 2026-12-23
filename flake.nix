@@ -85,6 +85,7 @@
               pkgs.fluxcd
               pkgs.just
               pkgs.yq-go
+              pkgs.jq
               pkgs.shellcheck
               pkgs.bun
             ];
@@ -102,7 +103,6 @@
               pkgs.age
               # the justfile, CI checks
               pkgs.yamlfmt
-              pkgs.jq
               # backups (k8up's restic repository), the oci control plane
               pkgs.restic
               pkgs.oci-cli

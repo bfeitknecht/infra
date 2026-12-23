@@ -12,6 +12,7 @@ flux build artifact --path kubernetes --output "$work/manifests.tgz"
 tar -xzf "$work/manifests.tgz" -C "$stage/kubernetes"
 diff -qr kubernetes "$stage/kubernetes"
 
+policy=$PWD/scripts/policy.jq
 cd "$stage"
 # Flux applies the root directory as a list. External CRD sources live elsewhere.
 yq -N 'select(.kind == "Kustomization" and .spec.sourceRef.kind == "OCIRepository") | .spec.path' \
@@ -29,19 +30,20 @@ while IFS= read -r path; do
     echo "Unexpected Flux path: $path" >&2; exit 1
     ;;
   esac
-  # Test rendered resources. A patch can override the value in the source.
-  kubectl kustomize "$path" | yq -N '
-    select(.apiVersion == "k8up.io/v1" and .kind == "Schedule" and .spec.backup != null)
-    | select(.spec.backup.podSecurityContext.runAsUser != 0)
-    | .metadata.name + ": set backup.podSecurityContext.runAsUser to 0"
-  ' >>"$work/errors"
+  # Routes and certificates can come from different Kustomizations.
+  kubectl kustomize "$path" | yq -o=json -I=0 '
+    select(.kind == "HTTPRoute" or .kind == "Middleware" or
+      .kind == "Certificate" or .kind == "Schedule")
+  ' >>"$work/resources"
   ((count += 1))
 done <"$work/paths"
 ((count > 0)) || {
   echo "No Kustomizations found" >&2; exit 1
 }
-echo "Flux artifact: $count Kustomizations build"
+allowlist=$(yq -e -o=json '.spec' kubernetes/components/internal-allowlist/middleware.yaml)
+jq -rs --argjson allowlist "$allowlist" -f "$policy" "$work/resources" >"$work/errors"
 if [[ -s $work/errors ]]; then
   cat "$work/errors" >&2
   exit 1
 fi
+echo "Flux artifact: $count Kustomizations build and pass policy"

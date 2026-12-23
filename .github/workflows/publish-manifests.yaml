@@ -1,11 +1,9 @@
-# Publishes the OCI artifact (the Flux source) for a release tag. The
-# artifact tag equals the git tag.
 name: Publish OCI Artifact
 
 on:
   push:
     tags:
-      - "v*" # Triggers on tags like v1.0.0, v1.0.1, etc.
+      - "v*"
 
 jobs:
   publish:
@@ -14,8 +12,11 @@ jobs:
       contents: read
       packages: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
+
+      - name: Validate the payload
+        run: nix develop .#ci -c bash scripts/artifact.sh "$RUNNER_TEMP/payload"
 
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
@@ -24,15 +25,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Flux CLI
-        uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
-
-      - name: Validate the payload
-        run: bash scripts/artifact.sh "$RUNNER_TEMP/payload"
-
       - name: Publish OCI Artifact to GHCR
         run: |
-          flux push artifact oci://ghcr.io/${{ github.repository_owner }}/infra:${{ github.ref_name }} \
+          nix develop .#ci -c flux push artifact "oci://ghcr.io/$GITHUB_REPOSITORY_OWNER/infra:$GITHUB_REF_NAME" \
             --path="$RUNNER_TEMP/payload" \
-            --source="${{ github.server_url }}/${{ github.repository }}" \
-            --revision="${{ github.ref_name }}"
+            --source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --revision="$GITHUB_REF_NAME"

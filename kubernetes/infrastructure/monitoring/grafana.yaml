@@ -11,7 +11,13 @@ spec:
   hostnames:
     - grafana.internal
   rules:
-    - backendRefs:
+    - filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: internal-allowlist
+      backendRefs:
         # namespace-prefixed fullname: the HelmRelease installs as
         # monitoring-kube-prometheus-stack, not kube-prometheus-stack
         - name: monitoring-kube-prometheus-stack-grafana

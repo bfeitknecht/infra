@@ -6,7 +6,7 @@ trap 'rm -f "$work"/{source.tar,output}; rmdir "$work"' EXIT
 rev=$(git rev-parse HEAD)
 worker=$(nix build --no-link --print-out-paths "$HOME/Projects/omni#agent")/bin/agent
 # Include only the unrendered LAN template. Never archive the Talos checkout.
-git archive --format=tar "$rev" kubernetes justfile scripts/{artifact,pins}.sh tests \
+git archive --format=tar "$rev" kubernetes justfile scripts/{artifact.sh,pins.sh,policy.jq} tests \
   talos/patches/worker/01-lan-core.yaml.tpl >"$work/source.tar"
 status=0
 SECONDS=0

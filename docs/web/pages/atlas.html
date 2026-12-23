@@ -3118,7 +3118,7 @@
           ks: "monitoring",
           host: "https://grafana.internal · https://gatus.internal",
           image:
-            "kube-prometheus-stack 94.7.1 · gatus v5.38.0 · gpu-exporter 2.2.0",
+            "kube-prometheus-stack 96.2.2 · gatus v5.38.0 · gpu-exporter 2.2.0",
           desc: "Curated observability stack on rbpi with custom 0xbf home dashboard & Discord alerts.",
           ports: "—",
           deps: ["prometheus-crds", "traefik"],
@@ -3130,6 +3130,7 @@
           notes: [
             "Stock 40 dashboards off; custom 0xbf dashboard + Flux CR state metrics + NVML GPU exporter.",
             "Lives on rbpi so alerts still fire when rzbl goes down.",
+            "After the next release, check Grafana OIDC on the LAN and HTTP 403 from outside the allowlist.",
           ],
         },
         {
@@ -3632,7 +3633,7 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
             {
               n: "05",
               t: "Allowlist + SSO",
-              d: "internal-allowlist (10.10/16, 100.64/10) + authentik forward auth",
+              d: "Allow LAN, tailnet and pod IPs. Grafana uses authentik OIDC.",
             },
           ],
           note: "Internal CA has critical X.509 Name Constraints (permitted: [internal]) so a leaked CA key can never sign public domains. Every *.internal host is listed explicitly (no *.internal wildcard).",
@@ -4653,6 +4654,14 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-23",
+          "Grouped component notes into 21 linked sections. Moved retired services out of the active service notes.",
+        ],
+        [
+          "2026-12-23",
+          "Added internal route and backup checks to the Flux artifact gate. Added the shared filter to Grafana and Jellyfin in Git. Deployment pending.",
+        ],
         [
           "2026-12-23",
           "Linked component notes to shared cluster rules. The docs build checks navigation and links between rendered pages.",

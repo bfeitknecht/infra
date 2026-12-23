@@ -6,7 +6,7 @@ Flux deploys Talos cluster manifests from a tagged OCI artifact. GitHub is
 ## Before editing
 
 - Read the affected entry in [Components](docs/COMPONENTS.md). Update it in
-  the same commit. Use `rg -n -i 'name' docs/COMPONENTS.md` to find it.
+  the same commit. Find sections with `rg -n '^##' docs/COMPONENTS.md`.
 - For cluster work, read the relevant [rules and traps](docs/CLUSTER.md):
   naming, workload placement, dependencies, secrets and conventions.
   For incidents use its debugging playbook and [Operations](docs/OPERATIONS.md).
