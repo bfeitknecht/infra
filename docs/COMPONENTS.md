@@ -10,7 +10,7 @@ how and the why. Keep it current in the same commit as the change.
 
 - **Docs site:** [build.ts](web/build.ts) checks the navigation placeholder and links between rendered HTML pages. Use `just serve` to preview the site. Keep naming, debugging and formatting rules in [Cluster](CLUSTER.md).
 
-- **Offline checks:** Infra owns its tests. `just test --agent` builds the worker from the trusted `~/Projects/omni` checkout and runs `just test` on infra HEAD in the guest. Use `just check` for full CI, including formatting, lint and the docs build.
+- **Local checks:** `just test` checks the working tree without cluster credentials. Use `just check` for the full CI suite.
 
 - **Regression checks:** `just test` runs [pin checks](../scripts/pins.sh) and [regression fixtures](../tests/pins.test.js). Match chart and operator versions to CRD tags. Match the named web and server images for Immich and Jellyfin. Keep LAN images and A records in sync. `just artifact` rejects a rendered k8up backup Schedule without numeric UID 0. See [Operations](OPERATIONS.md) section 9 for the restore drill.
 
@@ -267,9 +267,8 @@ See [cluster naming rules and exceptions](CLUSTER.md#naming-conventions). A PVC 
 
 `ai@devil` is a trusted operator. Its default `view` context also has
 `ai-operate`. Patch access covers entire objects, including workload specs.
-It cannot enforce a restart-only policy. Keep both contexts and all host
-credentials out of task VMs. The first worker builds offline. See
-`omni/docs/software-factory.md`. Replace general patch access with a
+It cannot enforce a restart-only policy. Give the planned `pots@devil`
+account neither context. See `omni/docs/pots.md`. Replace general patch access with a
 restricted operation before automating live reconciliation.
 
 - `kubectl --kubeconfig kubeconfig ...` (repo root, gitignored). Server is K8s 1.37.4 (1.37.4 on 2026-12-13 via `just talos` after #93/#94 merged; upgraded 2026-11-17 one minor at a time; etcd snapshots in `.private/`). Local kubectl matches (1.37.3). `talos/topf.yaml` `kubernetesVersion` is the declared version: `just talos` upgrades to it with `talosctl upgrade-k8s` (skew checks) before it applies the config. A bare `topf apply` with a new version skips those checks.

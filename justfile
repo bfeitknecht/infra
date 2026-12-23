@@ -10,16 +10,9 @@ lint: _deps
     shellcheck scripts/*.sh
     cd docs/web && bun run typecheck
 
-# Check pins, the Flux payload and regressions. On devil, --agent tests HEAD in a VM.
-[arg("agent", long, value="yes")]
-test agent="no":
-    @just {{ if agent == "yes" { "_agent" } else { "_local" } }}
-
-_local: _pins artifact
+# Check pins, the Flux payload and regressions.
+test: _pins artifact
     bun test tests
-
-_agent:
-    @bash scripts/agent.sh
 
 _pins:
     bash scripts/pins.sh

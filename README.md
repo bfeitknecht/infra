@@ -59,7 +59,6 @@ flowchart LR
 ```sh
 just check          # format check, lint, Flux artifact test and docs build
 just test           # test the working tree locally
-just test --agent   # test HEAD in a disposable VM on devil
 just fmt            # format every file (treefmt.toml)
 just serve          # preview the docs at http://127.0.0.1:4000
 just release X.Y.Z  # check, tag, push
