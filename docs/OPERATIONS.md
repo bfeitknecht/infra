@@ -360,8 +360,9 @@ prove that restic read all files. Check for zero errors and plausible byte count
 
 Use the repository flake and `just` to list its commands. Both infra and omni
 provide `fmt`, `fmt --check`, `lint`, `test` and `check`. Infra also has
-`artifact`, `build`, `serve` and `release`. On devil, run `just test-infra`
-from omni to check a committed infra revision in a disposable guest.
+`artifact`, `build`, `serve` and `release`. On devil, run `just test --agent`
+from omni to check worker isolation. Use `just test --infra` there to run
+infra's `just test` on the latest local commit in a disposable guest.
 
 ## 11. Talos and a rebuild
 

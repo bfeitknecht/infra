@@ -6,6 +6,8 @@ how and the why. Keep it current in the same commit as the change.
 
 ## Component notes
 
+- **Offline checks from omni:** `just test --infra` runs only the Flux payload and Jellyfin tests on the local infra HEAD. Run `just check` in infra for full CI, including formatting, lint and the docs build.
+
 - **Regression checks:** `just artifact` rejects a rendered k8up backup Schedule without numeric UID 0. `just lint` compares the web init image with the server image for Immich and Jellyfin. For the restore drill see Operations section 9.
 
 - **Season picker checks:** `bun test tests/seasons.test.js` runs the deployed adapter source with simulated plugin load events and Seerr data. `just test` includes it. This does not exercise a live browser. See the Jellyfin card in the atlas for the manual check after an upgrade.
