@@ -21,7 +21,7 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 
 - Do not run `kubectl apply`. Dry-run is allowed.
 - OCIRepository tracks `semver >=1.0.0`. Re-tagging the same commit does nothing. Check tag content with `git show <tag>:<path>`.
-- A broken tag breaks reconcile until the next tag. `just release X.Y.Z` gates on `just fmt --check` and `just check`.
+- A broken tag can block reconciliation. Use `just release X.Y.Z --check` to verify the release without creating a tag.
 - `just serve` previews the docs on 127.0.0.1:4000. `just build` writes `docs/web/dist`. Register Markdown pages in `docs/web/build.ts`.
 - Owner runs nushell. Write all owner-facing commands in nushell (`let`, `$env.X` only for export, `http get`, `from json`, quoted `"@nameserver"` args).
 
@@ -140,7 +140,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 
 - SOPS + age, post-quantum recipients only (`age1pq1`, since 2026-12-04): the owner (anti), devil, and a Flux-only key. `.sops.yaml` matches `*.sops.yaml`. Flux decrypts with Secret `sops-age` in `flux-system`, key `pq.agekey`; its only copy outside the cluster is `recovery/sops-age.sops.yaml`, encrypted to the owner key only (the owner makes it: `docs/OPERATIONS.md` section 11). Lost: make a new one, add it as recipient, `sops updatekeys` + `sops rotate` with an owner key. The file list is in `docs/COMPONENTS.md` (Secrets).
 - **Do not decrypt existing secrets to read them. Never print, log or write a plaintext value.**
-- Agents may seed **random** secrets: generate in a shell variable, pipe `kubectl create secret ... --dry-run=client -o yaml | sops --encrypt --filename-override <file> --input-type yaml --output-type yaml /dev/stdin > <file>`. Check structure with `sops -d` piped into a redacting parser.
+- Agents may seed **random** secrets. Generate the value in memory. Pipe `kubectl create secret ... --dry-run=client -o yaml` directly to `sops --encrypt --filename-override <file> --input-type yaml --output-type yaml /dev/stdin > <file>`. Check the encrypted structure without decryption.
 - Owner-provided values come from a file in `.private/` or from `input -s` on the owner's side.
 - Some apps echo their config on errors. After a crash loop, check logs before you share them, and rotate any leaked value.
 
@@ -156,7 +156,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 2. `kubectl -n flux-system describe kustomization <name>`: build, dry-run, apply or health error.
 3. `kubectl -n <ns> describe helmrelease <name>`: chart values schema error.
 4. All Flux controllers crash with `dial tcp 10.96.0.1:443: no route to host`: in-cluster routing is down (often after a Cilium restart). Fix the datapath, then `kubectl -n flux-system rollout restart deployment`.
-5. Before a tag: `just check` (builds every Kustomization), `just fmt --check`, `kubectl apply --dry-run=server -f <file>` for `cluster/*.yaml`.
+5. Before a tag, run `just check`. Run `kubectl apply --dry-run=server -f <file>` for each changed file in `kubernetes/cluster/`.
 6. After a chart bump, diff `values.yaml` against the pinned values.
 
 ## Conventions

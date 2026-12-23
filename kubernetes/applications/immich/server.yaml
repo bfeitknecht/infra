@@ -25,11 +25,8 @@ spec:
         kubernetes.io/hostname: rzbl
       enableServiceLinks: false
       initContainers:
-        # The web client, patched: 0xbf icons, tab title and description; the
-        # look stays Immich. A copy of the image's own /build/www (same tag
-        # as the server), so it follows every upgrade. sirv serves the
-        # precompressed .br/.gz first: delete them for every patched file.
-        # Unmatched patterns leave Immich unbranded, never broken.
+        # Patch a copy of the server image’s web client. Keep the tags in sync.
+        # Remove compressed copies of changed files because sirv prefers them.
         - name: web
           image: ghcr.io/immich-app/immich-server:v4.0.1
           command:
@@ -114,7 +111,6 @@ spec:
             - name: config
               mountPath: /config
               readOnly: true
-            # The patched web client from initContainer `web`.
             - name: web
               mountPath: /build/www
               readOnly: true

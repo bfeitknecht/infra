@@ -1,8 +1,5 @@
 {
-  # The tools to work on infra: `direnv allow` (or `nix develop`) in the
-  # repository. talosctl and kubectl must match the cluster (talos/topf.yaml
-  # talosVersion, kubernetesVersion); flake.lock pins them, so check both
-  # after `nix flake update`.
+  # After a lock update, compare talosctl and kubectl with talos/topf.yaml.
   description = "infra: cluster tools";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -16,8 +13,7 @@
         "x86_64-linux"
       ];
       pkgsFor = system: nixpkgs.legacyPackages.${system};
-      # One formatter per file type (treefmt.toml). `nix fmt`, `just fmt`, CI
-      # and Zed's format on save all run this, so the output is the same.
+      # Use the same treefmt configuration in the editor, Just and CI.
       treefmt =
         pkgs:
         pkgs.writeShellApplication {

@@ -13,11 +13,8 @@ spec:
       labels:
         app: resolver
     spec:
-      # Runs on rbpi (edge, always on) since 2026-11-29; oci is a pure
-      # control plane now. Kresd recursion egresses via home WAN on port 53.
-      # Egress verified clean 2026-11-29 (id.server CH TXT to 1.1.1.1/9.9.9.9
-      # answered directly, a.root answered qr aa). If the ISP firmware :53
-      # hijack returns, move this pod back to oci (taint + toleration).
+      # Kresd uses the home WAN for recursion on port 53. If the ISP intercepts
+      # DNS again, see docs/COMPONENTS.md for the checks and fallback.
       nodeSelector:
         kubernetes.io/hostname: rbpi
       containers:
@@ -101,7 +98,7 @@ metadata:
   namespace: dns
 spec:
   type: ClusterIP
-  # Pinned IP. AGH forwards all queries here. This address is stable.
+  # AGH forwards queries to this fixed address.
   clusterIP: 10.96.0.53
   selector:
     app: resolver

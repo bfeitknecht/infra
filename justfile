@@ -26,9 +26,7 @@ fmt *flags:
     @treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
     @just fingerprint {{ if flags == "--check" { "--check" } else { "" } }}
 
-# The fingerprint of talos/ goes into the node annotation (topf apply sets it)
-# and into the TalosConfigDrift alert, so Prometheus sees a node that missed
-# an apply without Talos credentials in the cluster. `just fmt` runs it.
+# Compare the node annotation with the expected fingerprint without Talos credentials.
 [private]
 fingerprint *flags:
     #!/usr/bin/env sh
@@ -48,7 +46,7 @@ fingerprint *flags:
     rm -f "$out.bak" "$rule.bak"
     echo "fingerprint: ${rev}: commit, then 'just talos'"
 
-# Bring every node to talos/: Talos version and image, Kubernetes version, machine config. One node at a time, rzbl, rbpi, oci; stops at the first error or unhealthy node. Run it again at any time: a node that matches is skipped. `--dry-run` only shows the changes. `--yes` answers every topf [y/n] prompt with yes. `--bootstrap` sets up a new cluster from nodes in maintenance mode (docs/OPERATIONS.md, section 11).
+# Update nodes one at a time. Use --dry-run to preview. See docs/OPERATIONS.md section 11 for --bootstrap and --yes.
 talos *flags:
     #!/usr/bin/env sh
     set -eu
@@ -132,7 +130,6 @@ release version *flags:
     tag="v${version}"
     flags="{{ flags }}"
 
-    # The version is not stored in a file: pass X.Y.Z, and no 'v' prefix.
     printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
       || { echo "release: version '${version}' is not X.Y.Z" >&2; exit 1; }
     ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null \
@@ -146,8 +143,7 @@ release version *flags:
     just check
     case "$flags" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
 
-    # A tag publishes the OCI artifact and Flux reconciles it. A broken tag
-    # blocks reconcile until the next tag, so everything runs before it exists.
+    # A release tag triggers publication and Flux reconciliation.
     git tag -a "${tag}" -m "Release ${version}"
     # One push, so a failed tag push cannot leave the branch without its tag.
     git push --atomic origin HEAD "${tag}"

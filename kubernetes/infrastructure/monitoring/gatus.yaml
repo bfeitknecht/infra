@@ -1,6 +1,4 @@
-# Gatus status page at gatus.internal (named by software, 2026-11-23; was
-# status.internal). Config: gatus-config.yaml (generated
-# ConfigMap: a change rolls the pod). Pinned to rbpi with the rest of monitoring.
+# The generated ConfigMap name changes with gatus-config.yaml to restart Gatus.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

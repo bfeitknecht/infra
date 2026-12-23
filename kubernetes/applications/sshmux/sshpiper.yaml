@@ -27,8 +27,6 @@ spec:
         namespace: flux-system
   targetNamespace: sshmux
   # The Pipe CRD is not used.
-  # Retries: on the switch from the old sshmux Deployment, Flux prunes the
-  # old Deployment/Service after this release first tries to install.
   install:
     crds: Skip
     remediation:

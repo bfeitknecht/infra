@@ -1,6 +1,3 @@
-// Local preview: build, serve dist/ on 127.0.0.1, rebuild when a source
-// changes, and reload the open page. `bun run serve.ts [port]`.
-
 import { watch } from "node:fs";
 import { join, normalize } from "node:path";
 import { build, git } from "./build";
@@ -21,8 +18,7 @@ const rebuild = () => {
 };
 rebuild();
 
-// Sources: the docs tree (without the build output), the top-level Markdown
-// files, and the git refs (a commit changes the journey).
+// Watch Git refs too. Each commit changes the journey page.
 let timer: ReturnType<typeof setTimeout> | undefined;
 const later = (file: string | null) => {
   if (file && /(^|\/)(dist|node_modules)(\/|$)/.test(file)) return;

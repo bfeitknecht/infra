@@ -49,7 +49,7 @@ spec:
         # fills it if empty.
         - name: AUTHENTIK_WEB__BASE_URL
           value: https://auth.0xbf.ch
-        # Mail via Proton SMTP as noreply@0xbf.ch (AGENTS.md "Mail").
+        # Use the shared Proton sender from docs/CLUSTER.md.
         # AUTHENTIK_EMAIL__PASSWORD is in authentik-secrets.
         - name: AUTHENTIK_EMAIL__HOST
           value: smtp.protonmail.ch

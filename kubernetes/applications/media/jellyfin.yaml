@@ -34,10 +34,8 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # Git owns branding.xml (Jellyfish imports, login note), the Media Cleaner
-        # rules, the Media Bar settings (no trailers), the server name (tab title, name in the apps) and the
-        # Trickplay settings: written on every start, so dashboard edits to
-        # them do not last.
+        # Startup replaces dashboard edits to branding, Media Cleaner, Media Bar,
+        # the server name and Trickplay settings.
         - name: settings
           image: docker.io/library/busybox:1.38.0
           command:
@@ -326,8 +324,7 @@ spec:
   hostnames:
     - jellyfin.internal
   rules:
-    # No password sign-in here either (owner, 2026-12-17: authentik only).
-    # Same match as httproute-public.yaml.
+    # Block password login on the internal route as well as the public route.
     - matches:
         - path:
             type: RegularExpression

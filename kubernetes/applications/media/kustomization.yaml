@@ -22,7 +22,6 @@ resources:
   - flaresolverr.yaml
   - seerr.yaml
   - backup-schedule.yaml
-  # Public videos.0xbf.ch (wizard done 2026-11-16).
   - httproute-public.yaml
 configMapGenerator:
   # Decluttarr: the whole config (git-owned). Hash suffix rolls the pod.
@@ -30,10 +29,8 @@ configMapGenerator:
     namespace: media
     files:
       - config.yaml=decluttarr-config.yaml
-  # Jellyfin branding: branding.xml (Jellyfish imports, the 0xbf mark as
-  # logo, login note with the 0xbf sign-in; UI edits are overwritten on every
-  # start) and the web client patch (icons, mark, manifest, login.css;
-  # initContainer `web`).
+  # The web init container copies the branding assets. The settings
+  # container replaces branding.xml at startup, including any UI edits.
   - name: jellyfin-branding
     namespace: media
     files:

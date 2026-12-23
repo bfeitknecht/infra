@@ -36,7 +36,7 @@ spec:
       enabled: true
       servicemonitor:
         enabled: true
-    # Placement: platform controllers prefer rbpi (fate-share with the edge, see AGENTS.md).
+    # Prefer the edge node. See docs/CLUSTER.md for placement rules.
     affinity:
       nodeAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:

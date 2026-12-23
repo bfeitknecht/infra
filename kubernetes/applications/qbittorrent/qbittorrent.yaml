@@ -42,10 +42,8 @@ spec:
         - name: gluetun
           image: docker.io/qmcgaw/gluetun:v3.41.3
           restartPolicy: Always
-          # A container restart keeps the pod netns and gluetun's ip rules.
-          # The new gluetun then fails on "ip rule 101 ... file exists" and the
-          # VPN never comes up (534 restarts, 2026-11-30 to 2026-12-04). Drop
-          # the stale rules before start.
+          # Container restarts preserve pod routing rules. Remove stale rules
+          # before Gluetun tries to add the same rule again.
           command:
             - sh
             - -c
@@ -75,9 +73,7 @@ spec:
               value: "8080"
             - name: TZ
               value: Europe/Zurich
-            # Loading the malicious-hosts block list peaks over the 256Mi
-            # limit at start (steady state ~40 MiB): OOMKilled in a loop since
-            # 2026-12-06. qBittorrent does not need DNS filtering.
+            # Loading DNS block lists can exhaust memory at startup.
             - name: BLOCK_MALICIOUS
               value: "off"
             - name: WIREGUARD_PRIVATE_KEY
@@ -85,8 +81,7 @@ spec:
                 secretKeyRef:
                   name: qbittorrent-secrets
                   key: WIREGUARD_PRIVATE_KEY
-          # Port forwarding runs once after the tunnel is up. If NAT-PMP fails
-          # then (2026-11-26), gluetun never retries: no port. Restart it.
+          # Gluetun does not retry a failed NAT-PMP request. Restart it instead.
           livenessProbe:
             exec:
               command:
@@ -104,10 +99,8 @@ spec:
             requests:
               cpu: 20m
               memory: 64Mi
-            # gluetun v3.41.3 needs about 230 MiB 6 s after its start, with
-            # all block lists off (kernel OOM report, 2026-12-13). 256Mi
-            # killed it on every start: 42 restarts in 6 h, no VPN, and
-            # KubePodNotReady fired and resolved in turns. Steady state ~40 MiB.
+            # Gluetun can exceed 256 MiB during startup even with block lists off.
+            # Steady usage is about 40 MiB.
             limits:
               memory: 512Mi
           volumeMounts:
@@ -189,8 +182,8 @@ spec:
               port: http
             initialDelaySeconds: 20
             periodSeconds: 10
-          # DHT with 0 nodes: magnets never get metadata (2026-11-26 to 11-28,
-          # after a bad VPN start). 10 min at 0 nodes restarts qBittorrent.
+          # Magnets need DHT peers to fetch metadata. Restart after ten minutes
+          # without a node.
           livenessProbe:
             exec:
               command:

@@ -33,16 +33,13 @@ spec:
 
     kubeProxyReplacement: true
     # Socket LB only for host processes. Pods use per-packet service translation.
-    # Kata VMs (devil until 2026-12-16) bypassed socket hooks: with full
-    # socket LB their ClusterIP traffic left untranslated and timed out.
     socketLB:
       hostNamespaceOnly: true
 
     gatewayAPI:
       enabled: false
 
-    # Load-bearing: without it CiliumL2AnnouncementPolicy does nothing, and
-    # no one answers ARP for the LB IPs (AGH .153) on the LAN.
+    # Without L2 announcements, no node answers ARP for the LAN service IPs.
     l2announcements:
       enabled: true
 

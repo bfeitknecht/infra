@@ -5,8 +5,7 @@ metadata:
   namespace: apex
   labels:
     app.kubernetes.io/name: apex-tui
-  # Keel reads keel.sh/* from Deployment metadata. Do not use pod template
-  # metadata. Pod template annotations have no effect and Keel ignores the Deployment.
+  # Keel reads Deployment annotations and ignores pod template annotations.
   annotations:
     keel.sh/trigger: poll
     keel.sh/policy: force
@@ -26,7 +25,6 @@ spec:
       # The image is arm64 only (rbpi). rzbl is amd64.
       nodeSelector:
         kubernetes.io/hostname: rbpi
-      # No Kubernetes API use.
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -34,9 +32,7 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
       volumes:
-        # The host key is the server identity. Use the same key after
-        # a restart to prevent client warnings. Store the key in a
-        # SOPS-encrypted Secret. Do not store the key in the image.
+        # Mount a stable SSH host key so clients can verify the server after restarts.
         - name: host-key
           secret:
             secretName: apex-ssh-host-key
@@ -44,8 +40,7 @@ spec:
             defaultMode: 0440
       containers:
         - name: apex-ssh
-          # Use the same image tag as the site Deployment. One image
-          # provides two entrypoints.
+          # The site and SSH entrypoints share one image. Keep their tags in sync.
           image: ghcr.io/bfeitknecht/apex:latest
           imagePullPolicy: Always
           command: ["/usr/local/bin/apex-ssh"]
@@ -65,8 +60,7 @@ spec:
             - name: host-key
               mountPath: /etc/apex-ssh
               readOnly: true
-          # The process opens the port after it loads the host key.
-          # A TCP connection shows the service is ready.
+          # The server opens the port only after it loads the host key.
           readinessProbe:
             tcpSocket:
               port: 2222

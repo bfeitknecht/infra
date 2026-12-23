@@ -1,6 +1,3 @@
-// Builds the docs site into dist/: the atlas, the journey (from git) and one
-// page per Markdown doc. `bun run build.ts`, or through `just build`.
-
 import {
   mkdirSync,
   copyFileSync,
@@ -92,7 +89,6 @@ type Commit = {
   f: number;
 };
 
-// The history of the workspace: commits, tags, merges and every version of ROADMAP.md.
 function collect() {
   const commits: Commit[] = [];
   const tags: { r: string; t: string; d: string; s: string }[] = [];

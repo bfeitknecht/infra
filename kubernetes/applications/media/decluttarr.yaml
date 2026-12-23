@@ -1,10 +1,6 @@
-# Decluttarr: cleans the Sonarr/Radarr/Lidarr queues and searches the
-# backlog. Git owns the whole config (decluttarr-config.yaml, ConfigMap);
-# API keys come from Secret media-secrets (!ENV). Why (2026-12-13): Sonarr
-# waits on a dead torrent forever (four PLL S04 torrents stalled for 15
-# days), keeps a fake as importPending, and never searches old missing
-# episodes again. No UI, no Service. qBittorrent needs no login from the
-# pod CIDR (auth bypass in its settings initContainer).
+# Sonarr does not retry every stalled download or search the backlog.
+# Decluttarr handles those jobs for Sonarr, Radarr and Lidarr. It reads
+# API keys from media-secrets and reaches qBittorrent from the pod CIDR.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

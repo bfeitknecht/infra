@@ -1,6 +1,5 @@
-# Music manager. Library /data/media/music (Jellyfin music library, later a
-# Subsonic server for phone apps). No login until the owner sets one in
-# Settings > General. Internal only.
+# Jellyfin and Navidrome read the library at /data/media/music.
+# Keep Lidarr internal. Configure its login under Settings > General.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

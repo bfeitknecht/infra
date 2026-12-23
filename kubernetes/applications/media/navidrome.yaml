@@ -1,7 +1,6 @@
 # Music streaming (Subsonic API: Symfonium, Feishin, Supersonic, play:Sub).
 # Reads the Lidarr library read-only. The first login creates the admin.
-# One host: music.0xbf.ch (forward auth, family + friends + developers),
-# also from the LAN; navidrome.internal was dropped 2026-11-24.
+# Use music.0xbf.ch on the LAN too. Forward auth covers the web client.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

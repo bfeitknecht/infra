@@ -1,8 +1,7 @@
 # Flux resource metrics (gotk_resource_info) for kube-state-metrics.
 # From fluxcd/flux2-monitoring-example @7ab65dc (kube-state-metrics-config.yaml),
 # without its `collectors: []` and `--custom-resource-state-only`: those would
-# switch off the normal Kubernetes metrics. Image automation kinds dropped
-# (not installed; AGENTS.md forbids them). HelmRelease valuesFrom reads it.
+# disable standard Kubernetes metrics. Omit the unused image automation CRDs.
 kube-state-metrics:
   rbac:
     extraRules:
