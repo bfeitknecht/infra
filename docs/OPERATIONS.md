@@ -29,6 +29,7 @@ authentik".
 | Jellyfin                           | videos.0xbf.ch                      | OIDC via SSO plugin; "Sign in with 0xbf"     | family, friends, developers; authentik Admins = admin |
 | copyparty                          | files.0xbf.ch                       | forward auth; share links `/shr/` open       | family, developers                                    |
 | Gallery upload                     | gallery.0xbf.ch/upload              | forward auth                                 | user bf only                                          |
+| Notebooks (marimohub)              | marimohub.internal                  | forward auth                                 | user bf only                                          |
 | Dawarich                           | places.0xbf.ch                      | OIDC (PKCE)                                  | family, developers                                    |
 | Navidrome                          | music.0xbf.ch                       | forward auth; `/rest` open for Subsonic apps | family, friends, developers                           |
 | *arr, qBittorrent, Gatus           | *.internal                          | forward auth                                 | authentik Admins                                      |
@@ -181,6 +182,19 @@ and `*.internal` over Tailscale. See `omni/docs/devil.md` for recovery.
   Keep client and server versions in sync through omni. See `omni/docs/ai.md`.
 - **Access:** `ai` has its own home and no sudo. Its default cluster context
   can patch workloads. See [cluster access](COMPONENTS.md#cluster-access).
+
+### Marimo notebooks
+
+Open `https://marimohub.internal` on the LAN or Tailscale. Sign in as `bf`.
+Run a cell. Check that Hub starts a pod in `marimo-kernels`.
+Save the notebook before closing the editor. Hub keeps the notebook source
+and `pyproject.toml`. Treat other kernel files as temporary.
+
+To publish, download the Python notebook to `~/Projects/marimo/<project>/app.py`.
+Use a cluster context with `pods/exec` access in `marimo`. In the project
+folder, run `just deploy`. This replaces only that page after a checksum
+check. Open `https://marimo.0xbf.ch/<project>/` without signing in.
+Test an interactive control. Visitors can read the source.
 
 ### Model gateway (LiteLLM)
 

@@ -1,0 +1,18 @@
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: marimohub-backup
+spec:
+  backup:
+    schedule: "22 4 * * *"
+    podSecurityContext:
+      runAsUser: 0
+    failedJobsHistoryLimit: 3
+  prune:
+    schedule: "22 7 * * *"
+    failedJobsHistoryLimit: 3
+    retention:
+      keepLast: 5
+      keepDaily: 14
+      keepWeekly: 8
+      keepMonthly: 6

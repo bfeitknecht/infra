@@ -158,6 +158,9 @@ how and the why. Keep it current in the same commit as the change.
 
 ## Application tiers
 
+- **Marimo pages** (`applications/marimo/`, rbpi): Caddy serves public WASM exports at `marimo.0xbf.ch/<project>/`. The [marimo repository](https://tangled.org/0xbf.ch/marimo) publishes one HTML file per page to `marimo-data` through Kubernetes exec. One server lists all pages. The browser downloads the runtime and packages. No cluster kernel runs for visitors.
+- **marimohub** (`applications/marimohub/`, rzbl): `marimohub.internal` uses the internal allowlist and authentik forward auth for `bf`. Only Traefik can send identity headers. One Hub process runs the API and maintenance because filesystem storage needs one writer. The init container installs the locked Kubernetes client that the upstream image omits. Hub proxies sessions to temporary pods in `marimo-kernels` on rzbl. The pods have no API token. k8up backs up `marimohub-data` and `marimo-data` separately. `marimohub-secrets.sops.yaml` holds the session signing secret. See [publishing](OPERATIONS.md#marimo-notebooks).
+
 Apps deploy in 3 tiers with different release flows. Public edge is shared. Tier 2/3 platform (Keel, Knative Serving v1.23.0 via Operator with net-gateway-api, `{{.Name}}.0xbf.ch` template) is implemented.
 
 Edge (all tiers): `0xbf.ch` + `*.0xbf.ch` are DNS-only (grey-cloud) A records. Cloudflare handles DNS only. Traffic goes direct to WAN IP `31.164.81.63`. No Cloudflare proxy. Owner rejects orange cloud. Records are kept by favonia/cloudflare-ddns updater (`applications/ddns/`, Zone token in sops Secret). Router forwards `443/80` to `10.10.20.10` (rbpi). Zyxel only NAT-forwards to DHCP-known devices and rejects LB IP `10.10.20.128`. So Traefik binds `hostPort` `80/443` on node for WAN. LB IP serves LAN clients. Traefik terminates LE wildcard cert `wildcard-domain-tls` (Cloudflare DNS-01) and routes: tier-1/tier-2 via HTTPRoutes, whims via per-KSvc HTTPRoutes from Knative net-gateway-api layer on Gateway. No catch-all is needed. Zone SSL mode must be `Full (strict)`. No Flux image-automation controllers. Do not install them. Do not switch OCIRepository off semver.
@@ -253,6 +256,9 @@ kubernetes/
     ├── agh/            AdGuard Home (LAN DNS edge)
     ├── ddns/           favonia/cloudflare-ddns (0xbf.ch to home IP)
     ├── dns/            knotd + kresd (internal. zone, resolver on OCI)
+    ├── marimo/         public WASM notebooks at marimo.0xbf.ch
+    ├── marimohub/      private notebook workspace at marimohub.internal
+    ├── marimo-kernels/ temporary Python pods for marimohub
     ├── media/          ns media: jellyfin (videos.0xbf.ch), *arr, navidrome (music.0xbf.ch), seerr (requests), flaresolverr
     ├── qbittorrent/    torrent client in ns media, egress through gluetun (Proton VPN)
     ├── ollama/         LLM server on rzbl GPU

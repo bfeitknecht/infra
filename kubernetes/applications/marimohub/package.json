@@ -1,0 +1,7 @@
+{
+  "name": "marimohub-kubernetes",
+  "private": true,
+  "dependencies": {
+    "@kubernetes/client-node": "1.4.0"
+  }
+}

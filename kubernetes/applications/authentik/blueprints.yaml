@@ -1369,6 +1369,30 @@ data:
           group: !KeyOf group-authentik-admins
         attrs:
           order: 0
+      - model: authentik_providers_proxy.proxyprovider
+        id: provider-marimohub
+        identifiers:
+          name: marimohub
+        attrs:
+          mode: forward_single
+          external_host: https://marimohub.internal
+          authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+          access_token_validity: hours=24
+      - model: authentik_core.application
+        id: app-marimohub
+        identifiers:
+          slug: marimohub
+        attrs:
+          name: Notebooks (marimohub)
+          provider: !KeyOf provider-marimohub
+          meta_launch_url: https://marimohub.internal
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf app-marimohub
+          user: !Find [authentik_core.user, [username, bf]]
+        attrs:
+          order: 0
       # Navidrome at music.0xbf.ch (forward auth), same groups as Jellyfin.
       # Provider and slug stay "music" (identifiers); the old internal app
       # navidrome is deleted below. Navidrome auto-creates the user from the authentik
@@ -1424,4 +1448,5 @@ data:
             - !KeyOf provider-qbittorrent
             - !KeyOf provider-status
             - !KeyOf provider-bazarr
+            - !KeyOf provider-marimohub
             - !KeyOf provider-music

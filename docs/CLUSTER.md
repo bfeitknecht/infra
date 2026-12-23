@@ -94,6 +94,8 @@ qbittorrent +media; authentik +k8up-crds
 sshmux +traefik
 litellm, knot, exhib, dawarich, copyparty, media, samba +k8up-crds
 stalwart +authentik +k8up-crds
+marimo +k8up-crds; marimo-kernels depends on cilium only
+marimohub +authentik +k8up-crds +marimo-kernels
 ```
 
 Dry-run validates all manifests in a Kustomization before apply. A CR without its CRD fails the dry-run, and then nothing in that Kustomization applies (also not the HelmRelease that would make the CRD). So:
