@@ -4,26 +4,23 @@
 default:
     @just --list
 
-# Check: every Flux Kustomization path must build, every CRD tag must match its chart. Reads from disk, no cluster access.
-check:
+# Run the same gates as CI. No cluster access.
+check: (fmt "--check") lint test build
+
+# Check scripts, docs types, CRD pins and the LAN core.
+lint: _deps
+    shellcheck scripts/*.sh
+    cd docs/web && bun run typecheck
+    just pins
+
+# Build all Kustomizations from the local Flux archive.
+test:
+    bash scripts/artifact.sh
+
+[private]
+pins:
     #!/usr/bin/env sh
     set -eu
-    # `kubectl kustomize` decrypts nothing: sops files build with their
-    # ciphertext, which is what the OCI artifact carries too.
-    # `path:` values sit two spaces in, in the Flux Kustomizations. Only
-    # `./kubernetes/...` paths live in this repo (the OCI artifact root).
-    # The CRD sources use paths inside their pinned GitRepositories instead.
-    # `./kubernetes/cluster` is the Flux root: it holds Kustomization manifests
-    # (Flux resources), not a kustomize directory. Flux applies it as a list.
-    paths="$(grep -hE '^  path: \./kubernetes/' kubernetes/cluster/*.yaml kubernetes/flux/sync.yaml 2>/dev/null \
-      | sed 's/^ *path: //' | grep -v '^\./kubernetes/cluster$' | sort -u)"
-    [ -n "$paths" ] || { echo "check: no Kustomization paths found" >&2; exit 1; }
-    for p in $paths; do
-        printf '==> %s\n' "$p"
-        kubectl kustomize "$p" > /dev/null
-    done
-    echo "all Kustomizations build"
-
     # A chart (or operator image) and its pinned CRD tag move together
     # (AGENTS.md). Renovate groups them (renovate.json5); this catches a
     # PR that bumps one alone. Columns: CRD GitRepository, tag prefix,
@@ -152,19 +149,16 @@ talos *flags:
     done
     [ -n "$dry" ] || echo "talos: all nodes match talos/"
 
-# The docs site in docs/web: `--build` (default) writes docs/web/dist from the docs and git; `--serve [port]` previews it on 127.0.0.1:4000 and rebuilds on change; `--check` type-checks.
-web *flags:
-    #!/usr/bin/env sh
-    set -eu
-    cd docs/web
-    bun install --frozen-lockfile --silent
-    set -- {{ flags }}
-    case "${1:---build}" in
-      --build) bun run build.ts ;;
-      --serve) bun run serve.ts ${2:-} ;;
-      --check) bunx tsc --noEmit -p . ;;
-      *) echo "web: use --build, --serve [port] or --check" >&2; exit 1 ;;
-    esac
+_deps:
+    @cd docs/web && bun install --frozen-lockfile --silent
+
+# Build the documentation in docs/web/dist.
+build: _deps
+    cd docs/web && bun run build
+
+# Preview the docs on localhost and reload on change.
+serve port="4000": _deps
+    cd docs/web && bun run serve {{ quote(port) }}
 
 # Tag vX.Y.Z and push. `--check` validates only. Never commits: tags a clean tree.
 release version *flags:
@@ -186,7 +180,6 @@ release version *flags:
       || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
 
     just check
-    just fmt --check
     case "$flags" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
 
     # A tag publishes the OCI artifact and Flux reconciles it. A broken tag

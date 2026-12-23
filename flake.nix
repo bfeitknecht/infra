@@ -78,14 +78,22 @@
           pkgs = pkgsFor system;
         in
         {
-          default = pkgs.mkShellNoCC {
+          ci = pkgs.mkShellNoCC {
             packages = [
-              # Talos and Kubernetes
-              self.packages.${system}.topf
               (treefmt pkgs)
-              pkgs.talosctl
               pkgs.kubectl
               pkgs.fluxcd
+              pkgs.just
+              pkgs.yq-go
+              pkgs.shellcheck
+              pkgs.bun
+            ];
+          };
+          default = pkgs.mkShellNoCC {
+            inputsFrom = [ self.devShells.${system}.ci ];
+            packages = [
+              self.packages.${system}.topf
+              pkgs.talosctl
               pkgs.kubernetes-helm
               pkgs.kn
               pkgs.cilium-cli
@@ -93,15 +101,11 @@
               pkgs.sops
               pkgs.age
               # the justfile, CI checks
-              pkgs.just
               pkgs.yamlfmt
               pkgs.jq
-              pkgs.yq-go
               # backups (k8up's restic repository), the oci control plane
               pkgs.restic
               pkgs.oci-cli
-              # the docs site (docs/web, `just web`): TypeScript only there
-              pkgs.bun
               # scripts: Python with uv (`uv run`), formatted by ruff
               pkgs.python3
               pkgs.uv

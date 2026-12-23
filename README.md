@@ -57,8 +57,9 @@ flowchart LR
 ```
 
 ```sh
-just check          # build every Kustomization, compare pinned versions
+just check          # format check, lint, Flux artifact test and docs build
 just fmt            # format every file (treefmt.toml)
+just serve          # preview the docs at http://127.0.0.1:4000
 just release X.Y.Z  # check, tag, push
 ```
 
@@ -119,14 +120,15 @@ SOPS with age. Files match `*.sops.yaml`. Flux decrypts them in the cluster.
 
 ## Documentation
 
-| File                                             | Content                               |
-| ------------------------------------------------ | ------------------------------------- |
-| [AGENTS.md](AGENTS.md)                           | rules and traps; read before a change |
-| [docs/COMPONENTS.md](docs/COMPONENTS.md)         | notes per component                   |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md)         | owner runbook and daily use           |
-| [docs/HARDWARE.md](docs/HARDWARE.md)             | machines, parts, datasheets           |
-| [docs/CASE.md](docs/CASE.md)                     | rbpi case: design and build           |
-| [docs/journey.md](docs/journey.md)               | the story so far                      |
-| [docs/web](docs/web) (`just web --serve`)        | docs site: atlas, journey, every doc  |
-| [docs/presentation](docs/presentation/README.md) | slide deck                            |
-| [ROADMAP.md](ROADMAP.md)                         | open work                             |
+| File                                             | Content                              |
+| ------------------------------------------------ | ------------------------------------ |
+| [AGENTS.md](AGENTS.md)                           | start here before a change           |
+| [docs/CLUSTER.md](docs/CLUSTER.md)               | cluster rules and failure notes      |
+| [docs/COMPONENTS.md](docs/COMPONENTS.md)         | notes per component                  |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md)         | owner runbook and daily use          |
+| [docs/HARDWARE.md](docs/HARDWARE.md)             | machines, parts, datasheets          |
+| [docs/CASE.md](docs/CASE.md)                     | rbpi case: design and build          |
+| [docs/journey.md](docs/journey.md)               | the story so far                     |
+| [docs/web](docs/web) (`just serve`)              | docs site: atlas, journey, every doc |
+| [docs/presentation](docs/presentation/README.md) | slide deck                           |
+| [ROADMAP.md](ROADMAP.md)                         | open work                            |

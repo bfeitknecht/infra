@@ -1,5 +1,5 @@
 // Builds the docs site into dist/: the atlas, the journey (from git) and one
-// page per Markdown doc. `bun run build.ts`, or through `just web`.
+// page per Markdown doc. `bun run build.ts`, or through `just build`.
 
 import {
   mkdirSync,
@@ -15,7 +15,7 @@ const WEB = import.meta.dir;
 const INFRA = normalize(join(WEB, "..", ".."));
 const WORKSPACE = dirname(INFRA);
 const DIST = join(WEB, "dist");
-const BLOB = "https://github.com/bfeitknecht/infra/blob/master/";
+const BLOB = "https://github.com/bfeitknecht/infra/blob/main/";
 
 // The journey reads these sibling repositories (missing ones are skipped).
 const REPOS = ["infra", "apex", "exhib", "glob", "thyme", "omni"];
@@ -34,6 +34,12 @@ type Page = { slug: string; title: string; group: string; md?: string };
 // pages/*.html. Repo files without a page (README, AGENTS, the deck) link to GitHub.
 export const PAGES: Page[] = [
   { slug: "index", title: "Atlas", group: "Docs" },
+  {
+    slug: "cluster",
+    title: "Cluster rules",
+    group: "Docs",
+    md: "docs/CLUSTER.md",
+  },
   {
     slug: "components",
     title: "Components",
@@ -60,8 +66,12 @@ export const PAGES: Page[] = [
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-function git(repo: string, ...args: string[]): string {
-  const r = Bun.spawnSync(["git", "-C", join(WORKSPACE, repo), ...args]);
+// A CI checkout or linked worktree need not be named "infra".
+const repoDir = (repo: string) =>
+  repo === "infra" ? INFRA : join(WORKSPACE, repo);
+
+export function git(repo: string, ...args: string[]): string {
+  const r = Bun.spawnSync(["git", "-C", repoDir(repo), ...args]);
   return r.stdout.toString();
 }
 
@@ -88,7 +98,7 @@ function collect() {
   const tags: { r: string; t: string; d: string; s: string }[] = [];
   const merges: Record<string, number> = {};
   for (const repo of REPOS) {
-    if (!existsSync(join(WORKSPACE, repo, ".git"))) continue;
+    if (!existsSync(join(repoDir(repo), ".git"))) continue;
     let cur: Commit | undefined;
     const log = git(
       repo,

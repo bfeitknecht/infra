@@ -3,7 +3,7 @@
 
 import { watch } from "node:fs";
 import { join, normalize } from "node:path";
-import { build } from "./build";
+import { build, git } from "./build";
 
 const WEB = import.meta.dir;
 const INFRA = normalize(join(WEB, "..", ".."));
@@ -31,10 +31,18 @@ const later = (file: string | null) => {
 };
 watch(join(INFRA, "docs"), { recursive: true }, (_, f) => later(f));
 watch(INFRA, (_, f) => (f && f.endsWith(".md") ? later(f) : undefined));
-watch(join(INFRA, ".git"), (_, f) =>
+const gitPath = (name: string) =>
+  git(
+    "infra",
+    "rev-parse",
+    "--path-format=absolute",
+    "--git-path",
+    name,
+  ).trim();
+watch(gitPath("."), (_, f) =>
   f === "HEAD" || f === "ORIG_HEAD" ? later(f) : undefined,
 );
-watch(join(INFRA, ".git", "refs"), { recursive: true }, (_, f) => later(f));
+watch(gitPath("refs"), { recursive: true }, (_, f) => later(f));
 
 const server = Bun.serve({
   hostname: "127.0.0.1",

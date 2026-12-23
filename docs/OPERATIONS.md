@@ -1,7 +1,7 @@
 # Operations: the owner's runbook
 
-How to use the homelab and everything a person does by hand. Rules and traps are in `AGENTS.md`, the full
-notes per component in `docs/COMPONENTS.md`; open tasks are in `ROADMAP.md` and the atlas (`just web --serve`, source `docs/web/pages/atlas.html`,
+How to use the homelab and everything a person does by hand. Rules and traps are in `docs/CLUSTER.md`, the full
+notes per component in `docs/COMPONENTS.md`; open tasks are in `ROADMAP.md` and the atlas (`just serve`, source `docs/web/pages/atlas.html`,
 "Needs you").
 
 Commands are nushell. Run them from the infra repo root with
@@ -268,7 +268,7 @@ CronJob used (push mirror token in `.private/github-mirror-token.sops.yaml`, Ren
 
 ## 7. Secrets
 
-SOPS + age; Flux decrypts. Rules: `AGENTS.md`, Secrets. Full list: `docs/COMPONENTS.md`, Secrets. Patterns:
+SOPS + age; Flux decrypts. Rules: `docs/CLUSTER.md`, Secrets. Full list: `docs/COMPONENTS.md`, Secrets. Patterns:
 
 - Read one value (example): `sops -d <file> | from yaml | get data.<KEY> | decode base64 | decode`.
 - A new secret from a value you have (never echoed):

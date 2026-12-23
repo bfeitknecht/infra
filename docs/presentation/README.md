@@ -32,8 +32,8 @@ in `slides.md`'s front matter (hot-reloads automatically).
 
 ## Companion interactive views
 
-- **Atlas:** `just web --serve`, page Atlas — live topology (with Planned NAS overlay), interactive request path tracer, service inspector, ZFS capacity planner
-- **Journey:** `just web --serve`, page Journey — 76-day commit history, 12 interactive chapters, heatmap, roadmap velocity, and war stories
+- **Atlas:** `just serve`, page Atlas — live topology (with Planned NAS overlay), interactive request path tracer, service inspector, ZFS capacity planner
+- **Journey:** `just serve`, page Journey — 76-day commit history, 12 interactive chapters, heatmap, roadmap velocity, and war stories
 
 ## Pacing (~25–30 min)
 

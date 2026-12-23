@@ -60,7 +60,7 @@ By the numbers
 | lines        | **+195,115 / −130,906**                      |
 | roadmap      | **71** items done, **21** open               |
 
-Source: `just web` builds the Journey page from git (`docs/web/build.ts`)
+Source: `just build` builds the Journey page from git (`docs/web/build.ts`)
 
 <!-- end_slide -->
 

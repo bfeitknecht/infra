@@ -1,10 +1,12 @@
 # Components: the full notes
 
 The details behind `AGENTS.md`. Read the section of a component before you
-change it. AGENTS.md keeps only the rules and the traps; this file keeps the
+change it. `docs/CLUSTER.md` holds the rules and traps. This file keeps the
 how and the why. Keep it current in the same commit as the change.
 
 ## Component notes
+
+- **Release checks:** `just check` runs `just fmt --check`, `just lint`, `just test` and `just build`. CI uses `nix develop .#ci -c just check`. `scripts/artifact.sh` uses Flux to package only `kubernetes/`. It compares the extracted files with the source and builds each local Kustomization. The tag workflow checks the same payload before upload. Store PNG assets as ConfigMap `binaryData`. `just serve [port]` previews the docs on loopback (default 4000).
 
 - **cilium 1.20.5** (`network/cilium/cilium.yaml`): Set `kubeProxyReplacement: true` with `socketLB.hostNamespaceOnly: true` (set for Kata VMs, which bypassed socket hooks; no Kata since 2026-12-16, kept: pods need per-packet service translation). Set `ipam.mode: kubernetes`. Set `gatewayAPI.enabled: false`. Traefik owns Gateway API. Set `k8sServiceHost: localhost` and `k8sServicePort: 7445` for Talos apid proxy. Enable privileged cgroup settings for Talos. Enable `prometheus.enabled` and Hubble metrics. This needs prometheus CRDs. So `cilium` depends on `prometheus-crds`. LB-IPAM pool is `10.10.20.128/25`. Static LB IPs: last octet = `100 + (port mod 100)` of the main service port (DNS `53` -> `.153`, SMB `445` -> `.145`). Gateway keeps `.128`. Check for a clash before you take an IP. L2 announce is on `rbpi` `end0`. See `network/ipam/pool.yaml`. The policy needs `l2announcements.enabled: true`; it was missing until v1.113.0, so no one answered ARP for the LB IPs. Only Tailscale clients reached them (subnet route). Test from the LAN with Tailscale off. A `cilium-config` change does not restart the agents: `kubectl -n kube-system rollout restart ds/cilium`. Gateway LB address is `10.10.20.128`. **NetBIOS drop noise (2026-12-14):** since L2 announce answers ARP on rbpi, the Zyxel (`10.10.10.1`) probes the LAN LB IPs `.128/.153/.145` with NetBIOS Name Service (UDP 137) about every 75 s, forever (Windows-style discovery; Linux answers nothing, so it keeps probing). Cilium has no Service on :137 and drops (`SERVICE_BACKEND_NOT_FOUND`): ~4000/day on rbpi only, in `hubble_drop_total` and nowhere else. Correct behavior, no impact: no NetBIOS in the cluster (Time Machine is SMB 445 only). Not fixable from the cluster: Cilium 1.20 has no per-reason drop-metric filter and policies only drop. Clean fix is on the router (disable its SMB/NetBIOS discovery). Do not chase this metric.
 
@@ -217,6 +219,13 @@ One rule per kind. New resources must follow them. Exceptions are listed below; 
 No PVC exceptions left. Rename method without copying: set PV `Retain`, suspend + scale to 0, delete the PVC, set PV `claimRef` to the new name (no uid), tag the renamed manifest, resume. The disk directory keeps the old PVC name (cosmetic). Service `pds-http` (a Service named `pds` injects `PDS_PORT` and breaks the image). Service `resolver` in `dns`. qbittorrent runs in namespace `media` (dir `applications/qbittorrent/`): it must share PVC `media-files`.
 
 ## Cluster access
+
+`ai@devil` is a trusted operator. Its default `view` context also has
+`ai-operate`. Patch access covers entire objects, including workload specs.
+It cannot enforce a restart-only policy. Keep both contexts and all host
+credentials out of task VMs. The first worker builds offline. See
+`omni/docs/software-factory.md`. Replace general patch access with a
+restricted operation before automating live reconciliation.
 
 - `kubectl --kubeconfig kubeconfig ...` (repo root, gitignored). Server is K8s 1.37.4 (1.37.4 on 2026-12-13 via `just talos` after #93/#94 merged; upgraded 2026-11-17 one minor at a time; etcd snapshots in `.private/`). Local kubectl matches (1.37.3). `talos/topf.yaml` `kubernetesVersion` is the declared version: `just talos` upgrades to it with `talosctl upgrade-k8s` (skew checks) before it applies the config. A bare `topf apply` with a new version skips those checks.
 - Endpoint is oci tailscale IP `100.73.186.19:6443` (kubeconfig for it). VCN allows only UDP `41641` (Tailscale WireGuard). No cluster ports are exposed. Manage from tailnet device only. Disable key expiry for node tailscale identities in admin console. Expired key takes endpoint down. Fallback: change `clusterEndpoint` to public IP, open security list, run `topf apply`.

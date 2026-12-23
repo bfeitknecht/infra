@@ -27,10 +27,12 @@ jobs:
       - name: Setup Flux CLI
         uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
 
+      - name: Validate the payload
+        run: bash scripts/artifact.sh "$RUNNER_TEMP/payload"
+
       - name: Publish OCI Artifact to GHCR
         run: |
           flux push artifact oci://ghcr.io/${{ github.repository_owner }}/infra:${{ github.ref_name }} \
-            --path="./" \
-            --add-ignore-paths="hardware/,docs/,vendor/" \
+            --path="$RUNNER_TEMP/payload" \
             --source="${{ github.server_url }}/${{ github.repository }}" \
             --revision="${{ github.ref_name }}"

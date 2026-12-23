@@ -1,6 +1,4 @@
-# Format and build gate. Same two checks as `just release`: the tree must be
-# canonically formatted (treefmt.toml; yamlfmt with `.yamlfmt` for the cluster
-# tree) and every Flux Kustomization path must build.
+# Run the local release checks with the pinned tools.
 name: CI
 
 on:
@@ -12,26 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  format:
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      # The action that just's README names. install.sh asked the GitHub API
-      # without a token and hit its rate limit (2 of 8 runs, 2026-11-26/27).
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-      # treefmt from the flake (yamlfmt and the rest pinned by flake.lock): the
-      # same formatters as `just fmt` and Zed
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
-      - run: nix fmt -- --ci
-      # The talos/ fingerprint in the node annotation and the drift alert
-      # (`just fmt` writes it).
-      - name: Talos fingerprint
-        run: just fingerprint --check
-
   check:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-      - name: Build all Kustomizations, CRD tags match their charts
-        run: just check
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
+      - run: nix develop .#ci -c just check

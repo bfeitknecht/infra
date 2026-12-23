@@ -3190,7 +3190,7 @@
           prio: 1,
           cat: "manual",
           t: "Look at the new atlas and journey",
-          d: "Run just web --serve: the sidebar has 8 pages in 3 groups, Topology has a Software | Hardware switch. Tell the agent what looks wrong.",
+          d: "Run just serve. Check the sidebar and the Software / Hardware switch on Topology.",
           svc: null,
         },
         {
@@ -4650,6 +4650,14 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-23",
+          "Moved cluster rules to a searchable docs page. Kept checks and safety rules in AGENTS.md.",
+        ],
+        [
+          "2026-12-23",
+          "Unified Just and CI checks. Build the Flux payload before publication. Preview docs with just serve.",
+        ],
         [
           "2026-12-22",
           "Recorded the software factory pilot in omni and the proposed infra checks in ROADMAP.",
