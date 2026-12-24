@@ -53,9 +53,16 @@ Check the account address after authentik returns. A calendar name alone
 does not identify the account. Create the device credential in that account.
 On Apple devices add CalDAV and CardDAV as separate accounts. Check both on
 mobile data. In Thunderbird also check `VTODO`. Keep one task store.
-Keep Personal private. Share Academia and Public with `family` as read-only
-calendars. Check visibility with a family member and a friend. Before importing
-Google data, check the restore and record the trial results in ROADMAP.
+
+Create three calendars under the Stalwart account. Set Personal as the
+default on the iPhone. Keep it private. Put classes and exams in Academia.
+Put other shared events in Social. Give `family` read-only access to
+Academia and Social. Family members select both in Apple Calendar to see
+one schedule. Do not copy events between calendars.
+
+Test with one event per calendar. A family member should see two events
+and be unable to edit either. A friend should see none. Before importing
+Google data, verify the restore and disk encryption tasks in the roadmap.
 When a person leaves, revoke app passwords and shares in Stalwart too.
 
 **Forgot password:** login page > "Forgot password?" mails a reset link (30 min).

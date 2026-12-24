@@ -16,6 +16,13 @@ Status as of 2026-12-23. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [ ] **GHCR package `devil`** (image of the old Kata devil): owner deletes it. The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (backups were incomplete until the root fix of 2026-12-18; error alert for restic) (PDS, then etcd); size limit for immich off-site; devil `/home` (omni). Schedules for exhib, dawarich, copyparty, media configs and Time Machine done (2026-12-18). **Gate for real data.**
+- [ ] **Declarative disk encryption:** protect the Talos data volumes on
+      rbpi and rzbl before bulk imports. Include Stalwart, Immich, Dawarich
+      and their databases. Inventory existing volumes and verify restores.
+      Declare encryption and key sources in Talos. Keep recovery material
+      offline. Test unlock after a cold boot without WAN and recovery on
+      replacement hardware. Migrate one workload at a time to new encrypted
+      storage. Verify the copy and rollback path before each cutover.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [ ] **Dawarich:** iPhone paired by QR. Verify point sync and authentik access after the password login change.
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
@@ -74,11 +81,13 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
 - [x] Agent: OIDC provider for Stalwart in `blueprints.yaml` with the `groups`
       claim. Groups `family` and `friends` in Stalwart match Authentik.
       App passwords for DAV clients.
-- [ ] Verify `io@0xbf.ch` after OIDC login. Keep Personal private. Share
-      Academia and Public read-only with `family`. Test from a second account.
-- [ ] Before importing personal data, test a restore and plan encrypted
-      storage for calendar data, photos, location history and databases.
-      Use new volumes and verify the copy before switching workloads.
+- [x] Owner confirmed `io@0xbf.ch` after OIDC login and created a new
+      `iota` app password (2026-12-24).
+- [ ] Add CalDAV on iota. Make Personal the private default. Share Academia
+      and Social separately with `family` as read-only calendars. Select
+      both in Apple Calendar. Verify family access and test that a friend
+      cannot see either calendar. Reserve Public for future anonymous access.
+- [ ] Restore a Stalwart test calendar before importing personal data.
 - [ ] Agent: verify in the trial with test data: - Thunderbird: calendar, contacts, tasks (VTODO). - iOS/macOS: Apple Calendar (CalDAV) and Contacts (CardDAV) as two
       separate accounts with app passwords. Test `calendar.0xbf.ch` outside
       the LAN. Test `stalwart.internal` with internal CA trust and LAN/tailnet.
@@ -113,7 +122,7 @@ Plan and sources: `omni/docs/software-factory.md`. Start with omni and infra.
 
 - [x] Validate the local Flux artifact before upload. A missing branding PNG
       failed the check even when the source built successfully.
-- [ ] After an approved release, check the published digest and Flux revision.
+- [x] Verified that Flux applied the published OCI digest for `v1.143.1`.
 - [x] Use one atlas feature page to show the user path, last evidence and
       next manual check. Start with the Jellyfin season picker.
 

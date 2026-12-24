@@ -2708,6 +2708,7 @@
           runbook: "docs/OPERATIONS.md",
           notes: [
             "Test data only. Mail stays on Proton. The account encryption setting covers email only.",
+            "Keep Personal private. Share Academia and Social read-only with family. Select both in Apple Calendar.",
           ],
         },
         {
@@ -3273,6 +3274,14 @@
           t: "Restore drill: PDS, then etcd",
           d: "Nightlies for atuin, authentik, copyparty, dawarich, etcd, exhib, immich, knot, litellm, media (configs), pds, samba (Time Machine). No restore is proven. Do it with the agent before real photos go into immich.",
           svc: "k8up",
+        },
+        {
+          id: "disk-encryption",
+          prio: 1,
+          cat: "gate",
+          t: "Declare disk encryption in Talos",
+          d: "Verify restores, offline unlock and key recovery before moving workloads on rbpi and rzbl to encrypted volumes.",
+          svc: "storage",
         },
         {
           id: "immich-limit",
@@ -4730,6 +4739,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-24",
+          "Owner confirmed the Stalwart address and replaced the iota credential. Recorded the family calendar plan and disk encryption requirements.",
+        ],
         [
           "2026-12-24",
           "Set the owner's Stalwart address in the calendar OIDC profile and disabled local password sign-in and registration in the Dawarich manifest.",

@@ -150,8 +150,9 @@ Use authentik for browser sessions at `places.0xbf.ch`. The Deployment disables 
 
 ### Stalwart
 
+- **Calendar trial:** Personal is private. Academia and Social are separate calendars for the `family` group to read together. Store each event once. See [device setup](OPERATIONS.md#1-accounts-and-sign-in-authentik).
 - **Stalwart 1.3.2** (`applications/stalwart`, rbpi): `calendar.0xbf.ch` serves DAV and discovery only. `stalwart.internal` requires LAN or Tailscale and authentik forward auth. The web client requests `openid`, `profile` and `groups`. The calendar profile maps the authentik user `bf` to `io@0xbf.ch`. Stalwart adds the domain to other local usernames. Only `family` and `friends` pass through the `groups` claim. Revoke shares and app passwords separately when a user leaves.
-- **Recovery:** The init container loads `plan.ndjson` through a loopback recovery listener. Only HTTP 8081 serves the running app. Mail stays on Proton. The account encryption setting protects mail, not calendar records. Restic encrypts the backup, but the Talos data volume definitions do not specify encryption. Use test data until a restore proves consistency. Do not rely on anonymous ICS or embedded booking pages.
+- **Recovery:** The init container loads `plan.ndjson` through a loopback recovery listener. Only HTTP 8081 serves the running app. Mail stays on Proton. The account encryption setting protects mail, not calendar records. Restic encrypts backups. [Talos disk encryption](../ROADMAP.md#now) is pending. Use test data until a restore proves consistency. Do not rely on anonymous ICS or embedded booking pages.
 
 ### Retired services
 
