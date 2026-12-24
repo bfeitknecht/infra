@@ -144,9 +144,14 @@ how and the why. Keep it current in the same commit as the change.
 
 - **etcd backup** (`infrastructure/backup/etcd/`, ns `etcd-backup`, rbpi): CronJob 02:00 writes one snapshot with `talosctl etcd snapshot` to PVC `etcd-backup-data`; k8up copies it at 02:30. Access is a Talos ServiceAccount with role `os:etcd:backup` only (`talos/patches/control-plane/03-etcd-backup.yaml`; the CRD comes from Talos). The snapshot holds all cluster Secrets; restic encrypts it. immich: k8up takes `immich-files` and a `pg_dump`; `immich-db` and `immich-cache` are excluded (`k8up.io/backup: "false"`).
 
+### Dawarich
+
+Use authentik for browser sessions at `places.0xbf.ch`. The Deployment disables local password login and registration. The iPhone uses a per-user API key. After rollout, verify both browser sign-in and a new point on the map. Confirm admin access through authentik before retiring any recovery account.
+
 ### Stalwart
 
-- **Stalwart 1.3.2** (`applications/stalwart`, rbpi): calendar and contacts trial. Public `calendar.0xbf.ch` serves `/dav` and CalDAV/CardDAV discovery only. `stalwart.internal` requires LAN or Tailscale. Browser routes also use authentik forward auth. The public OIDC client `stalwart` maps the username to `username@0xbf.ch`. Only `family` and `friends` pass through the `groups` claim. Remove shares and revoke app passwords in Stalwart on departure. Mail stays on Proton. The init container loads `plan.ndjson` through a loopback recovery listener with `stalwart-secrets`. Only HTTP 8081 serves the running app. k8up copies the RocksDB volume at 06:00. Test data only until a restore proves consistency. Use DAV clients for the trial. Do not rely on anonymous ICS or embedded booking pages.
+- **Stalwart 1.3.2** (`applications/stalwart`, rbpi): `calendar.0xbf.ch` serves DAV and discovery only. `stalwart.internal` requires LAN or Tailscale and authentik forward auth. The web client requests `openid`, `profile` and `groups`. The calendar profile maps the authentik user `bf` to `io@0xbf.ch`. Stalwart adds the domain to other local usernames. Only `family` and `friends` pass through the `groups` claim. Revoke shares and app passwords separately when a user leaves.
+- **Recovery:** The init container loads `plan.ndjson` through a loopback recovery listener. Only HTTP 8081 serves the running app. Mail stays on Proton. The account encryption setting protects mail, not calendar records. Restic encrypts the backup, but the Talos data volume definitions do not specify encryption. Use test data until a restore proves consistency. Do not rely on anonymous ICS or embedded booking pages.
 
 ### Retired services
 

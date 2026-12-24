@@ -2706,7 +2706,9 @@
           secrets: ["stalwart/stalwart-secrets.sops.yaml"],
           storage: "stalwart-data 5Gi (rbpi nvme0, k8up)",
           runbook: "docs/OPERATIONS.md",
-          notes: ["Test data only. Mail stays on Proton."],
+          notes: [
+            "Test data only. Mail stays on Proton. The account encryption setting covers email only.",
+          ],
         },
         {
           id: "knot",
@@ -3284,8 +3286,8 @@
           id: "dawarich-phone",
           prio: 2,
           cat: "manual",
-          t: "Dawarich: connect phone app & disable password login",
-          d: "Paste API key from places.0xbf.ch into phone app (server URL https://places.0xbf.ch); once points arrive, set ALLOW_EMAIL_PASSWORD_LOGIN=false.",
+          t: "Dawarich: verify iPhone sync and browser sign-in",
+          d: "Phone paired by QR. Check the web map for a new point and confirm that only authentik offers browser sign-in.",
           svc: "dawarich",
         },
         {
@@ -4728,6 +4730,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-24",
+          "Set the owner's Stalwart address in the calendar OIDC profile and disabled local password sign-in and registration in the Dawarich manifest.",
+        ],
         [
           "2026-12-23",
           "Added Surprisal as the first public notebook. It compares the most and least likely next tokens in the browser.",

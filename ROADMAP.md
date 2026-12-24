@@ -17,7 +17,7 @@ Status as of 2026-12-23. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (backups were incomplete until the root fix of 2026-12-18; error alert for restic) (PDS, then etcd); size limit for immich off-site; devil `/home` (omni). Schedules for exhib, dawarich, copyparty, media configs and Time Machine done (2026-12-18). **Gate for real data.**
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
-- [ ] **Dawarich phone setup:** app on `places.0xbf.ch` with the API key; then the agent sets `ALLOW_EMAIL_PASSWORD_LOGIN=false` (atlas `dawarich-phone`).
+- [ ] **Dawarich:** iPhone paired by QR. Verify point sync and authentik access after the password login change.
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
 
 ## Plan: Calendar, contacts, group invites and Immich v4 (2026-12-19)
@@ -74,8 +74,11 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
 - [x] Agent: OIDC provider for Stalwart in `blueprints.yaml` with the `groups`
       claim. Groups `family` and `friends` in Stalwart match Authentik.
       App passwords for DAV clients.
-- [ ] Agent: share the family calendar read/write with group `family`, and the
-      shared address book with group `family`. Tasks start as CalDAV `VTODO`.
+- [ ] Verify `io@0xbf.ch` after OIDC login. Keep Personal private. Share
+      Academia and Public read-only with `family`. Test from a second account.
+- [ ] Before importing personal data, test a restore and plan encrypted
+      storage for calendar data, photos, location history and databases.
+      Use new volumes and verify the copy before switching workloads.
 - [ ] Agent: verify in the trial with test data: - Thunderbird: calendar, contacts, tasks (VTODO). - iOS/macOS: Apple Calendar (CalDAV) and Contacts (CardDAV) as two
       separate accounts with app passwords. Test `calendar.0xbf.ch` outside
       the LAN. Test `stalwart.internal` with internal CA trust and LAN/tailnet.

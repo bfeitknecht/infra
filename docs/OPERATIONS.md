@@ -47,11 +47,14 @@ browser.
 **Calendar trial:** Use test data for one to two weeks. Keep mail on Proton.
 On LAN or Tailscale, trust the internal CA. Open `https://stalwart.internal/account`
 in Firefox. Create one app password per client. The admin UI is `/admin`.
-Use `username@0xbf.ch` and `calendar.0xbf.ch` with TLS on port 443.
+For the owner, use `io@0xbf.ch` and `calendar.0xbf.ch` with TLS on port 443.
+The first Stalwart screen asks for an address to find the identity provider.
+Check the account address after authentik returns. A calendar name alone
+does not identify the account. Create the device credential in that account.
 On Apple devices add CalDAV and CardDAV as separate accounts. Check both on
 mobile data. In Thunderbird also check `VTODO`. Keep one task store.
-Create a test calendar and address book. Give `family` read/write access.
-Verify a second family member can edit and a friend cannot. Before importing
+Keep Personal private. Share Academia and Public with `family` as read-only
+calendars. Check visibility with a family member and a friend. Before importing
 Google data, check the restore and record the trial results in ROADMAP.
 When a person leaves, revoke app passwords and shares in Stalwart too.
 
@@ -102,8 +105,9 @@ device fails ("This request was initiated from another device", then "Unknown re
 4. **Immich admin:** sign up first at `https://immich.internal` (LAN or tailnet). The first
    account becomes admin; `photos.0xbf.ch` blocks admin sign-up on purpose.
 5. **Discord on the phone:** the owner's server, private category `infra`. Notification settings: `#critical` and `#status` all messages, `#alerts` nothing (read when you want), `#media` your choice. A new webhook: Edit Channel > Integrations > Webhooks, URL into `.private/discord-webhooks.env`, the agent regenerates the Secret (`docs/COMPONENTS.md`, Discord).
-6. **Dawarich:** log in with the rotated demo admin (`.private/dawarich-admin.sops.yaml`) and
-   change the email.
+6. **Dawarich:** Select **Sign in with 0xbf** at `https://places.0xbf.ch`.
+   Pair the phone under Account → API access. Check that a new point reaches
+   the web map. Keep the QR code private.
 
 ## 3. Streaming: Jellyfin and the *arr apps
 

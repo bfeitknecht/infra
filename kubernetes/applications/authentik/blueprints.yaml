@@ -944,7 +944,13 @@ data:
         attrs:
           scope_name: profile
           expression: |
-            return {"preferred_username": request.user.username, "name": request.user.name}
+            # Reserve the owner's DAV address. Invitees choose their own usernames.
+            username = request.user.username
+            if username == "bf":
+                username = "io@0xbf.ch"
+            elif username.strip().casefold() == "io" or "@" in username:
+                raise ValueError("Choose a non-reserved username without @ for Calendar")
+            return {"preferred_username": username, "name": request.user.name}
       - model: authentik_providers_oauth2.scopemapping
         id: calendar-groups
         identifiers:
