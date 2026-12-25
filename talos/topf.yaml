@@ -3,7 +3,7 @@ clusterName: infra
 clusterEndpoint: https://100.73.186.19:6443 # tailscale
 # clusterEndpoint: https://140.238.213.197:6443 # public
 kubernetesVersion: 1.37.4
-talosVersion: 1.14.8
+talosVersion: 1.14.9
 
 patchesDir: patches
 secretsPath: secrets.sops.yaml
