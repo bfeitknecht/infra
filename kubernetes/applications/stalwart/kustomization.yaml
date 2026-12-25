@@ -13,3 +13,4 @@ configMapGenerator:
     files:
       - config.json
       - plan.ndjson
+      - calendars.sh

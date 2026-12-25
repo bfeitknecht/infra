@@ -21,19 +21,19 @@ authentik".
   the one registered _at authentik_ (`auth.0xbf.ch`, made 2026-11-17). Delete the old `git.0xbf.ch`
   passkey and password from Apple Passwords: Forgejo is gone (2026-12-16).
 
-| App                                | Address                             | How                                          | Who                                                   |
-| ---------------------------------- | ----------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
-| Calendar (Stalwart)                | calendar.0xbf.ch, stalwart.internal | DAV app passwords; OIDC for browser          | family, friends (trial)                               |
-| Grafana                            | grafana.internal                    | OIDC (PKCE)                                  | developers; authentik Admins = Grafana admin          |
-| Immich                             | photos.0xbf.ch, immich.internal     | OIDC                                         | family, developers                                    |
-| Jellyfin                           | videos.0xbf.ch                      | OIDC via SSO plugin; "Sign in with 0xbf"     | family, friends, developers; authentik Admins = admin |
-| copyparty                          | files.0xbf.ch                       | forward auth; share links `/shr/` open       | family, developers                                    |
-| Gallery upload                     | gallery.0xbf.ch/upload              | forward auth                                 | user bf only                                          |
-| Notebooks (marimohub)              | marimohub.internal                  | forward auth                                 | user bf only                                          |
-| Dawarich                           | places.0xbf.ch                      | OIDC (PKCE)                                  | family, developers                                    |
-| Navidrome                          | music.0xbf.ch                       | forward auth; `/rest` open for Subsonic apps | family, friends, developers                           |
-| *arr, qBittorrent, Gatus           | *.internal                          | forward auth                                 | authentik Admins                                      |
-| PDS, atuin, AGH, Traefik dashboard |                                     | own login                                    |                                                       |
+| App                                | Address                         | How                                          | Who                                                   |
+| ---------------------------------- | ------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
+| Calendar (Stalwart)                | cal.0xbf.ch, stalwart.internal  | DAV app passwords; OIDC for browser          | family, friends (trial)                               |
+| Grafana                            | grafana.internal                | OIDC (PKCE)                                  | developers; authentik Admins = Grafana admin          |
+| Immich                             | photos.0xbf.ch, immich.internal | OIDC                                         | family, developers                                    |
+| Jellyfin                           | videos.0xbf.ch                  | OIDC via SSO plugin; "Sign in with 0xbf"     | family, friends, developers; authentik Admins = admin |
+| copyparty                          | files.0xbf.ch                   | forward auth; share links `/shr/` open       | family, developers                                    |
+| Gallery upload                     | gallery.0xbf.ch/upload          | forward auth                                 | user bf only                                          |
+| Notebooks (marimohub)              | marimohub.internal              | forward auth                                 | user bf only                                          |
+| Dawarich                           | places.0xbf.ch                  | OIDC (PKCE)                                  | family, developers                                    |
+| Navidrome                          | music.0xbf.ch                   | forward auth; `/rest` open for Subsonic apps | family, friends, developers                           |
+| *arr, qBittorrent, Gatus           | *.internal                      | forward auth                                 | authentik Admins                                      |
+| PDS, atuin, AGH, Traefik dashboard |                                 | own login                                    |                                                       |
 
 **Invite someone:** Admin > Directory > Invitations > Create. Select `invite-family`
 or `invite-friends`. The flow adds the user to that group. Family also gets photos
@@ -45,25 +45,43 @@ set the group manually under Directory > Users > Groups. Jellyfin: they click
 browser.
 
 **Calendar trial:** Use test data for one to two weeks. Keep mail on Proton.
-On LAN or Tailscale, trust the internal CA. Open `https://stalwart.internal/account`
-in Firefox. Create one app password per client. The admin UI is `/admin`.
-For the owner, use `io@0xbf.ch` and `calendar.0xbf.ch` with TLS on port 443.
-The first Stalwart screen asks for an address to find the identity provider.
-Check the account address after authentik returns. A calendar name alone
-does not identify the account. Create the device credential in that account.
-On Apple devices add CalDAV and CardDAV as separate accounts. Check both on
-mobile data. In Thunderbird also check `VTODO`. Keep one task store.
 
-Create three calendars under the Stalwart account. Set Personal as the
-default on the iPhone. Keep it private. Put classes and exams in Academia.
-Put other shared events in Social. Give `family` read-only access to
-Academia and Social. Family members select both in Apple Calendar to see
-one schedule. Do not copy events between calendars.
+| Calendar | Who can read | Who can write |
+| -------- | ------------ | ------------- |
+| Personal | owner        | owner         |
+| Academia | family       | owner         |
+| Social   | family       | owner         |
 
-Test with one event per calendar. A family member should see two events
-and be unable to edit either. A friend should see none. Before importing
-Google data, verify the restore and disk encryption tasks in the roadmap.
-When a person leaves, revoke app passwords and shares in Stalwart too.
+Git creates these calendars (`kubernetes/applications/stalwart/calendars.sh`).
+Do not create them on the phone. Put classes and exams in Academia. Put other
+shared events in Social. Do not copy events between calendars.
+
+Connect a device:
+
+1. On LAN or Tailscale, trust the internal CA. Open `https://stalwart.internal/account`.
+   The first screen asks for an address to find the identity provider. Check the
+   account address after authentik returns.
+2. Create one app password per device.
+3. iPhone: Settings > Apps > Calendar > Calendar Accounts > Add Account > Other >
+   Add CalDAV Account. Server `cal.0xbf.ch`, the account address and the app
+   password. The owner is `io@0xbf.ch`. For contacts add a CardDAV account with
+   the same values.
+4. Owner: set Personal as the default calendar.
+
+Add a family member:
+
+1. Invite them with `invite-family`. They register with their own email address and
+   choose a username. They need no mailbox here.
+2. They connect a device as above. Their account address is `<username>@0xbf.ch`.
+   It is only a login name. `stalwart.internal` needs the LAN or Tailscale, so do
+   this step at home.
+3. Academia and Social show up on their device. They cannot edit them.
+
+Test with one event per calendar and on mobile data. A friend must see none of
+the three. In Thunderbird also check `VTODO`. Keep one task store. Before you
+import Google data, finish the restore and disk encryption tasks in the roadmap.
+When a person leaves, revoke app passwords and shares in Stalwart too. The admin
+UI is `https://stalwart.internal/admin`.
 
 **Forgot password:** login page > "Forgot password?" mails a reset link (30 min).
 Test mail: `kubectl -n authentik exec deploy/authentik-worker -- ak test_email <address>`.

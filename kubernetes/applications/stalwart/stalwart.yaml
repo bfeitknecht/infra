@@ -69,6 +69,7 @@ spec:
               trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
               curl -fsS --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/healthz/live
               /tools/stalwart-cli --url http://127.0.0.1:8080 --user admin apply --file /etc/stalwart/plan.ndjson
+              sh /etc/stalwart/calendars.sh
           volumeMounts:
             - name: tools
               mountPath: /tools
@@ -81,7 +82,7 @@ spec:
           image: ghcr.io/stalwartlabs/stalwart:v1.3.2
           env:
             - name: STALWART_PUBLIC_URL
-              value: https://calendar.0xbf.ch
+              value: https://cal.0xbf.ch
           ports:
             - name: http
               containerPort: 8081

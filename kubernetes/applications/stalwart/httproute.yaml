@@ -7,7 +7,7 @@ spec:
     - name: traefik-gateway
       namespace: ingress
       sectionName: websecure
-  hostnames: [calendar.0xbf.ch]
+  hostnames: [cal.0xbf.ch]
   rules:
     - matches:
         - path: {type: PathPrefix, value: /dav}
