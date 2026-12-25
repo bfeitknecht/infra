@@ -1172,7 +1172,7 @@
         <div class="tiles" id="tiles"></div>
       </section>
 
-      <!-- ==================== 12 STORY CHAPTERS ==================== -->
+      <!-- ==================== 14 STORY CHAPTERS ==================== -->
       <section class="block" id="chapters">
         <h2>Evolution in 13 Chapters</h2>
         <p class="lead">
@@ -1559,6 +1559,23 @@
         },
         {
           num: "13",
+          era: "Personal Services",
+          title: "Calendar, Notebooks & One Login",
+          start: "2026-12-15",
+          end: "2026-12-25",
+          summary:
+            "The Forgejo server went away and Discord took over all alerts. The cluster gained a model gateway, public notebooks, Immich v4 and a calendar server. Browser logins now go through authentik where the app supports it.",
+          bullets: [
+            "Git lives on GitHub and the Tangled knot. `git.0xbf.ch` is gone. Discord replaced ntfy.",
+            "Backups run as root since `2026-12-18`. Before that, restic skipped files it could not read and still reported success.",
+            "LiteLLM is the one model gateway. Marimo publishes notebooks at `marimo.0xbf.ch`; marimohub is the private editor.",
+            "Stalwart serves CalDAV at `cal.0xbf.ch`. Git declares the calendars Personal, Academia and Social and who can read them.",
+            "Still open: a restore drill and disk encryption, before real family data moves in.",
+          ],
+          atlasLink: "index.html#services",
+        },
+        {
+          num: "14",
           era: "Planned Horizon",
           title: "Off-Site 30 TB ZFS Media NAS",
           start: "2026-12-05",
@@ -1744,7 +1761,7 @@
         .join("");
 
       /* ============================================================
-   12 INTERACTIVE STORY CHAPTERS
+   14 INTERACTIVE STORY CHAPTERS
    ============================================================ */
       let activeChapter = 0;
       function chapterStats(ch) {

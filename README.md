@@ -22,12 +22,12 @@ flowchart LR
       edge[Traefik, sshmux]
       agh[AGH .153]
       res[kresd, knotd]
-      small[knot, pds, atuin, apex, exhib]
+      small[knot, pds, atuin, apex, exhib, stalwart, marimo]
       mon[Prometheus, Grafana, Gatus]
     end
     subgraph rzbl[rzbl]
       gpu[jellyfin, ollama, immich]
-      data[authentik, dawarich, copyparty]
+      data[authentik, dawarich, copyparty, litellm, marimohub]
       media[arr, qbittorrent, navidrome]
     end
     lan[lan-dhcp, lan-dns on both nodes]
@@ -113,8 +113,9 @@ is infrastructure, zone 20 is the nodes. Load balancer addresses are in
 
 ## Backups
 
-k8up (restic) writes to an off-site NAS each night: atuin, authentik, etcd,
-knot, immich, pds. The media library has no backup.
+k8up (restic) writes to an off-site NAS each night: atuin, authentik, copyparty,
+dawarich, etcd, exhib, immich, knot, litellm, marimo, marimohub, media configs,
+pds, samba and stalwart. The media library has no backup. No restore is proven yet.
 
 ## Secrets
 

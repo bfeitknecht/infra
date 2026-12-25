@@ -1876,11 +1876,10 @@
         </div>
         <div class="note good">
           <b>Backup status:</b> Working since <code>2026-11-25</code> (NAS on
-          <code>100.101.234.110:3900</code>). Nightly Schedules green for
-          <code>atuin</code>, <code>authentik</code>, <code>knot</code>,
-          <code>pds</code>. Remaining gate before real family data: PDS restore
-          drill + bulk Schedules for <code>immich</code>,
-          <code>copyparty</code>, <code>samba</code>, <code>exhib</code>.
+          <code>100.101.234.110:3900</code>). 15 Schedules cover every app with
+          state. They run as root since <code>2026-12-18</code>. Remaining gates
+          before real family data: a restore drill (PDS, then etcd) and disk
+          encryption on rbpi and rzbl.
         </div>
         <div class="grid disk-grid" id="diskcards"></div>
         <h3>Storage Classes</h3>
@@ -2123,7 +2122,8 @@
             "ATProto PDS",
             "Atuin",
             "apex + apex-tui",
-            "Marimo pages (planned)",
+            "Marimo pages",
+            "Stalwart (calendars, contacts)",
             "exhib",
             "cert-manager, Keel, tailscale-operator, local-path (preferred)",
             "Prometheus, Alertmanager, Grafana, Gatus",
@@ -2186,7 +2186,8 @@
             "qBittorrent + gluetun (Proton VPN)",
             "Navidrome",
             "Ollama (GPU)",
-            "marimohub and notebook kernels (planned)",
+            "marimohub and notebook kernels",
+            "LiteLLM (PG 19)",
             "authentik (PG 19)",
             "Immich (PG 16 + GPU ML)",
             "Dawarich (PostGIS)",
@@ -2620,7 +2621,7 @@
           id: "litellm",
           name: "LiteLLM",
           cat: "ai",
-          status: "planned",
+          status: "live",
           exp: "internal",
           node: "rzbl",
           tier: "1",
@@ -2643,7 +2644,7 @@
           id: "marimo",
           name: "Marimo pages",
           cat: "platform",
-          status: "planned",
+          status: "live",
           exp: "public",
           node: "rbpi",
           tier: "1",
@@ -2666,7 +2667,7 @@
           id: "marimohub",
           name: "marimohub",
           cat: "platform",
-          status: "planned",
+          status: "live",
           exp: "internal",
           node: "rzbl",
           tier: "1",
@@ -2698,9 +2699,9 @@
           tier: "1",
           ns: "stalwart",
           ks: "stalwart",
-          host: "https://calendar.0xbf.ch",
+          host: "https://cal.0xbf.ch · https://stalwart.internal",
           image: "ghcr.io/stalwartlabs/stalwart:v1.3.2",
-          desc: "CalDAV and CardDAV trial. Browser access at stalwart.internal.",
+          desc: "CalDAV and CardDAV trial at cal.0xbf.ch. Account and admin pages at stalwart.internal.",
           ports: "HTTP 8081",
           deps: ["traefik", "storage", "authentik", "k8up-crds"],
           secrets: ["stalwart/stalwart-secrets.sops.yaml"],
@@ -2708,7 +2709,8 @@
           runbook: "docs/OPERATIONS.md",
           notes: [
             "Test data only. Mail stays on Proton. The account encryption setting covers email only.",
-            "Keep Personal private. Share Academia and Social read-only with family. Select both in Apple Calendar.",
+            "calendars.sh creates Personal, Academia and Social for io@0xbf.ch on each start. Group family reads Academia and Social. Personal is private.",
+            "Stalwart creates no default calendars. calendar.0xbf.ch is reserved for an own frontend.",
           ],
         },
         {
@@ -3076,8 +3078,8 @@
           deps: ["k8up-crds", "egress-tailscale"],
           secrets: ["backup/k8up/k8up-secrets.sops.yaml"],
           notes: [
-            "Nightly backups green since 2026-11-26 for atuin, authentik, pds; knot since 2026-12-16.",
-            "Never rotate restic repo password. Next: restore drill + bulk Schedules.",
+            "15 Schedules. Backups run as root since 2026-12-18. Older backups can miss files.",
+            "Never rotate restic repo password. Next: restore drill (PDS, then etcd).",
           ],
         },
         {
@@ -3272,7 +3274,7 @@
           prio: 1,
           cat: "gate",
           t: "Restore drill: PDS, then etcd",
-          d: "Nightlies for atuin, authentik, copyparty, dawarich, etcd, exhib, immich, knot, litellm, media (configs), pds, samba (Time Machine). No restore is proven. Do it with the agent before real photos go into immich.",
+          d: "Nightlies for atuin, authentik, copyparty, dawarich, etcd, exhib, immich, knot, litellm, marimo, marimohub, media (configs), pds, samba (Time Machine), stalwart. No restore is proven. Do it with the agent before real photos go into immich.",
           svc: "k8up",
         },
         {
@@ -3290,6 +3292,14 @@
           t: "Off-site space: 1 TB in total",
           d: "immich photos go to the friend NAS and may grow to 1 TiB. Time Machine stays local. Set a limit before a large import.",
           svc: "immich",
+        },
+        {
+          id: "calendar-iphone",
+          prio: 1,
+          cat: "manual",
+          t: "Calendar: connect the iPhone after the release",
+          d: "Add a CalDAV account: server cal.0xbf.ch, user io@0xbf.ch, the iota app password. Set Personal as the default calendar. Then invite one family member and check that Academia and Social are read-only.",
+          svc: "stalwart",
         },
         {
           id: "dawarich-phone",
@@ -3453,6 +3463,13 @@
           "Navidrome (forward auth + /rest Subsonic)",
         ],
         ["places.0xbf.ch", "public", "Dawarich (OIDC + API key)"],
+        [
+          "cal.0xbf.ch",
+          "public",
+          "Stalwart CalDAV and CardDAV (app passwords)",
+        ],
+        ["calendar.0xbf.ch", "public", "Reserved for an own calendar frontend"],
+        ["marimo.0xbf.ch", "public", "Marimo notebooks (WASM)"],
         ["pds.0xbf.ch, *.pds.0xbf.ch", "public", "ATProto PDS + handles"],
         ["atuin.0xbf.ch", "public", "Atuin E2EE shell history"],
         ["<ksvc>.0xbf.ch", "public", "Knative Serving tier-3 whims"],
@@ -3464,6 +3481,17 @@
         ],
         ["traefik.internal", "internal", "Traefik dashboard (LAN allowlist)"],
         ["agh.internal", "internal", "AdGuard Home UI"],
+        [
+          "stalwart.internal",
+          "internal",
+          "Stalwart account and admin pages (forward auth + OIDC)",
+        ],
+        [
+          "marimohub.internal",
+          "internal",
+          "Private notebook editor (forward auth)",
+        ],
+        ["litellm.internal", "internal", "LiteLLM model gateway"],
         [
           "jellyfin.internal / immich.internal / copyparty.internal",
           "internal",
@@ -3579,15 +3607,15 @@
           "live",
         ],
         ["ollama", "ollama-cache", "100Gi", "rzbl", "storage-nvme0", "live"],
-        ["litellm", "litellm-db", "5Gi", "rzbl", "storage-nvme0", "planned"],
-        ["marimo", "marimo-data", "2Gi", "rbpi", "storage-nvme0", "planned"],
+        ["litellm", "litellm-db", "5Gi", "rzbl", "storage-nvme0", "live"],
+        ["marimo", "marimo-data", "2Gi", "rbpi", "storage-nvme0", "live"],
         [
           "marimohub",
           "marimohub-data",
           "10Gi",
           "rzbl",
           "storage-nvme0",
-          "planned",
+          "live",
         ],
         ["knot", "knot-data", "20Gi", "rbpi", "local-path", "live"],
         [
@@ -3645,6 +3673,7 @@ cluster/infrastructure.yaml
 cluster/applications.yaml  (one dir = one namespace = one Kustomization)
   dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil
   sshmux (+traefik) · authentik · litellm · knot · exhib · dawarich · copyparty · media · samba (+k8up-crds)
+  stalwart (+authentik) · marimo · marimo-kernels ─▶ marimohub (+authentik)
   apex · glob · exhib · knot · pds · atuin · immich · dawarich · copyparty · samba · ddns`;
 
       const REQUEST_PATHS = [
@@ -4740,12 +4769,20 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
 
       const DONE = [
         [
+          "2026-12-25",
+          "Moved CalDAV and CardDAV to cal.0xbf.ch. Git now creates Personal, Academia and Social and gives family read access to the last two. Turned off the calendars that Stalwart makes by itself.",
+        ],
+        [
+          "2026-12-25",
+          "Brought the atlas, journey, README and component notes up to date: calendar, notebooks, model gateway, 15 backup Schedules.",
+        ],
+        [
           "2026-12-24",
           "Owner confirmed the Stalwart address and replaced the iota credential. Recorded the family calendar plan and disk encryption requirements.",
         ],
         [
           "2026-12-24",
-          "Set the owner's Stalwart address in the calendar OIDC profile and disabled local password sign-in and registration in the Dawarich manifest.",
+          "Set the owner's Stalwart address in the calendar OIDC profile and disabled local password sign-in and registration in Dawarich. Released in v1.143.1.",
         ],
         [
           "2026-12-23",
@@ -4781,7 +4818,7 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         ],
         [
           "2026-12-23",
-          "Added internal route and backup checks to the Flux artifact gate. Added the shared filter to Grafana and Jellyfin in Git. Deployment pending.",
+          "Added internal route and backup checks to the Flux artifact gate. Added the shared filter to Grafana and Jellyfin. Released in v1.142.2.",
         ],
         [
           "2026-12-23",
