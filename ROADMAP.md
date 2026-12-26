@@ -13,6 +13,9 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## NOW
 
+- [ ] **Agent access:** Make the default `ai` context read-only. Move the
+      cluster-wide patch grants in `kubernetes/applications/devil/rbac.yaml`
+      to temporary access. They allow more than restarts and reconciles.
 - [x] **GHCR package `devil`** (image of the old Kata devil): deleted by the owner (2026-12-26). The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (backups were incomplete until the root fix of 2026-12-18; error alert for restic) (PDS, then etcd); size limit for immich off-site; devil `/home` (omni). Schedules for exhib, dawarich, copyparty, media configs and Time Machine done (2026-12-18). **Gate for real data.**
@@ -26,6 +29,19 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
+
+## Review follow-up
+
+- [ ] **Stalwart:** Distinguish a missing account on first boot from a failed
+      calendar permission update in `kubernetes/applications/stalwart/calendars.sh`.
+      Report persistent failures outside the init log.
+- [ ] **Lix:** Use Lix in CI, both publish workflows that use Nix and the knot
+      mirror. Check `nix --version` on the runners.
+- [ ] **Atlas:** Move service data out of `docs/web/pages/atlas.html`.
+      Derive facts from manifests where possible.
+- [ ] **References:** Replace the obsolete omni references to `docs/SOC.md`
+      in `kubernetes/applications/devil/rbac.yaml` and `docs/software-factory.md`
+      in the software factory pilot below.
 
 ## Plan: Calendar, contacts, group invites and Immich v4 (2026-12-19)
 

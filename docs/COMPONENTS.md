@@ -8,6 +8,9 @@ how and the why. Keep it current in the same commit as the change.
 
 ### Repository checks
 
+- **Review findings:** Track open items in the [roadmap](../ROADMAP.md).
+  [build.ts](web/build.ts) imports its checkboxes into the atlas.
+
 - **Docs site:** [build.ts](web/build.ts) checks the navigation placeholder and links between rendered HTML pages. Use `just serve` to preview the site. Keep naming, debugging and formatting rules in [Cluster](CLUSTER.md).
 
 - **Regression checks:** `just test` runs [pin checks](../scripts/pins.sh) and [regression fixtures](../tests/pins.test.js). Match chart and operator versions to CRD tags. Match the named web and server images for Immich and Jellyfin. Keep LAN images and A records in sync. `just artifact` rejects a rendered k8up backup Schedule without numeric UID 0. See [Operations](OPERATIONS.md) section 9 for the restore drill.
