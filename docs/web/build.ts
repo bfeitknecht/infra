@@ -371,6 +371,9 @@ export function build(opts: { reload?: boolean } = {}) {
   const t0 = performance.now();
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(DIST, { recursive: true });
+  // Copies of apex brand/mark.svg and brand/mark-rounded.svg.
+  for (const file of ["mark.svg", "favicon.svg"])
+    copyFileSync(join(WEB, file), join(DIST, file));
   const pages = new Map<string, string>();
   const finish = (slug: string, html: string) => {
     if (!html.includes("<!-- NAV -->"))

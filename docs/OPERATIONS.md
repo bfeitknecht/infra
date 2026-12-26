@@ -118,6 +118,33 @@ device fails ("This request was initiated from another device", then "Unknown re
   http post --user admin --password $admin --content-type application/json https://pds.0xbf.ch/xrpc/com.atproto.admin.updateAccountPassword {did: "did:plc:hqauco76tcremv5twwv5jl6r", password: $pw}
   ```
 
+### PDS recovery key
+
+The DID has one rotation key, and only the PDS holds it. A second key, offline and first
+in the list, can move the identity to another server or undo a hostile change within 72 hours.
+Run this on anti. Never save the secret key in a file or in Git.
+
+1. Make the key. Save the secret key and the public key in Proton Pass:
+   ```nu
+   nix shell nixpkgs#atproto-goat --command goat key generate --type K-256
+   ```
+2. Sign in with the PDS password and ask for a code by mail:
+   ```nu
+   $env.GOAT_PASSWORD = (input -s "PDS password: ")
+   nix shell nixpkgs#atproto-goat --command goat account login --username 0xbf.ch
+   nix shell nixpkgs#atproto-goat --command goat account plc request-token
+   ```
+3. Add the **public** key (`did:key:z...`):
+   ```nu
+   nix shell nixpkgs#atproto-goat --command goat account plc add-rotation-key --first --token <code> <public key>
+   ```
+4. Sign out and check. The list must show two keys, yours first:
+   ```nu
+   nix shell nixpkgs#atproto-goat --command goat account logout
+   hide-env GOAT_PASSWORD
+   http get https://plc.directory/did:plc:hqauco76tcremv5twwv5jl6r/data | get rotationKeys
+   ```
+
 ## 2. Going live (one-time steps)
 
 1. **Time Machine of anti** (echo is retired).

@@ -13,7 +13,7 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## NOW
 
-- [ ] **GHCR package `devil`** (image of the old Kata devil): owner deletes it. The rest of the devil move is done (v1.130.1: rzbl without Kata).
+- [x] **GHCR package `devil`** (image of the old Kata devil): deleted by the owner (2026-12-26). The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (backups were incomplete until the root fix of 2026-12-18; error alert for restic) (PDS, then etcd); size limit for immich off-site; devil `/home` (omni). Schedules for exhib, dawarich, copyparty, media configs and Time Machine done (2026-12-18). **Gate for real data.**
 - [ ] **Declarative disk encryption:** protect the Talos data volumes on
@@ -24,7 +24,7 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
       replacement hardware. Migrate one workload at a time to new encrypted
       storage. Verify the copy and rollback path before each cutover.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
-- [ ] **Dawarich:** iPhone paired by QR. Verify point sync and authentik access after the password login change.
+- [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
 
 ## Plan: Calendar, contacts, group invites and Immich v4 (2026-12-19)
@@ -88,8 +88,8 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
       Git, with read access for `family` on the last two. Turn off and remove
       the calendars that Stalwart makes. Tested on a local Stalwart 1.3.2 with
       an owner, a family member and a friend (2026-12-25).
-- [ ] Add CalDAV on iota with `cal.0xbf.ch`. Make Personal the default. Then
-      check the live server with one family member and one friend.
+- [x] CalDAV on iota with `cal.0xbf.ch` (owner, 2026-12-26).
+- [ ] Check the live calendars with one family member and one friend (atlas `calendar-family`).
 - [ ] Later: own calendar frontend at `calendar.0xbf.ch`. Keep the name Public
       for a calendar that anyone can read.
 - [ ] Restore a Stalwart test calendar before importing personal data.
@@ -151,7 +151,7 @@ heading. Step numbers are the plan's.
 
 **3. Backups**
 
-- [ ] bf: a recovery rotation key for the PDS `did:plc`, offline and in sops.
+- [ ] bf: a recovery rotation key for the PDS `did:plc`, offline only (atlas `pds-recovery`).
 - [ ] Restore drill: PDS, then etcd (with the NOW item "Backup path"). Gate for steps 4 and 7.
 
 **4. Knot and spindle**
@@ -162,7 +162,7 @@ heading. Step numbers are the plan's.
       Traefik. No clash: the DNS server is `knotd` in ns `dns`. (v1.128.0)
 - [x] Spindle on rzbl (KVM), signing key in sops (v1.128.0; images from `images/flake.nix`).
 - [x] bf: knot and spindle registered on tangled.org (2026-12-16).
-- [ ] bf: offline copy of `KNOT_MASTER_KEY`.
+- [x] bf: offline copy of `KNOT_MASTER_KEY` (2026-12-26).
 
 **7. Move the repos (infra part)**
 
@@ -214,7 +214,7 @@ Decide (heavy or forbidden):
 - [ ] **Off-site media node** (~30 TB usable, family): research in `docs/HARDWARE.md` (Aoostar WTR MAX, Minisforum N5 Pro, UGREEN DXP6800 Pro, DIY N355). Takes the media stack off rzbl. Open: site upload bandwidth, disk budget, remote power cycle.
 - [ ] **rzbl RAM 16 -> 32 GB** (2x 16 GB DDR4-2667 SODIMM, < 100 CHF): the cheapest headroom until the media node.
 - [ ] **Usenet:** a provider (owner asks a friend) + an indexer in Prowlarr + SABnzbd in ns `media`; Sonarr/Radarr prefer Usenet, torrents stay as fallback. Decluttarr gets the SABnzbd client.
-- [ ] **Unwatched shows cleanup** (owner, 2026-12-17: shows not watched by anyone in a month are deleted, no API keys): Media Cleaner live (v1.131.0; `docs/COMPONENTS.md`, Unwatched shows). Left: owner turns on Sonarr "Unmonitor Deleted Episodes" before the first deletion (Leaving Soon: 7 days), checks the first Leaving Soon list.
+- [ ] **Unwatched shows cleanup** (owner, 2026-12-17: shows not watched by anyone in a month are deleted, no API keys): Media Cleaner live (v1.131.0; `docs/COMPONENTS.md`, Unwatched shows). Sonarr "Unmonitor Deleted Episodes" is on (owner, 2026-12-26). Left: owner checks the first Leaving Soon list.
 - [ ] **Music streaming:** connect qBittorrent in Lidarr, Navidrome app on the phone (`music.0xbf.ch` is public since 2026-11-23).
 - [ ] **Jellyfin screen time** (owner, 2026-12-16/17): a real per-user watch time flow; `holyscorpionz` (regular user) 3 hours per day. Plugin Allowance live (v1.131.0; `docs/COMPONENTS.md`, Screen time). Left: owner sets the rule in Dashboard, Allowance, Rules.
 - [x] **Jellyfin delete of requests** (owner, 2026-12-16): dropped 2026-12-17 for the unwatched shows cleanup (the hook needed API keys; reverted).

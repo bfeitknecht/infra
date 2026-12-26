@@ -163,7 +163,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 
 ## Conventions
 
-- **The 0xbf mark (owner rule, broken several times):** dark theme = black circle (the page background), white ^, white box, black @ (apex `brand/mark.svg`). Light theme = the inverse (`mark-dark.svg`). In the docs site SVG: circle and @ `var(--bg)`, ^ and box `currentColor` (`var(--fg)`). Do not flip it.
+- **The 0xbf mark (owner rule, 2026-12-26):** one logo for every theme: black shape, white ^, white box, black @ (apex `brand/mark.svg`, favicons `brand/mark-rounded.svg`). Never invert it and never color it with theme variables.
 - Format with `just fmt` (treefmt, `treefmt.toml`, plus the talos/ fingerprint; also `nix fmt` and Zed's format on save). Cluster YAML: yamlfmt with `.yamlfmt` (2-space indent, comments and key order kept). Markdown, other YAML, JSON, CSS, HTML, TypeScript: prettier. Sops files and `docs/web/bun.lock` are excluded.
 - Use Gateway API for all routing. The Traefik dashboard IngressRoute is the only exception.
 - For each internal HTTPRoute, include `../../components/internal-allowlist` in the app's `resources:`. Set the app namespace. Reference that Middleware on every rule. Add the name to the `internal-hosts` certificate. `just artifact` checks the [rendered routes](COMPONENTS.md#internal-routes).
