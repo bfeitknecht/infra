@@ -51,6 +51,9 @@ spec:
               for v in -4 -6; do
                 while ip $v rule del table 51820 2>/dev/null; do :; done
               done
+              # resolv.conf also survives a restart and then points at gluetun
+              # itself. Gluetun would ask itself in a loop until it is OOMKilled.
+              echo 'nameserver 1.1.1.1' > /etc/resolv.conf
               exec /gluetun-entrypoint
           env:
             - name: VPN_SERVICE_PROVIDER
