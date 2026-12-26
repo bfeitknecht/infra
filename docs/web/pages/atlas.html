@@ -3267,8 +3267,8 @@
           id: "pq-tokens",
           prio: 2,
           cat: "security",
-          t: "Rotate third-party tokens (post-quantum)",
-          d: "Git history holds them under the old X25519 keys. Make new ones, the agent swaps them, then revoke the old: Cloudflare (ddns, cert-manager), 3 GHCR PATs, Tailscale (operator OAuth, relay, Talos auth key), Proton SMTP and WireGuard, Garage S3 keys. List: ROADMAP 'PQ rotation'.",
+          t: "Rotate credentials from old Git history",
+          d: "Start with Cloudflare DNS. Replace and test one credential at a time before revoking the old one. Then check GHCR, Tailscale, Proton SMTP and Garage. Hold Proton VPN for the WireGuard decision. See ROADMAP: PQ rotation.",
           svc: null,
         },
         {
@@ -4155,6 +4155,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-26",
+          "Checked four TLS connections and six signing key sets. Recorded key changes in infra and omni. Updated the rotation commands and agent access references.",
+        ],
         [
           "2026-12-26",
           "Recorded six review findings in the roadmap. Agent access and the existing restore drills take priority.",

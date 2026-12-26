@@ -1,4 +1,4 @@
-# ai, the account of the coding agents on devil (omni docs/SOC.md, phase 4).
+# ai, the account of the coding agents on devil (omni/docs/ai.md).
 # ai reads the cluster with a long-lived token (Secret ai-token; delete the
 # Secret to revoke it). ai may also operate (ai-operate): patch Flux objects
 # (`flux reconcile`) and workloads (`kubectl rollout restart`); no create, no

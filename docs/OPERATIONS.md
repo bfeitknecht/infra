@@ -120,17 +120,16 @@ device fails ("This request was initiated from another device", then "Unknown re
 
 ### PDS recovery key (on hold)
 
-did:plc accepts only secp256k1 and P-256 rotation keys. Both are 256-bit curves, which
-the NSA advisory of 2026-12-01 tells everyone to leave. P-384 is not accepted. Do not add
-a second key of these types: it adds no protection against a broken curve.
+did:plc accepts only secp256k1 and P-256 rotation keys. Neither meets the
+owner's minimum for new keys. Wait for a supported post-quantum option.
 
-- The current rotation key is secp256k1. It is in `pds-secrets` in Git, encrypted to the
-  post-quantum age keys. The identity survives the loss of the server while that file and the
-  owner's age key exist.
+- The current rotation key is secp256k1. Keep `pds-secrets` and the owner's age
+  identity safe. The owner must verify that the stored key matches the public
+  rotation key before relying on this recovery path.
 - Watch [did-method-plc #185](https://github.com/did-method-plc/did-method-plc/pull/185)
-  (ML-DSA-44 and ML-DSA-65). When plc.directory accepts these keys: make an ML-DSA-65 key
-  offline, put it first in the list, then replace the secp256k1 key. While any 256-bit key
-  stays in the list, an attacker can use it.
+  (ML-DSA-44 and ML-DSA-65). Wait for directory and PDS support. Make an
+  ML-DSA-65 recovery key offline. Put it first. Verify recovery and a new
+  operational signer before removing the old key.
 
 ## 2. Going live (one-time steps)
 
@@ -328,7 +327,9 @@ Why: git history holds the old values under the old X25519 keys (ROADMAP, PQ rot
 # Set one value. data: keys are base64, stringData: keys are plain.
 def rot [file: string, path: string, --b64] {
   let v = (input -s "new value: ")
-  sops set $file $path (if $b64 { $v | encode base64 } else { $v } | to json)
+  if ($v | is-empty) { error make {msg: "Empty value"} }
+  let value = (if $b64 { $v | encode base64 } else { $v })
+  $value | to json | sops set --value-stdin $file $path
 }
 ```
 
@@ -339,11 +340,11 @@ def rot [file: string, path: string, --b64] {
    ```nu
    let p = (input -s "PAT: ")
    let j = ({auths: {"ghcr.io": {username: "bfeitknecht", password: $p, auth: ($"bfeitknecht:($p)" | encode base64)}}} | to json -r)
-   sops set kubernetes/cluster/ghcr-pat.sops.yaml '["stringData"][".dockerconfigjson"]' ($j | to json)
+   $j | to json | sops set --value-stdin kubernetes/cluster/ghcr-pat.sops.yaml '["stringData"][".dockerconfigjson"]'
    ```
    `kubernetes/infrastructure/knative/operator/ghcr.sops.yaml` has three documents: `sops edit` it and replace `.dockerconfigjson` with `$j`. Revoke the old PAT only after Flux has pulled the next tag.
 3. **Tailscale.** OAuth client with the same tags as the old one (Tailscale fixes the tags at creation): `rot kubernetes/infrastructure/ingress/tailscale/operator-oauth.sops.yaml '["stringData"]["client_id"]'`, then the same for `client_secret`. Relay auth key: `rot kubernetes/infrastructure/egress/tailscale/tailscale-relay-secrets.sops.yaml '["stringData"]["authkey"]'`. Talos auth key: `sops edit talos/patches/all/02-tailscale.sops.yaml`, `just fmt`, commit, `just talos` (one node at a time). Logged-in nodes keep their state; the new keys matter only at the next login.
-4. **Proton SMTP** (new SMTP token for `noreply@0xbf.ch`): `rot kubernetes/applications/authentik/authentik-secrets.sops.yaml '["data"]["AUTHENTIK_EMAIL__PASSWORD"]' --b64`; `sops edit kubernetes/applications/pds/pds-secrets.sops.yaml` and swap the token inside `PDS_EMAIL_SMTP_URL`. **Proton WireGuard** (new config, same server class): `rot kubernetes/applications/qbittorrent/qbittorrent-secrets.sops.yaml '["data"]["WIREGUARD_PRIVATE_KEY"]' --b64`.
+4. **Proton SMTP** (new SMTP token for `noreply@0xbf.ch`): `rot kubernetes/applications/authentik/authentik-secrets.sops.yaml '["data"]["AUTHENTIK_EMAIL__PASSWORD"]' --b64`; `sops edit kubernetes/applications/pds/pds-secrets.sops.yaml` and swap the token inside `PDS_EMAIL_SMTP_URL`. Hold Proton VPN key changes until the owner resolves the WireGuard exception in the roadmap.
 5. **Garage S3** (friend makes a new key pair on the NAS with the same bucket rights): `rot kubernetes/infrastructure/backup/k8up/k8up-secrets.sops.yaml '["stringData"]["access-key-id"]'`, the same for `secret-access-key`. Never `password` (AGENTS).
 6. **Time Machine:** `rot kubernetes/applications/samba/timemachine-secrets.sops.yaml '["data"]["PASSWORD"]' --b64` with a new password, then enter it on anti (Time Machine, the disk, reconnect).
 

@@ -39,9 +39,7 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
       mirror. Check `nix --version` on the runners.
 - [ ] **Atlas:** Move service data out of `docs/web/pages/atlas.html`.
       Derive facts from manifests where possible.
-- [ ] **References:** Replace the obsolete omni references to `docs/SOC.md`
-      in `kubernetes/applications/devil/rbac.yaml` and `docs/software-factory.md`
-      in the software factory pilot below.
+- [x] **References:** Point the devil access notes to `omni/docs/ai.md`.
 
 ## Plan: Calendar, contacts, group invites and Immich v4 (2026-12-19)
 
@@ -139,7 +137,7 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
 
 ## Software factory pilot (2026-12-23)
 
-Plan and sources: `omni/docs/software-factory.md`. Start with omni and infra.
+Start with omni and infra. See `omni/docs/ai.md` for agent access.
 
 - [x] Validate the local Flux artifact before upload. A missing branding PNG
       failed the check even when the source built successfully.
@@ -199,7 +197,7 @@ Agent (random values, no third party):
 - [x] `forgejo-secrets` `internal-token` (live `app.ini` too), `admin-password` (`change-password`) (v1.120.3).
 - [x] forgejo `secret-key`: moot, Forgejo is gone (2026-12-16).
 - [x] `pds-secrets` `PDS_JWT_SECRET`, `PDS_ADMIN_PASSWORD` (v1.120.3; sessions ended).
-- [ ] pds `PDS_PLC_ROTATION_KEY…`: new key via a PLC operation signed by the old one; plan it separately.
+- [ ] PDS: wait for the `pds-recovery` task above. Test recovery before retiring the current signer.
 - [x] ntfy publisher tokens alertmanager and gatus (v1.120.3, both tested).
 - [x] `grafana-credentials` (reset in the pod, login tested), `copyparty-config` admin (v1.120.3). `agh-config` has no users.
 - [ ] `timemachine-secrets` (anti re-enters the password).
@@ -210,7 +208,8 @@ Owner (third-party tokens; you set the new value, the agent restarts and checks,
 - [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`.
 - [ ] GHCR PATs: `cluster/ghcr-pat`, `knative/operator/ghcr`.
 - [ ] Tailscale: `operator-oauth` (new OAuth client, same tags), `tailscale-relay-secrets`, Talos `02-tailscale` auth key (topf apply).
-- [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, `PDS_EMAIL_SMTP_URL`), Proton WireGuard key (`qbittorrent-secrets`).
+- [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, `PDS_EMAIL_SMTP_URL`).
+- [ ] Proton VPN (`qbittorrent-secrets`): wait for a compatible tunnel or an explicit exception before issuing another WireGuard key.
 - [ ] Garage S3 keys in `k8up-secrets` (`access-key-id`, `secret-access-key`; friend's NAS).
 
 Decide (heavy or forbidden):
@@ -218,12 +217,36 @@ Decide (heavy or forbidden):
 - [ ] `k8up-secrets` `password` (restic repo): never rotate in place (AGENTS). Only a new restic repo with a fresh full backup helps; the old repo stays readable with the old password.
 - [ ] `talos/secrets.sops.yaml`: Talos and Kubernetes CAs (`talosctl rotate-ca`), bootstrap token and secretbox key; the etcd CA has no rotation path. Accept, or plan a rotation window.
 
-## Leave 256-bit curves (2026-12-26)
+## Key migration (2026-12-26)
 
-Owner rule: new keys are post-quantum (ML-DSA, ML-KEM). Where that is not possible, use P-384 or RSA 3072. No new P-256, secp256k1, X25519 or Ed25519 keys on their own; hybrids with ML-KEM or ML-DSA are fine. Reason: NSA advisory of 2026-12-01 ([reading by Filippo Valsorda](https://words.filippo.io/nsa-advisory/)).
+Prefer post-quantum signatures and key exchange. Require at least P-384
+equivalent strength for new classical keys. RSA-3072 and RSA-4096 fall
+below that target. Track host and client keys in `omni/ROADMAP.md`.
+Rotate old credentials above even where the algorithm already meets policy.
 
-- [x] SOPS and age recipients, public and internal TLS certificates (P-384).
-- [ ] Agent: inventory what still depends on a 256-bit curve: Tailscale and WireGuard (node traffic, backups, Proton VPN), SSH keys and host keys, passkeys, OIDC signing keys, the PDS signing and rotation keys. For each: replace, wait or accept.
+- [x] Check the declared SOPS policy and sample TLS connections. `0xbf.ch`,
+      `auth.0xbf.ch`, `pds.0xbf.ch` and `litellm.internal` negotiated P-384
+      signatures and X25519MLKEM768. Other clients can negotiate other groups.
+- [ ] Check TLS fallback groups, issuer chains, ACME account keys and
+      service-to-service connections. Test Apple DAV and older clients before
+      restricting ingress. Include the NAS relay and SMTP.
+- [ ] Authentik: all five OIDC providers publish RSA-4096 (RS256). Test ES384
+      support in authentik and each client before switching. Keep the old
+      public key until tokens expire. Check passkey algorithms separately.
+      Test a second login and recovery before removing a credential.
+- [ ] Kubernetes publishes RSA-4096 for service accounts. Check Talos support
+      for a new signer, overlapping verification, API and etcd certificates,
+      kubelets and client certificates. Test token renewal in isolation first.
+      Include the persistent `ai` token. Wait for the restore drill.
+- [ ] SSH: test replacement host signatures for sshpiper, apex TUI and the
+      knot. Verify new fingerprints before updating omni and all eight GitHub
+      mirror workflows. The mirror client uses a hybrid key. The knot pin is
+      Ed25519. Preserve the knot master key.
+- [ ] Tailscale and Proton VPN use WireGuard (X25519). Check hybrid support
+      on both ends for node traffic, the NAS and VPN. Add authenticated TLS
+      where possible. OAuth and enrollment key changes do not upgrade tunnels.
+- [ ] PDS: track PLC rotation, repository signing and `atproto_kem` separately.
+      Check directory, PDS and client support before migrating each role.
 
 ## Audit findings (2026-11-25)
 
