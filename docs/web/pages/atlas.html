@@ -3224,19 +3224,11 @@
           svc: "stalwart",
         },
         {
-          id: "pds-recovery",
-          prio: 1,
-          cat: "security",
-          t: "PDS: recovery key for your did:plc",
-          d: "Make a second rotation key, keep it only in Proton Pass and add it to your DID. Without it, losing the server means losing the identity. Steps: OPERATIONS.md section 1, PDS recovery key.",
-          svc: "pds",
-        },
-        {
           id: "restore-drill",
           prio: 1,
           cat: "gate",
           t: "Restore drill: PDS, then etcd",
-          d: "Nightlies for atuin, authentik, copyparty, dawarich, etcd, exhib, immich, knot, litellm, marimo, marimohub, media (configs), pds, samba (Time Machine), stalwart. No restore is proven. Do it with the agent before real photos go into immich.",
+          d: "No restore is proven yet. Restore the newest PDS and etcd snapshots to an encrypted image on anti and check them. Commands: OPERATIONS.md section 9. This opens the way to disk encryption and real data.",
           svc: "k8up",
         },
         {
@@ -3302,6 +3294,14 @@
           t: "Invite family & friends via authentik",
           d: "Admin > Directory > Invitations: select invite-family or invite-friends. The flow assigns the group.",
           svc: "authentik",
+        },
+        {
+          id: "pds-recovery",
+          prio: 3,
+          cat: "security",
+          t: "PDS: post-quantum recovery key (waits for did:plc)",
+          d: "did:plc accepts only 256-bit curves today. Do not add such a key. When ML-DSA rotation keys ship (did-method-plc #185), add one offline and drop the old key.",
+          svc: "pds",
         },
       ];
 

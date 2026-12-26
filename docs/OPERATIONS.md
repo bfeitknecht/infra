@@ -118,32 +118,19 @@ device fails ("This request was initiated from another device", then "Unknown re
   http post --user admin --password $admin --content-type application/json https://pds.0xbf.ch/xrpc/com.atproto.admin.updateAccountPassword {did: "did:plc:hqauco76tcremv5twwv5jl6r", password: $pw}
   ```
 
-### PDS recovery key
+### PDS recovery key (on hold)
 
-The DID has one rotation key, and only the PDS holds it. A second key, offline and first
-in the list, can move the identity to another server or undo a hostile change within 72 hours.
-Run this on anti. Never save the secret key in a file or in Git.
+did:plc accepts only secp256k1 and P-256 rotation keys. Both are 256-bit curves, which
+the NSA advisory of 2026-12-01 tells everyone to leave. P-384 is not accepted. Do not add
+a second key of these types: it adds no protection against a broken curve.
 
-1. Make the key. Save the secret key and the public key in Proton Pass:
-   ```nu
-   nix shell nixpkgs#atproto-goat --command goat key generate --type K-256
-   ```
-2. Sign in with the PDS password and ask for a code by mail:
-   ```nu
-   $env.GOAT_PASSWORD = (input -s "PDS password: ")
-   nix shell nixpkgs#atproto-goat --command goat account login --username 0xbf.ch
-   nix shell nixpkgs#atproto-goat --command goat account plc request-token
-   ```
-3. Add the **public** key (`did:key:z...`):
-   ```nu
-   nix shell nixpkgs#atproto-goat --command goat account plc add-rotation-key --first --token <code> <public key>
-   ```
-4. Sign out and check. The list must show two keys, yours first:
-   ```nu
-   nix shell nixpkgs#atproto-goat --command goat account logout
-   hide-env GOAT_PASSWORD
-   http get https://plc.directory/did:plc:hqauco76tcremv5twwv5jl6r/data | get rotationKeys
-   ```
+- The current rotation key is secp256k1. It is in `pds-secrets` in Git, encrypted to the
+  post-quantum age keys. The identity survives the loss of the server while that file and the
+  owner's age key exist.
+- Watch [did-method-plc #185](https://github.com/did-method-plc/did-method-plc/pull/185)
+  (ML-DSA-44 and ML-DSA-65). When plc.directory accepts these keys: make an ML-DSA-65 key
+  offline, put it first in the list, then replace the secp256k1 key. While any 256-bit key
+  stays in the list, an attacker can use it.
 
 ## 2. Going live (one-time steps)
 
@@ -393,21 +380,54 @@ prove that restic read all files. Check for zero errors and plausible byte count
 
 ### Restore drill (owner, pending)
 
-1. Select a PDS snapshot after the root fix on 2026-12-18. Record its ID,
-   date, source and expected size. Verify the backup log before proceeding.
-2. Restore only to a new encrypted scratch volume on an isolated machine.
-   Keep the live volume and repository read-only. Disable outbound networking
-   before opening the restored application. Never start a second public PDS.
-3. Check SQLite integrity on a copy. Compare repository and blob counts
-   with the source at the snapshot date. Record counts only. Do not print
-   accounts, keys or private records.
-4. Repeat with `etcd-backup-data`. Check the snapshot status, revision and
-   hash with a compatible `etcdutl`. Restore to a fresh directory offline.
-   Never attach the drill to the production cluster. Treat the entire
-   snapshot as secret. Do not pass it to an agent worker.
-5. Record elapsed time, snapshot age, validation results and missing data.
-   The owner handles disposal of the restored copies. Keep the migration
-   gate closed until both drills pass.
+Run it on anti in the infra repository, on Tailscale. It only reads the backup. Do not
+start a PDS or an etcd from the copies. The etcd snapshot holds every cluster secret:
+keep it on the encrypted image and do not show it to an agent.
+
+1. Make an encrypted scratch image. Choose a one-time password:
+   ```nu
+   hdiutil create -size 4g -type SPARSE -encryption AES-256 -fs APFS -volname drill /tmp/drill
+   hdiutil attach /tmp/drill.sparseimage
+   ```
+2. Load the repository access for this shell:
+   ```nu
+   let s = (sops -d kubernetes/infrastructure/backup/k8up/k8up-secrets.sops.yaml | from yaml | get stringData)
+   $env.RESTIC_REPOSITORY = "s3:http://100.101.234.110:3900/k8up"
+   $env.RESTIC_PASSWORD = $s.password
+   $env.AWS_ACCESS_KEY_ID = ($s | get access-key-id)
+   $env.AWS_SECRET_ACCESS_KEY = ($s | get secret-access-key)
+   ```
+3. Open the tools and restore. Take the IDs of the newest snapshots from
+   `kubectl get snapshots.k8up.io -n pds` and `-n etcd-backup`:
+   ```nu
+   nix shell nixpkgs#restic nixpkgs#sqlite nixpkgs#etcd nixpkgs#nushell --command nu
+   cd /Volumes/drill
+   restic restore --no-lock "<pds id>" --target pds --verify
+   restic restore --no-lock "<etcd id>" --target etcd --verify
+   ```
+4. Check the PDS. Every file must say `ok`:
+   ```nu
+   glob pds/**/*.sqlite | each {|f| {file: ($f | path basename), check: (sqlite3 $f "pragma integrity_check" | str trim)} }
+   glob pds/**/store.sqlite | each {|f| sqlite3 -json $f "select (select rev from repo_root) as rev, (select count(*) from record) as records, (select count(*) from blob) as blobs" | from json } | flatten
+   http get https://pds.0xbf.ch/xrpc/com.atproto.sync.listRepos | get repos | select rev
+   ```
+   The two `rev` values are equal, or the live one is newer if you posted since the backup.
+5. Check etcd. The restore verifies the hash of the snapshot:
+   ```nu
+   let e = (glob etcd/**/etcd.snapshot | first)
+   etcdutl snapshot status $e --write-out table
+   etcdutl snapshot restore $e --data-dir etcd-restored
+   ```
+6. Destroy the copies:
+   ```nu
+   cd /tmp
+   exit
+   hide-env RESTIC_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+   hdiutil detach /Volumes/drill
+   rm /tmp/drill.sparseimage
+   ```
+7. Record the date, the snapshot age and the counts here. The migration gate stays closed
+   until both checks pass.
 
 ## 10. Workspace conventions
 

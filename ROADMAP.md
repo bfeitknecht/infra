@@ -151,7 +151,7 @@ heading. Step numbers are the plan's.
 
 **3. Backups**
 
-- [ ] bf: a recovery rotation key for the PDS `did:plc`, offline only (atlas `pds-recovery`).
+- [ ] bf: an ML-DSA recovery rotation key for the PDS `did:plc`, offline only (atlas `pds-recovery`). Waits for did-method-plc #185: today did:plc takes only 256-bit curves.
 - [ ] Restore drill: PDS, then etcd (with the NOW item "Backup path"). Gate for steps 4 and 7.
 
 **4. Knot and spindle**
@@ -201,6 +201,13 @@ Decide (heavy or forbidden):
 
 - [ ] `k8up-secrets` `password` (restic repo): never rotate in place (AGENTS). Only a new restic repo with a fresh full backup helps; the old repo stays readable with the old password.
 - [ ] `talos/secrets.sops.yaml`: Talos and Kubernetes CAs (`talosctl rotate-ca`), bootstrap token and secretbox key; the etcd CA has no rotation path. Accept, or plan a rotation window.
+
+## Leave 256-bit curves (2026-12-26)
+
+Owner rule: new keys are post-quantum (ML-DSA, ML-KEM). Where that is not possible, use P-384 or RSA 3072. No new P-256, secp256k1, X25519 or Ed25519 keys on their own; hybrids with ML-KEM or ML-DSA are fine. Reason: NSA advisory of 2026-12-01 ([reading by Filippo Valsorda](https://words.filippo.io/nsa-advisory/)).
+
+- [x] SOPS and age recipients, public and internal TLS certificates (P-384).
+- [ ] Agent: inventory what still depends on a 256-bit curve: Tailscale and WireGuard (node traffic, backups, Proton VPN), SSH keys and host keys, passkeys, OIDC signing keys, the PDS signing and rotation keys. For each: replace, wait or accept.
 
 ## Audit findings (2026-11-25)
 
