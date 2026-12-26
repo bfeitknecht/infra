@@ -281,7 +281,11 @@ function roadmap() {
     items: RoadmapItem[];
   }[] = [];
   let group = "";
-  for (const line of md.split("\n")) {
+  // An item can wrap: join its indented lines before parsing.
+  const lines = md.replace(/^(- \[[ x]\] .+(?:\n {2,}\S.*)+)/gm, (item) =>
+    item.replace(/\n +/g, " "),
+  );
+  for (const line of lines.split("\n")) {
     const head = line.match(/^(##|###) (.+)$/);
     if (head) {
       group = head[1] === "###" ? head[2]!.split(" ")[0]! : "";
@@ -313,13 +317,51 @@ function roadmap() {
       date,
       html,
       text,
-      owner: ["Owner", "Decide"].includes(group) || /\bowner\b/i.test(text),
+      owner:
+        ["Owner", "Decide"].includes(group) || /^bf:|\bowner\b/i.test(text),
       need: src.match(/\(atlas `([a-z0-9-]+)`\)/)?.[1] ?? "",
     });
   }
   return {
     asof: md.match(/Status as of (\d{4}-\d{2}-\d{2})/)?.[1] ?? "",
     sections: sections.filter((s) => s.items.length),
+  };
+}
+
+// Facts the atlas must not repeat by hand: the release, the versions in
+// talos/topf.yaml, and counts of files in the repository.
+function meta() {
+  const topf = read(join(INFRA, "talos", "topf.yaml"));
+  const files = (glob: string) =>
+    git("infra", "ls-files", "--", glob).split("\n").filter(Boolean).length;
+  // Release notes: the subjects of the commits since the tag before.
+  const tags: [string, string, string][] = [];
+  const log = git(
+    "infra",
+    "log",
+    "--first-parent",
+    "--date=short",
+    "--decorate-refs=refs/tags/v*",
+    "--pretty=format:%D|%ad|%s",
+  );
+  let unreleased = 0;
+  for (const line of log.split("\n").filter(Boolean)) {
+    const [refs, date, subject] = split3(line);
+    const tag = refs.match(/tag: (v[\d.]+)/)?.[1];
+    if (tag) tags.push([tag, date, subject]);
+    else if (tags.length) tags.at(-1)![2] += ` · ${subject}`;
+    else unreleased += 1;
+  }
+  return {
+    // A CI checkout has no tags.
+    tag: tags[0]?.[0] ?? "untagged",
+    date: git("infra", "log", "-1", "--format=%cs").trim(),
+    unreleased,
+    talos: topf.match(/^talosVersion: (\S+)/m)![1]!,
+    k8s: topf.match(/^kubernetesVersion: (\S+)/m)![1]!,
+    backups: files("kubernetes/**/backup-schedule.yaml"),
+    secrets: files("*.sops.yaml"),
+    tags,
   };
 }
 
@@ -342,9 +384,9 @@ export function build(opts: { reload?: boolean } = {}) {
   const js = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c");
   finish(
     "index",
-    read(join(WEB, "pages", "atlas.html")).replace("__ROADMAP__", () =>
-      js(roadmap()),
-    ),
+    read(join(WEB, "pages", "atlas.html"))
+      .replace("__ROADMAP__", () => js(roadmap()))
+      .replace("__META__", () => js(meta())),
   );
   const data = collect();
   const json = js(data);

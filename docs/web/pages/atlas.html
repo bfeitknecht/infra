@@ -304,7 +304,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 6.5px 10px;
+        padding: 3.5px 10px;
         border-radius: var(--r-sm);
         color: var(--fg-2);
         text-decoration: none;
@@ -426,6 +426,7 @@
         margin: 0 auto;
       }
       section {
+        scroll-margin-top: 80px;
         display: none;
         animation: fadeIn 0.18s ease-out;
       }
@@ -481,7 +482,7 @@
         gap: 14px;
       }
       .kpi-grid {
-        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        grid-template-columns: repeat(4, 1fr);
       }
       .two-col {
         display: grid;
@@ -499,7 +500,7 @@
         grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       }
       .node-grid {
-        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       }
       .disk-grid {
         grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
@@ -657,14 +658,11 @@
         margin-bottom: 16px;
       }
       .tracer-flow {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: stretch;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
         gap: 8px;
       }
       .hop {
-        flex: 1 1 155px;
-        min-width: 148px;
         background: var(--bg);
         border: 1px solid var(--border);
         border-radius: 10px;
@@ -970,7 +968,8 @@
       #topo {
         display: block;
         width: 100%;
-        height: min(76vh, 800px);
+        height: auto;
+        min-height: 340px;
         cursor: grab;
         touch-action: none;
         user-select: none;
@@ -981,7 +980,7 @@
       .map-ctl {
         position: absolute;
         right: 12px;
-        top: 12px;
+        bottom: 12px;
         display: flex;
         gap: 5px;
       }
@@ -1369,6 +1368,25 @@
         .node-grid {
           grid-template-columns: 1fr;
         }
+        .kpi-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      /* Long roadmap items on a node card: two lines, the drawer has it all. */
+      .node-rm .note {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        padding-block: 0;
+        border: 0;
+        border-block: 9px solid var(--surface-2);
+      }
+      details.rm-old > summary {
+        padding: 10px 14px;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 12px;
       }
       /* 0xbf: terminal look */
       * {
@@ -1473,7 +1491,7 @@
         </div>
         <div>
           <div class="brand-title">0xbf infra</div>
-          <div class="brand-sub" id="sideVersion">v1.125.1 · Talos 1.14.8</div>
+          <div class="brand-sub" id="sideVersion"></div>
         </div>
       </div>
 
@@ -1504,31 +1522,31 @@
           <div>
             <h2>Cluster Atlas</h2>
             <p class="lead">
-              Hybrid Talos Linux Kubernetes across Oracle Cloud Zurich and home
-              hardware. Gitless OCI GitOps via Flux, zero host SSH, SOPS
-              secrets, and a planned 30 TB off-site ZFS media node.
+              Three Talos nodes: one at Oracle Cloud Zurich, two at home. A tag
+              in this repository is the only way to change the cluster.
             </p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
-            <span class="pill s-live">Talos 1.14.8 · K8s 1.37.4</span>
-            <span class="tag accent" id="heroTag">v1.125.1</span>
+            <span class="pill s-live" id="heroVersions"></span>
+            <span class="tag accent" id="heroTag"></span>
           </div>
         </div>
 
         <div class="grid kpi-grid" id="stats"></div>
 
-        <h3>Interactive Request Path Tracer</h3>
-        <div class="card">
-          <div class="tracer-tabs" id="tracerTabs"></div>
-          <div class="tracer-flow" id="tracerFlow"></div>
-          <div class="tracer-note" id="tracerNote"></div>
-        </div>
-
-        <div class="two-col" style="margin-top: 18px">
+        <div class="two-col">
           <div>
-            <h3>Service Placement</h3>
-            <div class="card" id="statebars"></div>
-
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+              "
+            >
+              <h3>Needs you</h3>
+              <a class="link small" href="#needs">View all →</a>
+            </div>
+            <div class="card flush" id="topneeds"></div>
             <h3>How changes reach the cluster</h3>
             <div class="card">
               <div class="kv" style="margin: 0">
@@ -1554,20 +1572,20 @@
               </div>
             </div>
           </div>
-
           <div>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                align-items: baseline;
-              "
-            >
-              <h3>Needs you (top open)</h3>
-              <a class="link small" href="#needs">View all →</a>
-            </div>
-            <div class="card flush" id="topneeds"></div>
+            <h3>Where services run</h3>
+            <div class="card" id="statebars"></div>
+
+            <h3>Recent changes</h3>
+            <div class="card flush" id="recent"></div>
           </div>
+        </div>
+
+        <h3>Request paths</h3>
+        <div class="card">
+          <div class="tracer-tabs" id="tracerTabs"></div>
+          <div class="tracer-flow" id="tracerFlow"></div>
+          <div class="tracer-note" id="tracerNote"></div>
         </div>
       </section>
 
@@ -1577,10 +1595,8 @@
           <div>
             <h2>Topology</h2>
             <p class="lead">
-              Software: the network paths between nodes and services. Hardware:
-              the physical parts and their real links. Hover a box to trace its
-              links, click to focus (and inspect), click empty space to clear.
-              Drag to pan, scroll or pinch to zoom, double-click to reset.
+              Hover a box to see its links. Click it once to keep them, twice
+              for details. Drag to pan, scroll to zoom, double-click to reset.
             </p>
           </div>
           <div
@@ -1626,7 +1642,7 @@
           >
         </div>
         <div class="svg-wrap">
-          <svg id="topo" viewBox="0 0 1380 740"></svg>
+          <svg id="topo" viewBox="0 0 1380 715"></svg>
           <div class="map-ctl">
             <button id="zin" title="Zoom in">+</button>
             <button id="zout" title="Zoom out">−</button>
@@ -1684,7 +1700,7 @@
           <div>
             <h2>Nodes</h2>
             <p class="lead">
-              Talos 1.14.8 and Kubernetes 1.37.4 across all three active nodes.
+              <span id="nodeVersions"></span> across all three active nodes.
               Provisioned via <code>talos/topf.yaml</code> + layered patches.
             </p>
           </div>
@@ -1872,7 +1888,7 @@
               S3 on a friend's NAS through <code>tailscale-relay</code>.
             </p>
           </div>
-          <span class="pill s-live">Nightlies green since 2026-11-26</span>
+          <span class="pill s-live">Nightly · root since 2026-12-18</span>
         </div>
         <div class="note good">
           <b>Backup status:</b> Working since <code>2026-11-25</code> (NAS on
@@ -1934,9 +1950,9 @@
           <div>
             <h2>Secrets (SOPS + age)</h2>
             <p class="lead">
-              27 encrypted files in git, post-quantum age only
-              (<code>age1pq1</code>): <code>anti</code>, <code>devil</code> and
-              a Flux-only key in <code>sops-age</code>.
+              <span id="secretCount"></span> encrypted files in git,
+              post-quantum age only (<code>age1pq1</code>): <code>anti</code>,
+              <code>devil</code> and a Flux-only key in <code>sops-age</code>.
             </p>
           </div>
         </div>
@@ -2042,10 +2058,9 @@
 
     <script>
       /* ============================================================
-   DATA — Current as of 2026-12-14 (v1.125.1)
+   DATA — META comes from Git and talos/topf.yaml (build.ts)
    ============================================================ */
-      const ASOF = "2026-12-16";
-      const INFRA_TAG = "v1.129.0";
+      const META = __META__;
 
       const NODES = [
         {
@@ -2057,8 +2072,8 @@
           ip: "10.20.20.10",
           ts: "100.73.186.19",
           pub: "140.238.213.197",
-          talos: "1.14.8",
-          k8s: "1.37.4",
+          talos: META.talos,
+          k8s: META.k8s,
           ramPct: 37,
           schematic: "schematic.oci.yaml",
           ext: ["tailscale", "sd-boot"],
@@ -2092,8 +2107,8 @@
           ip: "10.10.20.10",
           ts: "100.123.51.123",
           pub: "via Zyxel AX7501 NAT (31.164.81.63)",
-          talos: "1.14.8",
-          k8s: "1.37.4",
+          talos: META.talos,
+          k8s: META.k8s,
           ramPct: 29,
           schematic: "schematic.rbpi.yaml",
           ext: ["tailscale", "nvme-cli", "rpi_5 overlay"],
@@ -2143,8 +2158,8 @@
           ip: "10.10.20.11",
           ts: "100.104.242.45",
           pub: "—",
-          talos: "1.14.8",
-          k8s: "1.37.4",
+          talos: META.talos,
+          k8s: META.k8s,
           ramPct: 63,
           schematic: "schematic.rzbl.yaml",
           ext: [
@@ -3212,7 +3227,24 @@
       // ROADMAP.md as data: build.ts fills it in at build time.
       const ROADMAP = __ROADMAP__;
 
+      // In the order to work through them, within each priority.
       const NEEDS = [
+        {
+          id: "tangled-owner",
+          prio: 1,
+          cat: "manual",
+          t: "Tangled: knot master key offline copy",
+          d: "Packages public and knot + spindle registered (2026-12-16). Left: keep an offline copy of KNOT_MASTER_KEY (OPERATIONS.md section 6).",
+          svc: "knot",
+        },
+        {
+          id: "calendar-iphone",
+          prio: 1,
+          cat: "manual",
+          t: "Calendar: connect the iPhone",
+          d: "Add a CalDAV account: server cal.0xbf.ch, user io@0xbf.ch, the iota app password. Set Personal as the default calendar. Then invite one family member and check that Academia and Social are read-only.",
+          svc: "stalwart",
+        },
         {
           id: "sonarr-unmonitor",
           prio: 1,
@@ -3222,12 +3254,12 @@
           svc: "jellyfin",
         },
         {
-          id: "tangled-owner",
-          prio: 1,
+          id: "dawarich-phone",
+          prio: 2,
           cat: "manual",
-          t: "Tangled: knot master key offline copy",
-          d: "Packages public and knot + spindle registered (2026-12-16). Left: keep an offline copy of KNOT_MASTER_KEY (OPERATIONS.md section 6). The rehash waits for the devil move.",
-          svc: "knot",
+          t: "Dawarich: verify iPhone sync and browser sign-in",
+          d: "Phone paired by QR. Check the web map for a new point and confirm that only authentik offers browser sign-in.",
+          svc: "dawarich",
         },
         {
           id: "marimo-release",
@@ -3238,36 +3270,12 @@
           svc: "marimohub",
         },
         {
-          id: "litellm-owner",
+          id: "pds-recovery",
           prio: 1,
-          cat: "manual",
-          t: "LiteLLM gateway: provider keys, client key",
-          d: "New keys named gateway with spend limits (Mistral API scope, OpenRouter, Anthropic) into litellm-secrets, release, restart the pod, create the clients key. Steps: OPERATIONS.md section 5.",
-          svc: "litellm",
-        },
-        {
-          id: "pq-tokens",
-          prio: 2,
           cat: "security",
-          t: "Rotate third-party tokens (post-quantum)",
-          d: "Git history holds them under the old X25519 keys. Make new ones, the agent swaps them, then revoke the old: Cloudflare (ddns, cert-manager), 3 GHCR PATs, Tailscale (operator OAuth, relay, Talos auth key), Proton SMTP and WireGuard, Garage S3 keys. List: ROADMAP 'PQ rotation'.",
-          svc: null,
-        },
-        {
-          id: "docs-look",
-          prio: 1,
-          cat: "manual",
-          t: "Look at the new atlas and journey",
-          d: "Run just serve. Check the sidebar and the Software / Hardware switch on Topology.",
-          svc: null,
-        },
-        {
-          id: "power-tests",
-          prio: 1,
-          cat: "gate",
-          t: "Failure tests, at home, with the agent",
-          d: "Tell the agent before each: router reboot; rbpi off 5 min; rzbl off 5 min; power cut to everything; cold start with the WAN cable out. Emergency: DHCP on in the Zyxel. Not during a Time Machine run.",
-          svc: "dhcp",
+          t: "PDS: recovery key for your did:plc",
+          d: "Make one more rotation key and keep it offline. Without it, losing the server means losing the identity. The agent prepares the steps; you hold the key.",
+          svc: "pds",
         },
         {
           id: "restore-drill",
@@ -3286,6 +3294,22 @@
           svc: "storage",
         },
         {
+          id: "litellm-owner",
+          prio: 1,
+          cat: "manual",
+          t: "LiteLLM gateway: provider keys, client key",
+          d: "New keys named gateway with spend limits (Mistral API scope, OpenRouter, Anthropic) into litellm-secrets, release, restart the pod, create the clients key. Steps: OPERATIONS.md section 5.",
+          svc: "litellm",
+        },
+        {
+          id: "power-tests",
+          prio: 1,
+          cat: "gate",
+          t: "Failure tests, at home, with the agent",
+          d: "Tell the agent before each: router reboot; rbpi off 5 min; rzbl off 5 min; power cut to everything; cold start with the WAN cable out. Emergency: DHCP on in the Zyxel. Not during a Time Machine run.",
+          svc: "dhcp",
+        },
+        {
           id: "immich-limit",
           prio: 2,
           cat: "decision",
@@ -3294,20 +3318,12 @@
           svc: "immich",
         },
         {
-          id: "calendar-iphone",
-          prio: 1,
-          cat: "manual",
-          t: "Calendar: connect the iPhone",
-          d: "Add a CalDAV account: server cal.0xbf.ch, user io@0xbf.ch, the iota app password. Set Personal as the default calendar. Then invite one family member and check that Academia and Social are read-only.",
-          svc: "stalwart",
-        },
-        {
-          id: "dawarich-phone",
+          id: "pq-tokens",
           prio: 2,
-          cat: "manual",
-          t: "Dawarich: verify iPhone sync and browser sign-in",
-          d: "Phone paired by QR. Check the web map for a new point and confirm that only authentik offers browser sign-in.",
-          svc: "dawarich",
+          cat: "security",
+          t: "Rotate third-party tokens (post-quantum)",
+          d: "Git history holds them under the old X25519 keys. Make new ones, the agent swaps them, then revoke the old: Cloudflare (ddns, cert-manager), 3 GHCR PATs, Tailscale (operator OAuth, relay, Talos auth key), Proton SMTP and WireGuard, Garage S3 keys. List: ROADMAP 'PQ rotation'.",
+          svc: null,
         },
         {
           id: "nas-decisions",
@@ -4009,590 +4025,7 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         },
       ];
 
-      const TAGS = [
-        [
-          "v1.120.3",
-          "2026-12-04",
-          "PQ rotation batch 2: authentik keys and OIDC clients, dawarich DB, pds, forgejo seeds, grafana, copyparty, ntfy publisher tokens",
-        ],
-        [
-          "v1.120.2",
-          "2026-12-04",
-          "PQ rotation batch 1: immich DB password, apex and sshmux SSH host keys",
-        ],
-        [
-          "v1.120.1",
-          "2026-12-04",
-          "knative Serving back to 1.24.0 (operator 1.24.2 has no 1.24.1); Renovate skips Serving patches",
-        ],
-        [
-          "v1.120.0",
-          "2026-12-04",
-          "Post-quantum sops (age1pq1, Flux-only key); qBittorrent gluetun stale-rule fix; 11 Renovate PRs; AGH 1.0.1 incl. LAN core",
-        ],
-        [
-          "v1.119.0",
-          "2026-12-02",
-          "Favicons and app icons: the rounded-square mark; authentik logo round",
-        ],
-        ["v1.118.0", "2026-12-01", "sshmux: any username reaches apex on 2222"],
-        [
-          "v1.117.1",
-          "2026-12-01",
-          "ntfy topic media; publisher tokens alertmanager and gatus rotated",
-        ],
-        [
-          "v1.117.0",
-          "2026-12-01",
-          "TalosConfigDrift alert; CoreDNS and Flux placement in git",
-        ],
-        [
-          "v1.116.0",
-          "2026-12-01",
-          "etcd and immich backups; Renovate reads the static pods and yamlfmt",
-        ],
-        [
-          "v1.115.0",
-          "2026-12-01",
-          "ntfy internal only; Gatus checks for the lan-dns resolvers",
-        ],
-        [
-          "v1.114.0",
-          "2026-12-01",
-          "Flux app dhcp removed (static pods on rbpi and rzbl, topf)",
-        ],
-        ["v1.113.1", "2026-12-01", "dnsmasq logs to stdout"],
-        [
-          "v1.113.0",
-          "2026-11-30",
-          "Cilium l2announcements on; rbpi and rzbl static addresses (Talos)",
-        ],
-        [
-          "v1.109.0",
-          "2026-11-28",
-          "Talos 1.14.7 (oci, rbpi; rzbl staged), K8s 1.37.3 in topf.yaml; devil busybox 1.38 + guest page_reporting_order=5 (devil Kustomization suspended until the rzbl reboot); CI on ubuntu-26.04",
-        ],
-        [
-          "v1.108.0",
-          "2026-11-28",
-          "immich Postgres 14 -> 16 (dump/restore into pg16/)",
-        ],
-        [
-          "v1.107.0",
-          "2026-11-28",
-          "authentik Postgres 17 -> 19 (dump/restore into pg19/)",
-        ],
-        [
-          "v1.106.0",
-          "2026-11-28",
-          "forgejo 17.0.2, AdGuard Home 1.0.0, prowlarr 3.1.0, nvidia_gpu_exporter 2.0.0 (NVML); sshmux owner trusts the GitHub keys",
-        ],
-        [
-          "v1.105.0",
-          "2026-11-28",
-          "traefik chart 43.0.0 (Traefik 3.8, service.spec.type), kube-prometheus-stack 94.2.0 (operator 0.95.1)",
-        ],
-        [
-          "v1.104.0",
-          "2026-11-28",
-          "gateway-api 1.7.0 (TCPRoute v1), knative operator + serving 1.24, kube-prometheus-stack 91.9.0, traefik 41.7.1; ollama pull Job force-replaced",
-        ],
-        [
-          "v1.103.0",
-          "2026-11-28",
-          "patch and minor updates: 24 images, authentik 2026.8.7, cert-manager 1.21.3, cilium 1.20.5, nvidia-device-plugin 0.20.2, local-path-provisioner 0.0.37 (security fix), flux action 2.10.1",
-        ],
-        [
-          "v1.102.0",
-          "2026-11-28",
-          "Renovate CronJob and secret out (the Mend GitHub App replaces it); shared preset renovate/default.json5; GitHub primary, Forgejo pull mirrors",
-        ],
-        [
-          "v1.101.0",
-          "2026-11-28",
-          "qbittorrent: liveness on gluetun port forward and DHT nodes; queue 8 downloads, slow torrents not counted",
-        ],
-        [
-          "v1.100.0",
-          "2026-11-27",
-          "Traefik Hub CRDs out (unused); Traefik HelmRelease install.crds Skip",
-        ],
-        [
-          "v1.99.0",
-          "2026-11-27",
-          "forgejo-runner removed (namespace, PVC, Kustomization, secret); Forgejo Actions off",
-        ],
-        [
-          "v1.98.0",
-          "2026-11-27",
-          "opencode server removed; k8up 4.10.1; just check: every CRD tag matches its chart; devil 3Gi/5Gi",
-        ],
-        [
-          "v1.97.0",
-          "2026-11-26",
-          "branding PNGs as binaryData ConfigMaps (Flux drops *.png)",
-        ],
-        [
-          "v1.96.0",
-          "2026-11-26",
-          "publish keeps *.png (did not help: the source-controller drops them too)",
-        ],
-        [
-          "v1.95.0",
-          "2026-11-26",
-          "branding for Jellyfin, Immich, copyparty (broke media and immich: PNGs dropped)",
-        ],
-        ["v1.94.0", "2026-11-25", "opencode pin v1.94.0"],
-        [
-          "v1.93.0",
-          "2026-11-25",
-          "egress relay: NAS on a new tailnet IP (backups work again)",
-        ],
-        ["v1.92.0", "2026-11-25", "opencode pin v1.92.0"],
-        [
-          "v1.91.0",
-          "2026-11-25",
-          "opencode image (omni 42e6b85): nix cache/state dirs created on start, so nix works in the sandbox on a fresh volume",
-        ],
-        [
-          "v1.90.0",
-          "2026-11-25",
-          "opencode: user opencode at /home/opencode, memory limit 2Gi, debug log removed; devil limit 8Gi -> 4Gi (Kata VMs fill rzbl /dev/shm: qemu SIGBUS was the 'VM dies on bash' bug)",
-        ],
-        [
-          "v1.89.0",
-          "2026-11-25",
-          "opencode Nix image again, MCP-free, util-linux, with a temporary dmesg log to the PVC to catch why the Kata VM dies on a bash tool",
-        ],
-        [
-          "v1.88.0",
-          "2026-11-24",
-          "revert v1.87.0: the Nix-built opencode image takes the Kata VM down whenever the agent runs a bash command",
-        ],
-        [
-          "v1.87.0",
-          "2026-11-24",
-          "opencode image is a Nix build from omni (images/opencode/flake.nix pins omni): sandbox policy file in the image, single-user nix, bot MCP (mcp-nixos, forgejo-mcp); CNP allows the nixos.org caches; Dockerfile gone",
-        ],
-        [
-          "v1.86.0",
-          "2026-11-24",
-          "devil ssh path removed (TCPRoute, headless Service, gateway listener devilssh, Traefik entrypoint 2223): Tailscale SSH only",
-        ],
-        [
-          "v1.85.0",
-          "2026-11-24",
-          "Forgejo seed: landing /bf?tab=activity, THEMES = 0xbf only, SSH_PORT 22 (was 2223), no local 2FA comment",
-        ],
-        [
-          "v1.84.0",
-          "2026-11-24",
-          "Login only through authentik: Grafana (no form, auto login), Immich (password login off, auto launch), Forgejo seed ENABLE_INTERNAL_SIGNIN=false (live file done by hand)",
-        ],
-        [
-          "v1.83.0",
-          "2026-11-24",
-          "sshmux is sshpiper (chart 0.6.0, Pipes owner + apex, CRD via sshpiper-crds); images/sshmux and its CI step removed",
-        ],
-        [
-          "v1.82.0",
-          "2026-11-24",
-          "tailscale operator chart 1.102.3 -> 1.104.7, egress relay v1.104.1 -> v1.104.7 (Tailscale SSH bulletins TS-2026-014..017, fixed in 1.104.4)",
-        ],
-        [
-          "v1.81.0",
-          "2026-11-24",
-          "Dawarich public at location.0xbf.ch (was dawarich.internal: route, cert name, allowlist middleware dropped); authentik Location (Dawarich), redirect URI; Gatus public check",
-        ],
-        [
-          "v1.80.0",
-          "2026-11-24",
-          "authentik: public apps carry purpose name + software: Git (Forgejo), Stream (Jellyfin), Photos (Immich), Gallery (Exhib), Files (Copyparty), Music (Navidrome)",
-        ],
-        [
-          "v1.79.0",
-          "2026-11-24",
-          "authentik: Files -> Copyparty, opencode -> OpenCode; navidrome.internal dropped (route, cert name, app and provider): one Navidrome entry at music.0xbf.ch",
-        ],
-        [
-          "v1.78.0",
-          "2026-11-24",
-          "blog.0xbf.ch + gallery.0xbf.ch again: the v1.77.0 rename (and its redirect routes) reverted; the TODO meant the apex narrow-screen labels",
-        ],
-        [
-          "v1.77.0",
-          "2026-11-23",
-          "blg.0xbf.ch + glry.0xbf.ch (old names 301); Claude Code 2.1.325 in the opencode image (managed sandbox settings, platform.claude.com egress); Alertmanager max_alerts 5 (ntfy size limit), topf kubeconfig cert alert to null",
-        ],
-        [
-          "v1.76.0",
-          "2026-11-23",
-          "Bazarr port 6767; both live: bazarr.internal 200, music.0xbf.ch 302 (forward auth)",
-        ],
-        [
-          "v1.75.0",
-          "2026-11-23",
-          "Bazarr: LSIO pattern (start as root, s6 drops to PUID; runAsUser + cap drop had killed s6)",
-        ],
-        [
-          "v1.74.0",
-          "2026-11-23",
-          "Bazarr (subtitles, bazarr.internal) + public music.0xbf.ch (Navidrome forward auth, /rest on the Subsonic password); media authentik middleware into git (was drift)",
-        ],
-        [
-          "v1.73.0",
-          "2026-11-23",
-          "devil back on Kata (owner call; register-nix-paths mask was the real fix); 94 zombie cilium-operator pods from the node reboots cleaned",
-        ],
-        [
-          "v1.72.0",
-          "2026-11-23",
-          "devil freeze root cause: lix load-db hangs in-container via register-nix-paths, blocking the job queue; unit masked in omni; devil switched (gen 2), oc 2.4.0 talks to the server",
-        ],
-        [
-          "v1.71.0",
-          "2026-11-23",
-          "devil drops Kata: plain container on rzbl (virtiofsd + /nix I/O froze the guest on both nodes; direct PVC mounts, no VM boundary)",
-        ],
-        [
-          "v1.70.0",
-          "2026-11-23",
-          "devil: memory limit 8Gi (the Kata guest hotplugs to ~6GB; a 4Gi cgroup clamped qemu and froze the VM on both nodes)",
-        ],
-        [
-          "v1.69.0",
-          "2026-11-23",
-          "devil to rzbl (amd64 rebuild, Pi Kata wedged and poisoned the node); status.internal→gatus.internal, dashboard.internal→traefik.internal, homepage.internal gone from the cert",
-        ],
-        [
-          "v1.68.0",
-          "2026-11-23",
-          "opencode 2.4.0 (claude-agent provider; the claude binary was not in the image until v1.77.0; CNP claude.ai + mcp-proxy); Grafana home: network throughput + errors by node",
-        ],
-        [
-          "v1.67.0",
-          "2026-11-22",
-          "opencode default workspace ~/Projects (was ~/work); devil repos moved to ~/Projects",
-        ],
-        [
-          "v1.66.0",
-          "2026-11-22",
-          "opencode v2: @opencode/cli 2.3.2 (serve, password auth), sandbox plugin 0.7.0 (v2 entry); devil oc --server + sops password",
-        ],
-        [
-          "v1.57.0",
-          "2026-11-20",
-          "Renovate on Forgejo (bot renovate, GitHub token for release notes only); Anubis footer keeps its emoji colour; AGENTS git hosting",
-        ],
-        [
-          "v1.56.2",
-          "2026-11-20",
-          "apex-anubis style: subPath file + URLRewrite (SWS refused the ConfigMap symlink path)",
-        ],
-        [
-          "v1.56.1",
-          "2026-11-20",
-          "apex-anubis style sidecar: serve the dot-path stylesheet (SERVER_IGNORE_HIDDEN_FILES=false)",
-        ],
-        [
-          "v1.56.0",
-          "2026-11-20",
-          "apex-anubis: plain monochrome challenge page (own stylesheet from a static sidecar, exact-path route); AGENTS, atlas",
-        ],
-        [
-          "v1.55.0",
-          "2026-11-20",
-          "exhib: web uploader route /upload (authentik app gallery-upload, user bf only), upload port, ingress CNP; ReferenceGrant exhib; docs",
-        ],
-        [
-          "v1.54.0",
-          "2026-11-19",
-          "apex: Anubis proof-of-work gate on /cv and /cv.pdf (challenge-all policy); AGENTS (apex 0.1.15, glob 0.1.3), atlas",
-        ],
-        [
-          "v1.53.2",
-          "2026-11-19",
-          "images/opencode: --legacy-peer-deps (plugin peer is types only)",
-        ],
-        [
-          "v1.53.1",
-          "2026-11-19",
-          "opencode: read-only git credential helper scoped to git.0xbf.ch (store helper failed on the read-only mount)",
-        ],
-        [
-          "v1.53.0",
-          "2026-11-19",
-          "opencode: in-tree image (bubblewrap, socat, ripgrep, opencode 1.19.5, patched opencode-sandbox 0.6.0), every bash command sandboxed (enforce), bot git over …",
-        ],
-        [
-          "v1.52.1",
-          "2026-11-19",
-          "jellyfin SSO: config in the plugin's own XML format (<PluginConfiguration> per provider), seed while the provider is missing, restart",
-        ],
-        [
-          "v1.52.0",
-          "2026-11-19",
-          "jellyfin: SSO via the K0lin plugin (pinned 5.1.1 + sha256, seeded SSO-Auth.xml), authentik client secret from env, login button; authentik secrets-rev …",
-        ],
-        [
-          "v1.51.0",
-          "2026-11-19",
-          "copyparty: authentik SSO (forward auth, IdP headers, per-user and family folders, public /shr links, strip-identity, ingress CNP); ReferenceGrant copyparty …",
-        ],
-        [
-          "v1.50.1",
-          "2026-11-19",
-          "opencode Kustomization: sops decryption (opencode-secrets)",
-        ],
-        [
-          "v1.50.0",
-          "2026-11-19",
-          "opencode: Forgejo bot key (opencode-secrets) and git identity; AGENTS (bot, secrets, mail exception)",
-        ],
-        [
-          "v1.49.0",
-          "2026-11-19",
-          "agent-sandbox CRD source removed (Flux prunes the CRDs); AGENTS opencode note; atlas without sandboxes",
-        ],
-        [
-          "v1.48.0",
-          "2026-11-19",
-          "agent-sandbox controller removed; its CRDs prune next release; renovate group, cilium comment",
-        ],
-        [
-          "v1.47.0",
-          "2026-11-19",
-          "agents removed (sandboxes, slots, authentik slot apps absent, scripts/sandbox.nu); opencode CNP: devil may attach, git SSH on 22",
-        ],
-        [
-          "v1.46.1",
-          "2026-11-19",
-          "immich: public name blocks admin sign-up (no admin yet; first sign-up becomes admin); LIVE.md, atlas NEEDS",
-        ],
-        [
-          "v1.46.0",
-          "2026-11-19",
-          "immich public at photos.0xbf.ch: route, authentik redirect URIs + launch URL, externalDomain, config-rev restart, Gatus; docs",
-        ],
-        [
-          "v1.45.0",
-          "2026-11-19",
-          "browser removed (manifests, image, mux route + chain key, CI step, release pin); AGENTS, atlas, journey, ROADMAP",
-        ],
-        [
-          "v1.44.0",
-          "2026-11-19",
-          "browser: drop Arachnidium (browsh sends only text frames; the proxy degraded pages); journey: phase 7, numbers, next; atlas",
-        ],
-        [
-          "v1.43.0",
-          "2026-11-18",
-          "browser: SSH only (web front dropped: browsh runs one per pod); session lock, private TMPDIR, stale Firefox cleanup; sshd main process; gatus, atlas, AGENTS",
-        ],
-        [
-          "v1.42.3",
-          "2026-11-18",
-          "browser: browser-session sets PATH (sshd sessions do not inherit the image ENV)",
-        ],
-        [
-          "v1.42.2",
-          "2026-11-18",
-          "browser: mux authorized_keys on its own subPath mount (sshd reads it as the user; StrictModes refuses the 1777 Secret root)",
-        ],
-        [
-          "v1.42.1",
-          "2026-11-18",
-          "sshmux: host keys 0400 per Secret item, owner key from the Secret, /bin/sh login shell (ForceCommand runs through it); pins v1.42.1; atlas DONE",
-        ],
-        [
-          "v1.42.0",
-          "2026-11-18",
-          "atlas: port map for v1.42.0 (git 22, mux 2222, devil 2223), apex-tui via sshmux, NEEDS for cutover",
-        ],
-        [
-          "v1.41.3",
-          "2026-11-18",
-          "authentik brand: footer and language picker colors",
-        ],
-        ["v1.41.2", "2026-11-18", "no-op (tagged before the merge landed)"],
-        [
-          "v1.41.1",
-          "2026-11-18",
-          "authentik branding: plain background, dark button contrast, login title Welcome to 0xbf",
-        ],
-        [
-          "v1.41.0",
-          "2026-11-18",
-          "authentik branding (0xbf, mark, monochrome CSS); invitations by email documented",
-        ],
-        [
-          "v1.40.2",
-          "2026-11-18",
-          "roadmap: omni, radio + Strudel, second brain, comments; deck sizes",
-        ],
-        [
-          "v1.40.1",
-          "2026-11-18",
-          "recovery blueprint: restate identification user_fields",
-        ],
-        [
-          "v1.40.0",
-          "2026-11-18",
-          "Proton SMTP for authentik/Forgejo/PDS/Immich; authentik SSO for Immich, Dawarich, Navidrome, admin tools; recovery flow",
-        ],
-        [
-          "v1.39.2",
-          "2026-11-18",
-          "Renovate author noreply@0xbf.ch (the one mail address)",
-        ],
-        [
-          "v1.39.1",
-          "2026-11-18",
-          "Renovate git author; drop committed __pycache__",
-        ],
-        [
-          "v1.39.0",
-          "2026-11-18",
-          "ntfy (notify.0xbf.ch) + Alertmanager/Gatus alerts; qBittorrent and Renovate live; atlas Done list",
-        ],
-        [
-          "v1.38.0",
-          "2026-11-18",
-          "Renovate CronJob prepared (suspended, waits for token); thyme history: basil@0xbf.ch -> bfeitknecht@ethz.ch",
-        ],
-        [
-          "v1.37.0",
-          "2026-11-18",
-          "Navidrome (navidrome.internal); Dawarich and Time Machine live (secrets seeded by agent)",
-        ],
-        ["v1.36.0", "2026-11-18", "Lidarr (lidarr.internal), music folders"],
-        [
-          "v1.35.0",
-          "2026-11-17",
-          "Kubernetes 1.35.3 -> 1.36.6 -> 1.37.2 (talosctl upgrade-k8s, etcd snapshot before each); topf.yaml pinned; renovate.json5; deck docs/journey.md",
-        ],
-        [
-          "v1.34.1",
-          "2026-11-17",
-          "Gatus config fix, apex pinned to rbpi (arm64 image), journey page",
-        ],
-        [
-          "v1.34.0",
-          "2026-11-17",
-          "agent sandbox slots sandbox-1..3.internal + scripts/sandbox.nu",
-        ],
-        ["v1.33.1", "2026-11-17", "runner dind on localhost only"],
-        ["v1.33.0", "2026-11-17", "Forgejo Actions on, runner live (rzbl)"],
-        [
-          "v1.32.1",
-          "2026-11-17",
-          "copyparty start fix (duplicate -c), password rotated",
-        ],
-        [
-          "v1.32.0",
-          "2026-11-17",
-          "copyparty live (files.0xbf.ch), Immich live with GPU ML; secrets seeded by agent; Gatus garage HTTP check",
-        ],
-        [
-          "v1.31.2",
-          "2026-11-17",
-          "monitoring fixes: Traefik ServiceMonitor, GPU exporter fields",
-        ],
-        [
-          "v1.31.0",
-          "2026-11-17",
-          "monitoring v2: curated dashboards, 0xbf home, Gatus, GPU exporter, authentik SSO for Grafana; Cilium/cert-manager metrics",
-        ],
-        [
-          "v1.30.1",
-          "2026-11-17",
-          "opencode internal only again (agent.0xbf.ch route and authentik app removed); glob favicon",
-        ],
-        [
-          "v1.30.0",
-          "2026-11-17",
-          "authentik grant_types (Forgejo/Jellyfin SSO fixed), Forgejo landing = /bf, circle mark in Forgejo + Jellyfin",
-        ],
-        [
-          "v1.29.1",
-          "2026-11-17",
-          "agent-sandbox chart: default reconcileStrategy (label with +sha was invalid)",
-        ],
-        [
-          "v1.29.0",
-          "2026-11-17",
-          "Agent Sandbox v1.0.11 (controller + agents warm pool on kata); platform controllers prefer rbpi; atlas pan/zoom",
-        ],
-        [
-          "v1.28.0",
-          "2026-11-17",
-          "agent isolation: opencode in Kata + Cilium policy + authentik forward auth; devil clean stop",
-        ],
-        [
-          "v1.27.0",
-          "2026-11-17",
-          "Cilium socketLB.hostNamespaceOnly (Kata ClusterIP), devil cluster DNS",
-        ],
-        [
-          "v1.26.0",
-          "2026-11-17",
-          "Forgejo SSO + theme 0xbf + logo; Jellyfin branding",
-        ],
-        ["v1.25.1", "2026-11-17", "authentik live (auth.0xbf.ch)"],
-        [
-          "v1.25.0",
-          "2026-11-17",
-          "secret migration to <app>-secrets, pull secrets removed (public images), exhib-data rename",
-        ],
-        [
-          "v1.24.0",
-          "2026-11-17",
-          "PVC renames devil-data, tailscale-relay-data (rebind, no copy); homepage off",
-        ],
-        ["v1.23.5", "2026-11-16", "Jellyfin public at stream.0xbf.ch"],
-        ["v1.23.4", "2026-11-16", "internal TLS: explicit hostnames"],
-        [
-          "v1.23.0",
-          "2026-11-16",
-          "qBittorrent + Proton VPN (suspended), media namespace privileged",
-        ],
-        ["v1.22.1", "2026-11-16", "apex: no service account token (TUI fix)"],
-        [
-          "v1.22.0",
-          "2026-11-16",
-          "naming convention (PVCs, DB/Redis, sops files), rzbl-keyboard removed",
-        ],
-        ["v1.21.0", "2026-11-16", "authentik prepared (suspended)"],
-        [
-          "v1.20.0",
-          "2026-11-16",
-          "ollama, opencode (suspended), GPU time-slicing, LB IP rule (.145)",
-        ],
-        [
-          "v1.19.1",
-          "2026-11-16",
-          "prepared immich, dawarich, copyparty, Time Machine, runner",
-        ],
-        [
-          "v1.19.0",
-          "2026-11-16",
-          "media stack on rzbl, storage classes nvme/ssd",
-        ],
-        ["v1.18.1", "2026-11-16", "GPU device plugin, relay state on PVC"],
-        [
-          "v1.18.0",
-          "2026-11-15",
-          "stage 1: Traefik pin, SSH ports, monitoring off, egress PodSecurity, local-path paths",
-        ],
-        ["v1.17.3", "2026-11-15", "exhib memory 3Gi (release/exhib branch)"],
-        ["v1.17.2", "2026-11-15", "exhib live: probe /health"],
-        [
-          "v1.17.1",
-          "2026-11-15",
-          "exhib only (branch release/exhib off v1.17.0)",
-        ],
-        ["v1.17.0", "2026-09", "previous baseline"],
-      ];
+      const TAGS = META.tags;
 
       const SECRETS = [
         // every *.sops.yaml in the repo (git ls-files); all live
@@ -4768,6 +4201,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-26",
+          "Atlas: version, dates, counts and release history now come from Git at build time. New overview, complete topology, roadmap items in full with finished ones folded.",
+        ],
         [
           "2026-12-26",
           "qBittorrent: fixed the gluetun crash loop. After a restart gluetun used itself as DNS server and ran out of memory. The start command now resets resolv.conf.",
@@ -6263,7 +5700,15 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
           .forEach((s) => s.classList.toggle("active", s.id === cur));
       }
       window.addEventListener("hashchange", renderNav);
-      $("#asof").textContent = `As of ${ASOF} · ${INFRA_TAG}`;
+      $("#sideVersion").textContent = `${META.tag} · Talos ${META.talos}`;
+      $("#heroTag").textContent = META.tag;
+      $("#heroVersions").textContent = `Talos ${META.talos} · K8s ${META.k8s}`;
+      $("#nodeVersions").textContent =
+        `Talos ${META.talos} and Kubernetes ${META.k8s}`;
+      $("#secretCount").textContent = META.secrets;
+      $("#asof").textContent =
+        `As of ${META.date}` +
+        (META.unreleased ? ` · ${META.unreleased} unreleased` : "");
 
       /* ============================================================
    OVERVIEW & REQUEST PATH TRACER
@@ -6293,13 +5738,15 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
             h(
               "div",
               { class: "hop" },
-              h("div", { class: "hop-step" }, "STEP " + hop.n),
+              h(
+                "div",
+                { class: "hop-step" },
+                hop.n + (idx < cur.hops.length - 1 ? " →" : ""),
+              ),
               h("div", { class: "hop-title" }, hop.t),
               h("div", { class: "hop-detail" }, hop.d),
             ),
           );
-          if (idx < cur.hops.length - 1)
-            nodes.push(h("div", { class: "hop-arrow" }, "→"));
         });
         $("#tracerFlow").replaceChildren(...nodes);
         $("#tracerNote").textContent = cur.note;
@@ -6312,29 +5759,15 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
         ).length;
         const openNeeds = NEEDS.filter((n) => !isDone(n.id)).length;
         const cards = [
-          ["Active Nodes", NODES.length, "oci · rbpi · rzbl (+1 NAS)", "nodes"],
+          ["Needs you", openNeeds, "open owner actions", "needs"],
           [
-            "Live Services",
-            by("live"),
-            `of ${SERVICES.length} tracked`,
-            "services",
+            "Roadmap",
+            RM_ITEMS.filter((it) => !it.done).length,
+            "open items",
+            "roadmap",
           ],
-          ["Public Routes", pubCount, "live on *.0xbf.ch", "network"],
-          [
-            "GPU Time-Slices",
-            "3 / 4",
-            "GTX 1660 Ti (Jellyfin, ML, Ollama)",
-            "nodes",
-          ],
-          [
-            "Nightly Backups",
-            "6",
-            "atuin authentik etcd immich knot pds",
-            "storage",
-          ],
-          ["SOPS Secrets", SECRETS.length, "age-encrypted in git", "secrets"],
-          ["Needs You", openNeeds, "open owner actions", "needs"],
-          ["Planned NAS", "~32 TB", "6-bay ZFS RAIDZ2", "nas"],
+          ["Services", by("live"), `live, ${pubCount} public`, "services"],
+          ["Backups", META.backups, "nightly, no restore proven", "storage"],
         ];
         $("#stats").replaceChildren(
           ...cards.map(([label, num, sub, go]) =>
@@ -6377,33 +5810,35 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
         ];
         const tot = SERVICES.length;
         $("#statebars").replaceChildren(
-          ...byNode.map(([label, n, color]) =>
-            h(
-              "div",
-              { style: "margin:9px 0" },
+          ...byNode
+            .filter(([, n]) => n)
+            .map(([label, n, color]) =>
               h(
                 "div",
-                {
-                  style:
-                    "display:flex;justify-content:space-between;font-size:12.5px",
-                },
-                h("span", {}, label),
-                h("span", { class: "mono small" }, `${n} / ${tot}`),
-              ),
-              h(
-                "div",
-                { class: "bar" },
-                h("span", {
-                  style: `width:${Math.round((100 * n) / tot)}%;background:${color}`,
-                }),
+                { style: "margin:9px 0" },
+                h(
+                  "div",
+                  {
+                    style:
+                      "display:flex;justify-content:space-between;font-size:12.5px",
+                  },
+                  h("span", {}, label),
+                  h("span", { class: "mono small" }, `${n} / ${tot}`),
+                ),
+                h(
+                  "div",
+                  { class: "bar" },
+                  h("span", {
+                    style: `width:${Math.round((100 * n) / tot)}%;background:${color}`,
+                  }),
+                ),
               ),
             ),
-          ),
         );
 
         const open = NEEDS.filter((n) => !isDone(n.id))
           .sort((a, b) => a.prio - b.prio)
-          .slice(0, 6);
+          .slice(0, 5);
         $("#topneeds").replaceChildren(
           ...(open.length
             ? open.map(needRow)
@@ -6414,6 +5849,16 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
                   "All checklist items ticked off.",
                 ),
               ]),
+        );
+        $("#recent").replaceChildren(
+          ...DONE.slice(0, 5).map(([d, t]) =>
+            h(
+              "div",
+              { class: "todo" },
+              h("span", { class: "mono small" }, d.slice(5)),
+              h("div", { class: "d", style: "flex:1" }, ...richNodes(t)),
+            ),
+          ),
         );
         renderTracer();
       }
@@ -6558,11 +6003,15 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
           "An open item also shows on the service or node it names.";
         $("#rmsections").replaceChildren(
           ...ROADMAP.sections
-            .filter((s) => !isDoneSec(s.title))
+            .filter(
+              (s) => !isDoneSec(s.title) && s.items.some((it) => !it.done),
+            )
             .map((s) => {
               const rows = [];
+              const old = s.items.filter((it) => it.done);
               let g = "";
               for (const it of s.items) {
+                if (it.done) continue;
                 if (it.group !== g) {
                   g = it.group;
                   if (g) rows.push(h("div", { class: "rm-group" }, g));
@@ -6585,7 +6034,19 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
                     `${s.items.filter((it) => !it.done).length} open →`,
                   ),
                 ),
-                h("div", { class: "card flush" }, ...rows),
+                h(
+                  "div",
+                  { class: "card flush" },
+                  ...rows,
+                  old.length
+                    ? h(
+                        "details",
+                        { class: "rm-old" },
+                        h("summary", {}, `${old.length} done`),
+                        ...old.map(rmRow),
+                      )
+                    : null,
+                ),
               );
             }),
         );
@@ -7168,7 +6629,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
                 `Roadmap (${rmOpen(n.id).length} open)`,
               )
             : null,
-          ...rmNotes(n.id),
+          h("div", { class: "node-rm" }, ...rmNotes(n.id)),
         );
       }
       function renderNodes() {
@@ -7730,7 +7191,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ],
         [
           "traefik",
-          "Traefik v3.8",
+          "Traefik",
           "hostPorts 80/443/22/2222",
           50,
           305,
@@ -7740,10 +7201,12 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["sshmux", "sshmux", "sshpiper :2222", 240, 305, 115, "sshmux"],
         ["knot", "knot", "knot.0xbf.ch :22", 370, 305, 115, "knot"],
         ["pds", "PDS", "pds.0xbf.ch", 498, 305, 98, "pds"],
-        ["apex", "apex + TUI", "0xbf.ch · Anubis", 50, 368, 112, "apex"],
-        ["exhib", "exhib", "gallery.0xbf.ch", 170, 368, 110, "exhib"],
-        ["glob", "glob", "blog.0xbf.ch", 288, 368, 100, "glob"],
-        ["atuin", "Atuin", "atuin.0xbf.ch", 396, 368, 95, "atuin"],
+        ["apex", "apex + TUI", "0xbf.ch", 50, 368, 92, "apex"],
+        ["exhib", "exhib", "gallery", 150, 368, 76, "exhib"],
+        ["glob", "glob", "blog", 234, 368, 66, "glob"],
+        ["atuin", "Atuin", "atuin", 308, 368, 72, "atuin"],
+        ["stalwart", "Stalwart", "cal · DAV", 388, 368, 100, "stalwart"],
+        ["marimo", "Marimo", "notebooks", 496, 368, 100, "marimo"],
         [
           "mon",
           "Prom · Grafana · Gatus",
@@ -7786,10 +7249,12 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["qbit", "qBit + gluetun", "Proton VPN", 954, 305, 125, "qbittorrent"],
         ["ollama", "Ollama", "GPU · qwen2.5", 1091, 305, 115, "ollama"],
         ["gpu", "GPU plugin", "4 slots", 1218, 305, 102, "gpu"],
-        ["auth", "authentik", "auth · PG 19", 665, 368, 115, "authentik"],
-        ["immich", "Immich", "photos · GPU ML", 792, 368, 120, "immich"],
-        ["daw", "Dawarich", "places", 924, 368, 105, "dawarich"],
-        ["cp", "copyparty", "files.0xbf.ch", 1041, 368, 115, "copyparty"],
+        ["auth", "authentik", "auth · PG 19", 665, 368, 104, "authentik"],
+        ["immich", "Immich", "photos · GPU ML", 777, 368, 114, "immich"],
+        ["daw", "Dawarich", "places", 899, 368, 88, "dawarich"],
+        ["cp", "copyparty", "files", 995, 368, 92, "copyparty"],
+        ["litellm", "LiteLLM", "model gateway", 1095, 368, 106, "litellm"],
+        ["hub", "marimohub", "private editor", 1209, 368, 111, "marimohub"],
         [
           "tm",
           "Time Machine",
@@ -7897,6 +7362,11 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ["traefik", "daw", "in"],
         ["traefik", "cp", "in"],
         ["traefik", "nav", "in"],
+        ["traefik", "stalwart", "in"],
+        ["traefik", "marimo", "in"],
+        ["traefik", "litellm", "in"],
+        ["traefik", "hub", "in"],
+        ["hub", "marimo", "in"],
         ["gpu", "jelly", "in"],
         ["gpu", "ollama", "in"],
         ["gpu", "immich", "in"],
@@ -8592,7 +8062,8 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
 
       const TOPO_FILTERS = {
         sw: [
-          ["all", "All links"],
+          ["all", "Overview"],
+          ["every", "All links"],
           ["wan", "WAN"],
           ["lan", "LAN"],
           ["tail", "Tailscale"],
@@ -8608,11 +8079,14 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         ],
       };
       // A link is muted when a filter is set and it does not match.
+      // The overview leaves out in-cluster links: they cross every box.
       const topoMuted = (t) =>
-        topoFilter !== "all" &&
-        t !== topoFilter &&
-        t !== "planned" &&
-        !(topoFilter === "pcie" && t === "m2");
+        topoFilter === "all"
+          ? t === "in"
+          : topoFilter !== "every" &&
+            t !== topoFilter &&
+            t !== "planned" &&
+            !(topoFilter === "pcie" && t === "m2");
 
       function renderTopoControls() {
         const filters = TOPO_FILTERS[topoMode];
@@ -8673,7 +8147,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
       function renderTopo() {
         if (topoMode === "hw") return renderHw();
         const svg = $("#topo");
-        svg.setAttribute("data-h", 740);
+        svg.setAttribute("data-h", 715);
         svg.innerHTML = "";
         topoFocus = null;
         const NS = "http://www.w3.org/2000/svg";
