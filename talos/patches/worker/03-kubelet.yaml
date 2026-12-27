@@ -1,0 +1,8 @@
+# Remove unused images after a week. The kubelet otherwise keeps them until
+# the disk is 85% full. rbpi's /var is on the 64 GB microSD card.
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  imageMaximumGCAge: 168h
+  imageGCHighThresholdPercent: 70
+  imageGCLowThresholdPercent: 60

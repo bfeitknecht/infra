@@ -4158,6 +4158,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       const DONE = [
         [
           "2026-12-27",
+          "Image cleanup on both workers: unused images go after 7 days or at 70% disk use. rbpi keeps /var on the microSD card, which holds many old images. Cilium metrics every 30s, was 10s. Needs just talos and a release.",
+        ],
+        [
+          "2026-12-27",
           "Moved the gallery editor from gallery.0xbf.ch/upload to exhib.internal: LAN and Tailscale only, then authentik. Needs exhib 0.7.7.",
         ],
         [

@@ -26,6 +26,19 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
       offline. Test unlock after a cold boot without WAN and recovery on
       replacement hardware. Migrate one workload at a time to new encrypted
       storage. Verify the copy and rollback path before each cutover.
+- [ ] **rbpi `/var` to NVMe:** it is on the 64 GB microSD card, because only
+      rzbl declares an `EPHEMERAL` volume. Both NVMe disks hold one full-size xfs
+      partition each, and xfs cannot shrink. Do it with the disk encryption
+      item, after the restore drill: move knot and marimo to `storage-nvme0`,
+      wipe `storage-nvme1`, then declare encrypted `EPHEMERAL` and data volumes
+      there. Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
+- [ ] **oci network traffic:** find the source with Prometheus. Tailscale offers
+      oci as an exit node: check which devices use it, then remove the offer or
+      declare it in `talos/patches/node/oci/03-tailscale.yaml`. Pod DNS has no
+      node preference, so home pods can query CoreDNS on oci.
+- [ ] **kube-proxy** runs next to Cilium, which replaces it. Delete
+      `KubeProxyConfig` in a Talos patch and remove the DaemonSet. Test Services
+      on each node. Change it alone, not with other network changes.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).

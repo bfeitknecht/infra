@@ -43,10 +43,12 @@ spec:
     l2announcements:
       enabled: true
 
+    # The chart scrapes every 10s. The metrics of oci cross Tailscale.
     prometheus:
       enabled: true
       serviceMonitor:
         enabled: true
+        interval: 30s
 
     # Grafana dashboards that match this Cilium version (ConfigMaps, picked
     # up by the Grafana sidecar in every namespace).
@@ -60,6 +62,7 @@ spec:
         enabled: true
         serviceMonitor:
           enabled: true
+          interval: 30s
       dashboards:
         enabled: true
         annotations:
@@ -76,6 +79,7 @@ spec:
           - http
         serviceMonitor:
           enabled: true
+          interval: 30s
         dashboards:
           enabled: true
           annotations:
