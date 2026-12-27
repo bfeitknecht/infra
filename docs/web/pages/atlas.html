@@ -4158,6 +4158,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       const DONE = [
         [
           "2026-12-27",
+          "Removed the build cache from the shared image workflow. Releases build from tags and cannot read the cache of another tag. The upload took 3 minutes per apex release. The other app repos get it when they update their pin.",
+        ],
+        [
+          "2026-12-27",
           "Image cleanup on both workers: unused images go after 7 days or at 70% disk use. rbpi keeps /var on the microSD card, which holds many old images. Cilium metrics every 30s, was 10s. Needs just talos and a release.",
         ],
         [
