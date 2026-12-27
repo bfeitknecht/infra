@@ -1,6 +1,6 @@
 [project]
 name = "rbpi-case"
-version = "7.15.0"
+version = "8.0.0"
 description = "Build, export, draw and render the rbpi case (SolidCraft)"
 requires-python = ">=3.12"
 dependencies = ["pillow>=11"]

@@ -202,8 +202,8 @@ Worker node rzbl (same tailnet / Talos cluster):
 
 ## Case (rbpi)
 
-The rbpi stack lives in a printed case (v7, modelled, not printed yet). Design, files,
-bill of materials and the build steps: [CASE.md](CASE.md).
+The rbpi stack lives in a printed case (v8, modelled, not printed yet). Drawings,
+files, bill of materials and the build steps: [CASE.md](CASE.md).
 
 ## Bandwidth Note
 

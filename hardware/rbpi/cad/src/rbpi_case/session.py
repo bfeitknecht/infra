@@ -8,6 +8,7 @@ so Python can read ids and fill the next step. It holds one design: start one se
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import subprocess
@@ -75,6 +76,14 @@ class Session:
             return json.loads(text)
         except ValueError:
             return text
+
+    def image(self, name: str, arguments: dict) -> bytes:
+        """the first picture a tool returns (PNG)"""
+        content = self._rpc("tools/call", {"name": name, "arguments": arguments})["content"]
+        for c in content:
+            if c["type"] == "image":
+                return base64.b64decode(c["data"])
+        raise SolidCraftError(f"{name}: no picture: {str(content)[:500]}")
 
     def _wait(self) -> Any:
         while True:

@@ -1,27 +1,29 @@
-"""rbpi-case: build, export, draw and render the rbpi case (hardware/rbpi/rbpi-case.sc).
+"""rbpi-case: change, check, export, draw and render the rbpi case (hardware/rbpi/rbpi-case.sc).
 
-Every heavy step runs alone: one headless session or one solidcraft-cli process at a time.
-Large intermediate files (cached frame designs, frame PNGs) go to --work (default cad/.work).
+One headless SolidCraft session at a time (16 GB Mac). The design is saved without its cache, so the
+first open rebuilds it (about 7 min, the modelled threads). That open writes a cached copy to
+cad/.work; the read-only commands then open the copy in seconds, until the design changes.
+Never change the model in a session opened from a cached copy: SolidCraft 0.73 then loses the
+moves of bodies between components (the cooler falls back to its old component).
 """
 
 from __future__ import annotations
 
 import argparse
-import json
-import shutil
 import sys
 from pathlib import Path
 
-from . import drawings, render
+from . import checks, drawings, render
 from .session import Session
-from .stages import stage1, stage2, v7
+from .stages import stage1, stage2, v7, v8
 
-HERE = Path(__file__).resolve().parents[2]  # hardware/rbpi/cad
-RBPI = HERE.parent
+RBPI = Path(__file__).resolve().parents[3]  # hardware/rbpi
 DESIGN = RBPI / "rbpi-case.sc"
+WORK = RBPI / "cad" / ".work"
+OUT = {"export": RBPI / "export", "drawings": RBPI / "drawings", "renders": RBPI / "renders"}
 
-STAGES = {**stage1.OUT, **stage2.OUT, **v7.OUT}
-ORDER = ["stage1", "stage2", *v7.ORDER]
+STAGES = {**stage1.OUT, **stage2.OUT, **v7.OUT}  # lists of commands
+ORDER = ["stage1", "stage2", *v7.ORDER, "v8"]  # v8 is a function: it reads the live design
 
 PRINT = {  # 3MF file: printed body
     "base": "Base",
@@ -42,158 +44,109 @@ def log(m: str) -> None:
     print(m, flush=True)
 
 
-def session(design: Path, *dirs: Path) -> Session:
-    for d in dirs:
-        d.mkdir(parents=True, exist_ok=True)
-    log(f"open {design} (an uncached design rebuilds for about 5 min)")
-    return Session(design, list(dirs))
+def cached_copy(design: Path) -> Path:
+    return WORK / f"{design.stem}.sc"
 
 
-def cmd_batches(a) -> None:
-    a.out.mkdir(parents=True, exist_ok=True)
-    for k, v in STAGES.items():
-        (a.out / f"{k}.json").write_text(json.dumps({"commands": v}))
-    log(f"{len(STAGES)} batches in {a.out} (order: {', '.join(ORDER)})")
+def allowed(design: Path) -> list[Path]:
+    WORK.mkdir(parents=True, exist_ok=True)
+    return [WORK, design.parent, RBPI]
 
 
-def cmd_apply(a) -> None:
-    unknown = [k for k in a.stages if k not in STAGES]
+def open_design(design: Path) -> Session:
+    """a session to read the design, from the cached copy when that is fresh"""
+    cached = cached_copy(design)
+    if cached.exists() and cached.stat().st_mtime > design.stat().st_mtime:
+        return Session(cached, allowed(design))
+    log(f"open {design.name}: it has no cache, the rebuild takes about 7 min")
+    s = Session(design, allowed(design))
+    s.save(cached, cache=True)
+    return s
+
+
+def save(s: Session, design: Path) -> None:
+    s.save(design)
+    design.with_name(f"{design.name}.bak").unlink(missing_ok=True)  # SolidCraft's copy; git has the old one
+    log(f"saved {design}")
+
+
+def apply(design: Path, out: Path, stages: list[str]) -> None:
+    unknown = [k for k in stages if k not in ORDER]
     if unknown:
-        sys.exit(f"unknown stage(s) {unknown}; known: {', '.join(ORDER)}")
-    out = a.save or a.design
-    with session(a.design, out.parent) as s:
-        for k in a.stages:
+        sys.exit(f"unknown stage(s) {unknown}; known, in order: {', '.join(ORDER)}")
+    log(f"open {design.name} without a cache: about 7 min")
+    with Session(design, [*allowed(design), out.parent]) as s:
+        for k in stages:
             log(f"stage {k}")
-            s.run(STAGES[k], log=log)
-        s.save(out)
-    log(f"saved {out}")
+            if k == "v8":
+                v8.all_stages(s, log)
+            else:
+                s.run(STAGES[k], log=log)
+        save(s, out)
 
 
-def cmd_export(a) -> None:
-    with session(a.design, a.out) as s:
-        for f, body in PRINT.items():
-            log(f"  {f}.3mf")
-            s.call(
-                "file.export_3mf",
-                {
-                    "path": str(a.out / f"{f}.3mf"),
-                    "bodies": [body],
-                    "quality": "fine",
-                    "lay_on_print_faces": True,
-                },
-            )
-        for f, sketch in LASER.items():
-            log(f"  {f}.dxf")
-            s.call("sketch.export_dxf", {"sketch": sketch, "path": str(a.out / f"{f}.dxf"), "join": True})
-        log("  rbpi-case.step")
-        s.call("file.export_step", {"path": str(a.out / "rbpi-case.step"), "bodies": STEP})
+def export(s: Session) -> None:
+    out = OUT["export"]
+    for f, body in PRINT.items():
+        log(f"  {f}.3mf")
+        options = {"bodies": [body], "quality": "fine", "lay_on_print_faces": True}
+        s.call("file.export_3mf", {"path": str(out / f"{f}.3mf"), **options})
+    for f, sketch in LASER.items():
+        log(f"  {f}.dxf")
+        s.call("sketch.export_dxf", {"sketch": sketch, "path": str(out / f"{f}.dxf"), "join": True})
+    log("  rbpi-case.step")
+    s.call("file.export_step", {"path": str(out / "rbpi-case.step"), "bodies": STEP})
 
 
-def cmd_drawings(a) -> None:
-    with session(a.design, a.out) as s:
-        files = drawings.build(s, a.out, log=log)
-        if a.save:
-            s.save(a.design)
-            log(f"saved the drawing into {a.design}")
-    for f in files:
-        log(f"  {f}")
+def draw(s: Session) -> None:
+    drawings.build(s, OUT["drawings"], log=log)
 
 
-def cached_copy(design: Path, work: Path) -> Path:
-    """snapshots of an uncached design rebuild it each time: write one cached copy first"""
-    cached = work / "cached.sc"
-    if not cached.exists() or cached.stat().st_mtime < design.stat().st_mtime:
-        with session(design, work) as s:
-            s.save(cached, cache=True)
-    return cached
+def stills(s: Session) -> None:
+    render.stills(s, OUT["renders"], log=log)
 
 
-def cmd_stills(a) -> None:
-    cached = cached_copy(a.design, a.work)
-    render.tech_stills(cached, a.out, a.work, only=a.only, log=log)
+def animation(s: Session) -> None:
+    render.animation(s, OUT["renders"], log=log)
 
 
-def cmd_animation(a) -> None:
-    frames = a.work / "tframes-sc"
-    if not (frames / f"t{render.N - 1:03d}.sc").exists():
-        with session(a.design, frames) as s:
-            render.tech_frames(s, frames, log=log)
-    render.tech_animation(frames, a.out, a.work, log=log)
+def check(s: Session) -> None:
+    if not checks.run(s, log=log):
+        sys.exit(1)
 
 
-def cmd_product(a) -> None:
-    frames = a.work / "pframes-sc"
-    last = frames / "product-back.sc"
-    if not last.exists():
-        with session(a.design, frames, a.work) as s:
-            render.product_setup(s, a.work, log=log)
-            s.save(a.work / "product.sc", cache=True)
-            render.product_files(s, frames, log=log)
-    # the session is closed: now one render at a time
-    render.product_render(
-        frames, a.out, a.work, stills=not a.animation_only, animation=not a.stills_only, log=log
-    )
+STEPS = {  # command: what it does (build runs them all, in this order)
+    "check": (check, "features in error, outside size, interference"),
+    "export": (export, "export/: 3MF print files, DXF laser paths, STEP"),
+    "drawings": (draw, "drawings/: PDF and one PNG per sheet; saves the sheets into the design"),
+    "stills": (stills, "renders/*.png"),
+    "animation": (animation, "renders/exploded.gif and exploded-back.gif"),
+}
 
 
-def cmd_clean(a) -> None:
-    if a.work.exists():
-        shutil.rmtree(a.work)
-        log(f"removed {a.work}")
-
-
-def main(argv=None) -> None:
+def main() -> None:
     ap = argparse.ArgumentParser(prog="rbpi-case", description=__doc__.splitlines()[0])
-    ap.add_argument("--work", type=Path, default=HERE / ".work", help="intermediate files (large)")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    ap.add_argument("--design", type=Path, default=DESIGN)
+    sub = ap.add_subparsers(dest="command", required=True)
+    sub.add_parser("build", help="all steps below in one session")
+    for name, (_f, text) in STEPS.items():
+        sub.add_parser(name, help=text)
+    p = sub.add_parser("apply", help="run generator stages on the design and save it")
+    p.add_argument("stages", nargs="+", metavar="stage", help=", ".join(ORDER))
+    p.add_argument("--save", type=Path, help="save here (default: over the design)")
 
-    p = sub.add_parser("batches", help="write the stage batches as JSON (for solidcraft-cli run)")
-    p.add_argument("out", type=Path)
-    p.set_defaults(f=cmd_batches)
-
-    p = sub.add_parser("apply", help="apply stages to a design in a headless session")
-    p.add_argument("stages", nargs="+")
-    p.add_argument("--design", type=Path, default=DESIGN)
-    p.add_argument("--save", type=Path, help="save here (default: over --design)")
-    p.set_defaults(f=cmd_apply)
-
-    p = sub.add_parser("export", help="3MF print files, DXF laser paths, STEP")
-    p.add_argument("--design", type=Path, default=DESIGN)
-    p.add_argument("--out", type=Path, default=RBPI / "export")
-    p.set_defaults(f=cmd_export)
-
-    p = sub.add_parser("drawings", help="engineering drawings: PDF and one PNG per sheet")
-    p.add_argument("--design", type=Path, default=DESIGN)
-    p.add_argument("--out", type=Path, default=RBPI / "drawings")
-    p.add_argument("--save", action="store_true", help="also save the drawing into the design")
-    p.set_defaults(f=cmd_drawings)
-
-    p = sub.add_parser("stills", help="technical stills (snapshots, a few seconds each)")
-    p.add_argument("--design", type=Path, default=DESIGN)
-    p.add_argument("--out", type=Path, default=RBPI / "renders")
-    p.add_argument("--only", nargs="*", help="these stills only (made again even if they exist)")
-    p.set_defaults(f=cmd_stills)
-
-    p = sub.add_parser("animation", help="technical exploded GIFs (front and back)")
-    p.add_argument("--design", type=Path, default=DESIGN)
-    p.add_argument("--out", type=Path, default=RBPI / "renders")
-    p.set_defaults(f=cmd_animation)
-
-    p = sub.add_parser("product", help="product renders, path traced (long: about 3 h)")
-    p.add_argument("--design", type=Path, default=DESIGN)
-    p.add_argument("--out", type=Path, default=RBPI / "renders")
-    g = p.add_mutually_exclusive_group()
-    g.add_argument("--stills-only", action="store_true")
-    g.add_argument("--animation-only", action="store_true")
-    p.set_defaults(f=cmd_product)
-
-    p = sub.add_parser("clean", help="delete the work folder")
-    p.set_defaults(f=cmd_clean)
-
-    a = ap.parse_args(argv)
-    for k in ("design", "out", "save", "work"):
-        if isinstance(getattr(a, k, None), Path):
-            setattr(a, k, getattr(a, k).resolve())
-    a.f(a)
+    a = ap.parse_args()
+    design = a.design.resolve()
+    if a.command == "apply":
+        apply(design, (a.save or design).resolve(), a.stages)
+        return
+    with open_design(design) as s:
+        for name in STEPS if a.command == "build" else [a.command]:
+            log(name)
+            STEPS[name][0](s)
+            if name == "drawings":  # the sheets are also in the design, for the app
+                save(s, design)
+                s.save(cached_copy(design), cache=True)
 
 
 if __name__ == "__main__":
