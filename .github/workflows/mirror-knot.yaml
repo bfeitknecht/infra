@@ -32,7 +32,7 @@ jobs:
       group: mirror-knot-${{ github.repository }}
       cancel-in-progress: true
     steps:
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
+      - uses: bfeitknecht/infra/.github/actions/lix@ca2a48d329c4cff16d160fcbdec86b2a234b23b2
 
       - name: Push to the knot
         env:

@@ -46,8 +46,9 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 - [x] **Stalwart:** `calendars.sh` skips when the owner account is missing and
       sends real failures to Discord `#alerts` (2026-12-27).
-- [ ] **Lix:** Use Lix in CI, both publish workflows that use Nix and the knot
-      mirror. Check `nix --version` on the runners.
+- [x] **Lix:** CI, both publish workflows and the knot mirror install Lix 2.95.4
+      by hash (`.github/actions/lix`, 2026-12-27). The other repositories get it
+      in the mirror when they bump the pinned workflow commit.
 - [ ] **Atlas:** Move service data out of `docs/web/pages/atlas.html`.
       Derive facts from manifests where possible.
 - [x] **References:** Point the devil access notes to `omni/docs/ai.md`.
