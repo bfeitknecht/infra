@@ -17,6 +17,9 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: ddns
+      annotations:
+        # The pod reads its Secret only at start: change this with the Secret.
+        0xbf.ch/secret-rotated: "2026-12-27"
     spec:
       securityContext:
         runAsNonRoot: true

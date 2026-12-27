@@ -211,12 +211,12 @@ Agent (random values, no third party):
 - [ ] PDS: wait for the `pds-recovery` task above. Test recovery before retiring the current signer.
 - [x] ntfy publisher tokens alertmanager and gatus (v1.120.3, both tested).
 - [x] `grafana-credentials` (reset in the pod, login tested), `copyparty-config` admin (v1.120.3). `agh-config` has no users.
-- [ ] `timemachine-secrets` (anti re-enters the password).
+- [ ] `timemachine-secrets`: new password in Git (2026-12-27). Left: release, then enter it on anti.
 - [x] SSH host keys `apex-ssh-host-key`, `sshmux-keys` (v1.120.2). New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once.
 
 Owner (third-party tokens; you set the new value, the agent restarts and checks, you revoke the old one; steps: `docs/OPERATIONS.md` section 7, PQ rotation):
 
-- [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`.
+- [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`: new tokens in Git (2026-12-27). Left: release, check, revoke the old tokens.
 - [ ] GHCR PATs: `cluster/ghcr-pat`, `knative/operator/ghcr`.
 - [ ] Tailscale: `operator-oauth` (new OAuth client, same tags), `tailscale-relay-secrets`, Talos `02-tailscale` auth key (topf apply).
 - [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, `PDS_EMAIL_SMTP_URL`).
