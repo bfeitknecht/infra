@@ -52,7 +52,7 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
-            # The web uploader (/upload): reachable only through Traefik after
+            # The gallery editor (exhib.internal): reachable only through Traefik after
             # authentik; it checks the user and the Origin again.
             - name: upload
               containerPort: 8081

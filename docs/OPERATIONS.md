@@ -28,7 +28,7 @@ authentik".
 | Immich                             | photos.0xbf.ch, immich.internal | OIDC                                         | family, developers                                    |
 | Jellyfin                           | videos.0xbf.ch                  | OIDC via SSO plugin; "Sign in with 0xbf"     | family, friends, developers; authentik Admins = admin |
 | copyparty                          | files.0xbf.ch                   | forward auth; share links `/shr/` open       | family, developers                                    |
-| Gallery upload                     | gallery.0xbf.ch/upload          | forward auth                                 | user bf only                                          |
+| Gallery editor                     | exhib.internal                  | forward auth                                 | user bf only                                          |
 | Notebooks (marimohub)              | marimohub.internal              | forward auth                                 | user bf only                                          |
 | Dawarich                           | places.0xbf.ch                  | OIDC (PKCE)                                  | family, developers                                    |
 | Navidrome                          | music.0xbf.ch                   | forward auth; `/rest` open for Subsonic apps | family, friends, developers                           |
@@ -202,7 +202,7 @@ By hand, in the *arr apps:
 - **copyparty** (`files.0xbf.ch`): login through authentik. Your folder `/u/bf`, the family's
   `/shared`. Share links (`/shr/...`) open without an account. `copyparty.internal` still takes
   the password of `bf` (in `copyparty-config`).
-- **Gallery editor** (`gallery.0xbf.ch/upload`, only you): the `just manifest` editor in the
+- **Gallery editor** (`exhib.internal`, LAN or Tailscale, only you): the `just manifest` editor in the
   browser. Open any item or make a new one, add or delete files, set order, cover, crop,
   captions; **save** keeps a draft, **publish** puts it live (deleted files go to a trash
   folder). Monthly album: kind collection, sort "date". More: the exhib manual section 1.1.

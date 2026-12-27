@@ -2280,9 +2280,9 @@
           tier: "2",
           ns: "exhib",
           ks: "exhib",
-          host: "https://gallery.0xbf.ch",
+          host: "https://gallery.0xbf.ch · https://exhib.internal",
           image: "ghcr.io/bfeitknecht/exhib:latest (v0.7.1, Keel)",
-          desc: "Hugo gallery + upload processor + browser editor (/upload behind authentik).",
+          desc: "Hugo gallery + upload processor + browser editor (exhib.internal behind authentik).",
           ports: "HTTP 8080, editor 8081",
           deps: ["traefik", "storage", "keel", "k8up-crds"],
           secrets: [],
@@ -3417,7 +3417,7 @@
         ["0xbf.ch", "public", "apex (Ratatui WASM + Anubis on /cv)"],
         ["0xbf.ch:2222", "public", "sshmux → apex SSH TUI"],
         ["blog.0xbf.ch", "public", "glob (Typst blog)"],
-        ["gallery.0xbf.ch", "public", "exhib (Hugo gallery + /upload editor)"],
+        ["gallery.0xbf.ch", "public", "exhib (Hugo gallery)"],
         [
           "knot.0xbf.ch",
           "public",
@@ -3456,6 +3456,7 @@
           "internal",
           "Stalwart account and admin pages (forward auth + OIDC)",
         ],
+        ["exhib.internal", "internal", "Gallery editor (forward auth)"],
         [
           "marimohub.internal",
           "internal",
@@ -4155,6 +4156,10 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-27",
+          "Moved the gallery editor from gallery.0xbf.ch/upload to exhib.internal: LAN and Tailscale only, then authentik. Needs exhib 0.7.7.",
+        ],
         [
           "2026-12-26",
           "Checked four TLS connections and six signing key sets. Recorded key changes in infra and omni. Updated the rotation commands and agent access references.",

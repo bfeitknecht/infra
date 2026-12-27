@@ -103,6 +103,7 @@ spec:
     - agh.internal
     - bazarr.internal
     - copyparty.internal
+    - exhib.internal
     - gatus.internal
     - grafana.internal
     - immich.internal

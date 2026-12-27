@@ -599,7 +599,7 @@ Secrets, identity & zero-trust boundaries
 - Single IdP, **invitation-only**, Passkey + TOTP
 - One mail sender: `noreply@0xbf.ch` (Proton SMTP)
 - **OIDC:** Forgejo, Grafana, Immich, Jellyfin, Dawarich
-- **Forward Auth:** copyparty, Navidrome, gallery `/upload`, `*arr`, qBittorrent, Gatus
+- **Forward Auth:** copyparty, Navidrome, gallery editor, `*arr`, qBittorrent, Gatus
 - **Groups:** `family`, `friends`, `developers`, `authentik Admins`
 
 ### Header-trust defense
@@ -630,7 +630,7 @@ What actually runs: the application catalog
 - **glob** `blog.0xbf.ch`
   Typst blog (`@preview/thyme`)
 - **exhib** `gallery.0xbf.ch`
-  Hugo gallery + `/upload` editor
+  Hugo gallery + internal editor
 - **Forgejo** `git.0xbf.ch`
   Hourly pull mirrors of GitHub
 - **ATProto PDS** `pds.0xbf.ch`

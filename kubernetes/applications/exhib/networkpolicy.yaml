@@ -1,5 +1,5 @@
-# The uploader trusts X-authentik-username. Only Traefik may reach the pod
-# (the site on 8080, the uploader on 8081).
+# The editor trusts X-authentik-username. Only Traefik may reach the pod
+# (the site on 8080, the editor on 8081).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:

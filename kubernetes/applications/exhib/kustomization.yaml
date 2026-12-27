@@ -1,6 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+namespace: exhib
 resources:
+  - ../../components/internal-allowlist
   - namespace.yaml
   - pvc.yaml
   - deployment.yaml
