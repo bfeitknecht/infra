@@ -33,10 +33,10 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
       there. Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
-- [ ] **kube-proxy removal:** Cilium replaces it on all nodes for ClusterIP,
-      LoadBalancer, NodePort and HostPort (checked 2026-12-27). The Talos patch is in
-      `talos/patches/control-plane/04-kube-proxy.yaml`. Left, in this order: 1. bf: `just talos`. 2. `kubectl --context admin -n kube-system delete daemonset kube-proxy`. 3. Check DNS, public and internal sites, AGH and Time Machine. 4. Reboot rzbl, rbpi, then oci: old kube-proxy rules stay in the kernel until then.
-      Undo: remove the patch, `just talos` twice.
+- [x] **kube-proxy** removed (2026-12-28). Host, pod, public and internal checks
+      are the same as before.
+- [ ] **Talos 1.14.9** (Renovate #128) with `just talos`, outside the backup window
+      (01:30 to 09:00). The reboot also clears the old kube-proxy rules in the kernel.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
@@ -211,12 +211,12 @@ Agent (random values, no third party):
 - [ ] PDS: wait for the `pds-recovery` task above. Test recovery before retiring the current signer.
 - [x] ntfy publisher tokens alertmanager and gatus (v1.120.3, both tested).
 - [x] `grafana-credentials` (reset in the pod, login tested), `copyparty-config` admin (v1.120.3). `agh-config` has no users.
-- [ ] `timemachine-secrets`: new password in Git (2026-12-27). Left: release, then enter it on anti.
+- [ ] `timemachine-secrets`: new password live in v1.144.3. Left: enter it on anti.
 - [x] SSH host keys `apex-ssh-host-key`, `sshmux-keys` (v1.120.2). New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once.
 
 Owner (third-party tokens; you set the new value, the agent restarts and checks, you revoke the old one; steps: `docs/OPERATIONS.md` section 7, PQ rotation):
 
-- [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`: new tokens in Git (2026-12-27). Left: release, check, revoke the old tokens.
+- [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`: new tokens live in v1.144.3; ddns works with its token. Left: test a certificate renewal, then revoke the old tokens.
 - [ ] GHCR PATs: `cluster/ghcr-pat`, `knative/operator/ghcr`.
 - [ ] Tailscale: `operator-oauth` (new OAuth client, same tags), `tailscale-relay-secrets`, Talos `02-tailscale` auth key (topf apply).
 - [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, `PDS_EMAIL_SMTP_URL`).
