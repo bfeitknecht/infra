@@ -33,9 +33,10 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
       there. Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
-- [ ] **kube-proxy** runs next to Cilium, which replaces it. Delete
-      `KubeProxyConfig` in a Talos patch and remove the DaemonSet. Test Services
-      on each node. Change it alone, not with other network changes.
+- [ ] **kube-proxy removal:** Cilium replaces it on all nodes for ClusterIP,
+      LoadBalancer, NodePort and HostPort (checked 2026-12-27). The Talos patch is in
+      `talos/patches/control-plane/04-kube-proxy.yaml`. Left, in this order: 1. bf: `just talos`. 2. `kubectl --context admin -n kube-system delete daemonset kube-proxy`. 3. Check DNS, public and internal sites, AGH and Time Machine. 4. Reboot rzbl, rbpi, then oci: old kube-proxy rules stay in the kernel until then.
+      Undo: remove the patch, `just talos` twice.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
