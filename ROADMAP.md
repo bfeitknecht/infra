@@ -31,10 +31,8 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
       item, after the restore drill: move knot and marimo to `storage-nvme0`,
       wipe `storage-nvme1`, then declare encrypted `EPHEMERAL` and data volumes
       there. Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
-- [ ] **oci network traffic:** find the source with Prometheus. Tailscale offers
-      oci as an exit node: check which devices use it, then remove the offer or
-      declare it in `talos/patches/node/oci/03-tailscale.yaml`. Pod DNS has no
-      node preference, so home pods can query CoreDNS on oci.
+- [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
+      dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
 - [ ] **kube-proxy** runs next to Cilium, which replaces it. Delete
       `KubeProxyConfig` in a Talos patch and remove the DaemonSet. Test Services
       on each node. Change it alone, not with other network changes.

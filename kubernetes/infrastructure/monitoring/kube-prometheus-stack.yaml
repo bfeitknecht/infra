@@ -68,6 +68,10 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: rbpi
     prometheus-node-exporter:
+      # Physical network cards only (eth0, end0, enp2s0). Dashboards that sum
+      # all devices also count loopback, and tunnel traffic twice.
+      extraArgs:
+        - --collector.netdev.device-include=^e.*
       prometheus:
         monitor:
           # Read the node name from Endpoints. A stale pod cache can otherwise
