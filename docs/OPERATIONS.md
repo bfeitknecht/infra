@@ -223,7 +223,7 @@ and `*.internal` over Tailscale. See `omni/docs/devil.md` for recovery.
   `agent pair` on anti to pair a client with `https://devil.tailac5960.ts.net/`.
   Keep client and server versions in sync through omni. See `omni/docs/ai.md`.
 - **Access:** `ai` has its own home and no sudo. Its default cluster context
-  can patch workloads. See [cluster access](COMPONENTS.md#cluster-access).
+  only reads. See [cluster access](COMPONENTS.md#cluster-access).
 
 ### Marimo notebooks
 

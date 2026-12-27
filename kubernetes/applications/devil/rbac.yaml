@@ -1,9 +1,8 @@
 # ai, the account of the coding agents on devil (omni/docs/ai.md).
 # ai reads the cluster with a long-lived token (Secret ai-token; delete the
-# Secret to revoke it). ai may also operate (ai-operate): patch Flux objects
-# (`flux reconcile`) and workloads (`kubectl rollout restart`); no create, no
-# delete, no Secrets. Admin only on demand: the owner makes a short token for
-# ai-admin (`kubectl create token ai-admin -n devil --duration 8h`).
+# Secret to revoke it): no writes, no Secrets. Every change, also a restart or
+# `flux reconcile`, needs a short token for ai-admin from the owner
+# (`agent kube admin` on anti, 8 hours).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -51,6 +50,11 @@ rules:
   - apiGroups: [gateway.networking.k8s.io]
     resources: ["*"]
     verbs: [get, list, watch]
+  # Prometheus queries through the API server. get cannot write or reload.
+  - apiGroups: [""]
+    resources: [services/proxy]
+    resourceNames: ["monitoring-kube-prometheus-prometheus:9090"]
+    verbs: [get]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -60,37 +64,6 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: ai-view-cluster
-subjects:
-  - kind: ServiceAccount
-    name: ai
-    namespace: devil
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
-metadata:
-  name: ai-operate
-rules:
-  - apiGroups: [kustomize.toolkit.fluxcd.io]
-    resources: [kustomizations]
-    verbs: [patch]
-  - apiGroups: [helm.toolkit.fluxcd.io]
-    resources: [helmreleases]
-    verbs: [patch]
-  - apiGroups: [source.toolkit.fluxcd.io]
-    resources: [gitrepositories, ocirepositories, helmrepositories, helmcharts]
-    verbs: [patch]
-  - apiGroups: [apps]
-    resources: [deployments, statefulsets, daemonsets]
-    verbs: [patch]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
-metadata:
-  name: ai-operate
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: ai-operate
 subjects:
   - kind: ServiceAccount
     name: ai

@@ -135,7 +135,7 @@ how and the why. Keep it current in the same commit as the change.
   Removing it revokes the `ai` service account token. See [remote development](OPERATIONS.md#5-remote-development-devil-rex-agents)
   for Rex, SSH and OpenCode access.
 - **Cluster permissions:** [RBAC](../kubernetes/applications/devil/rbac.yaml) grants
-  `ai` read access and selected patch rights. `ai-admin` has no stored token.
+  `ai` read access and Prometheus queries. `ai-admin` has no stored token.
   The owner can grant eight hours of admin access with `agent kube admin` on anti.
   See [cluster access](#cluster-access) before automating operations.
 
@@ -153,7 +153,7 @@ Use authentik for browser sessions at `places.0xbf.ch`. The Deployment disables 
 
 ### Stalwart
 
-- **Calendars:** `calendars.sh` runs in the init container after `plan.ndjson`. It creates Personal, Academia and Social for `io@0xbf.ch` and sets their ACL on every start. Group `family` reads Academia and Social. Personal has no share. Change access in this file: a restart overwrites a share made elsewhere. It never changes events, names or colors. A deleted calendar comes back empty. On a new volume it logs FAILED until the owner signs in once; then restart the pod. Store each event once. See [device setup](OPERATIONS.md#1-accounts-and-sign-in-authentik).
+- **Calendars:** `calendars.sh` runs in the init container after `plan.ndjson`. It creates Personal, Academia and Social for `io@0xbf.ch` and sets their ACL on every start. Group `family` reads Academia and Social. Personal has no share. Change access in this file: a restart overwrites a share made elsewhere. It never changes events, names or colors. A deleted calendar comes back empty. On a new volume it skips until the owner signs in once; then restart the pod. If the account exists and a step fails, the server still starts and Alertmanager sends `StalwartCalendarsFailed` to Discord `#alerts` (active for one day). Store each event once. See [device setup](OPERATIONS.md#1-accounts-and-sign-in-authentik).
 - **Stalwart 1.3.2** (`applications/stalwart`, rbpi): `cal.0xbf.ch` serves DAV and discovery only. `calendar.0xbf.ch` has no route: it is reserved for an own frontend. `stalwart.internal` requires LAN or Tailscale and authentik forward auth. The web client requests `openid`, `profile` and `groups`. The calendar profile maps the authentik user `bf` to `io@0xbf.ch`. Stalwart adds the domain to other local usernames. Only `family` and `friends` pass through the `groups` claim. Revoke shares and app passwords separately when a user leaves.
 - **Default calendars are off** (`defaultHrefName: null`). Stalwart makes one for each account and also for each group, and every group member can write to the group one. v1.144.0 removed the ones of the owner and the owner's groups. The name `username@0xbf.ch` is only an account name. Family members need no mailbox here.
 - **Recovery:** The init container loads `plan.ndjson` through a loopback recovery listener. Only HTTP 8081 serves the running app. Mail stays on Proton. The account encryption setting protects mail, not calendar records. Restic encrypts backups. [Talos disk encryption](../ROADMAP.md#now) is pending. Use test data until a restore proves consistency. Do not rely on anonymous ICS or embedded booking pages.
@@ -298,11 +298,12 @@ See [cluster naming rules and exceptions](CLUSTER.md#naming-conventions). A PVC 
 
 ## Cluster access
 
-`ai@devil` is a trusted operator. Its default `view` context also has
-`ai-operate`. Patch access covers entire objects, including workload specs.
-It cannot enforce a restart-only policy. Keep both contexts out of
-unattended tasks. Replace general patch access with a
-restricted operation before automating live reconciliation.
+The default `view` context of `ai@devil` only reads: no writes, no Secrets.
+A restart or `flux reconcile` needs the `admin` context: the owner runs
+`agent kube admin` on anti (8 hours). Without it, Flux applies a new tag at
+its next interval. Keep the `admin` context out of unattended tasks.
+
+- Metrics: `kubectl get --raw "/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:9090/proxy/api/v1/query?query=up"`.
 
 - `kubectl --kubeconfig kubeconfig ...` (repo root, gitignored). Server is K8s 1.37.4 (1.37.4 on 2026-12-13 via `just talos` after #93/#94 merged; upgraded 2026-11-17 one minor at a time; etcd snapshots in `.private/`). Local kubectl matches (1.37.3). `talos/topf.yaml` `kubernetesVersion` is the declared version: `just talos` upgrades to it with `talosctl upgrade-k8s` (skew checks) before it applies the config. A bare `topf apply` with a new version skips those checks.
 - Endpoint is oci tailscale IP `100.73.186.19:6443` (kubeconfig for it). VCN allows only UDP `41641` (Tailscale WireGuard). No cluster ports are exposed. Manage from tailnet device only. Disable key expiry for node tailscale identities in admin console. Expired key takes endpoint down. Fallback: change `clusterEndpoint` to public IP, open security list, run `topf apply`.

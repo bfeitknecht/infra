@@ -13,9 +13,8 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## NOW
 
-- [ ] **Agent access:** Make the default `ai` context read-only. Move the
-      cluster-wide patch grants in `kubernetes/applications/devil/rbac.yaml`
-      to temporary access. They allow more than restarts and reconciles.
+- [x] **Agent access:** the default `ai` context only reads the cluster and
+      Prometheus. Changes need the 8 hour `ai-admin` token (2026-12-27).
 - [x] **GHCR package `devil`** (image of the old Kata devil): deleted by the owner (2026-12-26). The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [ ] **Backup path:** restore drill (backups were incomplete until the root fix of 2026-12-18; error alert for restic) (PDS, then etcd); size limit for immich off-site; devil `/home` (omni). Schedules for exhib, dawarich, copyparty, media configs and Time Machine done (2026-12-18). **Gate for real data.**
@@ -45,9 +44,8 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
 
 ## Review follow-up
 
-- [ ] **Stalwart:** Distinguish a missing account on first boot from a failed
-      calendar permission update in `kubernetes/applications/stalwart/calendars.sh`.
-      Report persistent failures outside the init log.
+- [x] **Stalwart:** `calendars.sh` skips when the owner account is missing and
+      sends real failures to Discord `#alerts` (2026-12-27).
 - [ ] **Lix:** Use Lix in CI, both publish workflows that use Nix and the knot
       mirror. Check `nix --version` on the runners.
 - [ ] **Atlas:** Move service data out of `docs/web/pages/atlas.html`.
