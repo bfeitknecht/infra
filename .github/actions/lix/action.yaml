@@ -1,0 +1,53 @@
+# Install Lix on a Linux runner from the release tarball, checked by hash.
+# Jobs that use it hold the knot key and the package token, so no installer
+# from a URL that can change. Bump: version and both hashes (<tarball>.sha256),
+# then the commit in .github/workflows/mirror-knot.yaml.
+name: Install Lix
+description: Install a pinned Lix with its daemon.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: 2.95.4
+        SHA256_X86_64: 5cae5282f22f9129a3f08fa440287a70d6064b411a3aae9f499f20786e319d2a
+        SHA256_AARCH64: 03e0c70f91728fcbd97ac7c7c1551c0d9b2a36f777556d5f5d636fd39f386c2b
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        arch=$(uname -m)
+        case "$arch" in
+          x86_64) sha=$SHA256_X86_64 ;;
+          aarch64) sha=$SHA256_AARCH64 ;;
+          *) echo "lix: no hash for $arch" >&2; exit 1 ;;
+        esac
+        name=lix-$VERSION-$arch-linux
+        cd "$(mktemp -d)"
+        curl -fsSL --retry 5 --retry-all-errors -o lix.tar.xz "https://releases.lix.systems/lix/lix-$VERSION/$name.tar.xz"
+        echo "$sha  lix.tar.xz" | sha256sum -c -
+        tar -xJf lix.tar.xz
+        lix=$(echo "$name"/store/*-lix-"$VERSION")
+        bin=/nix/store/$(basename "$lix")/bin
+
+        sudo install -d /nix/store /etc/nix
+        sudo cp -a "$name"/store/. /nix/store/
+        sudo chown -R root:root /nix
+        sudo "$bin/nix-store" --load-db < "$name/.reginfo"
+
+        sudo groupadd --system nixbld
+        for i in $(seq 16); do
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin --gid nixbld --groups nixbld "nixbld$i"
+        done
+        sudo tee /etc/nix/nix.conf > /dev/null <<EOF
+        experimental-features = nix-command flakes
+        max-jobs = auto
+        trusted-users = root $USER
+        access-tokens = github.com=$GITHUB_TOKEN
+        EOF
+        certs=/etc/ssl/certs/ca-certificates.crt
+        sudo systemd-run --quiet --unit nix-daemon --setenv=NIX_SSL_CERT_FILE="$certs" "$bin/nix-daemon"
+
+        echo "NIX_SSL_CERT_FILE=$certs" >> "$GITHUB_ENV"
+        echo "$bin" >> "$GITHUB_PATH"
+        "$bin/nix" --version | grep Lix
