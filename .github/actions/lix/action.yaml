@@ -47,7 +47,11 @@ runs:
         EOF
         certs=/etc/ssl/certs/ca-certificates.crt
         sudo systemd-run --quiet --unit nix-daemon --setenv=NIX_SSL_CERT_FILE="$certs" "$bin/nix-daemon"
+        # Without the socket, nix writes to /nix itself and fails.
+        timeout 30 sh -c 'until [ -S /nix/var/nix/daemon-socket/socket ]; do sleep 0.1; done'
+        NIX_REMOTE=daemon "$bin/nix" store ping
 
+        echo "NIX_REMOTE=daemon" >> "$GITHUB_ENV"
         echo "NIX_SSL_CERT_FILE=$certs" >> "$GITHUB_ENV"
         echo "$bin" >> "$GITHUB_PATH"
         "$bin/nix" --version | grep Lix
