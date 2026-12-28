@@ -2862,7 +2862,7 @@
           ns: "agh",
           ks: "agh",
           host: "10.10.20.153 (DNS) · https://agh.internal",
-          image: "adguard/adguardhome:v1.0.2",
+          image: "adguard/adguardhome:v1.0.3",
           desc: "LAN & tailnet DNS edge with ad-blocking, forwarding upstream to kresd on rbpi.",
           ports: "DNS 53 (LB .153), UI 80",
           deps: ["dns", "storage"],
@@ -3239,7 +3239,7 @@
           prio: 1,
           cat: "manual",
           t: "Talos 1.14.9: schedule the reboots",
-          d: "Wait for PR #128 checks, completed backups and prunes, and idle agents. Run just talos on anti. Check rzbl, rbpi and oci in turn.",
+          d: "Confirm backups and prunes finished and agents are idle. On anti run just talos --dry-run, then just talos. Check rzbl, rbpi and oci in turn. Keep Kubernetes on 1.37.4.",
           svc: null,
         },
         {
@@ -4203,6 +4203,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Prepared Talos 1.14.9 with its etcd backup image and AdGuard Home 1.0.3 on both DNS paths. Kubernetes 1.38 needs a newer Talos release.",
+        ],
         [
           "2026-12-29",
           "Updated the Nix and npm locks. Tested MarimoHub's Kubernetes client exports and API constructors with Node 26.",

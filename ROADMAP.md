@@ -37,7 +37,9 @@ Status as of 2026-12-28. Three lanes: **infra** (this repo), **omni** (Nix), **w
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
 - [x] **kube-proxy** removed (2026-12-28). Host, pod, public and internal checks
       are the same as before.
-- [ ] **Talos 1.14.9** (Renovate #128): update the etcd backup image and the Talos fingerprint with the version. Check that backups and prunes finished and no other agents are active. Run `just talos` on anti outside the backup window (01:30 to 09:00). Verify networking after each reboot (atlas `talos-upgrade`).
+- [x] Prepared Talos 1.14.9, the matching etcd backup image, AdGuard Home 1.0.3 and the Talos fingerprint (#127 and #128).
+- [ ] **Talos 1.14.9:** check that backups and prunes finished and no other agents are active. Run `just talos --dry-run` then `just talos` on anti outside the backup window (01:30 to 09:00). Verify networking after each reboot. Check the Navidrome backup before release (atlas `talos-upgrade`).
+- [ ] **Kubernetes 1.38** (#120): wait for a compatible Talos release. Talos 1.14.9 supports Kubernetes through 1.37.x.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
