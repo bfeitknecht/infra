@@ -29,6 +29,7 @@ endpoints:
     alerts: [{type: discord}]
   - {!!merge <<: *public, name: blog, url: 'https://blog.0xbf.ch'}
   - {!!merge <<: *public, name: gallery, url: 'https://gallery.0xbf.ch'}
+  - {!!merge <<: *public, name: guestbook, url: 'https://guestbook.0xbf.ch/health'}
   - {!!merge <<: *public, name: knot, url: 'https://knot.0xbf.ch/xrpc/_health'}
   - {!!merge <<: *public, name: pds, url: 'https://pds.0xbf.ch/xrpc/_health'}
   - {!!merge <<: *public, name: atuin, url: 'https://atuin.0xbf.ch/healthz'}

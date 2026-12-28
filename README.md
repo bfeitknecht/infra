@@ -22,7 +22,7 @@ flowchart LR
       edge[Traefik, sshmux]
       agh[AGH .153]
       res[kresd, knotd]
-      small[knot, pds, atuin, apex, exhib, stalwart, marimo]
+      small[knot, pds, atuin, apex, exhib, guestbook, stalwart, marimo]
       mon[Prometheus, Grafana, Gatus]
     end
     subgraph rzbl[rzbl]
@@ -65,11 +65,11 @@ just release X.Y.Z --check  # verify a clean checkout at origin/main
 just release X.Y.Z          # repeat the checks and push the tag
 ```
 
-| Tier | Image     | Deploy                                             |
-| ---- | --------- | -------------------------------------------------- |
-| 1    | pinned    | tag this repository                                |
-| 2    | `:latest` | Keel follows the digest (apex, glob, exhib)        |
-| 3    | any       | `kn` in namespace `whimsy`, not in this repository |
+| Tier | Image     | Deploy                                                 |
+| ---- | --------- | ------------------------------------------------------ |
+| 1    | pinned    | tag this repository                                    |
+| 2    | `:latest` | Keel follows the digest (apex, glob, exhib, guestbook) |
+| 3    | any       | `kn` in namespace `whimsy`, not in this repository     |
 
 Talos machine config does not go through Flux. `topf` applies it from `talos/`.
 The alert `TalosConfigDrift` reports a node that did not get the last change.
@@ -114,7 +114,7 @@ is infrastructure, zone 20 is the nodes. Load balancer addresses are in
 ## Backups
 
 k8up (restic) writes to an off-site NAS each night: atuin, authentik, copyparty,
-dawarich, etcd, exhib, immich, knot, litellm, marimo, marimohub, media configs,
+dawarich, etcd, exhib, guestbook, immich, knot, litellm, marimo, marimohub, media configs,
 pds, samba and stalwart. The media library has no backup. No restore is proven yet.
 
 ## Secrets

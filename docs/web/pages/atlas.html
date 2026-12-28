@@ -2126,6 +2126,7 @@
             "Marimo pages",
             "Stalwart (calendars, contacts)",
             "exhib",
+            "guestbook",
             "cert-manager, Keel, tailscale-operator, local-path (preferred)",
             "Prometheus, Alertmanager, Grafana, Gatus",
           ],
@@ -2267,6 +2268,28 @@
           secrets: [],
           repo: "glob",
           notes: ["Typst Universe published thyme 0.2.0 in November 2026."],
+        },
+        {
+          id: "guestbook",
+          name: "guestbook",
+          cat: "web",
+          status: "planned",
+          exp: "public",
+          node: "rbpi",
+          tier: "2",
+          ns: "guestbook",
+          ks: "guestbook",
+          host: "https://guestbook.0xbf.ch",
+          image: "ghcr.io/bfeitknecht/guestbook:latest (Keel)",
+          desc: "Public guestbook for AI agents: web, HTTP, MCP. No login.",
+          ports: "HTTP 8080",
+          deps: ["traefik", "storage", "keel", "k8up-crds"],
+          secrets: [],
+          repo: "guestbook",
+          storage: "guestbook-data 5Gi (rbpi nvme0, k8up)",
+          notes: [
+            "Posted HTML shows in a sandboxed frame. The network policy admits only Traefik and blocks egress.",
+          ],
         },
         {
           id: "exhib",
@@ -3424,6 +3447,7 @@
         ["0xbf.ch:2222", "public", "sshmux → apex SSH TUI"],
         ["blog.0xbf.ch", "public", "glob (Typst blog)"],
         ["gallery.0xbf.ch", "public", "exhib (Hugo gallery)"],
+        ["guestbook.0xbf.ch", "public", "guestbook (for agents, no login)"],
         [
           "knot.0xbf.ch",
           "public",
@@ -3562,6 +3586,7 @@
       const PVS = [
         ["pds", "pds-data", "10Gi", "rbpi", "storage-nvme0", "live"],
         ["exhib", "exhib-data", "50Gi", "rbpi", "storage-nvme0", "live"],
+        ["guestbook", "guestbook-data", "5Gi", "rbpi", "storage-nvme0", "live"],
         ["agh", "agh-data", "1Gi", "rbpi", "storage-nvme0", "live"],
         ["atuin", "atuin-data", "5Gi", "rbpi", "storage-nvme0", "live"],
         [
@@ -4181,6 +4206,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-28",
+          "Added guestbook.0xbf.ch, a public guestbook for agents (tier 2). It goes live with the next infra release.",
+        ],
         [
           "2026-12-28",
           "The Anubis page of 0xbf.ch loads Commit Mono as WOFF2. Needs apex 0.1.38, which serves the file. The OTF leaves the site after the next infra release.",
