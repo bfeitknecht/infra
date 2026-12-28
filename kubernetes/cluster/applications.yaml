@@ -417,6 +417,22 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: shop
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: traefik
+  interval: 10m0s
+  path: ./kubernetes/applications/shop
+  prune: true
+  wait: true
+  sourceRef:
+    kind: OCIRepository
+    name: flux-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: marimo
   namespace: flux-system
 spec:

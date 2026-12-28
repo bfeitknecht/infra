@@ -1,0 +1,121 @@
+# shop.0xbf.ch: a static chauf site. git-sync fetches the `pages` branch that
+# `just publish` pushes to the knot. Caddy serves it. No volume, no secrets.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shop
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container: caddy
+      labels:
+        app.kubernetes.io/name: shop
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        # Caddy follows the symlink /git/current. static-web-server refuses it.
+        - name: caddy
+          image: docker.io/library/caddy:2.11.9-alpine
+          command: [caddy, file-server, --root, /git/current, --listen, ":8080"]
+          env:
+            - name: XDG_CONFIG_HOME
+              value: /tmp
+            - name: XDG_DATA_HOME
+              value: /tmp
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: git
+              mountPath: /git
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+        - name: git-sync
+          image: registry.k8s.io/git-sync/git-sync:v4.8.1
+          args:
+            - --repo=https://knot.0xbf.ch/0xbf.ch/shop
+            - --ref=pages
+            - --root=/git
+            - --link=current
+            - --period=60s
+            # The knot can be away for a while: keep the last site.
+            - --max-failures=-1
+          env:
+            - name: HOME
+              value: /tmp
+          securityContext: *locked
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: git
+              mountPath: /git
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: git
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+spec:
+  selector:
+    app.kubernetes.io/name: shop
+  ports:
+    - port: 80
+      targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: shop
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: ingress
+      sectionName: websecure
+  hostnames: [shop.0xbf.ch]
+  rules:
+    - backendRefs:
+        - name: shop
+          port: 80
