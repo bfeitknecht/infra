@@ -5,7 +5,7 @@ import { build, git } from "./build";
 const WEB = import.meta.dir;
 const INFRA = normalize(join(WEB, "..", ".."));
 const DIST = join(WEB, "dist");
-const port = Number(process.argv[2] ?? process.env.PORT ?? 4000);
+const port = Number(process.argv[2] ?? process.env.PORT ?? 8080);
 
 let version = String(Date.now());
 const rebuild = () => {

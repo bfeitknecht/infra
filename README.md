@@ -60,7 +60,7 @@ flowchart LR
 just check          # format check, lint, Flux artifact test and docs build
 just test           # test the working tree locally
 just fmt            # format every file (treefmt.toml)
-just serve          # preview the docs at http://127.0.0.1:4000
+just serve          # preview the docs at http://127.0.0.1:8080
 just release X.Y.Z --check  # verify a clean checkout at origin/main
 just release X.Y.Z          # repeat the checks and push the tag
 ```

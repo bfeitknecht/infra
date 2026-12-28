@@ -122,7 +122,7 @@ build: _deps
     cd docs/web && bun run build
 
 # Preview the docs on localhost and reload on change.
-serve port="4000": _deps
+serve port="8080": _deps
     cd docs/web && bun run serve {{ quote(port) }}
 
 # Tag vX.Y.Z and push. `--check` validates only. Never commits: tags a clean tree.

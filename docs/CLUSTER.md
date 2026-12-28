@@ -22,7 +22,7 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 - Do not run `kubectl apply`. Dry-run is allowed.
 - OCIRepository tracks `semver >=1.0.0`. Re-tagging the same commit does nothing. Check tag content with `git show <tag>:<path>`.
 - A broken tag can block reconciliation. Use `just release X.Y.Z --check` to verify the release without creating a tag.
-- `just serve` previews the docs on 127.0.0.1:4000. `just build` writes `docs/web/dist`. Register Markdown pages in `docs/web/build.ts`.
+- `just serve` previews the docs on 127.0.0.1:8080. `just build` writes `docs/web/dist`. Register Markdown pages in `docs/web/build.ts`.
 - Owner runs nushell. Write all owner-facing commands in nushell (`let`, `$env.X` only for export, `http get`, `from json`, quoted `"@nameserver"` args).
 
 ## Layout
