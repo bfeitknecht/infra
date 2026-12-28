@@ -13,9 +13,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import checks, drawings, render
+from . import assembly, checks, drawings, fit, render
 from .session import Session
-from .stages import stage1, stage2, v7, v8
+from .stages import stage1, stage2, v7, v8, v9
 
 RBPI = Path(__file__).resolve().parents[3]  # hardware/rbpi
 DESIGN = RBPI / "rbpi-case.sc"
@@ -23,7 +23,8 @@ WORK = RBPI / "cad" / ".work"
 OUT = {"export": RBPI / "export", "drawings": RBPI / "drawings", "renders": RBPI / "renders"}
 
 STAGES = {**stage1.OUT, **stage2.OUT, **v7.OUT}  # lists of commands
-ORDER = ["stage1", "stage2", *v7.ORDER, "v8"]  # v8 is a function: it reads the live design
+LIVE = {"v8": v8.all_stages, "v9": v9.all_stages}  # functions: they read the live design
+ORDER = ["stage1", "stage2", *v7.ORDER, *LIVE]
 
 PRINT = {  # 3MF file: printed body
     "base": "Base",
@@ -78,8 +79,8 @@ def apply(design: Path, out: Path, stages: list[str]) -> None:
     with Session(design, [*allowed(design), out.parent]) as s:
         for k in stages:
             log(f"stage {k}")
-            if k == "v8":
-                v8.all_stages(s, log)
+            if k in LIVE:
+                LIVE[k](s, log)
             else:
                 s.run(STAGES[k], log=log)
         save(s, out)
@@ -110,6 +111,12 @@ def animation(s: Session) -> None:
     render.animation(s, OUT["renders"], log=log)
 
 
+def assemble(s: Session) -> None:
+    log("  fit-test.3mf")
+    fit.export(s, OUT["export"])
+    assembly.build(s, WORK, OUT["drawings"], log=log)
+
+
 def check(s: Session) -> None:
     if not checks.run(s, log=log):
         sys.exit(1)
@@ -121,6 +128,8 @@ STEPS = {  # command: what it does (build runs them all, in this order)
     "drawings": (draw, "drawings/: PDF and one PNG per sheet; saves the sheets into the design"),
     "stills": (stills, "renders/*.png"),
     "animation": (animation, "renders/exploded.gif and exploded-back.gif"),
+    # last: it changes the open session, which is not saved after it
+    "assembly": (assemble, "drawings/rbpi-assembly.pdf, one PNG per page, export/fit-test.3mf"),
 }
 
 

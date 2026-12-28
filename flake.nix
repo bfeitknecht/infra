@@ -105,6 +105,8 @@
               # scripts: Python with uv (`uv run`), formatted by ruff
               pkgs.python3
               pkgs.uv
+              # rbpi case assembly sheets
+              pkgs.typst
             ];
           };
         }

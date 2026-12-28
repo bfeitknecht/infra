@@ -85,7 +85,10 @@ FANS = ["Fans:1", "Fan1LeadA:1", "Fan2LeadA:1"]
 WALLS = ["Side Panel:1", "Acrylic Panel:1", "Front Panel:1"]
 SHELL = [*WALLS, "Lid:1", "Frame:1", "Fan Duct:1"]
 LID_NUTS = [f"NutLid{k}{r}:1" for k in ("Top", "Below") for r in RODS]
-ARMS = [*LID_NUTS, *(f"RodArm{r}" for r in RODS)]
+THREADED = [f"Rod{k}{r}" for k in ("Arm", "Leg") for r in RODS]  # bodies
+SMOOTH = ["Smooth Arms:1", "Smooth Legs:1"]
+CLOSE = ("leads", "cooler", "nvme", "usbc")  # stills that show the real threads
+ARMS = [*LID_NUTS, "Smooth Arms:1", *(f"RodArm{r}" for r in RODS)]
 UPPER = [*SHELL, *FANS, *ARMS, "Radxa Penta:1", "MolexPlug:1", "L4:1", "Cabling:1"]
 STILLS = {  # name: size, camera or view, occurrences (or bodies) to hide
     "iso": (1400, {"target": [5, 29, 46], "yaw": -0.75, "pitch": 0.4, "distance": 335}, []),
@@ -135,6 +138,12 @@ def occurrences(s: Session) -> dict[str, list[int]]:
     return {name: path(c) for c, (name, *_) in placed.items()}
 
 
+def smooth_rods(s: Session) -> None:
+    """show the plain rods of stages/v9.py: from afar the edges of the threads turn the rods black"""
+    bodies = [n.replace("Rod", "Smooth") for n in THREADED]
+    s.call("browser.visibility", {"items": bodies, "visible": True})
+
+
 def picture(
     s: Session, size: tuple[int, int], view, hide: list[str], paths: dict[str, list[int]]
 ) -> Image.Image:
@@ -147,9 +156,11 @@ def picture(
 
 
 def stills(s: Session, out: Path, only: list[str] | None = None, log=print) -> None:
+    smooth_rods(s)
     paths = occurrences(s)
     for name in only or STILLS:
         size, view, hide = STILLS[name]
+        hide = [*hide, *(SMOOTH if name in CLOSE else THREADED)]
         log(f"  {name}.png")
         s.call("explode.show", {"view": "ExplodedFull"} if name == "exploded" else {})
         picture(s, (size, size), view, hide, paths).save(out / f"{name}.png", optimize=True)
@@ -159,6 +170,7 @@ def stills(s: Session, out: Path, only: list[str] | None = None, log=print) -> N
 def animation(s: Session, out: Path, log=print) -> None:
     """exploded.gif and exploded-back.gif; moves the occurrences of the open design and puts them back"""
     s.call("explode.show", {})
+    smooth_rods(s)
     at = {o: [0.0, 0.0, 0.0] for o, *_ in PARTS}
     frames: dict[bool, list[Image.Image]] = {False: [], True: []}
     for k in range(N):
@@ -169,7 +181,7 @@ def animation(s: Session, out: Path, log=print) -> None:
                 s.call("occurrence.move", {"occurrence": o, "space": "world", "translate": step})
                 at[o] = [a + d for a, d in zip(at[o], step)]
         for back, pictures in frames.items():
-            pictures.append(picture(s, SIZE, camera(k, back), [], {}))
+            pictures.append(picture(s, SIZE, camera(k, back), THREADED, {}))
         if (k + 1) % 16 == 0:
             log(f"  frame {k + 1}/{N}")
     gif(frames[False], out / "exploded.gif")

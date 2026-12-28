@@ -12,6 +12,13 @@ OWN = [  # every body the case adds to the stack
 ]  # fmt: skip
 SOFT = ("Lead", "Splice", "Plug")  # cables and heat shrink: they join or touch by design
 SOFT_MM3 = 0.5
+PRESS = {  # pairs that press on each other by design: largest shared volume
+    ("Base", "FrontPanel"): 0.3,  # crush ribs
+    ("Base", "AcrylicPanel"): 0.3,
+    ("Base", "SidePanel"): 0.3,
+    ("Frame", "FanDuct"): 5,  # preload of the four snap arms
+    ("Frame", "fan pad"): 6,  # posts on the rubber pads of the fans
+}
 
 
 def run(s: Session, log=print) -> bool:
@@ -32,11 +39,14 @@ def run(s: Session, log=print) -> bool:
     r = s.call("inspect.interference", {"bodies": OWN, "against": "*"})
     for x in r["interferences"]:
         a, b, v = x["a"], x["b"], x["volume_mm3"]
-        if v < 0.01:
+        if v < 0.01 or any(n.startswith(("Fit", "Smooth")) for n in (a, b)):  # helper bodies of stage v9
             continue
+        if "AVP9" in str(x.get("b_part")):
+            b = "fan pad"
+        press = v < PRESS.get((a, b), PRESS.get((b, a), 0))
         soft = v < SOFT_MM3 and any(k in n for k in SOFT for n in (a, b))
-        ok &= soft
-        log(f"  {'soft' if soft else 'FAIL'} {a} and {b} share {v:.2f} mm³")
+        ok &= soft or press
+        log(f"  {'soft' if soft else 'fit ' if press else 'FAIL'} {a} and {b} share {v:.2f} mm³")
     if r.get("unchecked"):
         pairs = {f"{x['a_part']['component']} / {x['b_part']['component']}" for x in r["unchecked"]}
         log(f"  not checked (open vendor shell): {', '.join(sorted(pairs))}")

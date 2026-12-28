@@ -5,7 +5,7 @@
 - airflow: five grille slots per fan instead of four; the lead hole in the lower shroud only as large as
   the two leads (it was sized for plugs the soldered harness no longer has).
 - boards: the 52Pi HAT, the Seeed HAT and the NVMe sticks were plain plates in the part STEP. They are
-  modelled from the vendor photos (docs/hardware, docs/references). The 2.5" drives get labels.
+  modelled from the vendor photos (docs/hardware, docs/references).
 - looks: one colour per material for the whole stack, by body or by face.
 - parts: material, part number and description of each case part, for the parts list of the drawings.
 """
@@ -404,34 +404,6 @@ def pads() -> list[dict]:
     return out
 
 
-def drives() -> list[dict]:
-    """labels on both faces of the 2.5" drives; the drives themselves come from the part STEP"""
-    out = []
-    yc, zc = 6.95, 82.0
-    # the part STEP names the two right drives SSD4 (x 2) and SSD3 (x 13.5): the labels count from the left
-    for n, component, x0 in ((1, "SSD1", -21.0), (2, "SSD2", -9.5), (3, "SSD4", 2.0), (4, "SSD3", 13.5)):
-        for side, x, xdir in (("Top", x0 + 7, 1), ("Bottom", x0, -1)):
-            plane = {"x_dir": [0, xdir, 0], "y_dir": [0, 0, 1], "origin": [x, 0, 0]}
-            u = yc * xdir
-            name = f"Drive{n}{side}"
-            label = [
-                *sk(f"{name}LabelSketch", plane, [rr([u - 29, zc - 38], [u + 29, zc + 38], 2.5)]),
-                ext(f"{name}Label", f"{name}LabelSketch", 0.12, "new", body=f"{name}Label"),
-            ]
-            plane = {**plane, "origin": [x + 0.12 * xdir, 0, 0]}
-            words = [
-                text(f"SSD {n}", [u - 24, zc + 21], 9),
-                text('2.5" SATA 6 Gb/s', [u - 24, zc + 11], 4),
-                rect([u - 24, zc + 5], [u + 24, zc + 5.8]),
-            ]
-            print_ = [
-                *sk(f"{name}PrintSketch", plane, words),
-                ext(f"{name}Print", f"{name}PrintSketch", 0.03, "new", body=f"{name}Print"),
-            ]
-            out += group(f"{name} label", component, label) + group(f"{name} print", component, print_)
-    return out
-
-
 def boards(s: Session) -> None:
     s.run(
         [
@@ -447,7 +419,7 @@ def boards(s: Session) -> None:
         ],
         **QUIET,
     )
-    for part in (b12(), seeed(), *(stick(n, d) for n, d in STICKS.items()), pads(), drives()):
+    for part in (b12(), seeed(), *(stick(n, d) for n, d in STICKS.items()), pads()):
         s.run(part, **QUIET)
     s.call("browser.visibility", {"folder": "sketches", "visible": False})
 
@@ -492,8 +464,8 @@ COMPONENT_LOOKS = {
     NYLON: ["B12 FFC sockets", "Seeed FFC socket"],
     GOLD: ["B12 print", "Seeed M.2 nuts", "NVMe1 contacts", "NVMe2 contacts"],
     STEEL: ["NVMe1 screw", "NVMe2 screw"],
-    WHITE: ["NVMe1 label", *[f"Drive{n}{s} label" for n in range(1, 5) for s in ("Top", "Bottom")]],
-    "#1b1d20": ["NVMe2 label", *[f"Drive{n}{s} print" for n in range(1, 5) for s in ("Top", "Bottom")]],
+    WHITE: ["NVMe1 label"],
+    "#1b1d20": ["NVMe2 label"],
     "#7f93a6": ["NVMe pad 1", "NVMe pad 2"],
 }
 
@@ -573,7 +545,7 @@ def all_stages(s: Session, log=print) -> None:
     square(s)
     log("  airflow")
     s.run(AIRFLOW, **QUIET)
-    log("  boards and drives")
+    log("  boards")
     boards(s)
     parts(s)
     log("  threads on (about 3 min)")

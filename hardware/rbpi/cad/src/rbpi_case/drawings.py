@@ -190,7 +190,7 @@ class Drawing:
                 "values": {
                     "project": "rbpi case",
                     "part_number": "RBPI-CASE",
-                    "description": "Raspberry Pi 5 NAS case, v8",
+                    "description": "Raspberry Pi 5 NAS case, v9",
                 }
             },
         )
@@ -247,7 +247,7 @@ class Drawing:
             "6. Print: PETG, 0.2 mm layers, 4 walls, no supports.\n"
             "7. Laser: 3 mm clear acrylic (DXF files in export/).\n"
             "\n"
-            "Assembly steps and wiring: docs/CASE.md.",
+            "Assembly steps: rbpi-assembly.pdf. Wiring: docs/CASE.md.",
             cap=3,
         )
 
@@ -292,8 +292,8 @@ class Drawing:
             '4 drives 2.5". Brass standoffs M2.5 between the boards.\n'
             "\n"
             "Order: build the stack on the rods, put its legs through the base,\n"
-            "slide the +X panel, the front, the duct with the fans, the -X panel\n"
-            "and the frame into the grooves, close the lid, fit four nuts.\n"
+            "click duct, fans and frame together, lower them into the grooves,\n"
+            "then the side panels and the front. Lid on, four nuts.\n"
             "\n"
             "Masses are for solid parts. Low infill makes the printed parts lighter.",
             cap=3,
@@ -378,8 +378,10 @@ class Drawing:
         self.note(
             {"sheet": sh},
             [150, 64],
-            "Section through the rod holes: \u00d82.9, nut\n"
-            "pocket from below. Grooves 2 mm deep.\n"
+            "Section through the rod holes: \u00d82.9, hex\n"
+            f"nut pocket {p['nut_af'] + 2 * p['nut_c']:.1f} from below. Grooves 2 mm deep,\n"
+            f"mouth chamfer {p['gr_c']:.1f}, crush ribs {p['rib_h']:.1f}. Two springs\n"
+            "hold the power board.\n"
             "M3 heat-set inserts: four in the stands,\n"
             "two in the +X face (rack).",
             cap=2.5,
@@ -452,12 +454,12 @@ class Drawing:
                 self.opening(
                     back, "Frame", path, 0, [0.5, y, z], "horizontal", tol=8, line_through_mm=[90, 268]
                 )
-        slot = [xs, y, z2]
+        slot = [xs + pitch, y, z2]
         self.opening(back, "Frame", path, 2, slot, "vertical", line_through_mm=[140, 170])
         try:
             a, b = self.across("Frame", 0, slot)
             self.between(back, path, a, b, "horizontal", line_through_mm=[90, 170 - 47])
-            n, _ = self.across("Frame", 0, [xs + pitch, y, z2])
+            n, _ = self.across("Frame", 0, [xs + 2 * pitch, y, z2])
             self.between(back, path, a, n, "horizontal", line_through_mm=[90, 170 + 70])
         except LookupError as e:
             self.log(f"    {e}")
@@ -469,7 +471,8 @@ class Drawing:
             {"sheet": sh},
             [40, 52],
             f"Two grilles, {p['g_nx']:.0f} slots each. The collars on the inner face\n"
-            f"hold the fan sleeves ({p['col_d']:.0f} mm deep). Square outer corners;\n"
+            f"hold the fan sleeves ({p['col_d']:.0f} mm deep). Four snap arms {p['sn_w']:.0f} \u00d7 {p['sn_t']:.1f},\n"
+            f"hook {p['sn_h']:.0f} mm. Eight posts press the fans on their pads. Square outer corners;\n"
             f"windows and slots R{p['r']:.1f}.",
             cap=3,
         )
@@ -496,8 +499,8 @@ class Drawing:
             {"sheet": sh},
             [40, 74],
             f"Inner funnels {p['duct_a']:.0f}\u00b0, round, bore \u00d8{p['fan_bore']:.0f}.\n"
-            f"Fan pocket {p['fan'] + 2 * p['clr']:.1f} square, fan {p['fan']:.0f} \u00d7 {p['fan_t']:.0f}, screws on"
-            f" {p['fan_s']:.0f} mm (M3 \u00d7 25).\n"
+            f"Fan pocket {p['fan'] + 2 * p['clr']:.1f} square, fan {p['fan']:.0f} \u00d7 {p['fan_t']:.0f}.\n"
+            "Four channels with a notch: the snap arms of the back frame.\n"
             f"One lead hole \u00d8{p['lh_d']:.0f} in each sleeve wall; one hole\n"
             f"{p['cs_w']:.0f} \u00d7 {p['cs_h']:.0f} in the top of the lower shroud for both leads.\n"
             "Flange and outer shell: square corners.\n"

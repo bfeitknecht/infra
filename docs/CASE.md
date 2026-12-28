@@ -2,9 +2,10 @@
 
 A printed and laser-cut case for the rbpi node: a Raspberry Pi 5 NAS with two
 NVMe sticks and four 2.5" drives. Two fans pull the air through the whole
-stack. Four threaded rods hold everything.
+stack. Four threaded rods hold everything. The power board, the fans and the back
+frame click in: a 5 mm nut driver is the only tool for the case.
 
-**Status (2026-12-27): v8 modelled and checked in CAD, not printed.** See
+**Status (2026-12-28): v9 modelled and checked in CAD, not printed.** See
 [Open items](#open-items) before you print.
 
 ![Exploded view, animated](../hardware/rbpi/renders/exploded.gif)
@@ -12,6 +13,11 @@ stack. Four threaded rods hold everything.
 | Front                                        | Back                                       | Through the acrylic side                         |
 | :------------------------------------------- | :----------------------------------------- | :----------------------------------------------- |
 | ![front](../hardware/rbpi/renders/front.png) | ![back](../hardware/rbpi/renders/back.png) | ![acrylic](../hardware/rbpi/renders/acrylic.png) |
+
+**Assembly on one page:** [rbpi-assembly.pdf](../hardware/rbpi/drawings/rbpi-assembly.pdf).
+The second page has the click details, the fit test and the print settings.
+
+[![Assembly in ten steps](../hardware/rbpi/drawings/assembly-1.png)](../hardware/rbpi/drawings/rbpi-assembly.pdf)
 
 ## Key data
 
@@ -71,34 +77,51 @@ screws, no glue. Take off four nuts and the case opens.
 
 The two funnels are the only way out, apart from one small hole for the fan
 leads. So the fit of the walls decides how much air
-goes over the hardware. v8 improves this:
+goes over the hardware. v8 improved this:
 
-| Change in v8                                                            | Effect                                                          |
-| :---------------------------------------------------------------------- | :-------------------------------------------------------------- |
-| Square corners on every wall (now also back frame, duct, frame collars) | The plates fill the groove ends: no leak at the corners         |
-| 5 grille slots per fan, was 4                                           | 775 mm² open area over the fan bore, was 703 mm² (+10 %)        |
-| Lead hole in the lower shroud 8 × 8 mm, was 8 × 11 mm                   | 27 % less bypass area. The old size was for plugs that are gone |
+| Change in v8                                                            | Effect                                                                                                     |
+| :---------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| Square corners on every wall (now also back frame, duct, frame collars) | The plates fill the groove ends: no leak at the corners                                                    |
+| 5 grille slots per fan, was 4                                           | 775 mm² open area over the fan bore, was 703 mm² (+10 %). v9 ends the outer slots at the fan bore (-0.4 %) |
+| Lead hole in the lower shroud 8 × 8 mm, was 8 × 11 mm                   | 27 % less bypass area. The old size was for plugs that are gone                                            |
 
 The areas are calculated. No flow or temperature is measured yet.
 
 Rounded corners stay where air or fingers pass: vent slots, windows, funnel
 mouths, and the outer corners of base and lid.
 
+### Click-in parts (v9)
+
+![Click details, fit test and print settings](../hardware/rbpi/drawings/assembly-2.png)
+
+| What        | How                                                                                          | To open                     |
+| :---------- | :------------------------------------------------------------------------------------------- | :-------------------------- |
+| Power board | two springs in the base pocket snap over the board edges (`ps_*`)                            | push both springs outwards  |
+| Fan module  | four arms of the back frame snap into the fan duct (`sn_*`); hooks 45° on both sides         | pull the frame straight off |
+| Fans        | eight posts press the fan corners on their rubber pads (`fp_*`): no fan screws               | take off the frame          |
+| 12 V pair   | the two clips on the side panel have a slit (`clip_s`): the wires snap in                    | pull the wires out          |
+| Leg nuts    | hex pockets under the base hold the nuts (`nut_c`): tighten from the top only                | —                           |
+| Walls       | 0.6 mm chamfers lead into the grooves (`gr_c`); small ribs hold the panels upright (`rib_h`) | lift them out               |
+
+Calculated strain when the parts snap: about 0.9 % in the frame arms and in the
+base springs. PETG takes this. The frame arms stand up in the print, so their layers
+carry the load: print the frame solid. The fit test shows if they hold.
+
 ### Parts
 
 | Part          | Make  | Size (mm)        | Mass (g, solid) | Print face        |
 | :------------ | :---- | :--------------- | --------------: | :---------------- |
-| Base          | print | 73 × 155 × 16.7  |              99 | top (upside down) |
-| Lid           | print | 73 × 155 × 4     |              36 | top (upside down) |
+| Base          | print | 73 × 155 × 16.7  |              98 | top (upside down) |
+| Lid           | print | 73 × 155 × 4     |              35 | top (upside down) |
 | Side panel +X | print | 6.5 × 90.9 × 170 |              47 | outer face        |
-| Back frame    | print | 69 × 5.4 × 170   |              32 | outer face        |
-| Fan duct      | print | 69 × 58.4 × 170  |             296 | flange front face |
+| Back frame    | print | 69 × 21 × 170    |              35 | outer face        |
+| Fan duct      | print | 69 × 58.4 × 170  |             293 | flange front face |
 | Acrylic -X    | laser | 87.7 × 170 × 3   |              53 | —                 |
 | Acrylic front | laser | 66.5 × 170 × 3   |              23 | —                 |
 
 - **Base.** Four stands with an M3 insert each. Nut pockets from below. A
-  pocket at the front holds the ZY12PDN: the board drops in from above and the
-  front panel keeps it down. The USB-C port is in line with the inner USB stack of
+  pocket at the front holds the ZY12PDN: the board drops in from above and two
+  springs snap over its edges. The USB-C port is in line with the inner USB stack of
   the Pi. Two M3 inserts in the +X face are for a rack.
 - **Lid.** A nut below and a nut above on each rod. The top nuts and the rod
   ends are flush. Four M3 inserts on top, over the stand inserts: a second case
@@ -113,7 +136,8 @@ mouths, and the outer corners of base and lid.
   edge (`z_split`). Behind that edge the shells open a V-shaped gap: the fan
   leads run there. Each fan sleeve has a round lead hole (`lh_d`); one more hole
   (`cs_w` × `cs_h`) takes both leads into the lower shroud.
-- **Back frame.** Closes the back. Two collars hold the fan sleeves. The
+- **Back frame.** Closes the back. Two collars hold the fan sleeves, four arms
+  snap into the duct and eight posts press on the fans. The
   windows between the grilles save material and do not touch the air path.
 
 ### Hardware models
@@ -123,17 +147,17 @@ mouths, and the outer corners of base and lid.
 The models of the bought parts decide the clearances. This is how good each one
 is:
 
-| Model                | Source                                                | Trust                                                       |
-| :------------------- | :---------------------------------------------------- | :---------------------------------------------------------- |
-| Pi 5, fans, ZY12PDN  | vendor or community STEP                              | good                                                        |
-| Radxa Penta SATA HAT | STEP (board with sockets)                             | good                                                        |
-| 52Pi B12             | outline from the STEP, parts from the vendor photo    | outline good; part positions ± 0.5 mm, heights estimated    |
-| Seeed dual M.2 HAT   | outline from the STEP, parts from the datasheet views | sockets and nuts good; small parts estimated                |
-| NVMe sticks          | M.2 2280-M standard, chips and labels from photos     | outline good; the stick now sits 2.45 mm below the board    |
-| 2.5" drives          | STEP body (7 mm), label added                         | good. The labels only number the bays: no drives are bought |
-| Pi cooler            | photos; no dimensions from the shop                   | **measure it** ([open item](#open-items))                   |
-| NVMe heatsinks       | shop drawing 67 × 16 mm, height 6 mm                  | check the height                                            |
-| FFC cables           | not modelled                                          | check the route by eye                                      |
+| Model                | Source                                                | Trust                                                    |
+| :------------------- | :---------------------------------------------------- | :------------------------------------------------------- |
+| Pi 5, fans, ZY12PDN  | vendor or community STEP                              | good                                                     |
+| Radxa Penta SATA HAT | STEP (board with sockets)                             | good                                                     |
+| 52Pi B12             | outline from the STEP, parts from the vendor photo    | outline good; part positions ± 0.5 mm, heights estimated |
+| Seeed dual M.2 HAT   | outline from the STEP, parts from the datasheet views | sockets and nuts good; small parts estimated             |
+| NVMe sticks          | M.2 2280-M standard, chips and labels from photos     | outline good; the stick now sits 2.45 mm below the board |
+| 2.5" drives          | STEP body (7 mm), no branding                         | good. No drives are bought yet                           |
+| Pi cooler            | photos; no dimensions from the shop                   | **measure it** ([open item](#open-items))                |
+| NVMe heatsinks       | shop drawing 67 × 16 mm, height 6 mm                  | check the height                                         |
+| FFC cables           | not modelled                                          | check the route by eye                                   |
 
 | 52Pi B12, fan leads and splice               | Pi cooler                                      | NVMe side (one heatsink off)               |
 | :------------------------------------------- | :--------------------------------------------- | :----------------------------------------- |
@@ -274,11 +298,11 @@ pigtail at least 40 mm long: a shorter lead is hard to plug in.
 2. **Thread the leads.** Push each fan into its sleeve from the back. Feed its
    lead from the inside of the sleeve out through the round hole (5 mm) in
    the sleeve wall at the lead exit. Turn the fan if the lead does not leave
-   at the hole. Screw each fan from the back (through the fan) into the fan
-   plate (4 × M3 × 25 per fan). Lay both leads forward in the V-gap between
+   at the hole. Do not fit
+   screws: the back frame holds the fans. Lay both leads forward in the V-gap between
    the shrouds and push them through the 8 × 8 mm lead hole into the lower
    shroud, one after the other. A plug does not fit through the holes.
-3. **Dry-fit and mark.** Build the stack (section 4, steps 1–3) and slide
+3. **Dry-fit and mark.** Build the stack (section 4, steps 1–5) and slide
    the duct into the base grooves. Route both fan leads through the shroud
    mouth into the stack: over the GPIO extension, under the Penta, inboard of
    the back +X standoff, to the splice place on the 52Pi HAT (15 mm from the
@@ -328,28 +352,42 @@ pigtail at least 40 mm long: a shorter lead is hard to plug in.
 
 ### 4. Stack and case
 
-1. Press the M3 inserts into the stands, the lid top and the base +X face
-   (rack, optional).
-2. Drop the ZY12PDN into the base pocket, USB-C into the opening.
-3. Build the stack on the rods with the brass M2.5 standoffs: Seeed HAT and
-   NVMe sticks, L1, Pi 5 with its copper cooler, 52Pi HAT, L3, Penta, L4. The
-   cooler corners have an M2.5 thread through: the L1 studs come up through the
-   Pi and screw into the cooler from below; the L3 studs go down through the
-   52Pi HAT and screw into it from above. The HAT sits on the copper. No L2
-   standoffs.
-   Put the legs through the base: one nut in each counterbore below, one nut
-   on the base top.
-4. Build the fan harness (section 2). Its splice lies on the 52Pi HAT, its plug
-   is on the Pi FAN header.
-5. Plug the power pair into the Penta Molex socket from above. Slide the +X
-   panel into the base grooves and clip the pair into its clips.
-6. Slide the front panel into the front groove, over the ports. Its bottom edge
-   holds the ZY12PDN.
-7. Slide the duct (fans fitted, leads routed) into the base grooves.
-8. Slide the acrylic -X panel and the back frame into the base grooves (the
-   frame collars over the sleeve ends).
-9. Set the 4 lower lid nuts at `z_lid`, drop the lid on (the grooves catch all
-   walls), 4 nuts into the counterbores on top.
+The pictures are in [rbpi-assembly.pdf](../hardware/rbpi/drawings/rbpi-assembly.pdf).
+The numbers match its steps.
+
+Before you start: print `export/fit-test.3mf` and try the snaps, a nut and a
+panel. Press the M3 inserts into the stands, the lid top and the base +X face
+(rack, optional).
+
+1. **Power board.** Solder the 12 V pair (section 1). Put the USB-C into the
+   opening and press the back of the ZY12PDN down until both springs click.
+2. **Legs.** Push a nut into each hex pocket under the base. Turn in the four
+   30 mm rods until they end 0.5 mm inside the bottom face. Fit the top nuts and
+   tighten them.
+3. **NVMe board.** Fit the sticks and their heatsinks to the Seeed HAT. L0
+   standoffs on the legs, then the HAT.
+4. **Pi, cooler, 52Pi HAT.** L1 standoffs, Pi 5, copper cooler, 52Pi HAT, L3
+   standoffs. The cooler corners have an M2.5 thread through: the L1 studs come
+   up through the Pi and screw into the cooler from below; the L3 studs go down
+   through the 52Pi HAT and screw into it from above. The HAT sits on the copper.
+   No L2 standoffs. Plug in the PCIe cables (section 3).
+5. **SATA board.** Penta HAT on the 40-pin header, L4 standoffs, its PCIe cable,
+   the Molex plug from above.
+6. **Rods and drives.** Turn the four 105 mm rods into L4. Push the drives into
+   the Penta sockets.
+7. **Fan module.** On the bench: fans into the duct, leads out through their
+   holes, then press the back frame on until all four arms click. The frame goes
+   on along the fan axis and the grooves run down, so join them before you put
+   them in the case. Build the fan harness (section 2).
+8. **Fan module in.** Lead the fan leads through the stack and lower the module
+   into the two back grooves. The splice lies on the 52Pi HAT, its plug goes on
+   the Pi FAN header.
+9. **Walls.** Slide the +X panel into its groove and press the 12 V pair into its
+   two clips. Then the acrylic panel and the front panel, over the ports. The
+   ribs in the base hold them upright.
+10. **Lid.** Turn one nut onto each rod until 4 mm of rod stands above it. Drop
+    the lid on: the chamfers catch all walls. Four nuts into the counterbores on
+    top.
 
 ### 5. Before power-on
 
@@ -374,7 +412,6 @@ Provisioning (Talos image, machine config): [HARDWARE.md](HARDWARE.md#provisioni
 |   4 | M2.5 threaded rod, brass, 30 mm (leg, `leg_len`)  |
 |  16 | M2.5 hex nut, brass (8 base, 8 lid)               |
 |  10 | M3 heat-set insert, short (3 mm), stack and rack  |
-|   8 | M3 × 25 self-tapping, through the fan, pilot 2.8  |
 |   1 | JST-SH 1.0 mm 4-pin pigtail (fan harness plug)    |
 |   — | heat shrink: 8 × 1.5 mm, 3 mm, 6 mm adhesive      |
 |   1 | acrylic 3 mm, 87.7 × 170, laser cut (side, DXF)   |
@@ -390,74 +427,83 @@ arms start on the L4 standoffs.
 Change a value in SolidCraft (Parameters) or with `parameters.change`. All
 features follow. Then run `just case build`. Main parameters:
 
-| Name                            | Value            | Meaning                                                 |
-| :------------------------------ | :--------------- | :------------------------------------------------------ |
-| `r`                             | 2.5              | the one corner radius                                   |
-| `wall`, `sh_t`                  | 2.4 / 1.6        | printed wall and panel thickness, shroud wall           |
-| `plate_t`                       | 4                | lid thickness                                           |
-| `base_t`                        | 10.5             | base thickness (derived from `leg_len`)                 |
-| `case_w`, `case_l`, `case_h`    | 73 / 155 / 187   | outside sizes (whole mm); the gaps follow               |
-| `x_gap`, `fr_gap`               | 3.8 / 0.5        | PCB to side panels (derived); Penta edge to front panel |
-| `foot_h`, `foot_s`              | 6.2 / 12         | stand height (derived from `case_h`) and size           |
-| `groove_d`                      | 2                | groove depth in base and lid                            |
-| `clr`                           | 0.3              | fit clearance (grooves, cut-outs, slides)               |
-| `rim`                           | 2                | plate border outside the walls                          |
-| `t_acr`                         | 3                | acrylic thickness (2–5)                                 |
-| `pcb_xn`, `pcb_xp`              | 27.17 / 28.83    | Pi PCB edges -X / +X                                    |
-| `in_xn`, `in_xp`                | 30.97 / 32.63    | inner faces -X / +X (`pcb_x*` + `x_gap`)                |
-| `mo_xp`                         | 0                | shroud mouth inset from the +X panel                    |
-| `arm_len`, `leg_len`            | 105 / 30         | rod lengths (5 mm steps); set `z_lid`, `base_t`         |
-| `y_port`, `y_fo`                | -45 / -47.24     | Pi port faces; front panel outer face (from `fr_gap`)   |
-| `y_bi`                          | 43.8             | duct flange front face (`y_pcb` + 0.5)                  |
-| `y_gi`, `y_go`                  | 102.2 / 104.6    | back frame faces (from `case_l`; sleeve end = `y_gi`)   |
-| `col_d`, `sl`                   | 3 / 43.8         | frame collar depth, fan sleeve outer size               |
-| `z_floor`                       | -34              | base top = leg seat                                     |
-| `z_split`                       | 32.3             | edge where the shrouds meet (`arm_z0` + 1)              |
-| `z_lid`                         | 132.3            | lid underside (`arm_z0` + `arm_len` - `plate_t`)        |
-| `fan`, `fan_s`, `fan_t`         | 40 / 32 / 20     | fan size, screw spacing, depth                          |
-| `fan_pt`, `fan_bore`, `fan_gap` | 3 / 38 / 0.5     | fan plate, bore, pad gap                                |
-| `fan_air`                       | 3.1              | fan to back frame: the length slack (keep ≥ 3)          |
-| `duct_a`, `duct_l`              | 45° / 32.4       | inner taper; flange to fan (derived)                    |
-| `fan_cx`                        | 10               | fan lead exit: distance from the fan axis               |
-| `lh_d`                          | 5                | fan lead hole in the sleeve wall (`cab_d` + 2)          |
-| `cs_w`, `cs_h`, `gx`, `gy`      | 8 / 8 / —        | lead hole in the lower shroud top                       |
-| `sp_h`, `sp_l`                  | 7 / 16           | heat-shrink splice diameter, length                     |
-| `sp_x`, `sp_y`, `hat_z`         | 15 / -18 / 6.68  | splice position on the 52Pi HAT                         |
-| `plug_w`, `plug_h`              | 6 / 2.5          | JST-SH plug on the Pi fan header                        |
-| `cb_m`                          | 4                | Pi cooler corner block: reach inboard of the rod        |
-| `cb_r`                          | 2.5              | Pi cooler corner block: outer corner radius (2.7 max)   |
-| `hat_t`, `hat_b`                | 1.2 / 5.467      | 52Pi HAT PCB thickness; top of the cooler corners       |
-| `pl_y`                          | -24.265          | Pi fan lead: y over the plug centre (clear of cooler)   |
-| `flz`, `lx1`, `lx2`             | 19 / 21 / 17.8   | fan lead run in the stack (z, x)                        |
-| `cab_d`, `pil_d`, `pw_d`        | 3 / 2.5 / 2.2    | fan lead, Pi lead, power wire diameter                  |
-| `hdr_x`, `hdr_y`, `hdr_z`       | —                | Pi fan header plug seat (lead end)                      |
-| `pen_x0`, `pen_x1`              | 7.86 / 27.73     | front window: usable SATA port                          |
-| `g_l`, `g_nx`                   | 36 / 5           | back grille slot length, slots per fan (derived)        |
-| `usb_jx`                        | 1.882            | inner USB stack centre = USB-C centre                   |
-| `slot_w`, `slot_l`, `slot_p`    | 5.4 / 24 / 8     | vent slot width (2 `r` + 0.4), length, pitch (2.6 bars) |
-| `vent_m`                        | 6                | vent field margin; slot counts are derived              |
-| `win_m`                         | 6                | margin of the large back windows (frame, lid, base)     |
-| `ins_in`                        | 2                | corner inserts: offset from the stand centre inwards    |
-| `d_rod`, `nut_af`, `nut_h`      | 2.9 / 5 / 2      | M2.5 rod hole and nut                                   |
-| `rod_d`, `d_lcb`                | 2.5 / 8.4        | rod, lid top counterbore                                |
-| `arm_z0`, `leg_z1`              | —                | rod ends at the stack standoffs (from the STEP)         |
-| `d_insert`, `l_insert`          | 4 / 3            | M3 heat-set insert hole                                 |
-| `pd_*`, `usbc_*`                | —                | ZY12PDN pocket, USB-C opening (`usbc_r` 2.3) and recess |
-| `eth_*`, `usb_*`                | —                | port cut-outs                                           |
-| `nv_*`                          | 67 / 16 / 6      | NVMe heatsink L / W / H                                 |
-| `nv_z`                          | -18.27           | top of the NVMe pads (derived from `m2_*`)              |
-| `m2_st`, `m2_t`, `m2_c`         | 2.45 / 0.8 / 1.5 | M.2 stick: gap to the board, PCB, parts with label      |
-| `cool_*`                        | —                | Pi cooler                                               |
+| Name                            | Value             | Meaning                                                 |
+| :------------------------------ | :---------------- | :------------------------------------------------------ |
+| `r`                             | 2.5               | the one corner radius                                   |
+| `wall`, `sh_t`                  | 2.4 / 1.6         | printed wall and panel thickness, shroud wall           |
+| `plate_t`                       | 4                 | lid thickness                                           |
+| `base_t`                        | 10.5              | base thickness (derived from `leg_len`)                 |
+| `case_w`, `case_l`, `case_h`    | 73 / 155 / 187    | outside sizes (whole mm); the gaps follow               |
+| `x_gap`, `fr_gap`               | 3.8 / 0.5         | PCB to side panels (derived); Penta edge to front panel |
+| `foot_h`, `foot_s`              | 6.2 / 12          | stand height (derived from `case_h`) and size           |
+| `groove_d`                      | 2                 | groove depth in base and lid                            |
+| `clr`                           | 0.3               | fit clearance (grooves, cut-outs, slides)               |
+| `rim`                           | 2                 | plate border outside the walls                          |
+| `t_acr`                         | 3                 | acrylic thickness (2–5)                                 |
+| `pcb_xn`, `pcb_xp`              | 27.17 / 28.83     | Pi PCB edges -X / +X                                    |
+| `in_xn`, `in_xp`                | 30.97 / 32.63     | inner faces -X / +X (`pcb_x*` + `x_gap`)                |
+| `mo_xp`                         | 0                 | shroud mouth inset from the +X panel                    |
+| `arm_len`, `leg_len`            | 105 / 30          | rod lengths (5 mm steps); set `z_lid`, `base_t`         |
+| `y_port`, `y_fo`                | -45 / -47.24      | Pi port faces; front panel outer face (from `fr_gap`)   |
+| `y_bi`                          | 43.8              | duct flange front face (`y_pcb` + 0.5)                  |
+| `y_gi`, `y_go`                  | 102.2 / 104.6     | back frame faces (from `case_l`; sleeve end = `y_gi`)   |
+| `col_d`, `sl`                   | 3 / 43.8          | frame collar depth, fan sleeve outer size               |
+| `z_floor`                       | -34               | base top = leg seat                                     |
+| `z_split`                       | 32.3              | edge where the shrouds meet (`arm_z0` + 1)              |
+| `z_lid`                         | 132.3             | lid underside (`arm_z0` + `arm_len` - `plate_t`)        |
+| `fan`, `fan_s`, `fan_t`         | 40 / 32 / 20      | fan size, screw spacing, depth                          |
+| `fan_pt`, `fan_bore`, `fan_gap` | 3 / 38 / 0.5      | fan plate, bore, pad gap                                |
+| `fan_air`                       | 3.1               | fan to back frame: the length slack (keep ≥ 3)          |
+| `duct_a`, `duct_l`              | 45° / 32.4        | inner taper; flange to fan (derived)                    |
+| `fan_cx`                        | 10                | fan lead exit: distance from the fan axis               |
+| `lh_d`                          | 5                 | fan lead hole in the sleeve wall (`cab_d` + 2)          |
+| `cs_w`, `cs_h`, `gx`, `gy`      | 8 / 8 / —         | lead hole in the lower shroud top                       |
+| `sp_h`, `sp_l`                  | 7 / 16            | heat-shrink splice diameter, length                     |
+| `sp_x`, `sp_y`, `hat_z`         | 15 / -18 / 6.68   | splice position on the 52Pi HAT                         |
+| `plug_w`, `plug_h`              | 6 / 2.5           | JST-SH plug on the Pi fan header                        |
+| `cb_m`                          | 4                 | Pi cooler corner block: reach inboard of the rod        |
+| `cb_r`                          | 2.5               | Pi cooler corner block: outer corner radius (2.7 max)   |
+| `hat_t`, `hat_b`                | 1.2 / 5.467       | 52Pi HAT PCB thickness; top of the cooler corners       |
+| `pl_y`                          | -24.265           | Pi fan lead: y over the plug centre (clear of cooler)   |
+| `flz`, `lx1`, `lx2`             | 19 / 21 / 17.8    | fan lead run in the stack (z, x)                        |
+| `cab_d`, `pil_d`, `pw_d`        | 3 / 2.5 / 2.2     | fan lead, Pi lead, power wire diameter                  |
+| `hdr_x`, `hdr_y`, `hdr_z`       | —                 | Pi fan header plug seat (lead end)                      |
+| `pen_x0`, `pen_x1`              | 7.86 / 27.73      | front window: usable SATA port                          |
+| `g_l`, `g_nx`                   | 36 / 5            | back grille slot length, slots per fan (derived)        |
+| `usb_jx`                        | 1.882             | inner USB stack centre = USB-C centre                   |
+| `slot_w`, `slot_l`, `slot_p`    | 5.4 / 24 / 8      | vent slot width (2 `r` + 0.4), length, pitch (2.6 bars) |
+| `vent_m`                        | 6                 | vent field margin; slot counts are derived              |
+| `win_m`                         | 6                 | margin of the large back windows (frame, lid, base)     |
+| `ins_in`                        | 2                 | corner inserts: offset from the stand centre inwards    |
+| `d_rod`, `nut_af`, `nut_h`      | 2.9 / 5 / 2       | M2.5 rod hole and nut                                   |
+| `nut_c`                         | 0.1               | gap round a nut in its hex pocket (per side)            |
+| `ps_t`, `ps_l`, `ps_h`          | 1.6 / 15 / 0.7    | power board spring: thickness, length, hook             |
+| `sn_t`, `sn_l`, `sn_h`, `sn_w`  | 1.6 / 14 / 1 / 10 | frame snap arm: thickness, length, hook, width          |
+| `fp_s`, `fp_c`, `fp_p`          | 5.2 / 16.8 / 0.2  | fan post: side, offset from the axis, pad pressure      |
+| `gr_c`, `rib_h`, `ef_c`         | 0.6 / 0.3 / 0.4   | groove chamfer, crush rib, first layer chamfer          |
+| `clip_s`                        | 1.7               | slit of the cable clips                                 |
+| `g_l2`                          | 27                | back grille: length of the two outer slots              |
+| `rod_d`, `d_lcb`                | 2.5 / 8.4         | rod, lid top counterbore                                |
+| `arm_z0`, `leg_z1`              | —                 | rod ends at the stack standoffs (from the STEP)         |
+| `d_insert`, `l_insert`          | 4 / 3             | M3 heat-set insert hole                                 |
+| `pd_*`, `usbc_*`                | —                 | ZY12PDN pocket, USB-C opening (`usbc_r` 2.3) and recess |
+| `eth_*`, `usb_*`                | —                 | port cut-outs                                           |
+| `nv_*`                          | 67 / 16 / 6       | NVMe heatsink L / W / H                                 |
+| `nv_z`                          | -18.27            | top of the NVMe pads (derived from `m2_*`)              |
+| `m2_st`, `m2_t`, `m2_c`         | 2.45 / 0.8 / 1.5  | M.2 stick: gap to the board, PCB, parts with label      |
+| `cool_*`                        | —                 | Pi cooler                                               |
 
 ## Checks
 
-`just case check` (2026-12-27, v8):
+`just case check` (2026-12-28, v9):
 
 - No feature in error.
 - Outside: 73.00 × 155.00 × 187.00 mm.
 - Interference of all 22 case, cooling and cable bodies against every other
   body: none between hard parts. The fan leads graze the edge of their holes
   (0.42 and 0.16 mm³) and each other (0.10 mm³): soft cable, no problem.
+- Parts that press on each other by design: crush ribs and panels (0.22 mm³ each),
+  the snap arms (4.2 mm³) and the fan posts on their rubber pads.
 - Not checked by the tool: the two fan frames. Their STEP bodies are open shells.
 
 ## Open items
@@ -466,8 +512,9 @@ Before the first print:
 
 - **Owner: measure the Pi cooler** with calipers (footprint, base, pin height)
   and set `cool_*`. Confirm the NVMe heatsink height (`nv_h`).
-- Test print one corner of base and panel to check `clr`. The square corners need
-  a clean groove end: remove any blob there.
+- **Print `export/fit-test.3mf`** and try every snap, a nut, 3 mm acrylic and the
+  ZY12PDN. The snaps are calculated, not tested. The square corners need a clean
+  groove end: remove any blob there.
 - Print the base (10.5 mm solid) and the fan duct (solid between shell and funnel)
   with low infill.
 
@@ -491,7 +538,8 @@ With the parts in hand:
 | `export/*.3mf`          | one print file per printed part, on its print face             |
 | `export/*-panel.dxf`    | laser cut paths                                                |
 | `export/rbpi-case.step` | case, cable and cooling bodies                                 |
-| `drawings/`             | the PDF and one PNG per sheet                                  |
+| `export/fit-test.3mf`   | three small cut-outs of the real parts, to print first         |
+| `drawings/`             | drawing PDF, assembly PDF, one PNG per sheet                   |
 | `renders/`              | stills and the two exploded animations                         |
 | `cad/`                  | the `rbpi-case` tool                                           |
 
@@ -510,6 +558,7 @@ just case export       # 3MF, DXF, STEP
 just case drawings     # PDF, PNGs; saves the sheets into the design
 just case stills       # renders/*.png
 just case animation    # exploded.gif, exploded-back.gif
+just case assembly     # assembly PDF and PNGs, fit-test.3mf
 ```
 
 The first command after a design change takes about 7 min: it rebuilds the
@@ -523,14 +572,16 @@ Traps:
   bodies between components.
 - Turn off the `Thread*` and `CoolThread*` features before a larger edit, and on
   again after it. Each rebuild is slow with them.
+- The design has hidden helper parts: smooth rods for the pictures (the edges of the threads
+  turn the rods black in wide views) and the fit test pieces.
 - Do not use `motion.export_animation`. It moves all parts at once and the boards
   cut through the leads. `render.py` moves them in stages (`PARTS`).
 
 To rebuild the design from nothing: insert `parts/rbpi-parts.step` into a new
 design, save it, then run `just case --design <file> apply <stages>` with all stages in
 the order that `just case apply --help` prints. Turn the threads off
-before `v7_stage9` and on after `v7_stage11`. This full replay is not tested; `v8` on
-the v7 design is.
+before `v7_stage9` and on after `v7_stage11`. This full replay is not tested; `v8` and
+`v9` on the v7 design are.
 
 ## Rack interface
 
@@ -543,14 +594,15 @@ rack (Zyxel AX7501, Razer Blade, Hue bridge, switch) is not designed yet.
 
 ## History
 
-| Version | Date       | What                                                                                            |
-| :------ | :--------- | :---------------------------------------------------------------------------------------------- |
-| v1, v2  | 2026-12-07 | Voronoi shell, then an inner box with organic fan arms. Rejected: no purpose, gaps              |
-| v3      | 2026-12-08 | New parametric design: base and lid on the rods, walls in grooves, two funnels                  |
-| v4      | 2026-12-08 | Closed fan chamber, USB-C in the base, stands, threaded rods cut to length                      |
-| v5      | 2026-12-09 | Shrouds with fan sleeves, back frame                                                            |
-| v6      | 2026-12-09 | Round funnels that meet on one edge, modelled cables                                            |
-| v7      | 2026-12-11 | 73 × 155 × 187, leads through the stack, soldered harness, cooler with threads, drawings        |
-| v8      | 2026-12-27 | Square corners on all walls, more grille area, detailed board and drive models, new drawing set |
+| Version | Date       | What                                                                                                 |
+| :------ | :--------- | :--------------------------------------------------------------------------------------------------- |
+| v1, v2  | 2026-12-07 | Voronoi shell, then an inner box with organic fan arms. Rejected: no purpose, gaps                   |
+| v3      | 2026-12-08 | New parametric design: base and lid on the rods, walls in grooves, two funnels                       |
+| v4      | 2026-12-08 | Closed fan chamber, USB-C in the base, stands, threaded rods cut to length                           |
+| v5      | 2026-12-09 | Shrouds with fan sleeves, back frame                                                                 |
+| v6      | 2026-12-09 | Round funnels that meet on one edge, modelled cables                                                 |
+| v7      | 2026-12-11 | 73 × 155 × 187, leads through the stack, soldered harness, cooler with threads, drawings             |
+| v8      | 2026-12-27 | Square corners on all walls, more grille area, detailed board and drive models, new drawing set      |
+| v9      | 2026-12-28 | Click-in power board, fans and back frame, captive nuts, easy-fit grooves, fit test, assembly sheets |
 
 The full history is in git: `git log -- hardware/rbpi docs/CASE.md`.
