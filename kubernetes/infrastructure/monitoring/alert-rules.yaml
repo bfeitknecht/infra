@@ -27,6 +27,25 @@ spec:
           annotations:
             summary: "{{ $labels.node }}: {{ $labels.resource }} requests at {{ $value | humanizePercentage }}"
             description: "New pods with {{ $labels.resource }} requests may not fit on {{ $labels.node }}. Lower requests or move a workload."
+    # rzbl is a laptop. A full battery lasts about 3 hours, then the node dies.
+    - name: power
+      rules:
+        - alert: NodeOnBattery
+          expr: node_power_supply_online == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.instance }} runs on battery"
+            description: "Mains power is off. Check the plug, the adapter and the cable. A full battery lasts about 3 hours."
+        - alert: NodeOnBattery
+          expr: node_power_supply_capacity < 30 and on (instance) node_power_supply_online == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.instance }} runs on battery: {{ $value }}% left"
+            description: "The node dies in less than 1 hour. Connect mains power now. After a full drain, the firmware can turn Secure Boot on again and block the boot."
     # The API histogram includes short-lived admin certificates.
     # Check cert-manager directly. Renewal should start 30 days before expiry.
     - name: certificates
