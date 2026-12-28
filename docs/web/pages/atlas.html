@@ -2891,7 +2891,7 @@
           secrets: [],
           notes: [
             "On rbpi since 2026-11-29 (home WAN :53 verified clean).",
-            "Zone file: applications/dns/knot/internal.zone (*.internal → .128, router.internal → 10.10.10.1).",
+            "Zone file: applications/dns/knot/internal.zone (*.internal → .128, router.internal → 10.10.10.1, placeholder.internal → 10.10.50.23).",
           ],
         },
         {
@@ -4181,6 +4181,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Added placeholder.internal for the LED display at 10.10.50.23. It goes live with the next infra release and the next Talos apply.",
+        ],
         [
           "2026-12-28",
           "Added the NodeOnBattery alerts. rzbl lost mains power at 13:40 and its battery ran empty at 17:00 without an alert. They go live with the next infra release.",

@@ -203,12 +203,13 @@ machine:
                 value: |
                   $ORIGIN internal.
                   $TTL 1h
-                  @ IN SOA ns.internal. hostmaster.internal. ( 2026120101 6h 1h 1w 5m )
+                  @ IN SOA ns.internal. hostmaster.internal. ( 2026122901 6h 1h 1w 5m )
                   @ IN NS ns.internal.
                   ns IN A 10.10.20.128
                   @ IN A 10.10.20.128
                   * IN A 10.10.20.128
                   router IN A 10.10.10.1
+                  placeholder IN A 10.10.50.23
             resources:
               requests:
                 cpu: 5m
