@@ -2989,8 +2989,8 @@
           ns: "ingress",
           ks: "traefik",
           host: "LB 10.10.20.128 · hostPorts 80/443/22/2222 · https://traefik.internal",
-          image: "traefik chart 43.3.0 (Traefik v3.8.2)",
-          desc: "Gateway API v1.7.0 implementation terminating TLS and routing HTTP & TCP.",
+          image: "traefik chart 43.4.0 (Traefik v3.8.3)",
+          desc: "Gateway API v1.7.1 implementation terminating TLS and routing HTTP & TCP.",
           ports: "web 8000, websecure 8443, gitssh 22, muxssh 2222",
           deps: ["cert-manager", "gateway-api-crds", "traefik-crds"],
           secrets: [],
@@ -3010,7 +3010,7 @@
           ns: "cert-manager",
           ks: "cert-manager",
           host: "—",
-          image: "cert-manager 1.21.3",
+          image: "cert-manager 1.22.0",
           desc: "Let's Encrypt DNS-01 wildcards + name-constrained 10y Internal CA (.internal only).",
           ports: "—",
           deps: ["cilium"],
@@ -3152,7 +3152,7 @@
           ns: "knative-serving",
           ks: "knative-serving",
           host: "https://<ksvc>.0xbf.ch (whimsy ns)",
-          image: "operator v1.24.2 · serving 1.24.0",
+          image: "operator v1.24.3 · serving 1.24.0",
           desc: "Tier-3 scale-to-zero whims via `kn` + net-gateway-api on Traefik Gateway.",
           ports: "—",
           deps: ["knative-operator"],
@@ -3193,7 +3193,7 @@
           ks: "monitoring",
           host: "https://grafana.internal · https://gatus.internal",
           image:
-            "kube-prometheus-stack 96.2.2 · gatus v5.38.0 · gpu-exporter 2.2.0",
+            "kube-prometheus-stack 96.4.0 · gatus v5.38.0 · gpu-exporter 2.2.0",
           desc: "Curated observability stack on rbpi with custom 0xbf home dashboard & Discord alerts.",
           ports: "—",
           deps: ["prometheus-crds", "traefik"],
@@ -3661,9 +3661,9 @@
       ];
 
       const KS_TREE = `cluster/crds.yaml  (pinned upstream GitRepositories, prune: false)
-  gateway-api-crds (v1.7.0) · traefik-crds (v43.3.0, Hub CRDs stripped)
-  prometheus-crds (96.2.2)  · k8up-crds (4.10.1)
-  knative-operator-crds (v1.24.2)
+  gateway-api-crds (v1.7.1) · traefik-crds (v43.4.0, Hub CRDs stripped)
+  prometheus-crds (96.4.0)  · k8up-crds (4.10.1)
+  knative-operator-crds (v1.24.3)
        │
        ▼
 cluster/infrastructure.yaml
@@ -4202,6 +4202,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Updated the Gateway API, Traefik, Knative operator and Prometheus CRD pins with their charts or operators. Prepared cert-manager 1.22.0.",
+        ],
         [
           "2026-12-29",
           "Prepared updates for Atuin, Dawarich, Navidrome, Prowlarr, Radarr, Stalwart and its Alpine helper. Confirm a current Navidrome backup before the UTC database conversion.",
