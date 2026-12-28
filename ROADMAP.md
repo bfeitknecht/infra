@@ -209,14 +209,14 @@ Agent (random values, no third party):
 - [x] forgejo `secret-key`: moot, Forgejo is gone (2026-12-16).
 - [x] `pds-secrets` `PDS_JWT_SECRET`, `PDS_ADMIN_PASSWORD` (v1.120.3; sessions ended).
 - [ ] PDS: wait for the `pds-recovery` task above. Test recovery before retiring the current signer.
-- [x] ntfy publisher tokens alertmanager and gatus (v1.120.3, both tested).
+- [x] Retired ntfy (v1.138.0). Discord replaced it. The old publisher tokens need no further rotation.
 - [x] `grafana-credentials` (reset in the pod, login tested), `copyparty-config` admin (v1.120.3). `agh-config` has no users.
-- [ ] `timemachine-secrets`: Finder and a fresh root SMB mount worked with v1.144.3. Time Machine reported error 80. Release the shorter password and test a backup on anti.
+- [x] `timemachine-secrets` (v1.144.4): the owner confirmed a backup on anti after the Samba password change and Mac restart (2026-12-28).
 - [x] SSH host keys `apex-ssh-host-key`, `sshmux-keys` (v1.120.2). New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once.
 
 Owner (third-party tokens; you set the new value, the agent restarts and checks, you revoke the old one; steps: `docs/OPERATIONS.md` section 7, PQ rotation):
 
-- [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`: DDNS read all three records. No update was necessary. The PDS wildcard renewal passed on 2026-12-28. Left: revoke both old tokens.
+- [ ] Cloudflare: both new tokens are live. DDNS read all three records. No update was necessary. The PDS wildcard renewal passed on 2026-12-28. Left: confirm revocation of both old tokens (`ddns` and `cert-manager`).
 - [ ] GHCR PATs: `cluster/ghcr-pat`, `knative/operator/ghcr`.
 - [ ] Tailscale: `operator-oauth` (new OAuth client, same tags), `tailscale-relay-secrets`, Talos `02-tailscale` auth key (topf apply).
 - [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, `PDS_EMAIL_SMTP_URL`).
