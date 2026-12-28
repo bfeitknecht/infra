@@ -211,7 +211,7 @@ Agent (random values, no third party):
 - [ ] PDS: wait for the `pds-recovery` task above. Test recovery before retiring the current signer.
 - [x] ntfy publisher tokens alertmanager and gatus (v1.120.3, both tested).
 - [x] `grafana-credentials` (reset in the pod, login tested), `copyparty-config` admin (v1.120.3). `agh-config` has no users.
-- [ ] `timemachine-secrets`: new password live in v1.144.3. Left: enter it on anti.
+- [ ] `timemachine-secrets`: Finder and a fresh root SMB mount worked with v1.144.3. Time Machine reported error 80. Release the shorter password and test a backup on anti.
 - [x] SSH host keys `apex-ssh-host-key`, `sshmux-keys` (v1.120.2). New mux fingerprint `SHA256:f4AUoxNRkkVAoTv37Ah38UB9AqOSpOwHF/WXSgyt+mA`; clients of `ssh -p 2222 0xbf.ch` see a changed host key once.
 
 Owner (third-party tokens; you set the new value, the agent restarts and checks, you revoke the old one; steps: `docs/OPERATIONS.md` section 7, PQ rotation):

@@ -18,7 +18,7 @@ spec:
         app.kubernetes.io/name: timemachine
       annotations:
         # The pod reads its Secret only at start: change this with the Secret.
-        0xbf.ch/secret-rotated: "2026-12-27"
+        0xbf.ch/secret-rotated: "2026-12-28"
     spec:
       nodeSelector:
         kubernetes.io/hostname: rzbl
