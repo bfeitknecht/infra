@@ -2322,7 +2322,7 @@
           ns: "pds",
           ks: "pds",
           host: "https://pds.0xbf.ch · *.pds.0xbf.ch",
-          image: "ghcr.io/bluesky-social/pds:0.4.5069",
+          image: "ghcr.io/bluesky-social/pds:0.4.7001",
           desc: "Bluesky/ATProto personal data server with second-level wildcard handle routing.",
           ports: "HTTP 3000 (Service pds-http)",
           deps: ["traefik", "storage"],
@@ -2647,7 +2647,7 @@
           ns: "litellm",
           ks: "litellm",
           host: "https://litellm.internal",
-          image: "berriai/litellm-database:v1.108.31-lts + postgres 19",
+          image: "berriai/litellm-database:v1.108.32-lts + postgres 19",
           desc: "Model gateway: one OpenAI-compatible endpoint, aliases fast, cheap, smart with fallbacks. Holds all provider keys.",
           ports:
             "HTTP 4000 (websecure-internal, internal-allowlist incl. pod CIDR)",
@@ -4202,6 +4202,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Prepared PDS 0.4.7001 and LiteLLM 1.108.32-lts. Kept Immich 4.0.1 instead of the older 3.4.3 from #119.",
+        ],
         [
           "2026-12-29",
           "Knative accepts node selectors, so whims with an image for one architecture can pin their node. yap needs it for its amd64 image. Goes live with the next infra release.",
