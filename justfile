@@ -122,6 +122,7 @@ build: _deps
     cd docs/web && bun run build
 
 # Preview the docs on localhost and reload on change.
+[arg("port", long)]
 serve port="8080": _deps
     cd docs/web && bun run serve {{ quote(port) }}
 
