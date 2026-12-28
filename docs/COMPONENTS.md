@@ -34,6 +34,7 @@ how and the why. Keep it current in the same commit as the change.
 - **certificates.yaml**: Use Let's Encrypt via Cloudflare DNS-01. Create `wildcard-domain` cert for `0xbf.ch` and `*.0xbf.ch`. Internal `*.internal` cannot use Let's Encrypt. Use internal CA chain: selfsigned bootstrap to 10y CA in `cert-manager` ns to CA ClusterIssuer to 1y cert `internal-hosts` with **explicit** names (no `*.internal`: clients reject a wildcard directly under a TLD). Every new `*.internal` hostname must be added to its `dnsNames` in the same PR as the HTTPRoute. See file for details. All keys are ECDSA P-384 (since 2026-12-11; RSA-2048 before). The CA has a critical name constraint `permitted: dnsDomains: [internal]` (since 2026-11-16): it can only sign `.internal` names. Devices trust it (macOS System keychain, iOS profile + full trust). When the CA is re-issued, delete Secret `internal-hosts-tls` afterwards so the wildcard is re-signed by the new CA, and re-install the CA on devices.
 
 - **cert-manager 1.21.3**: Set `install.crds` and `upgrade.crds` to `CreateReplace`. Set `crds.enabled: true`.
+  After a Cloudflare token change, renew `ingress/pds-handles-wildcard` once. Check the DNS-01 challenge, the certificate revision and the serial number served at `test.pds.0xbf.ch`.
 
 ### Tailscale
 

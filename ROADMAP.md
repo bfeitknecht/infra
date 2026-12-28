@@ -216,7 +216,7 @@ Agent (random values, no third party):
 
 Owner (third-party tokens; you set the new value, the agent restarts and checks, you revoke the old one; steps: `docs/OPERATIONS.md` section 7, PQ rotation):
 
-- [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`: new tokens live in v1.144.3; ddns works with its token. Left: test a certificate renewal, then revoke the old tokens.
+- [ ] Cloudflare: `ddns-secrets`, `cert-manager-secrets`: DDNS read all three records. No update was necessary. The PDS wildcard renewal passed on 2026-12-28. Left: revoke both old tokens.
 - [ ] GHCR PATs: `cluster/ghcr-pat`, `knative/operator/ghcr`.
 - [ ] Tailscale: `operator-oauth` (new OAuth client, same tags), `tailscale-relay-secrets`, Talos `02-tailscale` auth key (topf apply).
 - [ ] Proton SMTP token (`AUTHENTIK_EMAIL__PASSWORD`, `PDS_EMAIL_SMTP_URL`).
