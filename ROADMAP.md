@@ -1,13 +1,13 @@
 # Roadmap
 
-Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **web** (apex, glob, exhib, whims). `.private/TODO.md` in each repo feeds this file. Owner steps and day-to-day use: `docs/OPERATIONS.md` and the atlas "Needs you"; where things run: `README.md`.
+Status as of 2026-12-28. Three lanes: **infra** (this repo), **omni** (Nix), **web** (apex, glob, exhib, whims). Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you". See `README.md` for placement.
 
 ## Where things stand
 
 - **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
 - **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors cv and omni to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
-- **Public:** apex `0xbf.ch` (0.1.28), glob `blog.0xbf.ch` (0.1.10, thyme 0.6.0), exhib `gallery.0xbf.ch` (0.7.5), knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
+- **Public:** apex `0xbf.ch`, glob `blog.0xbf.ch`, exhib `gallery.0xbf.ch`, knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU), litellm, marimohub.
 - **Backup:** 15 k8up schedules to Garage. PDS and etcd restore drills remain open (Operations section 9).
 
@@ -17,7 +17,9 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
       Prometheus. Changes need the 8 hour `ai-admin` token (2026-12-27).
 - [x] **GHCR package `devil`** (image of the old Kata devil): deleted by the owner (2026-12-26). The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
-- [ ] **Backup path:** restore drill (backups were incomplete until the root fix of 2026-12-18; error alert for restic) (PDS, then etcd); size limit for immich off-site; devil `/home` (omni). Schedules for exhib, dawarich, copyparty, media configs and Time Machine done (2026-12-18). **Gate for real data.**
+- [x] **Backup coverage:** 15 K8up schedules include Time Machine, Immich files and media configs. The media library is excluded. Rehearsed the PDS and etcd restore commands with test data.
+- [ ] **Restore drill:** recover PDS, then etcd from real snapshots on isolated encrypted storage. Use snapshots after the 2026-12-18 root fix. See `docs/OPERATIONS.md` section 9 (atlas `restore-drill`).
+- [ ] **Backup checks:** alert on restic file errors even when the job succeeds. Set an off-site budget for Immich that includes the space Time Machine already uses. Track devil `/home` in `omni/ROADMAP.md`.
 - [ ] **Declarative disk encryption:** protect the Talos data volumes on
       rbpi and rzbl before bulk imports. Include Stalwart, Immich, Dawarich
       and their databases. Inventory existing volumes and verify restores.
@@ -35,8 +37,7 @@ Status as of 2026-12-26. Three lanes: **infra** (this repo), **omni** (nix), **w
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
 - [x] **kube-proxy** removed (2026-12-28). Host, pod, public and internal checks
       are the same as before.
-- [ ] **Talos 1.14.9** (Renovate #128) with `just talos`, outside the backup window
-      (01:30 to 09:00). The reboot also clears the old kube-proxy rules in the kernel.
+- [ ] **Talos 1.14.9** (Renovate #128): update the etcd backup image and the Talos fingerprint with the version. Check that backups and prunes finished and no other agents are active. Run `just talos` on anti outside the backup window (01:30 to 09:00). Verify networking after each reboot (atlas `talos-upgrade`).
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
@@ -143,8 +144,8 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
       Postgres or vectorchord image. Check that the web patch initContainer
       paths (`/build/www`, `_app` chunks, manifest) still match v4. Update the
       immich line in `docs/COMPONENTS.md`.
-- [ ] Agent: after the rollout check OIDC login, upload, thumbnails, ML search
-      and the 0xbf branding.
+- [x] Immich v4.0.1: verified authentik-only browser login.
+- [ ] Check the 0xbf branding. Defer upload, thumbnail and ML search tests until recovery is proven and the library is sorted. Keep Google Photos imports on hold until disk encryption and the off-site budget are ready.
 
 ## Software factory pilot (2026-12-23)
 
@@ -177,7 +178,8 @@ heading. Step numbers are the plan's.
 **3. Backups**
 
 - [ ] bf: an ML-DSA recovery rotation key for the PDS `did:plc`, offline only (atlas `pds-recovery`). Waits for did-method-plc #185: today did:plc takes only 256-bit curves.
-- [ ] Restore drill: PDS, then etcd (with the NOW item "Backup path"). Gate for steps 4 and 7.
+
+See the restore drill under **NOW**. The knot and repository moves are complete.
 
 **4. Knot and spindle**
 
@@ -185,7 +187,7 @@ heading. Step numbers are the plan's.
       and keys in k8up.
 - [x] WAN 22: Traefik `gitssh` route from Forgejo to the knot's SSH (2222). HTTPS through
       Traefik. No clash: the DNS server is `knotd` in ns `dns`. (v1.128.0)
-- [x] Spindle on rzbl (KVM), signing key in sops (v1.128.0; images from `images/flake.nix`).
+- [x] Retired the local spindle on 2026-12-17. The cv and omni mirrors use Tangled's hosted spindle.
 - [x] bf: knot and spindle registered on tangled.org (2026-12-16).
 - [x] bf: offline copy of `KNOT_MASTER_KEY` (2026-12-26).
 
@@ -194,10 +196,11 @@ heading. Step numbers are the plan's.
 - [x] Split (owner, 2026-12-17): GitHub stays primary for apex, exhib, finma, glob, infra, spicky, syndicate, thyme (Renovate, GHCR, Typst releases); on every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the knot (secret `KNOT_SSH_KEY`, key "io@0xbf.ch github actions mirror" (mldsa44-ed25519) on bf's Tangled profile; was a timer on devil). cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors cv and omni to GitHub. Checks stay on GitHub Actions.
 - [x] Mend Renovate app reinstalled (2026-12-17); `renovate.json5` in all 8 GitHub-primary repos.
 - [x] Retire Forgejo (`git.0xbf.ch`): app, data, authentik objects (2026-12-16). Its restic snapshots age out with k8up prune.
+- [ ] bf: confirm the old Forgejo mirror and Renovate CronJob tokens are revoked in GitHub. See `docs/OPERATIONS.md` section 6. These are separate from GHCR pull tokens.
 
 ## PQ rotation (since 2026-12-04)
 
-All 27 sops files are post-quantum now (v1.120.0): `age1pq1` recipients only (anti, devil, a Flux-only key), new data keys, Flux holds only `pq.agekey`. Git history still holds every older value under the old X25519 keys: a future quantum attacker who has the history reads them. Rotate each value to close that. omni: atuin and devil password done (owner). One commit per group; seed random values with the AGENTS recipe. Files that mix agent and owner values need a decrypt: the agent has no sops key since the re-key (2026-12-04), so those wait for an owner decision.
+In v1.120.0 we re-keyed the 27 SOPS files that existed then. We used new data keys and hybrid `age1pq1` recipients. Flux holds only `pq.agekey`. The Atlas inventory also includes newer files and the owner-only Flux recovery copy. Git history still contains older values under X25519 keys. Replace credentials that remain valid. In omni the owner rotated Atuin and the devil password. Use one commit per group. The owner updates existing encrypted files.
 
 Agent (random values, no third party):
 
@@ -261,13 +264,14 @@ Rotate old credentials above even where the algorithm already meets policy.
 
 ## Audit findings (2026-11-25)
 
-- [ ] **UDP from rzbl pods to rbpi's node IP is lost (2026-12-04).** DNS to `lan-dns` on 10.10.20.10:53 from any pod on rzbl (devil, sonarr) times out; AGH logs the query (client 10.10.20.11) and answers in < 10 ms, so the reply is lost on the way back. TCP on the same path works; rbpi pods -> rzbl UDP works; LAN clients (anti) get answers from both nodes; not AGH 1.0.1 (both nodes run it, only one direction fails). rbpi routing rules send 10.10.20.11 to `main` (LAN). Likely related to the item below. No effect today: pods use CoreDNS/kresd.
+- [x] **UDP DNS from rzbl to rbpi** (2026-12-28): Sonarr on rzbl resolved `0xbf.ch` through both `10.10.20.10` and `10.10.20.11`. Hubble confirmed UDP to port 53.
 
-- [ ] **rbpi -> rzbl kubelet (`10.10.20.11:10250`) partly over Tailscale**, not the LAN. Looks like the route-hijack trap: check rbpi's `RoutingRuleConfig` (priority 5200, `dst 10.10.0.0/16 table main`).
+- [x] **rbpi to rzbl kubelet** (2026-12-28): rule 5200 sends LAN traffic to `main`. The route to `10.10.20.11:10250` and all 10 sampled Hubble egress events used `end0`.
 
 ## NEXT
 
-- [ ] **rbpi case (next initiative):** an agent designs the case with SolidCraft, from the owner's earlier attempts (the owner hands them over); then final assembly (`docs/HARDWARE.md`).
+- [x] **rbpi case:** v9 CAD checks, drawings, fit test model and assembly instructions complete (2026-12-28).
+- [ ] **rbpi case:** measure the Pi cooler and NVMe heatsink. Print and check `fit-test.3mf` before the full print and assembly. See `docs/CASE.md` open items.
 - [ ] **Off-site media node** (~30 TB usable, family): research in `docs/HARDWARE.md` (Aoostar WTR MAX, Minisforum N5 Pro, UGREEN DXP6800 Pro, DIY N355). Takes the media stack off rzbl. Open: site upload bandwidth, disk budget, remote power cycle.
 - [ ] **rzbl RAM 16 -> 32 GB** (2x 16 GB DDR4-2667 SODIMM, < 100 CHF): the cheapest headroom until the media node.
 - [ ] **Usenet:** a provider (owner asks a friend) + an indexer in Prowlarr + SABnzbd in ns `media`; Sonarr/Radarr prefer Usenet, torrents stay as fallback. Decluttarr gets the SABnzbd client.
@@ -277,7 +281,7 @@ Rotate old credentials above even where the algorithm already meets policy.
 - [x] **Jellyfin delete of requests** (owner, 2026-12-16): dropped 2026-12-17 for the unwatched shows cleanup (the hook needed API keys; reverted).
 - [x] **Jellyfin live TV** (owner, 2026-12-16): dropped 2026-12-17. No free M3U has SRF, RTS or RSI; Adult Swim live is US-only. Adult Swim shows come on demand through Sonarr (EZTV).
 - [ ] **Jellyfin UI** (owner, 2026-12-16/18): Jellyfish with a 0xbf palette (dark monochrome, documented palette variables), no other tweaks; the 0xbf mark as logo (round in the header and the TV layout); authentik the only way in; Media Bar without trailers. Live v1.136.0. Left: owner checks (web and TV app).
-- [ ] Nix dev shells per repo from omni (`docs/OPERATIONS.md`, section 10).
+- [ ] Check each repo for its own Nix dev shell and move any remaining project tools out of omni.
 - [ ] glob post descriptions (wording).
 
 ### omni (details in omni/ROADMAP.md)
@@ -288,13 +292,13 @@ Rotate old credentials above even where the algorithm already meets policy.
 ## LATER
 
 - [ ] Identity: atproto login source.
-- [ ] **Dependency updates for the knot-only repos** (cv, omni): no Renovate there. See omni `ROADMAP.md` plan step 8 (opencode automation: `upd`, `nix flake update`, build, Tangled PR).
+- [ ] **Dependency updates for cv and omni:** choose how to check dependencies on the knot. The GitHub copies are mirrors.
 - [ ] **DX sweep across all repos** (owner, 2026-12-16): apex, exhib, glob, thyme, syndicate, cv, finma, spicky, infra, omni. Unify developer experience and API surfaces: same justfile recipes (fmt, check, release), same flake and devShell shape, same CI, same docs layout, same look and feel.
 
 ## Done (recent)
 
 - [x] 2026-12-16 devil is a NixOS VM on VSOS, outside the cluster. Removed: its Deployment, PVC, GHCR secret, `opencode.internal`, the Kata RuntimeClass. Tailnet policy: tag:devil reaches oci:6443, the gateway :443 and AGH :53 only. spindle runs two workflows (11Gi).
-- [x] **Renovate:** no PR and no Dependency Dashboard issue on apex, exhib, glob, infra (checked 2026-12-03). Owner checks developer.mend.io (atlas `renovate-mend`); then the agent reviews every PR it opens.
+- [x] **Renovate:** the Mend app now opens update PRs. Check GitHub for the current queue.
 - [x] **Age key backup** off the Mac (omni NOW). It decrypts omni and infra; `talos/talosconfig` and `kubeconfig` regenerate from it.
 - [x] **Resume devil** (2026-11-28): rzbl on Talos 1.14.7, devil runs with `default_memory` 1024 and `page_reporting_order=5`.
 - [x] **CLI logins** (2026-12-03): `gh`, `tea`, `glab` on devil and anti.
@@ -363,12 +367,12 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 
 ## PVC layout
 
-| Node | Path                     | Disk          | Users                                                                          |
-| ---- | ------------------------ | ------------- | ------------------------------------------------------------------------------ |
-| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, exhib, monitoring                                             |
-| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot (since 2026-12-16)                                                        |
-| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/models, dawarich                |
-| rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`) |
+| Node | Path                     | Disk          | Users                                                                                               |
+| ---- | ------------------------ | ------------- | --------------------------------------------------------------------------------------------------- |
+| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart                                        |
+| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot, Marimo                                                                                        |
+| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/cache, dawarich, LiteLLM, MarimoHub, Tailscale relay |
+| rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`)                      |
 
 ## Conventions for every new application
 

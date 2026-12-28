@@ -360,7 +360,8 @@ function meta() {
     talos: topf.match(/^talosVersion: (\S+)/m)![1]!,
     k8s: topf.match(/^kubernetesVersion: (\S+)/m)![1]!,
     backups: files("kubernetes/**/backup-schedule.yaml"),
-    secrets: files("*.sops.yaml"),
+    // Exclude the root .sops.yaml policy from the encrypted file count.
+    secrets: files("*/*.sops.yaml"),
     tags,
   };
 }

@@ -1878,10 +1878,10 @@
         </div>
         <div class="note good">
           <b>Backup status:</b> Working since <code>2026-11-25</code> (NAS on
-          <code>100.101.234.110:3900</code>). 15 Schedules cover every app with
-          state. They run as root since <code>2026-12-18</code>. Remaining gates
-          before real family data: a restore drill (PDS, then etcd) and disk
-          encryption on rbpi and rzbl.
+          <code>100.101.234.110:3900</code>). K8up has 15 schedules, including
+          Time Machine and Immich. The media library is excluded. Backups run as
+          root since <code>2026-12-18</code>. Before importing family data, test
+          real restores, check off-site capacity and encrypt the disks.
         </div>
         <div class="grid disk-grid" id="diskcards"></div>
         <h3>Storage Classes</h3>
@@ -1936,9 +1936,9 @@
           <div>
             <h2>Secrets (SOPS + age)</h2>
             <p class="lead">
-              <span id="secretCount"></span> encrypted files in git,
-              post-quantum age only (<code>age1pq1</code>): <code>anti</code>,
-              <code>devil</code> and a Flux-only key in <code>sops-age</code>.
+              <span id="secretCount"></span> encrypted files in git, with hybrid
+              age recipients (<code>age1pq1</code>). The owner alone can decrypt
+              the Flux recovery copy.
             </p>
           </div>
         </div>
@@ -2103,12 +2103,12 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "256 GB",
-              use: "agh, pds, atuin, exhib, monitoring",
+              use: "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart",
             },
             {
               path: "/var/mnt/storage-nvme1",
               size: "250 GB",
-              use: "knot",
+              use: "knot, Marimo",
             },
           ],
           routing:
@@ -2201,7 +2201,7 @@
           ],
           notes: [
             "GTX 1660 Ti time-sliced into 4 virtual nvidia.com/gpu slots (shared 6 GB VRAM).",
-            "Kata removed 2026-12-16 (devil moved to VSOS): the extension leaves with the next just talos.",
+            "Kata retired when devil moved to VSOS (2026-12-16).",
             "Next: upgrade RAM 16 → 32 GB (< 100 CHF) and offload media stack to the planned off-site NAS.",
           ],
         },
@@ -2219,7 +2219,7 @@
           ns: "apex",
           ks: "apex",
           host: "https://0xbf.ch",
-          image: "ghcr.io/bfeitknecht/apex:latest (v0.1.25, Keel)",
+          image: "ghcr.io/bfeitknecht/apex:latest (Keel)",
           desc: "Ratatui personal site + WASM app; monochrome Anubis PoW guards /cv.",
           ports: "HTTP 8080",
           deps: ["traefik", "keel"],
@@ -2260,15 +2260,13 @@
           ns: "glob",
           ks: "glob",
           host: "https://blog.0xbf.ch",
-          image: "ghcr.io/bfeitknecht/glob:latest (v0.1.7, Keel)",
+          image: "ghcr.io/bfeitknecht/glob:latest (Keel)",
           desc: "Typst static blog built with @preview/thyme.",
           ports: "HTTP 8080",
           deps: ["traefik", "keel"],
           secrets: [],
           repo: "glob",
-          notes: [
-            "0.1.8 waits on thyme 0.2.0 Typst Universe PR #6496 (shared gallery nav chrome + reading time).",
-          ],
+          notes: ["Typst Universe published thyme 0.2.0 in November 2026."],
         },
         {
           id: "exhib",
@@ -2281,7 +2279,7 @@
           ns: "exhib",
           ks: "exhib",
           host: "https://gallery.0xbf.ch · https://exhib.internal",
-          image: "ghcr.io/bfeitknecht/exhib:latest (v0.7.1, Keel)",
+          image: "ghcr.io/bfeitknecht/exhib:latest (Keel)",
           desc: "Hugo gallery + upload processor + browser editor (exhib.internal behind authentik).",
           ports: "HTTP 8080, editor 8081",
           deps: ["traefik", "storage", "keel", "k8up-crds"],
@@ -2326,7 +2324,7 @@
           ns: "atuin",
           ks: "atuin",
           host: "https://atuin.0xbf.ch",
-          image: "ghcr.io/atuinsh/atuin:18.27.0",
+          image: "ghcr.io/atuinsh/atuin:18.28.0",
           desc: "Client-side encrypted shell history sync (SQLite).",
           ports: "HTTP 8888",
           deps: ["traefik", "storage"],
@@ -2543,7 +2541,7 @@
           ns: "media",
           ks: "media",
           host: "https://bazarr.internal",
-          image: "lscr.io/linuxserver/bazarr:1.6.2",
+          image: "lscr.io/linuxserver/bazarr:1.6.3",
           desc: "Subtitle automation for Sonarr & Radarr libraries.",
           ports: "HTTP 6767",
           deps: ["storage"],
@@ -2657,7 +2655,7 @@
           ports: "HTTP 8080 (public), 8081 (private publisher)",
           deps: ["storage", "traefik", "k8up-crds"],
           secrets: [],
-          storage: "marimo-data 2Gi (rbpi, k8up)",
+          storage: "marimo-data 2Gi (rbpi nvme1, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "Use Deploy in Hub or just deploy with a local notebook path.",
@@ -2730,7 +2728,7 @@
           ports: "SSH 2222 (gitssh listener, WAN 22), HTTP 5555",
           deps: ["traefik", "storage"],
           secrets: ["knot/knot-secrets.sops.yaml"],
-          storage: "knot-data 20Gi (rbpi, k8up)",
+          storage: "knot-data 20Gi (rbpi nvme1, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "KNOT_MASTER_KEY unseals the key store: owner keeps an offline copy. New repos are SHA-256.",
@@ -2761,7 +2759,7 @@
           runbook: "docs/OPERATIONS.md",
           notes: [
             "Upgraded Postgres 14 → 16 on 2026-11-28 (v1.108.0). Custom 0xbf title & icons patched via initContainer.",
-            "GATE: bulk k8up Schedule + restore drill before moving full family photo library.",
+            "K8up copies photos and a database dump. Verify restores, disk encryption and off-site capacity before bulk imports.",
           ],
         },
         {
@@ -2829,7 +2827,7 @@
           storage: "timemachine-files 1Ti (ssd, k8up 01:30)",
           runbook: "docs/OPERATIONS.md",
           notes: [
-            "LB IP rule: 100 + (445 mod 100) = .145. Connect by IP on anti.",
+            "Connect as timemachine. The SMB password and the backup encryption password are separate. Verified a backup on anti with v1.144.4.",
           ],
         },
         {
@@ -2843,14 +2841,14 @@
           ns: "agh",
           ks: "agh",
           host: "10.10.20.153 (DNS) · https://agh.internal",
-          image: "adguard/adguardhome:v1.0.1",
+          image: "adguard/adguardhome:v1.0.2",
           desc: "LAN & tailnet DNS edge with ad-blocking, forwarding upstream to kresd on rbpi.",
           ports: "DNS 53 (LB .153), UI 80",
           deps: ["dns", "storage"],
           secrets: ["agh/agh-config.sops.yaml"],
           storage: "agh-data 1Gi (rbpi nvme0)",
           notes: [
-            "v1.0.1 since 2026-12-04 (also the lan-dns static pods). lan-dhcp and Tailscale split DNS point to .153.",
+            "The lan-dns static pods use the same version. lan-dhcp and Tailscale split DNS point to .153.",
           ],
         },
         {
@@ -2971,7 +2969,7 @@
           ns: "ingress",
           ks: "traefik",
           host: "LB 10.10.20.128 · hostPorts 80/443/22/2222 · https://traefik.internal",
-          image: "traefik chart 43.2.0 (Traefik v3.8)",
+          image: "traefik chart 43.3.0 (Traefik v3.8.2)",
           desc: "Gateway API v1.7.0 implementation terminating TLS and routing HTTP & TCP.",
           ports: "web 8000, websecure 8443, gitssh 22, muxssh 2222",
           deps: ["cert-manager", "gateway-api-crds", "traefik-crds"],
@@ -3033,7 +3031,7 @@
           ns: "tailscale",
           ks: "tailscale",
           host: "—",
-          image: "tailscale operator 1.106.4",
+          image: "tailscale operator 1.106.6",
           desc: "Manages tailnet proxy pods (tag:k8s) via OAuth.",
           ports: "—",
           deps: ["traefik"],
@@ -3053,7 +3051,7 @@
           ns: "egress",
           ks: "egress-tailscale",
           host: "tailscale-relay.egress.svc:3900 → 100.101.234.110:3900",
-          image: "tailscale v1.106.4 + socat 1.8.1.3",
+          image: "tailscale v1.106.6 + socat 1.8.1.3",
           desc: "Untagged user-owned Tailscale bridge reaching friend's shared-in Garage S3 NAS.",
           ports: "TCP 3900",
           deps: ["storage"],
@@ -3073,7 +3071,7 @@
           ns: "k8up",
           ks: "backup",
           host: "—",
-          image: "k8up 4.10.1 (operator v2.16.0)",
+          image: "k8up 4.10.1 (operator v2.16.1)",
           desc: "Scheduled encrypted restic PVC backups to Garage S3 over tailscale-relay.",
           ports: "—",
           deps: ["k8up-crds", "egress-tailscale"],
@@ -3216,6 +3214,14 @@
       // In the order to work through them, within each priority.
       const NEEDS = [
         {
+          id: "talos-upgrade",
+          prio: 1,
+          cat: "manual",
+          t: "Talos 1.14.9: schedule the reboots",
+          d: "Wait for PR #128 checks, completed backups and prunes, and idle agents. Run just talos on anti. Check rzbl, rbpi and oci in turn.",
+          svc: null,
+        },
+        {
           id: "calendar-family",
           prio: 2,
           cat: "manual",
@@ -3228,7 +3234,7 @@
           prio: 1,
           cat: "gate",
           t: "Restore drill: PDS, then etcd",
-          d: "No restore is proven yet. Restore the newest PDS and etcd snapshots to an encrypted image on anti and check them. Commands: OPERATIONS.md section 9. This opens the way to disk encryption and real data.",
+          d: "Test data passed. Restore real PDS and etcd snapshots from after 18 December to isolated encrypted storage on anti. See OPERATIONS.md section 9. Test a Stalwart calendar before importing personal data.",
           svc: "k8up",
         },
         {
@@ -3236,7 +3242,7 @@
           prio: 1,
           cat: "gate",
           t: "Declare disk encryption in Talos",
-          d: "Verify restores, offline unlock and key recovery before moving workloads on rbpi and rzbl to encrypted volumes.",
+          d: "Verify restores, offline unlock and key recovery. Move rbpi /var off microSD during the migration. Both knot and Marimo use nvme1.",
           svc: "storage",
         },
         {
@@ -3259,8 +3265,8 @@
           id: "immich-limit",
           prio: 2,
           cat: "decision",
-          t: "Off-site space: 1 TB in total",
-          d: "immich photos go to the friend NAS and may grow to 1 TiB. Time Machine stays local. Set a limit before a large import.",
+          t: "Set an off-site storage budget before importing photos",
+          d: "Time Machine and Immich both go to the friend NAS. Check remaining space and retention before deciding how much of the 1 TB budget to allocate to photos.",
           svc: "immich",
         },
         {
@@ -3268,7 +3274,7 @@
           prio: 2,
           cat: "security",
           t: "Rotate credentials from old Git history",
-          d: "Start with Cloudflare DNS. Replace and test one credential at a time before revoking the old one. Then check GHCR, Tailscale, Proton SMTP and Garage. Hold Proton VPN for the WireGuard decision. See ROADMAP: PQ rotation.",
+          d: "Confirm both old Cloudflare tokens are revoked. Next: GHCR, Tailscale, Proton SMTP and Garage. Test each replacement before revoking the old credential. Hold Proton VPN for the WireGuard decision.",
           svc: null,
         },
         {
@@ -3300,7 +3306,7 @@
           prio: 3,
           cat: "security",
           t: "PDS: post-quantum recovery key (waits for did:plc)",
-          d: "did:plc accepts only 256-bit curves today. Do not add such a key. When ML-DSA rotation keys ship (did-method-plc #185), add one offline and drop the old key.",
+          d: "Wait for ML-DSA rotation keys (did-method-plc #185). Add an offline key and verify recovery before retiring the old signer.",
           svc: "pds",
         },
       ];
@@ -3560,8 +3566,8 @@
         ["atuin", "atuin-data", "5Gi", "rbpi", "storage-nvme0", "live"],
         [
           "monitoring",
-          "prometheus-db",
-          "15Gi",
+          "Prometheus / Grafana / Alertmanager / Gatus",
+          "20Gi / 2Gi / 1Gi / 1Gi",
           "rbpi",
           "storage-nvme0",
           "live",
@@ -3579,7 +3585,15 @@
         ],
         ["ollama", "ollama-cache", "100Gi", "rzbl", "storage-nvme0", "live"],
         ["litellm", "litellm-db", "5Gi", "rzbl", "storage-nvme0", "live"],
-        ["marimo", "marimo-data", "2Gi", "rbpi", "storage-nvme0", "live"],
+        [
+          "etcd-backup",
+          "etcd-backup-data",
+          "1Gi",
+          "rbpi",
+          "storage-nvme0",
+          "live",
+        ],
+        ["marimo", "marimo-data", "2Gi", "rbpi", "storage-nvme1", "live"],
         [
           "marimohub",
           "marimohub-data",
@@ -3588,7 +3602,7 @@
           "storage-nvme0",
           "live",
         ],
-        ["knot", "knot-data", "20Gi", "rbpi", "local-path", "live"],
+        ["knot", "knot-data", "20Gi", "rbpi", "storage-nvme1", "live"],
         [
           "egress",
           "tailscale-relay-data",
@@ -3626,8 +3640,8 @@
       ];
 
       const KS_TREE = `cluster/crds.yaml  (pinned upstream GitRepositories, prune: false)
-  gateway-api-crds (v1.7.0) · traefik-crds (v43.2.0, Hub CRDs stripped)
-  prometheus-crds (94.4.1)  · k8up-crds (4.10.1)
+  gateway-api-crds (v1.7.0) · traefik-crds (v43.3.0, Hub CRDs stripped)
+  prometheus-crds (96.2.2)  · k8up-crds (4.10.1)
   knative-operator-crds (v1.24.2)
        │
        ▼
@@ -3638,14 +3652,19 @@ cluster/infrastructure.yaml
   │                                       └──▶ monitoring (+prometheus-crds)
   └──▶ egress-tailscale ──▶ backup (+k8up-crds)
   knative-operator (+knative-operator-crds) ──▶ knative-serving
-  keel · gpu  (no dependencies)
+  etcd-backup (+storage, +k8up-crds)
+  keel · gpu · placement  (no dependencies)
        │
        ▼
-cluster/applications.yaml  (one dir = one namespace = one Kustomization)
-  dns ─▶ agh · media (+gpu) ─▶ qbittorrent · ollama (+gpu) · devil
-  sshmux (+traefik) · authentik · litellm · knot · exhib · dawarich · copyparty · media · samba (+k8up-crds)
-  stalwart (+authentik) · marimo · marimo-kernels ─▶ marimohub (+authentik)
-  apex · glob · exhib · knot · pds · atuin · immich · dawarich · copyparty · samba · ddns`;
+cluster/applications.yaml  (grouped by dependency)
+  dns · ddns · devil
+  traefik ─▶ apex · glob · sshmux
+  storage + traefik ─▶ agh (+dns) · pds · atuin
+  storage + traefik + k8up-crds ─▶ authentik · litellm · knot · exhib · dawarich
+    copyparty · immich · marimo · media (+gpu) · stalwart (+authentik)
+    marimohub (+authentik, +marimo-kernels)
+  storage ─▶ ollama (+gpu) · samba (+k8up-crds)
+  media ─▶ qbittorrent · cilium ─▶ marimo-kernels`;
 
       const REQUEST_PATHS = [
         {
@@ -3983,7 +4002,13 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       const TAGS = META.tags;
 
       const SECRETS = [
-        // every *.sops.yaml in the repo (git ls-files); all live
+        // Encrypted files include the offline recovery copy.
+        [
+          "recovery/sops-age.sops.yaml",
+          "recovery",
+          "owner only",
+          "Flux age key backup for cluster recovery",
+        ],
         [
           "cluster/ghcr-pat.sops.yaml",
           "flux-system",
@@ -4144,7 +4169,7 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
           "applications/samba/timemachine-secrets.sops.yaml",
           "samba",
           "exists",
-          "PASSWORD (seeded by agent)",
+          "SMB password for timemachine. The Mac manages backup encryption.",
         ],
         ["talos/secrets.sops.yaml", "talos", "exists", "Talos secrets bundle"],
         [
@@ -4156,6 +4181,14 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
       ];
 
       const DONE = [
+        [
+          "2026-12-28",
+          "Closed two network findings. Sonarr on rzbl resolved DNS over UDP on both home nodes. Hubble showed rbpi reaching the rzbl kubelet over end0.",
+        ],
+        [
+          "2026-12-28",
+          "Checked the roadmap and Atlas against live storage, backup schedules, workloads and Flux dependencies. Corrected the off-site scope and the rbpi disk map.",
+        ],
         [
           "2026-12-28",
           "Time Machine backed up anti again after the Samba password change in v1.144.4 and a Mac restart.",
@@ -4198,11 +4231,11 @@ cluster/applications.yaml  (one dir = one namespace = one Kustomization)
         ],
         [
           "2026-12-27",
-          "Image cleanup on both workers: unused images go after 7 days or at 70% disk use. rbpi keeps /var on the microSD card, which holds many old images. Cilium metrics every 30s, was 10s. Needs just talos and a release.",
+          "Applied image cleanup on both workers. Unused images go after 7 days or at 70% disk use. Cilium metrics now run every 30s (v1.144.3).",
         ],
         [
           "2026-12-27",
-          "Moved the gallery editor from gallery.0xbf.ch/upload to exhib.internal: LAN and Tailscale only, then authentik. Needs exhib 0.7.7.",
+          "Moved the gallery editor from gallery.0xbf.ch/upload to exhib.internal with exhib 0.7.7: LAN and Tailscale only, then authentik.",
         ],
         [
           "2026-12-26",
