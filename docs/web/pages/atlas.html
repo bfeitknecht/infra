@@ -2693,7 +2693,8 @@
           ns: "marimohub",
           ks: "marimohub",
           host: "https://marimohub.internal",
-          image: "ghcr.io/marimo-team/marimohub:0.7.8",
+          image:
+            "ghcr.io/marimo-team/marimohub:0.7.8 + @kubernetes/client-node 2.0.3",
           desc: "Private editor for bf. Hub starts temporary Python pods in marimo-kernels.",
           ports: "HTTP 3000",
           deps: [
@@ -4202,6 +4203,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Updated the Nix and npm locks. Tested MarimoHub's Kubernetes client exports and API constructors with Node 26.",
+        ],
         [
           "2026-12-29",
           "Updated the Gateway API, Traefik, Knative operator and Prometheus CRD pins with their charts or operators. Prepared cert-manager 1.22.0.",
