@@ -27,7 +27,7 @@ spec:
       containers:
         - name: radarr
           # linuxserver image starts as root (s6 init), then drops to PUID/PGID.
-          image: lscr.io/linuxserver/radarr:7.0.3
+          image: lscr.io/linuxserver/radarr:7.1.2
           env:
             - name: PUID
               value: "1000"

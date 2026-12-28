@@ -123,8 +123,8 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
       separate accounts with app passwords. Test `cal.0xbf.ch` outside
       the LAN. Test `stalwart.internal` with internal CA trust and LAN/tailnet.
       Apple Reminders does not sync `VTODO`: tasks stay in Thunderbird or the
-      Stalwart UI. Evaluate Vikunja later for tasks. Keep one task store. - Firefox: `/account` app passwords, and `/admin` on `stalwart.internal`. - Read-only embeds: Stalwart has no anonymous public ICS feed, and its
-      booking and poll pages send `X-Frame-Options: DENY`. Record this limit.
+      Stalwart UI. Evaluate Vikunja later for tasks. Keep one task store. - Firefox: `/account` app passwords, and `/admin` on `stalwart.internal`.
+      Stalwart 1.4.0 adds secret ICS links. Assess permissions and routes with test data before enabling sharing. Booking and poll pages send `X-Frame-Options: DENY`.
       Keep CalDAV, CardDAV and OIDC standard. Do not build a custom
       when2meet-style frontend on Stalwart internals yet.
 - [ ] bf: after the trial, import Google Calendar, Contacts and Tasks. Give
