@@ -503,6 +503,37 @@ away from the rack. Not built yet. Limits to design around:
 - The later device at home needs a fixed IP. It must start without cluster DNS, DHCP,
   storage or WAN.
 
+**Key server design (2026-12-29, tested on a throwaway VM, not deployed).** The test ran
+Talos 1.14.9 with one empty disk and the reference server of Sidero (`kms-server`) over TLS:
+
+| Step                                        | Result                           |
+| ------------------------------------------- | -------------------------------- |
+| Encrypt an empty disk, server on            | `ready`, LUKS2                   |
+| Restart, server on                          | `ready`                          |
+| Restart, server off                         | volume `failed`, Talos API is up |
+| Second server with a copy of the master key | `ready`, without a restart       |
+| Restart, server with a wrong master key     | `encryption key rejected`        |
+| Right key again                             | `ready`, without a restart       |
+
+- **Server:** a small image of our own for arm64. The reference image is amd64 only, its
+  release v0.1.0 has no TLS, and it uses one key for all nodes without any login. Ours uses
+  one key per node, derived from the master key and the hardware UUID, and a list of
+  allowed UUIDs. Remove a UUID to block a stolen node.
+- **Where:** a static pod in the Talos config of oci, like `lan-dns`. It must start without
+  the API, etcd, Flux and Tailscale. The master key is in SOPS and in the machine config
+  of oci. So Oracle and anyone with that disk can read it.
+- **Network:** one public TCP port on oci. The security list allows only the home address.
+  A UUID is not a secret, so this rule is the real login: a node stolen to another
+  address gets no key. If the home address changes, update the rule before a restart.
+- **TLS:** a private P-384 CA in `TrustedRootsConfig` on both workers. Talos rejects SHA-1
+  signatures: sign with SHA-384. The OpenSSL of macOS needs `-sha384` and named curves.
+- **Offline copy of the master key:** Proton Pass (owner). It must open without the home
+  network and authentik. The owner makes the key, no agent sees it. Recovery: start the
+  same server anywhere with this key at the address that the node expects.
+- **Still to test:** whether lan-dhcp, lan-dns and the kubelet start while an encrypted
+  `EPHEMERAL` waits for the key. If not, a power cut during a WAN outage also stops the LAN.
+  Test with the real server image, a blocked UUID and `EPHEMERAL` before a live node.
+
 **Before each cutover.** Confirm a recent error-free backup and restore the workload.
 Check available space in bytes, including the temporary copy. Keep an independent copy
 of data outside K8up, especially the media library. Check AC, backup jobs, active agents
