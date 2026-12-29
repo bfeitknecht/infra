@@ -379,30 +379,33 @@ changes, check `tailscale status | find ugreen` and update the relay in Git.
 `just artifact` rejects non-root backup jobs. A successful Job alone does not
 prove that restic read all files. Check for zero errors and plausible byte counts.
 
-### Restore drill (owner, pending)
+### Restore drill (PDS and etcd)
+
+Last run: 2026-12-29, both checks passed. See the results below. Run it again after a
+change to k8up, restic or Garage.
 
 Run it on anti in the infra repository, on Tailscale. It only reads the backup. Do not
 start a PDS or an etcd from the copies. The etcd snapshot holds every cluster secret:
-keep it on the encrypted image and do not show it to an agent.
+keep it on the encrypted image and never print its content. An agent can run steps 3 to 6
+in the owner's shell. The owner runs step 2.
 
 1. Make an encrypted scratch image. Choose a one-time password:
    ```nu
-   hdiutil create -size 4g -type SPARSE -encryption AES-256 -fs APFS -volname drill /tmp/drill
-   hdiutil attach /tmp/drill.sparseimage
+   let pw = (input -s "one-time password: ")
+   $pw | diskutil image --stdinpassphrase create blank --encrypt --size 4g --volumeName drill /tmp/drill.asif
+   $pw | diskutil image --stdinpassphrase attach /tmp/drill.asif
    ```
-2. Load the repository access for this shell:
+2. Load the repository access for this shell. It prints nothing:
    ```nu
-   let s = (sops -d kubernetes/infrastructure/backup/k8up/k8up-secrets.sops.yaml | from yaml | get stringData)
-   $env.RESTIC_REPOSITORY = "s3:http://100.101.234.110:3900/k8up"
-   $env.RESTIC_PASSWORD = $s.password
-   $env.AWS_ACCESS_KEY_ID = ($s | get access-key-id)
-   $env.AWS_SECRET_ACCESS_KEY = ($s | get secret-access-key)
+   sops -d kubernetes/infrastructure/backup/k8up/k8up-secrets.sops.yaml | from yaml | get stringData | {RESTIC_REPOSITORY: "s3:http://100.101.234.110:3900/k8up", RESTIC_PASSWORD: $in.password, AWS_ACCESS_KEY_ID: ($in | get access-key-id), AWS_SECRET_ACCESS_KEY: ($in | get secret-access-key)} | load-env
    ```
-3. Open the tools and restore. Take the IDs of the newest snapshots from
-   `kubectl get snapshots.k8up.io -n pds` and `-n etcd-backup`:
+3. Take the IDs of the newest snapshots. Then open the tools and restore:
    ```nu
+   kubectl get snapshots.k8up.io -n pds --sort-by=.spec.date
+   kubectl get snapshots.k8up.io -n etcd-backup --sort-by=.spec.date
    nix shell nixpkgs#restic nixpkgs#sqlite nixpkgs#etcd nixpkgs#nushell --command nu
    cd /Volumes/drill
+   $env.RESTIC_CACHE_DIR = "/Volumes/drill/.cache"
    restic restore --no-lock "<pds id>" --target pds --verify
    restic restore --no-lock "<etcd id>" --target etcd --verify
    ```
@@ -412,23 +415,40 @@ keep it on the encrypted image and do not show it to an agent.
    glob pds/**/store.sqlite | each {|f| sqlite3 -json $f "select (select rev from repo_root) as rev, (select count(*) from record) as records, (select count(*) from blob) as blobs" | from json } | flatten
    http get https://pds.0xbf.ch/xrpc/com.atproto.sync.listRepos | get repos | select rev
    ```
-   The two `rev` values are equal, or the live one is newer if you posted since the backup.
+   The two `rev` values are equal, or the live one is newer if a record changed since the
+   backup. Revisions sort as text: the newer one is the larger one.
 5. Check etcd. The restore verifies the hash of the snapshot:
    ```nu
    let e = (glob etcd/**/etcd.snapshot | first)
    etcdutl snapshot status $e --write-out table
    etcdutl snapshot restore $e --data-dir etcd-restored
    ```
-6. Destroy the copies:
+6. Destroy the copies. `exit` leaves the tool shell:
    ```nu
-   cd /tmp
    exit
-   hide-env RESTIC_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
-   hdiutil detach /Volumes/drill
-   rm /tmp/drill.sparseimage
+   hide-env RESTIC_REPOSITORY RESTIC_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+   diskutil eject /Volumes/drill
+   rm /tmp/drill.asif
    ```
-7. Record the date, the snapshot age and the counts here. The migration gate stays closed
-   until both checks pass.
+7. Record the date, the snapshot age and the counts below.
+
+Watch out for:
+
+- `hdiutil create` and `hdiutil attach` are deprecated. Use `diskutil image`.
+- `diskutil image info` opens a password window for an encrypted image. Do not use it in
+  a script.
+- `diskutil eject` fails while a shell is in `/Volumes/drill`. Leave it first.
+- Without `RESTIC_CACHE_DIR`, restic keeps its cache in the home directory, outside the image.
+- The PDS makes a new revision for each changed record, also for records that Tangled
+  writes. A newer live revision alone is not a fault.
+
+| Date       | Snapshot        | Age  | Result                                                                                                                                  |
+| ---------- | --------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-29 | PDS `4bb2c976`  | 16 h | 12 files, 900 KiB, restic verify passed. 4 SQLite files `ok`. 27 records, 0 blobs. All 27 match the live PDS, which had 1 newer record. |
+| 2026-12-29 | etcd `51ebe922` | 17 h | 1 file, 113 MB, restic verify passed. Hash `46a02f4b`, revision 46685143, 4463 keys. `etcdutl` 3.7.5 restored it without errors.        |
+
+The drill does not prove a cluster start from the etcd copy (section 11), a k8up `Restore`
+into a PVC, or the other backups.
 
 ## 10. Workspace conventions
 

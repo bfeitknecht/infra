@@ -1880,8 +1880,9 @@
           <b>Backup status:</b> Working since <code>2026-11-25</code> (NAS on
           <code>100.101.234.110:3900</code>). K8up has 15 schedules, including
           Time Machine and Immich. The media library is excluded. Backups run as
-          root since <code>2026-12-18</code>. Before importing family data, test
-          real restores, check off-site capacity and encrypt the disks.
+          root since <code>2026-12-18</code>. The PDS and etcd restore drill
+          passed on <code>2026-12-29</code>. Before importing family data, test
+          a calendar restore, check off-site capacity and encrypt the disks.
         </div>
         <div class="grid disk-grid" id="diskcards"></div>
         <h3>Storage Classes</h3>
@@ -3099,7 +3100,7 @@
           secrets: ["backup/k8up/k8up-secrets.sops.yaml"],
           notes: [
             "15 Schedules. Backups run as root since 2026-12-18. Older backups can miss files.",
-            "Never rotate restic repo password. Next: restore drill (PDS, then etcd).",
+            "Never rotate restic repo password. PDS and etcd restore drill passed on 2026-12-29.",
           ],
         },
         {
@@ -3251,12 +3252,12 @@
           svc: "stalwart",
         },
         {
-          id: "restore-drill",
+          id: "stalwart-restore",
           prio: 1,
           cat: "gate",
-          t: "Restore drill: PDS, then etcd",
-          d: "Test data passed. Restore real PDS and etcd snapshots from after 18 December to isolated encrypted storage on anti. See OPERATIONS.md section 9. Test a Stalwart calendar before importing personal data.",
-          svc: "k8up",
+          t: "Restore a Stalwart test calendar",
+          d: "Do this before importing personal data. The PDS and etcd restore drill passed on 29 December. See OPERATIONS.md section 9.",
+          svc: "stalwart",
         },
         {
           id: "disk-encryption",
@@ -4203,6 +4204,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Restore drill passed. The PDS and etcd snapshots of that night restored to an encrypted image on anti. All 27 PDS records match the live server. The etcd hash check and restore passed.",
+        ],
         [
           "2026-12-29",
           "Removed the old kube-proxy DaemonSet after Talos disabled it. All three nodes passed the API, DNS and SMB checks with Cilium.",
@@ -5901,7 +5906,12 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
             "roadmap",
           ],
           ["Services", by("live"), `live, ${pubCount} public`, "services"],
-          ["Backups", META.backups, "nightly, no restore proven", "storage"],
+          [
+            "Backups",
+            META.backups,
+            "nightly, PDS + etcd restore proven",
+            "storage",
+          ],
         ];
         $("#stats").replaceChildren(
           ...cards.map(([label, num, sub, go]) =>

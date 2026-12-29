@@ -9,7 +9,7 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch`, glob `blog.0xbf.ch`, exhib `gallery.0xbf.ch`, shop `shop.0xbf.ch`, knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU), litellm, marimohub.
-- **Backup:** 15 k8up schedules to Garage. PDS and etcd restore drills remain open (Operations section 9).
+- **Backup:** 15 k8up schedules to Garage. The PDS and etcd restore drill passed on 2026-12-29 (Operations section 9).
 
 ## NOW
 
@@ -18,7 +18,7 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [x] **GHCR package `devil`** (image of the old Kata devil): deleted by the owner (2026-12-26). The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [x] **Backup coverage:** 15 K8up schedules include Time Machine, Immich files and media configs. The media library is excluded. Rehearsed the PDS and etcd restore commands with test data.
-- [ ] **Restore drill:** recover PDS, then etcd from real snapshots on isolated encrypted storage. Use snapshots after the 2026-12-18 root fix. See `docs/OPERATIONS.md` section 9 (atlas `restore-drill`).
+- [x] **Restore drill** (2026-12-29): restored the PDS and etcd snapshots of that night to an encrypted image on anti. All checks passed. Results: `docs/OPERATIONS.md` section 9.
 - [ ] **Backup checks:** alert on restic file errors even when the job succeeds. Set an off-site budget for Immich that includes the space Time Machine already uses. Track devil `/home` in `omni/ROADMAP.md`.
 - [ ] **Declarative disk encryption:** protect the Talos data volumes on
       rbpi and rzbl before bulk imports. Include Stalwart, Immich, Dawarich
@@ -182,7 +182,7 @@ heading. Step numbers are the plan's.
 
 - [ ] bf: an ML-DSA recovery rotation key for the PDS `did:plc`, offline only (atlas `pds-recovery`). Waits for did-method-plc #185: today did:plc takes only 256-bit curves.
 
-See the restore drill under **NOW**. The knot and repository moves are complete.
+The restore drill passed (2026-12-29). The knot and repository moves are complete.
 
 **4. Knot and spindle**
 
@@ -254,7 +254,7 @@ Rotate old credentials above even where the algorithm already meets policy.
 - [ ] Kubernetes publishes RSA-4096 for service accounts. Check Talos support
       for a new signer, overlapping verification, API and etcd certificates,
       kubelets and client certificates. Test token renewal in isolation first.
-      Include the persistent `ai` token. Wait for the restore drill.
+      Include the persistent `ai` token. The restore drill passed.
 - [ ] SSH: test replacement host signatures for sshpiper, apex TUI and the
       knot. Verify new fingerprints before updating omni and all eight GitHub
       mirror workflows. The mirror client uses a hybrid key. The knot pin is
