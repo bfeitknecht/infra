@@ -133,3 +133,25 @@ spec:
           annotations:
             summary: "No successful backup in {{ $labels.namespace }} for {{ $value | humanizeDuration }}"
             description: "kubectl -n {{ $labels.namespace }} get backups.k8up.io; check the relay to Garage (Gatus group backup)."
+        # restic skips a file that it cannot read, and k8up still reports success.
+        - alert: BackupFileErrors
+          expr: last_over_time(k8up_backup_file_errors[30h]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backup of {{ $labels.namespace }} skipped {{ $value }} files in {{ $labels.folder }}"
+            description: "The job says it succeeded. Read the errors in the log of the newest backup pod in {{ $labels.namespace }}. The next clean backup clears this."
+        # The alert above is blind without results. 26h spans one more nightly run.
+        - alert: BackupResultMissing
+          expr: |
+            max by (namespace) (kube_job_status_completion_time{job_name=~"backup-.*"})
+            unless on (namespace) (
+              max by (namespace) (last_over_time(k8up_backup_result_time_seconds[30h]))
+              > max by (namespace) (kube_job_status_completion_time{job_name=~"backup-.*"}) - 3600
+            )
+          for: 26h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backup of {{ $labels.namespace }} does not report file errors"
+            description: "kubectl -n monitoring logs deploy/backup-results; look for 'webhook send failed' in the backup pod log."

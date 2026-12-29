@@ -35,6 +35,9 @@ spec:
           value: http://tailscale-relay.egress.svc.cluster.local:3900
         - name: BACKUP_GLOBALS3BUCKET
           value: k8up
+        # Each backup job posts its result here (monitoring/backup-results.yaml).
+        - name: BACKUP_GLOBALSTATSURL
+          value: http://backup-results.monitoring.svc.cluster.local/
         - name: BACKUP_GLOBALACCESSKEYID
           valueFrom:
             secretKeyRef:

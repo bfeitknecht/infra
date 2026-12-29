@@ -16,11 +16,16 @@ resources:
   - servicemonitors.yaml
   - talos-drift.yaml
   - alert-rules.yaml
+  - backup-results.yaml
 configMapGenerator:
   - name: gatus-config
     namespace: monitoring
     files:
       - config.yaml=gatus-config.yaml
+  - name: backup-results
+    namespace: monitoring
+    files:
+      - backup-results.js
   - name: flux-kube-state-metrics
     namespace: flux-system
     files:

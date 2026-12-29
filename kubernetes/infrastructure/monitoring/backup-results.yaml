@@ -1,0 +1,94 @@
+# Receives the backup results of k8up (BACKUP_GLOBALSTATSURL in
+# backup/k8up/k8up.yaml). It holds no data on disk: the rules in
+# alert-rules.yaml look back 30 hours, so a restart loses nothing.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backup-results
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backup-results
+  template:
+    metadata:
+      labels:
+        app: backup-results
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: rbpi
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backup-results
+          image: docker.io/oven/bun:1.4.5-alpine
+          command: [bun, run, /app/backup-results.js]
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: app
+          configMap:
+            name: backup-results
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backup-results
+  namespace: monitoring
+  labels:
+    app: backup-results
+spec:
+  selector:
+    app: backup-results
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: backup-results
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: backup-results
+  endpoints:
+    - port: http
+      interval: 60s
+      # The namespace label names the backup, not this pod.
+      honorLabels: true
+      # Same series after a restart: a new pod must not leave an old result.
+      relabelings:
+        - targetLabel: instance
+          replacement: backup-results
+        - action: labeldrop
+          regex: pod

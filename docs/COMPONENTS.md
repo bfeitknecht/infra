@@ -53,6 +53,7 @@ Keep `KubeProxyConfig` with `enabled: false`. If the document is absent, Talos 1
 
 - **Job failures:** [KubeJobFailed](../kubernetes/infrastructure/monitoring/alert-rules.yaml) replaces the chart rule. It warns after 15 minutes. For `prune-<schedule>-prune-<suffix>`, a later successful run of the same schedule in the same namespace clears the warning. K8up keeps the failed Job for diagnosis. Other failures keep the stock behavior.
 - **Battery:** `NodeOnBattery` in the same file watches `rzbl`. It warns after 5 minutes without mains power. It is critical below 30% charge, about 1 hour before the node dies.
+- **Backup file errors:** k8up reports success even when restic skipped files. It posts one result per volume and per database dump to [backup-results](../kubernetes/infrastructure/monitoring/backup-results.yaml) (`BACKUP_GLOBALSTATSURL` in `k8up.yaml`, all 15 Schedules). `BackupFileErrors` warns when the last result has an error. The next clean backup clears it. `BackupResultMissing` warns when a namespace has backups without results for 26 hours. No Pushgateway: k8up pushes all volumes of a namespace to one group, so the last volume hides errors in the others (`media` has 9).
 
 - **Flux alerts:** Both `FluxNotReady` alerts point to the [debugging playbook](CLUSTER.md#debugging-playbook). Root failures block delivery across the cluster.
 
