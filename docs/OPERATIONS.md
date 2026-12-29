@@ -78,8 +78,9 @@ Add a family member:
 3. Academia and Social show up on their device. They cannot edit them.
 
 Test with one event per calendar and on mobile data. A friend must see none of
-the three. In Thunderbird also check `VTODO`. Keep one task store. Before you
-import Google data, finish the restore and disk encryption tasks in the roadmap.
+the three. In Thunderbird also check `VTODO`. Keep one task store. The
+restore test passed on 2026-12-29. Before you import Google data, finish the disk
+encryption task in the roadmap.
 When a person leaves, revoke app passwords and shares in Stalwart too. The admin
 UI is `https://stalwart.internal/admin`.
 
@@ -446,6 +447,22 @@ Watch out for:
 | ---------- | --------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-29 | PDS `4bb2c976`  | 16 h | 12 files, 900 KiB, restic verify passed. 4 SQLite files `ok`. 27 records, 0 blobs. All 27 match the live PDS, which had 1 newer record. |
 | 2026-12-29 | etcd `51ebe922` | 17 h | 1 file, 113 MB, restic verify passed. Hash `46a02f4b`, revision 46685143, 4463 keys. `etcdutl` 3.7.5 restored it without errors.        |
+
+**Stalwart (2026-12-29, passed).** The owner added an all-day test event on the iPhone.
+A manual k8up Backup made snapshot `bb2a8774` (0 errors, 35 files, 3.9 MiB). The restored
+copy started in an isolated Stalwart 1.4.0 and returned the event from Personal with the
+right date. To repeat it:
+
+1. Restore the newest `stalwart` snapshot to the encrypted image, as in steps 1 to 3 above.
+2. Run the Stalwart image of the cluster with `docker run --network none`. Mount the restored
+   `stalwart-data` at `/var/lib/stalwart` and `config.json` at `/etc/stalwart`. Set
+   `STALWART_RECOVERY_MODE=1`, `STALWART_RECOVERY_MODE_BIND=127.0.0.1` and a one-time
+   `STALWART_RECOVERY_ADMIN`. This mode opens one loopback port and sends no mail.
+3. Wait about 30 seconds: without a network, the download of the web UI must time out first.
+4. Read the calendars inside the container over CalDAV as `io@0xbf.ch%admin`, as
+   `calendars.sh` does. This needs no authentik.
+5. A new, empty database answers 403 until Stalwart has started once in normal mode. A
+   restored one does not have this problem.
 
 The drill does not prove a cluster start from the etcd copy (section 11), a k8up `Restore`
 into a PVC, or the other backups.

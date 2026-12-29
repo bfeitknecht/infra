@@ -124,7 +124,7 @@ Bulwark in phase one. Mail stays on Proton; a mail move is a separate plan.
 - [ ] Check the live calendars with one family member and one friend (atlas `calendar-family`).
 - [ ] Later: own calendar frontend at `calendar.0xbf.ch`. Keep the name Public
       for a calendar that anyone can read.
-- [ ] Restore a Stalwart test calendar before importing personal data.
+- [x] Restored a Stalwart test calendar in isolation (2026-12-29, Operations section 9).
 - [ ] Agent: verify in the trial with test data: - Thunderbird: calendar, contacts, tasks (VTODO). - iOS/macOS: Apple Calendar (CalDAV) and Contacts (CardDAV) as two
       separate accounts with app passwords. Test `cal.0xbf.ch` outside
       the LAN. Test `stalwart.internal` with internal CA trust and LAN/tailnet.
