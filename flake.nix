@@ -101,7 +101,10 @@
               pkgs.yamlfmt
               # backups (k8up's restic repository), the oci control plane
               pkgs.restic
-              pkgs.oci-cli
+              # Remove when the nixpkgs pin includes the 2026-12-28 oci-cli fix.
+              (pkgs.oci-cli.overridePythonAttrs (old: {
+                pythonRelaxDeps = old.pythonRelaxDeps ++ [ "python-dateutil" ];
+              }))
               # scripts: Python with uv (`uv run`), formatted by ruff
               pkgs.python3
               pkgs.uv

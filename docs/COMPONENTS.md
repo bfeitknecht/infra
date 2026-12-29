@@ -8,6 +8,8 @@ how and the why. Keep it current in the same commit as the change.
 
 ### Repository checks
 
+After a lock update, test `nix develop -c oci --version` as well as CI. The full shell includes the Oracle CLI. Remove the `python-dateutil` override when nixpkgs includes the upstream fix.
+
 - **Review findings:** Track open items in the [roadmap](../ROADMAP.md).
   [build.ts](web/build.ts) imports its checkboxes into the atlas.
   Check Atlas disk assignments against the live PV paths before a storage move. The encrypted file count includes the owner-only recovery copy and excludes the root `.sops.yaml` policy.
