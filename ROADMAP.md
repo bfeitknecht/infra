@@ -37,7 +37,7 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
 - [x] **v1.144.6:** all three nodes report `3e5b9f0e7e74`. Cilium handles services. Both DNS servers resolve `placeholder.internal`. The Talos drift alerts cleared.
 - [x] **kube-proxy** (2026-12-29): applied `enabled: false` and removed the old DaemonSet. DNS and service checks passed on all three nodes. Check again after the next control-plane reboot.
-- [ ] **Shop:** confirm the public repository and its `pages` branch. The knot returned `repository not found` for `0xbf.ch/shop`. Verify the home page after the first sync.
+- [x] **Shop:** `shop.0xbf.ch` serves the `pages` branch of `0xbf.ch/shop` (2026-12-29).
 - [x] Prepared Talos 1.14.9, the matching etcd backup image, AdGuard Home 1.0.3 and the Talos fingerprint (#127 and #128).
 - [x] **Talos 1.14.9** (2026-12-29): all three nodes ready on Kubernetes 1.37.4. Cilium, CoreDNS and HTTP checks passed. All 15 backups and prunes succeeded. Confirmed the Navidrome snapshot.
 - [ ] **Kubernetes 1.38** (#120): wait for a compatible Talos release. Talos 1.14.9 supports Kubernetes through 1.37.x.
