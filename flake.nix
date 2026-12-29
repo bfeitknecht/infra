@@ -26,6 +26,7 @@
             pkgs.stylua
             pkgs.shfmt
             pkgs.just
+            pkgs.go
           ];
           text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
         };
@@ -84,6 +85,7 @@
               pkgs.jq
               pkgs.shellcheck
               pkgs.bun
+              pkgs.go
             ];
           };
           default = pkgs.mkShellNoCC {

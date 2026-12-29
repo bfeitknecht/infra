@@ -32,6 +32,11 @@ command = "shfmt"
 options = ["--write", "--indent", "2"]
 includes = ["*.sh"]
 
+[formatter.gofmt]
+command = "gofmt"
+options = ["-w"]
+includes = ["*.go"]
+
 [formatter.just]
 command = "just"
 options = ["--fmt", "--justfile"]

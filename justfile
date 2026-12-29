@@ -13,6 +13,7 @@ lint: _deps
 # Check pins, the Flux payload and regressions.
 test: _pins artifact
     bun test tests
+    cd images/kms && go vet ./... && go test ./...
 
 _pins:
     bash scripts/pins.sh
