@@ -25,9 +25,9 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
       rbpi and rzbl before bulk imports. Include Stalwart, Immich, Dawarich
       and their databases. Inventory existing volumes and verify restores.
       Declare encryption and key sources in Talos. Keep recovery material
-      offline. The keys come from a small key server at home (owner, 2026-12-29).
-      The device is not chosen yet: this item waits for it.
-      Test unlock after a cold boot without WAN and recovery on
+      offline. The keys come from a KMS on oci for now, later from a small
+      device at home (owner, 2026-12-29). Test unlock after a cold boot,
+      the behavior without WAN and recovery on
       replacement hardware. Migrate one workload at a time to new encrypted
       storage. Verify the copy and rollback path before each cutover.
 - [ ] **rbpi `/var` to NVMe:** it is on the 64 GB microSD card, because only
