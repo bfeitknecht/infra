@@ -2281,12 +2281,12 @@
           ks: "shop",
           host: "https://shop.0xbf.ch",
           image: "caddy, git-sync",
-          desc: "Static chauf shop with orders by email.",
+          desc: "Shop chauf: a static ladae site with orders by email.",
           ports: "HTTP 8080",
           deps: ["traefik", "knot"],
           secrets: [],
           notes: [
-            "git-sync fetches the pages branch of 0xbf.ch/shop from the knot each minute.",
+            "git-sync fetches the pages branch of 0xbf.ch/chauf from the knot each minute.",
           ],
         },
         {
@@ -3241,7 +3241,7 @@
           prio: 1,
           cat: "manual",
           t: "Confirm the public shop repository",
-          d: "The knot could not find 0xbf.ch/shop. Check the public URL and the pages branch, then verify shop.0xbf.ch.",
+          d: "The knot could not find 0xbf.ch/chauf. Check the public URL and the pages branch, then verify shop.0xbf.ch.",
           svc: "shop",
         },
         {
@@ -3439,7 +3439,7 @@
         ["0xbf.ch:2222", "public", "sshmux → apex SSH TUI"],
         ["blog.0xbf.ch", "public", "glob (Typst blog)"],
         ["gallery.0xbf.ch", "public", "exhib (Hugo gallery)"],
-        ["shop.0xbf.ch", "public", "shop (static chauf site)"],
+        ["shop.0xbf.ch", "public", "chauf (static ladae site)"],
         [
           "knot.0xbf.ch",
           "public",
@@ -4197,6 +4197,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "The shop at shop.0xbf.ch comes from the knot repository 0xbf.ch/chauf. The framework is now called ladae.",
+        ],
         [
           "2026-12-29",
           "Added backup file error alerts for all 15 schedules. k8up reports each volume to a small receiver in monitoring. They go live with the next infra release.",
