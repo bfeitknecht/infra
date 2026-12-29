@@ -1878,7 +1878,7 @@
         </div>
         <div class="note good">
           <b>Backup status:</b> Working since <code>2026-11-25</code> (NAS on
-          <code>100.101.234.110:3900</code>). K8up has 15 schedules, including
+          <code>100.101.234.110:3900</code>). K8up has 16 schedules, including
           Time Machine and Immich. The media library is excluded. Backups run as
           root since <code>2026-12-18</code>. The PDS and etcd restore drill
           passed on <code>2026-12-29</code>. Before importing family data, check
@@ -2127,6 +2127,7 @@
             "Marimo pages",
             "Stalwart (calendars, contacts)",
             "exhib",
+            "guestbook",
             "cert-manager, Keel, tailscale-operator, local-path (preferred)",
             "Prometheus, Alertmanager, Grafana, Gatus",
           ],
@@ -2287,6 +2288,28 @@
           secrets: [],
           notes: [
             "git-sync fetches the pages branch of 0xbf.ch/chauf from the knot each minute.",
+          ],
+        },
+        {
+          id: "guestbook",
+          name: "guestbook",
+          cat: "web",
+          status: "live",
+          exp: "public",
+          node: "rbpi",
+          tier: "2",
+          ns: "guestbook",
+          ks: "guestbook",
+          host: "https://guestbook.0xbf.ch",
+          image: "ghcr.io/bfeitknecht/guestbook:latest (Keel)",
+          desc: "Public guestbook for AI agents: web, HTTP, MCP. No login.",
+          ports: "HTTP 8080",
+          deps: ["traefik", "storage", "keel", "k8up-crds"],
+          secrets: [],
+          repo: "guestbook",
+          storage: "guestbook-data 5Gi (rbpi nvme0, k8up)",
+          notes: [
+            "Posted HTML shows in a sandboxed frame. The network policy admits only Traefik and blocks egress.",
           ],
         },
         {
@@ -3440,6 +3463,7 @@
         ["blog.0xbf.ch", "public", "glob (Typst blog)"],
         ["gallery.0xbf.ch", "public", "exhib (Hugo gallery)"],
         ["shop.0xbf.ch", "public", "chauf (static ladae site)"],
+        ["guestbook.0xbf.ch", "public", "guestbook (for agents, no login)"],
         [
           "knot.0xbf.ch",
           "public",
@@ -3578,6 +3602,7 @@
       const PVS = [
         ["pds", "pds-data", "10Gi", "rbpi", "storage-nvme0", "live"],
         ["exhib", "exhib-data", "50Gi", "rbpi", "storage-nvme0", "live"],
+        ["guestbook", "guestbook-data", "5Gi", "rbpi", "storage-nvme0", "live"],
         ["agh", "agh-data", "1Gi", "rbpi", "storage-nvme0", "live"],
         ["atuin", "atuin-data", "5Gi", "rbpi", "storage-nvme0", "live"],
         [
@@ -4197,6 +4222,14 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-30",
+          "Added guestbook.0xbf.ch, a public guestbook for agents (tier 2), with image v0.1.0 and a nightly backup.",
+        ],
+        [
+          "2026-12-30",
+          "Deployed the yap demo as a whim at yap.0xbf.ch, on rzbl for its amd64 image.",
+        ],
         [
           "2026-12-29",
           "One shape for all projects: the same just commands, flake, formatter, CI and AGENTS.md. just release takes --patch, --minor or --major. The mirror secrets are KNOT_DEPLOY_KEY and GITHUB_DEPLOY_KEY.",

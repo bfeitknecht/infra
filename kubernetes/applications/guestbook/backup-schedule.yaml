@@ -1,0 +1,22 @@
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: guestbook-backup
+  namespace: guestbook
+spec:
+  # Times use Europe/Zurich. guestbook-data: the SQLite file with all entries.
+  backup:
+    schedule: "52 3 * * *"
+    # restic must read every file: apps keep keys and data as their own
+    # user, mode 600/700, and a non-root restic skips them with exit 0.
+    podSecurityContext:
+      runAsUser: 0
+    failedJobsHistoryLimit: 3
+  prune:
+    schedule: "52 6 * * *"
+    failedJobsHistoryLimit: 3
+    retention:
+      keepLast: 5
+      keepDaily: 14
+      keepWeekly: 8
+      keepMonthly: 6
