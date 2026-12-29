@@ -1,4 +1,4 @@
-# shop.0xbf.ch: a static chauf site. git-sync fetches the `pages` branch that
+# shop.0xbf.ch: chauf, a static ladae site. git-sync fetches the `pages` branch that
 # `just publish` pushes to the knot. Caddy serves it. No volume, no secrets.
 apiVersion: v1
 kind: Namespace
@@ -66,7 +66,7 @@ spec:
         - name: git-sync
           image: registry.k8s.io/git-sync/git-sync:v4.8.1
           args:
-            - --repo=https://knot.0xbf.ch/0xbf.ch/shop
+            - --repo=https://knot.0xbf.ch/0xbf.ch/chauf
             - --ref=pages
             # Let UID 1000 create the repository. The mount belongs to root.
             - --root=/git/repo
