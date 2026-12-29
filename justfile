@@ -50,8 +50,8 @@ clean:
 release major="" minor="" patch="" check="":
     #!/usr/bin/env bash
     set -euo pipefail
-    git fetch -q --tags origin
-    current="$(git -c versionsort.suffix=- tag --list 'v[0-9]*' --sort=-v:refname | sed -n '1s/^v//p')"
+    # The tags on origin count. '~' sorts a pre-release before its version.
+    current="$(git ls-remote --tags --refs origin 'v[0-9]*' | sed 's|.*/v||; s|-|~|' | sort -V | tail -n 1 | tr '~' '-')"
     version="$(just _next "${current:-0.0.0}" "{{ major + minor + patch }}" "")"
     tag="v${version}"
     stop() { echo "release: $1" >&2; exit 1; }
