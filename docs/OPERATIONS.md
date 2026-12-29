@@ -291,13 +291,19 @@ One-time steps:
 
 Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 
-GitHub (`github.com/bfeitknecht/<repo>`) is the origin for apex, exhib, finma, glob, infra,
-spicky, syndicate and thyme: CI, GHCR images, the Typst Universe flow and Renovate run there. On
-every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.yaml` in infra)
-copies all branches and tags to the knot. It authenticates with the repo secret `KNOT_SSH_KEY`
-(mldsa44-ed25519 key "io@0xbf.ch github actions mirror" on bf's Tangled profile). Do not push to the knot copy: the
-next run overwrites it. cv, omni and personal projects have the knot as origin; for cv and omni,
-a workflow on Tangled's hosted spindle (`.tangled/workflows/mirror.yaml`, spindle secret `GITHUB_DEPLOY_KEY`) copies cv and omni to GitHub on every push.
+Each repository has one origin. A workflow copies all branches and tags to the other side on every
+push. Never push to the copy: the next run overwrites it.
+
+| Origin        | Repositories                                                         | Workflow                                                               | Secret                              |
+| ------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
+| GitHub        | apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
+| Knot          | cv, guestbook, omni, yap                                             | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
+| Knot, no copy | bb, ladae, marimo, placeholder, shop                                 | none                                                                   | none                                |
+
+The secret has the name of the forge that receives the push. There are no other mirror secrets.
+`KNOT_DEPLOY_KEY` is one mldsa44-ed25519 key on bf's Tangled profile. `GITHUB_DEPLOY_KEY` is one deploy
+key for each repository, ECDSA P-384 for new ones: GitHub has no hybrid key type. CI, GHCR images, the
+Typst releases and Renovate run on GitHub.
 
 Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on the 8 GitHub-primary repos
 (reinstalled 2026-12-17). It reads `renovate.json5` in

@@ -1,10 +1,14 @@
-# Run the local release checks with the pinned tools.
+# The same gates as `just check`, with the tools of flake.lock.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

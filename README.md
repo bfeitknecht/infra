@@ -135,3 +135,7 @@ SOPS with age. Files match `*.sops.yaml`. Flux decrypts them in the cluster.
 | [docs/web](docs/web) (`just serve`)              | docs site: atlas, journey, every doc |
 | [docs/presentation](docs/presentation/README.md) | slide deck                           |
 | [ROADMAP.md](ROADMAP.md)                         | open work                            |
+
+## License
+
+[MIT](LICENSE).

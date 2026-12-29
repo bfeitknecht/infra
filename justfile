@@ -1,9 +1,25 @@
-# List commands.
+# The commands for this repository.
+
+# List the recipes
 default:
     @just --list
 
-# Run the same gates as CI. No cluster access.
-check: (fmt "--check") lint test build
+_deps:
+    @cd docs/web && bun install --frozen-lockfile --silent
+
+# Serve the docs with live reload on http://127.0.0.1:8080
+[arg("port", long)]
+serve port="8080": _deps
+    cd docs/web && bun run serve {{ quote(port) }}
+
+# Build the documentation in docs/web/dist.
+build: _deps
+    cd docs/web && bun run build
+
+# Format every file (treefmt.toml) and update the talos/ fingerprint. `just fmt --check` only reports.
+fmt *flags:
+    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
+    @just fingerprint {{ if flags == "--check" { "--check" } else { "" } }}
 
 # Check scripts and documentation types.
 lint: _deps
@@ -15,18 +31,43 @@ test: _pins artifact
     bun test tests
     cd images/kms && go vet ./... && go test ./...
 
+# Everything CI runs: format check, lint, tests, build. No cluster access.
+check: (fmt "--check") lint test build
+
+# Tag vX.Y.Z and push. `--check` validates only. Never commits: tags a clean tree.
+[arg("version", pattern='[0-9]+\.[0-9]+\.[0-9]+')]
+[arg("check", long, value="yes")]
+release version check="no":
+    #!/usr/bin/env sh
+    set -eu
+    tag=v{{ version }}
+    check={{ check }}
+    rev=$(git rev-parse HEAD)
+    [ -z "$(git status --porcelain)" ] \
+      || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
+    git fetch -q origin
+    if git show-ref --verify --quiet "refs/tags/$tag"; then
+      echo "release: tag $tag exists" >&2; exit 1
+    fi
+    [ "$rev" = "$(git rev-parse origin/main)" ] \
+      || { echo "release: HEAD differs from origin/main" >&2; exit 1; }
+
+    just check
+    [ "$rev" = "$(git rev-parse HEAD)" ] && [ -z "$(git status --porcelain)" ] \
+      || { echo "release: checkout changed during checks" >&2; exit 1; }
+    if [ "$check" = yes ]; then echo "${tag} is ready"; exit 0; fi
+
+    # A release tag triggers publication and Flux reconciliation.
+    git tag -a "$tag" "$rev" -m "Release {{ version }}"
+    git push origin "refs/tags/$tag"
+    echo "release: pushed ${tag}; CI publishes ghcr.io/bfeitknecht/infra; Flux reconciles"
+
 _pins:
     bash scripts/pins.sh
 
 # Build all Kustomizations from the local Flux archive.
 artifact:
     bash scripts/artifact.sh
-
-# Format every file (treefmt.toml) and update the talos/ fingerprint. `just fmt --check` only reports.
-[positional-arguments]
-fmt *flags:
-    @if [ "$#" -eq 1 ] && [ "$1" = "--check" ]; then treefmt --ci; else treefmt "$@"; fi
-    @just fingerprint {{ if flags == "--check" { "--check" } else { "" } }}
 
 # Compare the node annotation with the expected fingerprint without Talos credentials.
 [positional-arguments]
@@ -114,46 +155,6 @@ talos *flags:
         run topf --nodes-filter "^${node}\$" apply --stabilization-duration=60s $dry
     done
     [ -n "$dry" ] || echo "talos: all nodes match talos/"
-
-_deps:
-    @cd docs/web && bun install --frozen-lockfile --silent
-
-# Build the documentation in docs/web/dist.
-build: _deps
-    cd docs/web && bun run build
-
-# Preview the docs on localhost and reload on change.
-[arg("port", long)]
-serve port="8080": _deps
-    cd docs/web && bun run serve {{ quote(port) }}
-
-# Tag vX.Y.Z and push. `--check` validates only. Never commits: tags a clean tree.
-[arg("version", pattern='[0-9]+\.[0-9]+\.[0-9]+')]
-[arg("check", long, value="yes")]
-release version check="no":
-    #!/usr/bin/env sh
-    set -eu
-    tag=v{{ version }}
-    check={{ check }}
-    rev=$(git rev-parse HEAD)
-    [ -z "$(git status --porcelain)" ] \
-      || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
-    git fetch -q origin
-    if git show-ref --verify --quiet "refs/tags/$tag"; then
-      echo "release: tag $tag exists" >&2; exit 1
-    fi
-    [ "$rev" = "$(git rev-parse origin/main)" ] \
-      || { echo "release: HEAD differs from origin/main" >&2; exit 1; }
-
-    just check
-    [ "$rev" = "$(git rev-parse HEAD)" ] && [ -z "$(git status --porcelain)" ] \
-      || { echo "release: checkout changed during checks" >&2; exit 1; }
-    if [ "$check" = yes ]; then echo "${tag} is ready"; exit 0; fi
-
-    # A release tag triggers publication and Flux reconciliation.
-    git tag -a "$tag" "$rev" -m "Release {{ version }}"
-    git push origin "refs/tags/$tag"
-    echo "release: pushed ${tag}; CI publishes ghcr.io/bfeitknecht/infra; Flux reconciles"
 
 # rbpi case CAD tool (hardware/rbpi/cad): stages, exports, drawings, renders. `just case --help`
 [positional-arguments]

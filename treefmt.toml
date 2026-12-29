@@ -1,43 +1,58 @@
 # One formatter per file type. `nix fmt`, `just fmt`, CI and Zed (format on
 # save, .zed/settings.json) all run treefmt with this file: the same output.
-excludes = ["*.sops.*", "flake.lock", "talos/output/*", "docs/web/bun.lock", "vendor/**"]
+excludes = ["*.lock", "*.sops.*", "talos/output/*", "vendor/**"]
 
 [formatter.nix]
 command = "nixfmt"
 includes = ["*.nix"]
 
-[formatter.yamlfmt]
-# the cluster tree; the style is in .yamlfmt
-command = "yamlfmt"
-includes = ["kubernetes/**/*.yaml", "talos/**/*.yaml"]
-
 [formatter.prettier]
 command = "prettier"
 options = ["--write"]
-includes = ["*.md", "*.css", "*.html", "*.js", "*.ts", "*.json", "*.json5", "*.yaml", "*.yml"]
+includes = [
+  "*.md",
+  "*.css",
+  "*.html",
+  "*.js",
+  "*.ts",
+  "*.json",
+  "*.json5",
+  "*.yaml",
+  "*.yml",
+]
 excludes = ["kubernetes/**/*.yaml", "talos/**/*.yaml"]
+
+[formatter.taplo]
+command = "taplo"
+options = ["format"]
+includes = ["*.toml"]
+
+[formatter.just]
+command = "just"
+options = ["--fmt", "--justfile"]
+includes = ["justfile"]
+
+[formatter.go]
+command = "gofmt"
+options = ["-w"]
+includes = ["*.go"]
 
 [formatter.ruff]
 command = "ruff"
 options = ["format"]
 includes = ["*.py"]
 
-[formatter.stylua]
-command = "stylua"
-options = ["--indent-type", "Spaces", "--indent-width", "2"]
-includes = ["*.lua"]
-
 [formatter.shfmt]
 command = "shfmt"
 options = ["--write", "--indent", "2"]
 includes = ["*.sh"]
 
-[formatter.gofmt]
-command = "gofmt"
-options = ["-w"]
-includes = ["*.go"]
+[formatter.stylua]
+command = "stylua"
+options = ["--indent-type", "Spaces", "--indent-width", "2"]
+includes = ["*.lua"]
 
-[formatter.just]
-command = "just"
-options = ["--fmt", "--justfile"]
-includes = ["justfile"]
+[formatter.yamlfmt]
+# the cluster tree; the style is in .yamlfmt
+command = "yamlfmt"
+includes = ["kubernetes/**/*.yaml", "talos/**/*.yaml"]

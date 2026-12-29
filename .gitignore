@@ -1,13 +1,16 @@
-.private
-.direnv
-kubeconfig
-talos/talosconfig
-/talosconfig
-talos/output
-docs/web/dist
-docs/web/node_modules
+# Common
+.DS_Store
+.direnv/
+.private/
 result
 result-*
+
+# This project
+kubeconfig
+talosconfig
+/talos/output/
+/docs/web/dist/
+node_modules/
 .ruff_cache/
 __pycache__/
 vendor/**/bin/

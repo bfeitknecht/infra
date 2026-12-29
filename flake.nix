@@ -1,32 +1,37 @@
 {
+  # The tools for this repository: `nix develop`, or direnv (`.envrc`).
   # After a lock update, compare talosctl and kubectl with talos/topf.yaml.
   description = "infra: cluster tools";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
 
   outputs =
-    { self, nixpkgs }:
+    { nixpkgs, ... }:
     let
-      forAllSystems = nixpkgs.lib.genAttrs [
+      systems = [
         "aarch64-darwin"
         "aarch64-linux"
         "x86_64-linux"
       ];
-      pkgsFor = system: nixpkgs.legacyPackages.${system};
-      # Use the same treefmt configuration in the editor, Just and CI.
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      # One formatter per file type (treefmt.toml). `nix fmt`, `just fmt`, CI
+      # and Zed's format on save all run this, so the output is the same.
       treefmt =
         pkgs:
         pkgs.writeShellApplication {
           name = "treefmt";
           runtimeInputs = [
-            pkgs.yamlfmt
             pkgs.nixfmt
             pkgs.prettier
-            pkgs.ruff
-            pkgs.stylua
-            pkgs.shfmt
+            pkgs.taplo
             pkgs.just
             pkgs.go
+            pkgs.ruff
+            pkgs.shfmt
+            pkgs.stylua
+            pkgs.yamlfmt
           ];
           text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
         };
@@ -63,60 +68,54 @@
             mainProgram = "topf";
           };
         });
+      # What `just check` needs. CI uses only this shell.
+      ci =
+        pkgs:
+        pkgs.mkShellNoCC {
+          packages = [
+            (treefmt pkgs)
+            pkgs.just
+            pkgs.bun
+            pkgs.fluxcd
+            pkgs.go
+            pkgs.jq
+            pkgs.kubectl
+            pkgs.shellcheck
+            pkgs.yq-go
+          ];
+        };
     in
     {
-      packages = forAllSystems (system: {
-        topf = topf (pkgsFor system);
+      packages = forAllSystems (pkgs: {
+        topf = topf pkgs;
       });
-
-      devShells = forAllSystems (
-        system:
-        let
-          pkgs = pkgsFor system;
-        in
-        {
-          ci = pkgs.mkShellNoCC {
-            packages = [
-              (treefmt pkgs)
-              pkgs.kubectl
-              pkgs.fluxcd
-              pkgs.just
-              pkgs.yq-go
-              pkgs.jq
-              pkgs.shellcheck
-              pkgs.bun
-              pkgs.go
-            ];
-          };
-          default = pkgs.mkShellNoCC {
-            inputsFrom = [ self.devShells.${system}.ci ];
-            packages = [
-              self.packages.${system}.topf
-              pkgs.talosctl
-              pkgs.kubernetes-helm
-              pkgs.kn
-              pkgs.cilium-cli
-              # secrets
-              pkgs.sops
-              pkgs.age
-              # the justfile, CI checks
-              pkgs.yamlfmt
-              # backups (k8up's restic repository), the oci control plane
-              pkgs.restic
-              # Remove when the nixpkgs pin includes the 2026-12-28 oci-cli fix.
-              (pkgs.oci-cli.overridePythonAttrs (old: {
-                pythonRelaxDeps = old.pythonRelaxDeps ++ [ "python-dateutil" ];
-              }))
-              # scripts: Python with uv (`uv run`), formatted by ruff
-              pkgs.python3
-              pkgs.uv
-              # rbpi case assembly sheets
-              pkgs.typst
-            ];
-          };
-        }
-      );
-
-      formatter = forAllSystems (system: treefmt (pkgsFor system));
+      devShells = forAllSystems (pkgs: {
+        ci = ci pkgs;
+        default = pkgs.mkShellNoCC {
+          inputsFrom = [ (ci pkgs) ];
+          packages = [
+            (topf pkgs)
+            pkgs.talosctl
+            pkgs.kubernetes-helm
+            pkgs.kn
+            pkgs.cilium-cli
+            # secrets
+            pkgs.sops
+            pkgs.age
+            # backups (k8up's restic repository), the oci control plane
+            pkgs.restic
+            # Remove when the nixpkgs pin includes the 2026-12-28 oci-cli fix.
+            (pkgs.oci-cli.overridePythonAttrs (old: {
+              pythonRelaxDeps = old.pythonRelaxDeps ++ [ "python-dateutil" ];
+            }))
+            # scripts: Python with uv (`uv run`), formatted by ruff
+            pkgs.python3
+            pkgs.uv
+            # rbpi case assembly sheets
+            pkgs.typst
+          ];
+        };
+      });
+      formatter = forAllSystems treefmt;
     };
 }

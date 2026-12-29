@@ -12,14 +12,14 @@ name: Mirror to the knot
 #       uses: bfeitknecht/infra/.github/workflows/mirror-knot.yaml@<sha>
 #       secrets: inherit
 #
-# Secret KNOT_SSH_KEY (per repo): the mldsa44-ed25519 key "io@0xbf.ch github
+# Secret KNOT_DEPLOY_KEY (per repo): the mldsa44-ed25519 key "io@0xbf.ch github
 # actions mirror" on bf's Tangled profile. The runner's OpenSSH (10.2) cannot
 # use this key type: ssh comes from nixpkgs (10.6 and newer).
 
 on:
   workflow_call:
     secrets:
-      KNOT_SSH_KEY:
+      KNOT_DEPLOY_KEY:
         required: true
 
 jobs:
@@ -36,14 +36,14 @@ jobs:
 
       - name: Push to the knot
         env:
-          KNOT_SSH_KEY: ${{ secrets.KNOT_SSH_KEY }}
+          KNOT_DEPLOY_KEY: ${{ secrets.KNOT_DEPLOY_KEY }}
           REPO: ${{ github.event.repository.name }}
           # the knot's host key (infra applications/knot, /data/ssh_host_key)
           KNOT_HOST_KEY: knot.0xbf.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBxKtMUCcwJlKyw714Xdnw9XfgBb4Hawn7ta4SnbvxjV
         run: |
           set -euo pipefail
           key="$RUNNER_TEMP/knot"
-          (umask 077 && printf '%s\n' "$KNOT_SSH_KEY" > "$key")
+          (umask 077 && printf '%s\n' "$KNOT_DEPLOY_KEY" > "$key")
           printf '%s\n' "$KNOT_HOST_KEY" > "$RUNNER_TEMP/known_hosts"
           # ^out: the man output is a second path
           ssh="$(nix build --no-link --print-out-paths 'nixpkgs#openssh^out')/bin/ssh"
