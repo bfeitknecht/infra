@@ -1881,8 +1881,8 @@
           <code>100.101.234.110:3900</code>). K8up has 15 schedules, including
           Time Machine and Immich. The media library is excluded. Backups run as
           root since <code>2026-12-18</code>. The PDS and etcd restore drill
-          passed on <code>2026-12-29</code>. Before importing family data, test
-          a calendar restore, check off-site capacity and encrypt the disks.
+          passed on <code>2026-12-29</code>. Before importing family data, check
+          off-site capacity and encrypt the disks.
         </div>
         <div class="grid disk-grid" id="diskcards"></div>
         <h3>Storage Classes</h3>
@@ -3252,14 +3252,6 @@
           svc: "stalwart",
         },
         {
-          id: "stalwart-restore",
-          prio: 1,
-          cat: "gate",
-          t: "Restore a Stalwart test calendar",
-          d: "Do this before importing personal data. The PDS and etcd restore drill passed on 29 December. See OPERATIONS.md section 9.",
-          svc: "stalwart",
-        },
-        {
           id: "disk-encryption",
           prio: 1,
           cat: "gate",
@@ -4204,6 +4196,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Stalwart restore passed. A test event from the iPhone came back from a fresh backup in an isolated Stalwart without network.",
+        ],
         [
           "2026-12-29",
           "Mapped the six worker filesystems. Recorded the encryption plan and rollback checks in Operations section 9. No disks changed.",
