@@ -30,10 +30,10 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        # Caddy follows the symlink /git/current. static-web-server refuses it.
+        # Caddy follows the symlink that git-sync updates.
         - name: caddy
           image: docker.io/library/caddy:2.11.9-alpine
-          command: [caddy, file-server, --root, /git/current, --listen, ":8080"]
+          command: [caddy, file-server, --root, /git/repo/current, --listen, ":8080"]
           env:
             - name: XDG_CONFIG_HOME
               value: /tmp
@@ -68,7 +68,8 @@ spec:
           args:
             - --repo=https://knot.0xbf.ch/0xbf.ch/shop
             - --ref=pages
-            - --root=/git
+            # Let UID 1000 create the repository. The mount belongs to root.
+            - --root=/git/repo
             - --link=current
             - --period=60s
             # The knot can be away for a while: keep the last site.

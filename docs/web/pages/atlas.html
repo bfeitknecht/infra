@@ -2272,7 +2272,7 @@
           id: "shop",
           name: "shop",
           cat: "web",
-          status: "live",
+          status: "broken",
           exp: "public",
           node: "any",
           tier: "1",
@@ -3238,9 +3238,17 @@
           id: "proxy-fix",
           prio: 1,
           cat: "manual",
-          t: "Disable kube-proxy explicitly in Talos",
-          d: "On anti preview the config with just talos --dry-run. Apply with just talos. Check Cilium and the DaemonSet before release.",
+          t: "Remove the remaining kube-proxy DaemonSet",
+          d: "Talos now disables kube-proxy. Approve removal of the old DaemonSet, then check DNS and service access.",
           svc: "cilium",
+        },
+        {
+          id: "shop-source",
+          prio: 1,
+          cat: "manual",
+          t: "Confirm the public shop repository",
+          d: "The knot could not find 0xbf.ch/shop. Check the public URL and the pages branch, then verify shop.0xbf.ch.",
+          svc: "shop",
         },
         {
           id: "calendar-family",
@@ -4203,6 +4211,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Applied v1.144.6. All nodes match the Talos fingerprint. Verified both DNS servers, Knative node selectors and three Stalwart calendars. Moved the shop checkout below the root-owned mount.",
+        ],
         [
           "2026-12-29",
           "Applied the upstream OCI CLI dependency fix in the full development shell. The CI shell does not include the Oracle CLI.",

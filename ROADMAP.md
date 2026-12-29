@@ -35,7 +35,9 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
       there. Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
-- [ ] **kube-proxy:** Talos recreated the DaemonSet after the control-plane reboot. Apply the explicit `enabled: false` patch on anti. Verify Cilium, check for a remaining DaemonSet and repeat DNS and service tests (atlas `proxy-fix`).
+- [x] **v1.144.6:** all three nodes report `3e5b9f0e7e74`. Cilium handles services. Both DNS servers resolve `placeholder.internal`. The Talos drift alerts cleared.
+- [ ] **kube-proxy:** Talos now sets `enabled: false`. Remove the remaining DaemonSet after approval. Repeat DNS and service tests (atlas `proxy-fix`).
+- [ ] **Shop:** confirm the public repository and its `pages` branch. The knot returned `repository not found` for `0xbf.ch/shop`. Verify the home page after the first sync.
 - [x] Prepared Talos 1.14.9, the matching etcd backup image, AdGuard Home 1.0.3 and the Talos fingerprint (#127 and #128).
 - [x] **Talos 1.14.9** (2026-12-29): all three nodes ready on Kubernetes 1.37.4. Cilium, CoreDNS and HTTP checks passed. All 15 backups and prunes succeeded. Confirmed the Navidrome snapshot.
 - [ ] **Kubernetes 1.38** (#120): wait for a compatible Talos release. Talos 1.14.9 supports Kubernetes through 1.37.x.
