@@ -27,6 +27,7 @@ Home-lab Talos Linux Kubernetes cluster. One control plane `oci` in cloud. Two w
 - **Wireless:** Intel Wireless-AC 9560 (802.11ac, Bluetooth 5)
 - **Role in cluster:** Talos **worker** node `rzbl` at `10.10.20.11`. Control plane is OCI Ampere A1 `oci` at `10.20.20.10`. Pi `rbpi` is also worker. GTX 1660 Ti is the only discrete GPU in cluster. No other node has GPU.
 - Note: 1660 Ti is CUDA-capable (Turing). It works with NVIDIA device plugin and GPU operator in Kubernetes. On Turing, Talos uses open-source NVIDIA modules `nvidia-open-gpu-kernel-modules-lts` + `nvidia-container-toolkit-lts` (580.x LTS). See `talos/schematic.rzbl.yaml`. Modules are baked into installer image. You cannot add extensions on running node.
+- **Known cause of a sudden drop: AC loss.** On 2026-12-28 the node lost AC at 13:40, ran on battery for 201 minutes and died at 17:00. It looked like a crash. Prometheus also shows AC off on 2026-12-20 at about 17:07, and the node booted again at about 23:50. The owner did not unplug it on 2026-12-28. Why AC went off is unknown: suspect the plug, the adapter or the cable. Check `node_power_supply_online` and `node_power_supply_capacity` first. The `NodeOnBattery` alert warns after 5 minutes.
 - **Gotcha:** Secure Boot must be off. After the battery ran empty on 2026-12-28, the firmware had it on again and the node did not boot. Turn it off in the BIOS setup.
 
 ## Control-plane node `oci`: Oracle Cloud Ampere A1 (arm64)
