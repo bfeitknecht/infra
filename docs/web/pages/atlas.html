@@ -3264,7 +3264,7 @@
           prio: 1,
           cat: "gate",
           t: "Declare disk encryption in Talos",
-          d: "Verify restores, offline unlock and key recovery. Move rbpi /var off microSD during the migration. Both knot and Marimo use nvme1.",
+          d: "Choose the unlock method. Test recovery on spare media. Follow Operations section 9. On rbpi, storage-nvme1 holds Marimo and knot. Check its UUID before moving /var.",
           svc: "storage",
         },
         {
@@ -4204,6 +4204,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Mapped the six worker filesystems. Recorded the encryption plan and rollback checks in Operations section 9. No disks changed.",
+        ],
         [
           "2026-12-29",
           "Restore drill passed. The PDS and etcd snapshots of that night restored to an encrypted image on anti. All 27 PDS records match the live server. The etcd hash check and restore passed.",

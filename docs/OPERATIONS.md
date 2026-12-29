@@ -450,6 +450,63 @@ Watch out for:
 The drill does not prove a cluster start from the etcd copy (section 11), a k8up `Restore`
 into a PVC, or the other backups.
 
+### Worker disk migration plan (2026-12-29, not applied)
+
+Prometheus reported these sizes and free space in GiB. Device names can change at boot.
+Check the serial, partition UUID, filesystem UUID and mount on anti before each move.
+Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
+
+| Node | Mount under `/var`  | Device today | Size | Free | Contents                           |
+| ---- | ------------------- | ------------ | ---- | ---- | ---------------------------------- |
+| rbpi | `/var` itself       | mmcblk0p6    | 56   | 35   | EPHEMERAL, LAN state               |
+| rbpi | `mnt/storage-nvme1` | nvme0n1p1    | 232  | 227  | knot, Marimo                       |
+| rbpi | `mnt/storage-nvme0` | nvme1n1p1    | 238  | 220  | other PVCs                         |
+| rzbl | `/var` itself       | nvme0n1p1    | 99   | 46   | EPHEMERAL, LAN state               |
+| rzbl | `mnt/storage-nvme0` | nvme0n1p2    | 831  | 807  | databases and app data             |
+| rzbl | `mnt/storage-ssd0`  | sda1         | 3724 | 3175 | media, photos, files, Time Machine |
+
+**Unlock decision.** Prefer Talos LUKS2 with a TPM2 on a node that supports it. Verify
+the boot policy and TPM first. For a node without a TPM, test a separate LAN key
+server that starts without cluster DNS, DHCP, storage or WAN. A key on the same
+unencrypted boot media does not protect against theft of the node. Include `STATE`
+in the threat model: it holds the machine config. Verify key support for each volume.
+Keep a separate recovery key for each volume offline, outside the node. Prove recovery
+on a throwaway disk without the normal key source before touching live storage.
+
+**Before each cutover.** Confirm a recent error-free backup and restore the workload.
+Check available space in bytes, including the temporary copy. Keep an independent copy
+of data outside K8up, especially the media library. Check AC, backup jobs, active agents
+and the other LAN server. Save DHCP leases and DNS state from `/var/lib/lan-dhcp` and
+`/var/lib/lan-dns`. Keep console access and the old boot media. Get explicit approval
+for each disk by serial. Never use the device names in this table as wipe targets.
+
+1. Start with Marimo, then knot. The current PV paths are fixed and the reclaim policy
+   is `Delete`. Keep the original claims. Use separate claims on rbpi `storage-nvme0`
+   and verify the actual paths. Stop one writer at a time. Copy ownership, modes, ACLs,
+   xattrs and hard links. Compare checksums and metadata. Switch the workload in Git.
+   Test a notebook and a knot clone. Keep writes paused until the tests pass.
+   To roll back, point the workload at the original claim. If writes resumed, stop
+   and reconcile changes first. Check the backup schedule covers the new claim.
+2. Confirm no PV, pod or host process still needs `storage-nvme1` (XFS UUID
+   `96f27bd1-0f92-4ed3-b86f-de8b690bf997`). Verify independent restores before
+   giving up the original copies. XFS cannot shrink. Prepare a separate Talos change
+   for an encrypted 64 GiB `EPHEMERAL` and an encrypted `UserVolumeConfig` on the
+   remaining space. Rehearse on spare media. Talos discovers an existing EPHEMERAL
+   label before provisioning. Keep the old microSD offline and use fresh boot media
+   for the switch. Check the boot target, mounts, LAN state, DNS and DHCP before
+   allowing workloads back. Boot the old card for rollback with the new disk isolated.
+3. Move the remaining rbpi workloads to encrypted storage one at a time. Verify each
+   restore and application before reclaiming `storage-nvme0`. Keep the backup relay
+   and recovery tools accessible. Verify a cold boot without WAN and offline recovery.
+4. Resolve the rzbl power issue first. Stage the NVMe data on independent encrypted
+   storage. Its two partitions share a disk. Restore Postgres from tested dumps.
+   Migrate the SATA SSD separately. Reserve space for all files, including the
+   excluded media library. Do not count free space on the disk being replaced.
+   Verify Time Machine, file access and photos before retiring the old copy.
+
+After each move, check a fresh backup, a restore, Flux and application access.
+Do not retire the rollback copy until all four pass.
+
 ## 10. Workspace conventions
 
 Use the repository flake and `just` to list its commands. Both infra and omni

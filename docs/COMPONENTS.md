@@ -330,6 +330,10 @@ its next interval. Keep the `admin` context out of unattended tasks.
 - Storage: rbpi `/var` (EPHEMERAL: images, logs, emptyDir, LAN DHCP and DNS state) is on the 64 GB microSD card; the move to NVMe is in `ROADMAP.md`. On both workers the kubelet removes images unused for 7 days and starts cleanup at 70% disk use (`talos/patches/worker/03-kubelet.yaml`; the default is 85%, no age limit). rbpi mounts its two existing xfs partitions with `ExistingVolumeConfig` (by fs UUID) at `/var/mnt/storage-nvme0|1`. rzbl: Talos on SanDisk USB stick (`/dev/sdb`), `/var` (EPHEMERAL) is 100 GiB on NVMe, user volumes `/var/mnt/storage-nvme0` (rest of NVMe) and `/var/mnt/storage-ssd0` (4 TB SATA). local-path `nodePathMap` lists both nodes.
 - Image Factory: topf computes schematic IDs locally. A new schematic is unknown to the factory (installer pull 404, node stuck in Booting). `just talos` always passes `--submit-to-factory` to `topf upgrade`.
 
+See the [worker disk migration plan](OPERATIONS.md#worker-disk-migration-plan-2026-12-29-not-applied).
+On rbpi `storage-nvme1` was `nvme0n1p1` on 29 December. Identify the disk by serial
+and filesystem UUID. Local-path PVC deletion can delete the data.
+
 ## Debugging playbook
 
 Start with the [cluster debugging playbook](CLUSTER.md#debugging-playbook). After a Cilium restart, check for pods that lost their endpoint.

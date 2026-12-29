@@ -20,6 +20,7 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [x] **Backup coverage:** 15 K8up schedules include Time Machine, Immich files and media configs. The media library is excluded. Rehearsed the PDS and etcd restore commands with test data.
 - [x] **Restore drill** (2026-12-29): restored the PDS and etcd snapshots of that night to an encrypted image on anti. All checks passed. Results: `docs/OPERATIONS.md` section 9.
 - [ ] **Backup checks:** alert on restic file errors even when the job succeeds. Set an off-site budget for Immich that includes the space Time Machine already uses. Track devil `/home` in `omni/ROADMAP.md`.
+- [x] Recorded the worker disk inventory, migration order and rollback gates in [Operations](docs/OPERATIONS.md#worker-disk-migration-plan-2026-12-29-not-applied).
 - [ ] **Declarative disk encryption:** protect the Talos data volumes on
       rbpi and rzbl before bulk imports. Include Stalwart, Immich, Dawarich
       and their databases. Inventory existing volumes and verify restores.
