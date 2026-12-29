@@ -12,8 +12,8 @@ name: Mirror to the knot
 #       uses: bfeitknecht/infra/.github/workflows/mirror-knot.yaml@<sha>
 #       secrets: inherit
 #
-# Secret KNOT_DEPLOY_KEY (per repo): the mldsa44-ed25519 key "io@0xbf.ch github
-# actions mirror" on bf's Tangled profile. The runner's OpenSSH (10.2) cannot
+# Secret KNOT_DEPLOY_KEY (per repo): the mldsa44-ed25519 key "KNOT_DEPLOY_KEY
+# (GitHub Actions mirror)" on bf's Tangled profile. The runner's OpenSSH (10.2) cannot
 # use this key type: ssh comes from nixpkgs (10.6 and newer).
 
 on:

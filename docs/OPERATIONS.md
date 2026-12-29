@@ -306,6 +306,25 @@ The secret has the name of the forge that receives the push. There are no other 
 key for each repository, ECDSA P-384 for new ones: GitHub has no hybrid key type. CI, GHCR images, the
 Typst releases and Renovate run on GitHub.
 
+A new project starts from the template `bfeitknecht/template`. Its README has the steps. For the copy,
+make a key in a temporary directory, set the secret, delete the directory:
+
+```nu
+# origin is the knot, the copy is on GitHub
+ssh-keygen -t ecdsa -b 384 -N '' -f key
+gh repo create bfeitknecht/NAME --public
+gh repo deploy-key add key.pub -R bfeitknecht/NAME --allow-write -t "Tangled mirror"
+open --raw key | tg secret add GITHUB_DEPLOY_KEY -R 0xbf.ch/NAME
+# origin is GitHub, the copy is on the knot
+nix shell nixpkgs#openssh^out -c ssh-keygen -t mldsa44-ed25519 -N '' -f key
+tg repo create NAME --knot knot.0xbf.ch
+tg ssh-key add key.pub
+open --raw key | gh secret set KNOT_DEPLOY_KEY -R bfeitknecht/NAME
+```
+
+The private part of `KNOT_DEPLOY_KEY` is only in the GitHub secrets. Thus a new GitHub repository gets a
+key of its own.
+
 Renovate is the Mend Renovate GitHub App (github.com/apps/renovate) on the 8 GitHub-primary repos
 (reinstalled 2026-12-17). It reads `renovate.json5` in
 each repo (shared preset: infra `renovate/default.json5`) and opens PRs; the Dependency Dashboard
