@@ -1,5 +1,5 @@
-# Cilium replaces kube-proxy (kubeProxyReplacement in cilium.yaml). Talos does
-# not delete a DaemonSet that already runs: see ROADMAP.md, kube-proxy.
+# Cilium replaces kube-proxy. If this document is absent, Talos 1.14
+# falls back to the legacy proxy settings, which enable kube-proxy.
 apiVersion: v1alpha1
 kind: KubeProxyConfig
-$patch: delete
+enabled: false

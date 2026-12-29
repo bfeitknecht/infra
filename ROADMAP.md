@@ -1,10 +1,10 @@
 # Roadmap
 
-Status as of 2026-12-28. Three lanes: **infra** (this repo), **omni** (Nix), **web** (apex, glob, exhib, whims). Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you". See `README.md` for placement.
+Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **web** (apex, glob, exhib, whims). Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you". See `README.md` for placement.
 
 ## Where things stand
 
-- **Cluster:** 3 nodes, Talos 1.14.8 and K8s 1.37.4. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
+- **Cluster:** 3 nodes, Talos 1.14.9 and K8s 1.37.4. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
 - **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors cv and omni to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch`, glob `blog.0xbf.ch`, exhib `gallery.0xbf.ch`, shop `shop.0xbf.ch`, knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
@@ -35,10 +35,9 @@ Status as of 2026-12-28. Three lanes: **infra** (this repo), **omni** (Nix), **w
       there. Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
-- [x] **kube-proxy** removed (2026-12-28). Host, pod, public and internal checks
-      are the same as before.
+- [ ] **kube-proxy:** Talos recreated the DaemonSet after the control-plane reboot. Apply the explicit `enabled: false` patch on anti. Verify Cilium, check for a remaining DaemonSet and repeat DNS and service tests (atlas `proxy-fix`).
 - [x] Prepared Talos 1.14.9, the matching etcd backup image, AdGuard Home 1.0.3 and the Talos fingerprint (#127 and #128).
-- [ ] **Talos 1.14.9:** check that backups and prunes finished and no other agents are active. Run `just talos --dry-run` then `just talos` on anti outside the backup window (01:30 to 09:00). Verify networking after each reboot. Check the Navidrome backup before release (atlas `talos-upgrade`).
+- [x] **Talos 1.14.9** (2026-12-29): all three nodes ready on Kubernetes 1.37.4. Cilium, CoreDNS and HTTP checks passed. All 15 backups and prunes succeeded. Confirmed the Navidrome snapshot.
 - [ ] **Kubernetes 1.38** (#120): wait for a compatible Talos release. Talos 1.14.9 supports Kubernetes through 1.37.x.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).

@@ -3235,12 +3235,12 @@
       // In the order to work through them, within each priority.
       const NEEDS = [
         {
-          id: "talos-upgrade",
+          id: "proxy-fix",
           prio: 1,
           cat: "manual",
-          t: "Talos 1.14.9: schedule the reboots",
-          d: "Confirm backups and prunes finished and agents are idle. On anti run just talos --dry-run, then just talos. Check rzbl, rbpi and oci in turn. Keep Kubernetes on 1.37.4.",
-          svc: null,
+          t: "Disable kube-proxy explicitly in Talos",
+          d: "On anti preview the config with just talos --dry-run. Apply with just talos. Check Cilium and the DaemonSet before release.",
+          svc: "cilium",
         },
         {
           id: "calendar-family",
@@ -4203,6 +4203,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Verified Talos 1.14.9 on all three nodes and all 15 overnight backups and prunes. Prepared an explicit kube-proxy disable after Talos recreated it on reboot.",
+        ],
         [
           "2026-12-29",
           "Prepared Talos 1.14.9 with its etcd backup image and AdGuard Home 1.0.3 on both DNS paths. Kubernetes 1.38 needs a newer Talos release.",
@@ -7582,7 +7586,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         [
           "pi",
           "Raspberry Pi 5",
-          "16 GB RAM · 1 GbE · Talos 1.14.8",
+          `16 GB RAM · 1 GbE · Talos ${META.talos}`,
           300,
           272,
           240,
