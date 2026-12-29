@@ -465,13 +465,22 @@ Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 | rzbl | `mnt/storage-nvme0` | nvme0n1p2    | 831  | 807  | databases and app data             |
 | rzbl | `mnt/storage-ssd0`  | sda1         | 3724 | 3175 | media, photos, files, Time Machine |
 
-**Unlock decision.** Prefer Talos LUKS2 with a TPM2 on a node that supports it. Verify
-the boot policy and TPM first. For a node without a TPM, test a separate LAN key
-server that starts without cluster DNS, DHCP, storage or WAN. A key on the same
-unencrypted boot media does not protect against theft of the node. Include `STATE`
-in the threat model: it holds the machine config. Verify key support for each volume.
-Keep a separate recovery key for each volume offline, outside the node. Prove recovery
-on a throwaway disk without the normal key source before touching live storage.
+**Unlock decision (owner, 2026-12-29): a key server (Talos KMS) on oci.** A stolen node
+cannot open its data volumes after the owner turns the key off. The price: a node cannot
+open them after a restart without WAN or without oci. This replaces the earlier wish for
+a boot without WAN. Not built yet. Limits to design around:
+
+- `STATE` cannot use this key. Talos needs the network before it opens `STATE`, and the
+  static IP of both workers is in the machine config inside `STATE`. DHCP cannot help: the
+  DHCP server runs on these nodes. `STATE` holds node secrets, so after a theft also revoke
+  the node and its Tailscale key. rzbl has a TPM 2.0, rbpi has none.
+- Do not add a `static` recovery key: the passphrase would be in the machine config on the
+  unencrypted `STATE`. Talos also syncs the key slots with the config, so do not count on
+  a slot added by hand. The recovery material is an offline copy of the KMS master key.
+  Prove that a second KMS with this copy opens a throwaway disk.
+- Tailscale and the cluster start after `/var`. The nodes must reach the KMS on the public
+  address of oci with TLS. Limit who can call it, and test how to turn off one node.
+  Today the oci security list allows only UDP 41641.
 
 **Before each cutover.** Confirm a recent error-free backup and restore the workload.
 Check available space in bytes, including the temporary copy. Keep an independent copy
@@ -497,7 +506,8 @@ for each disk by serial. Never use the device names in this table as wipe target
    allowing workloads back. Boot the old card for rollback with the new disk isolated.
 3. Move the remaining rbpi workloads to encrypted storage one at a time. Verify each
    restore and application before reclaiming `storage-nvme0`. Keep the backup relay
-   and recovery tools accessible. Verify a cold boot without WAN and offline recovery.
+   and recovery tools accessible. Verify a cold boot with the KMS, the behavior without WAN,
+   and offline recovery.
 4. Resolve the rzbl power issue first. Stage the NVMe data on independent encrypted
    storage. Its two partitions share a disk. Restore Postgres from tested dumps.
    Migrate the SATA SSD separately. Reserve space for all files, including the
