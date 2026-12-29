@@ -203,7 +203,7 @@ By hand, in the *arr apps:
 - **copyparty** (`files.0xbf.ch`): login through authentik. Your folder `/u/bf`, the family's
   `/shared`. Share links (`/shr/...`) open without an account. `copyparty.internal` still takes
   the password of `bf` (in `copyparty-config`).
-- **Gallery editor** (`exhib.internal`, LAN or Tailscale, only you): the `just manifest` editor in the
+- **Gallery editor** (`exhib.internal`, LAN or Tailscale, only you): the `just new` editor in the
   browser. Open any item or make a new one, add or delete files, set order, cover, crop,
   captions; **save** keeps a draft, **publish** puts it live (deleted files go to a trash
   folder). Monthly album: kind collection, sort "date". More: the exhib manual section 1.1.
@@ -240,7 +240,7 @@ Only the saved code ships. Visitors can read it. Workspace files stay private.
 Open `https://marimo.0xbf.ch/<slug>/` without signing in. Test a control.
 
 For a local file, use a cluster context with `pods/exec` access in `marimo`.
-Run `just deploy ~/Projects/study.py` in `~/Projects/marimo`.
+Run `just publish ~/Projects/study.py` in `~/Projects/marimo`.
 
 ### Model gateway (LiteLLM)
 
@@ -294,11 +294,12 @@ Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 Each repository has one origin. A workflow copies all branches and tags to the other side on every
 push. Never push to the copy: the next run overwrites it.
 
-| Origin        | Repositories                                                         | Workflow                                                               | Secret                              |
-| ------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
-| GitHub        | apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
-| Knot          | cv, guestbook, omni, yap                                             | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
-| Knot, no copy | bb, ladae, marimo, placeholder, shop                                 | none                                                                   | none                                |
+| Origin          | Repositories                                                         | Workflow                                                               | Secret                              |
+| --------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
+| GitHub, no copy | template                                                             | none                                                                   | none                                |
+| GitHub          | apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
+| Knot            | bb, cv, guestbook, ladae, marimo, omni, placeholder, yap             | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
+| Knot, no copy   | shop                                                                 | none                                                                   | none                                |
 
 The secret has the name of the forge that receives the push. There are no other mirror secrets.
 `KNOT_DEPLOY_KEY` is one mldsa44-ed25519 key on bf's Tangled profile. `GITHUB_DEPLOY_KEY` is one deploy
@@ -383,7 +384,7 @@ straight to apex. Remove Anubis and the prefix goes with it.
 
 k8up sends restic snapshots to Garage through `tailscale-relay`. If the NAS IP
 changes, check `tailscale status | find ugreen` and update the relay in Git.
-`just artifact` rejects non-root backup jobs. A successful Job alone does not
+`bash scripts/artifact.sh` rejects non-root backup jobs. A successful Job alone does not
 prove that restic read all files. Check for zero errors and plausible byte counts.
 
 ### Restore drill (PDS and etcd)
@@ -578,8 +579,8 @@ Do not retire the rollback copy until all four pass.
 ## 10. Workspace conventions
 
 Use the repository flake and `just` to list its commands. Both infra and omni
-provide `fmt`, `fmt --check`, `lint`, `test` and `check`. Infra also has
-`artifact`, `build`, `serve` and `release`. Run `just test` in the checkout
+provide `fmt`, `test` and `check`. Infra also has `serve`, `build`, `generate`,
+`clean`, `release` and `talos`. The names mean the same in every project. Run `just test` in the checkout
 you want to check. It includes local edits. Run `just check` before a commit.
 
 ## 11. Talos and a rebuild
@@ -595,7 +596,7 @@ needs `talos/talosconfig` (`cd talos; topf talosconfig`) and the tailnet.
 2. `just talos --dry-run`: read the diff.
 3. `just talos`. topf shows each diff and asks before it applies it. After a dry-run you
    have read: `just talos --yes` answers every prompt with yes.
-4. `just release X.Y.Z` (the drift alert compares the nodes with the new fingerprint).
+4. `just release --patch` (the drift alert compares the nodes with the new fingerprint).
 
 If a node stops the run, fix the cause and run `just talos` again.
 

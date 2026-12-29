@@ -5,7 +5,7 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
 ## Where things stand
 
 - **Cluster:** 3 nodes, Talos 1.14.9 and K8s 1.37.4. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
-- **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors cv and omni to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
+- **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors them, except shop, to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch`, glob `blog.0xbf.ch`, exhib `gallery.0xbf.ch`, shop `shop.0xbf.ch`, knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU), litellm, marimohub.
@@ -300,7 +300,7 @@ Rotate old credentials above even where the algorithm already meets policy.
 
 - [ ] Identity: atproto login source.
 - [ ] **Dependency updates for cv and omni:** choose how to check dependencies on the knot. The GitHub copies are mirrors.
-- [ ] **DX sweep across all repos** (owner, 2026-12-16): apex, exhib, glob, thyme, syndicate, cv, finma, spicky, infra, omni. Unify developer experience and API surfaces: same justfile recipes (fmt, check, release), same flake and devShell shape, same CI, same docs layout, same look and feel.
+- [x] **DX sweep across all repos** (owner, 2026-12-16; done 2026-12-29): the same just commands, flake, formatter, CI, AGENTS.md and mirror secrets in all 17 projects. New projects start from the GitHub template `bfeitknecht/template`.
 
 ## Done (recent)
 

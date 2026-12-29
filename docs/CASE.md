@@ -425,7 +425,7 @@ arms start on the L4 standoffs.
 ## Parameters
 
 Change a value in SolidCraft (Parameters) or with `parameters.change`. All
-features follow. Then run `just case build`. Main parameters:
+features follow. Then run `just generate --cad`. Main parameters:
 
 | Name                            | Value             | Meaning                                                 |
 | :------------------------------ | :---------------- | :------------------------------------------------------ |
@@ -495,7 +495,7 @@ features follow. Then run `just case build`. Main parameters:
 
 ## Checks
 
-`just case check` (2026-12-28, v9):
+`uv run rbpi-case check` (2026-12-28, v9):
 
 - No feature in error.
 - Outside: 73.00 × 155.00 × 187.00 mm.
@@ -552,13 +552,14 @@ With the parts in hand:
 session. `solidcraft-cli` comes with the SolidCraft app, not the flake.
 
 ```nu
-just case build        # everything below, in one session
-just case check        # features in error, outside size, interference
-just case export       # 3MF, DXF, STEP
-just case drawings     # PDF, PNGs; saves the sheets into the design
-just case stills       # renders/*.png
-just case animation    # exploded.gif, exploded-back.gif
-just case assembly     # assembly PDF and PNGs, fit-test.3mf
+just generate --cad                       # everything below, in one session
+cd hardware/rbpi/cad                      # the single steps:
+uv run rbpi-case check        # features in error, outside size, interference
+uv run rbpi-case export       # 3MF, DXF, STEP
+uv run rbpi-case drawings     # PDF, PNGs; saves the sheets into the design
+uv run rbpi-case stills       # renders/*.png
+uv run rbpi-case animation    # exploded.gif, exploded-back.gif
+uv run rbpi-case assembly     # assembly PDF and PNGs, fit-test.3mf
 ```
 
 The first command after a design change takes about 7 min: it rebuilds the
@@ -578,8 +579,8 @@ Traps:
   cut through the leads. `render.py` moves them in stages (`PARTS`).
 
 To rebuild the design from nothing: insert `parts/rbpi-parts.step` into a new
-design, save it, then run `just case --design <file> apply <stages>` with all stages in
-the order that `just case apply --help` prints. Turn the threads off
+design, save it, then run `uv run rbpi-case --design <file> apply <stages>` with all stages in
+the order that `uv run rbpi-case apply --help` prints. Turn the threads off
 before `v7_stage9` and on after `v7_stage11`. This full replay is not tested; `v8` and
 `v9` on the v7 design are.
 

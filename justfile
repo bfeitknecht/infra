@@ -1,11 +1,8 @@
 # The commands for this repository.
 
-# List the recipes
+# List the commands
 default:
     @just --list
-
-_deps:
-    @cd docs/web && bun install --frozen-lockfile --silent
 
 # Serve the docs with live reload on http://127.0.0.1:8080
 [arg("port", long)]
@@ -16,81 +13,61 @@ serve port="8080": _deps
 build: _deps
     cd docs/web && bun run build
 
-# Format every file (treefmt.toml) and update the talos/ fingerprint. `just fmt --check` only reports.
-fmt *flags:
-    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
-    @just fingerprint {{ if flags == "--check" { "--check" } else { "" } }}
+# Remake files that git keeps: --cad (exports, drawings and renders of the rbpi case; docs/CASE.md has the single steps)
+[arg("cad", long, value="yes")]
+generate cad="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -z "{{ cad }}" ]]; then echo "generate: choose --cad"; fi
+    if [[ -n "{{ cad }}" ]]; then
+        cd hardware/rbpi/cad && uv run rbpi-case build
+    fi
 
-# Check scripts and documentation types.
-lint: _deps
-    shellcheck scripts/*.sh
-    cd docs/web && bun run typecheck
+# Format every file (treefmt.toml) and update the talos/ fingerprint. --check only reports.
+[arg("check", long, value="--ci")]
+fmt check="":
+    treefmt {{ check }}
+    @just _fingerprint {{ if check == "" { "" } else { "--check" } }}
 
 # Check pins, the Flux payload and regressions.
-test: _pins artifact
+test: _pins _artifact
     bun test tests
     cd images/kms && go vet ./... && go test ./...
 
-# Everything CI runs: format check, lint, tests, build. No cluster access.
-check: (fmt "--check") lint test build
+# Everything CI runs: format, lint, tests, build. No cluster access.
+check: (fmt "--ci") _lint test build
 
-# Tag vX.Y.Z and push. `--check` validates only. Never commits: tags a clean tree.
-[arg("version", pattern='[0-9]+\.[0-9]+\.[0-9]+')]
+# Remove build output
+clean:
+    rm -rf docs/web/dist
+
+# Tag the next version and push. This deploys to the live cluster. --check only validates.
 [arg("check", long, value="yes")]
-release version check="no":
-    #!/usr/bin/env sh
-    set -eu
-    tag=v{{ version }}
-    check={{ check }}
-    rev=$(git rev-parse HEAD)
-    [ -z "$(git status --porcelain)" ] \
-      || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
+[arg("major", long, value="major")]
+[arg("minor", long, value="minor")]
+[arg("patch", long, value="patch")]
+[group("on request")]
+release major="" minor="" patch="" check="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q --tags origin
+    current="$(git -c versionsort.suffix=- tag --list 'v[0-9]*' --sort=-v:refname | sed -n '1s/^v//p')"
+    version="$(just _next "${current:-0.0.0}" "{{ major + minor + patch }}" "")"
+    tag="v${version}"
+    stop() { echo "release: $1" >&2; exit 1; }
     git fetch -q origin
-    if git show-ref --verify --quiet "refs/tags/$tag"; then
-      echo "release: tag $tag exists" >&2; exit 1
-    fi
-    [ "$rev" = "$(git rev-parse origin/main)" ] \
-      || { echo "release: HEAD differs from origin/main" >&2; exit 1; }
-
+    head="$(git rev-parse HEAD)"
+    [[ -z "$(git status --porcelain)" ]] || stop "the working tree is not clean; commit first"
+    [[ "${head}" == "$(git rev-parse origin/main)" ]] || stop "HEAD differs from origin/main; push or pull first"
     just check
-    [ "$rev" = "$(git rev-parse HEAD)" ] && [ -z "$(git status --porcelain)" ] \
-      || { echo "release: checkout changed during checks" >&2; exit 1; }
-    if [ "$check" = yes ]; then echo "${tag} is ready"; exit 0; fi
-
-    # A release tag triggers publication and Flux reconciliation.
-    git tag -a "$tag" "$rev" -m "Release {{ version }}"
-    git push origin "refs/tags/$tag"
-    echo "release: pushed ${tag}; CI publishes ghcr.io/bfeitknecht/infra; Flux reconciles"
-
-_pins:
-    bash scripts/pins.sh
-
-# Build all Kustomizations from the local Flux archive.
-artifact:
-    bash scripts/artifact.sh
-
-# Compare the node annotation with the expected fingerprint without Talos credentials.
-[positional-arguments]
-[private]
-fingerprint *flags:
-    #!/usr/bin/env sh
-    set -eu
-    out=talos/patches/all/05-revision.yaml
-    rule=kubernetes/infrastructure/monitoring/talos-drift.yaml
-    rev="$(git ls-files -co --exclude-standard talos | grep -vxF "$out" | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)"
-    if grep -qF "\"${rev}\"" "$out" && grep -qF "\"${rev}\"" "$rule"; then exit 0; fi
-    case "${1:-}" in
-      --check)
-        echo "fingerprint: talos/ changed; run 'just fmt', commit, then 'just talos'" >&2
-        exit 1
-        ;;
-    esac
-    sed -i.bak -E "s/(talos-rev: )\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$out"
-    sed -i.bak -E "s/(annotation_0xbf_ch_talos_rev=)\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$rule"
-    rm -f "$out.bak" "$rule.bak"
-    echo "fingerprint: ${rev}: commit, then 'just talos'"
+    [[ -z "$(git status --porcelain)" && "${head}" == "$(git rev-parse HEAD)" ]] || stop "the checkout changed during the checks"
+    if [[ -n "{{ check }}" ]]; then echo "release: ${tag} is ready"; exit; fi
+    git tag -a --cleanup=whitespace "${tag}" "${head}" -m "Release ${version}"
+    git push origin "refs/tags/${tag}"
+    echo "release: pushed ${tag}; CI publishes the Flux artifact and Flux deploys it"
 
 # Update nodes one at a time. Use --dry-run to preview. See docs/OPERATIONS.md section 11 for --bootstrap and --yes.
+[group("on request")]
 [positional-arguments]
 talos *flags:
     #!/usr/bin/env sh
@@ -156,7 +133,58 @@ talos *flags:
     done
     [ -n "$dry" ] || echo "talos: all nodes match talos/"
 
-# rbpi case CAD tool (hardware/rbpi/cad): stages, exports, drawings, renders. `just case --help`
+_deps:
+    @cd docs/web && bun install --frozen-lockfile --silent
+
+# Check scripts and documentation types.
+_lint: _deps
+    shellcheck scripts/*.sh
+    cd docs/web && bun run typecheck
+
+_pins:
+    bash scripts/pins.sh
+
+# Build all Kustomizations from the local Flux archive.
+_artifact:
+    bash scripts/artifact.sh
+
+# Compare the node annotation with the expected fingerprint without Talos credentials.
 [positional-arguments]
-case *args:
-    cd hardware/rbpi/cad && uv run rbpi-case "$@"
+_fingerprint *flags:
+    #!/usr/bin/env sh
+    set -eu
+    out=talos/patches/all/05-revision.yaml
+    rule=kubernetes/infrastructure/monitoring/talos-drift.yaml
+    rev="$(git ls-files -co --exclude-standard talos | grep -vxF "$out" | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)"
+    if grep -qF "\"${rev}\"" "$out" && grep -qF "\"${rev}\"" "$rule"; then exit 0; fi
+    case "${1:-}" in
+      --check)
+        echo "fingerprint: talos/ changed; run 'just fmt', commit, then 'just talos'" >&2
+        exit 1
+        ;;
+    esac
+    sed -i.bak -E "s/(talos-rev: )\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$out"
+    sed -i.bak -E "s/(annotation_0xbf_ch_talos_rev=)\"[0-9a-f]{12}\"/\\1\"${rev}\"/" "$rule"
+    rm -f "$out.bak" "$rule.bak"
+    echo "fingerprint: ${rev}: commit, then 'just talos'"
+
+# Print the version after `current`. A level ends a pre-release: 0.3.0-rc.1, minor, gives 0.3.0.
+[positional-arguments]
+_next current level pre="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ "$1" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-([a-z]+)\.([0-9]+))?$ ]] || { echo "version '$1' is not X.Y.Z or X.Y.Z-name.N" >&2; exit 1; }
+    major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}" name="${BASH_REMATCH[5]}" number="${BASH_REMATCH[6]}"
+    [[ "$3" =~ ^[a-z]*$ ]] || { echo "--pre takes a name such as rc, alpha or preview" >&2; exit 1; }
+    end=""
+    if [[ -n "$name" && -z "$3" ]]; then end=yes; fi
+    case "$2" in
+        major) if [[ -z "$end" || "$minor.$patch" != 0.0 ]]; then major=$((major + 1)); fi; minor=0 patch=0 ;;
+        minor) if [[ -z "$end" || "$patch" != 0 ]]; then minor=$((minor + 1)); fi; patch=0 ;;
+        patch) if [[ -z "$end" ]]; then patch=$((patch + 1)); fi ;;
+        "") [[ -n "$name" && -n "$3" ]] || { echo "choose one: --major, --minor or --patch" >&2; exit 1; } ;;
+        *) echo "choose only one: --major, --minor or --patch" >&2; exit 1 ;;
+    esac
+    if [[ -z "$3" ]]; then echo "$major.$minor.$patch"
+    elif [[ -z "$2" && "$name" == "$3" ]]; then echo "$major.$minor.$patch-$3.$((number + 1))"
+    else echo "$major.$minor.$patch-$3.1"; fi

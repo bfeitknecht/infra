@@ -10,6 +10,10 @@ name: Publish Image
 #         packages: write
 #       uses: bfeitknecht/infra/.github/workflows/publish-image.yaml@main
 #
+# A tag vX.Y.Z pushes :vX.Y.Z and :latest. A pre-release (vX.Y.Z-rc.1) does not
+# move :latest, because Keel deploys that tag. A Dockerfile can read the build
+# argument VERSION.
+#
 # Image name comes from caller repository. In called workflow github.context
 # belongs to caller. No inputs needed. App repo needs no extra config.
 #
@@ -54,6 +58,7 @@ jobs:
           context: .
           platforms: ${{ inputs.platforms }}
           push: true
+          build-args: VERSION=${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
           tags: |
-            ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ${{ !(github.ref_type == 'tag' && contains(github.ref_name, '-')) && format('ghcr.io/{0}:latest', github.repository) || '' }}

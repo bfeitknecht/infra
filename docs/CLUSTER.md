@@ -21,7 +21,7 @@ edit manifests -> git commit -> push vX.Y.Z tag -> CI publishes to ghcr.io/bfeit
 
 - Do not run `kubectl apply`. Dry-run is allowed.
 - OCIRepository tracks `semver >=1.0.0`. Re-tagging the same commit does nothing. Check tag content with `git show <tag>:<path>`.
-- A broken tag can block reconciliation. Use `just release X.Y.Z --check` to verify the release without creating a tag.
+- A broken tag can block reconciliation. Use `just release --patch --check` to verify the release without creating a tag.
 - `just serve` previews the docs on 127.0.0.1:8080. `just build` writes `docs/web/dist`. Register Markdown pages in `docs/web/build.ts`.
 - Owner runs nushell. Write all owner-facing commands in nushell (`let`, `$env.X` only for export, `http get`, `from json`, quoted `"@nameserver"` args).
 
@@ -32,7 +32,7 @@ flake.nix             dev shell (direnv): topf (built in flake.nix), talosctl, k
 images/               flake for the Tangled knot image (CI publish-tangled.yaml, own flake.lock)
 images/kms/           disk key server for Talos (Go, not deployed yet)
 vendor/               third-party source the cluster runs as a binary, unchanged (Allowance plugin); not formatted, not in the Flux artifact
-hardware/             CAD (not in the Flux artifact): rbpi/ SolidCraft case, part STEP, print/laser exports, drawings, renders; rbpi/cad `rbpi-case` uv tool (`just case`)
+hardware/             CAD (not in the Flux artifact): rbpi/ SolidCraft case, part STEP, print/laser exports, drawings, renders; rbpi/cad `rbpi-case` uv tool (`just generate --cad`)
 talos/                topf config, schematics, node patches (talos/patches/node/<node>/)
 docs/                 (not in the Flux artifact: kustomize-controller fetches it every reconcile) COMPONENTS.md (full notes), OPERATIONS.md (runbook and daily use), HARDWARE.md (parts, datasheets in references/), CASE.md (rbpi case design and build), journey.md, presentation/, web/ (docs site: pages/, build.ts, serve.ts)
 kubernetes/
@@ -74,7 +74,7 @@ One node failure must take down one role only.
 ## Git
 
 - **GitHub is the origin** (`bfeitknecht/<repo>`, again since 2026-12-17) for apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate. SHA-1, default branch `main`. On every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.yaml`) copies all branches and tags to the knot (`knot.0xbf.ch/0xbf.ch/<repo>`): never push to the knot copy, the next run overwrites it. A new GitHub-primary repo needs `mirror.yaml` and the secret `KNOT_DEPLOY_KEY`.
-- **Knot primary:** cv, omni and personal projects (`git@knot.0xbf.ch:0xbf.ch/<repo>`). For cv, guestbook, omni and yap, a workflow on Tangled's hosted spindle (`.tangled/workflows/mirror.yaml`, spindle secret `GITHUB_DEPLOY_KEY`) copies them to GitHub on every push: never push to their GitHub copy.
+- **Knot primary:** cv, omni and personal projects (`git@knot.0xbf.ch:0xbf.ch/<repo>`). For all of them except shop, a workflow on Tangled's hosted spindle (`.tangled/workflows/mirror.yaml`, spindle secret `GITHUB_DEPLOY_KEY`) copies them to GitHub on every push: never push to their GitHub copy.
 - **Renovate** is the Mend GitHub App with the shared preset `renovate/default.json5`. The Mend account was deleted on 2026-12-17; bf installs the app again.
 
 ## Kustomization dependency tree

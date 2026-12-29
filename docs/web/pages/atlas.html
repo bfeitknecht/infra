@@ -1538,7 +1538,7 @@
               <div class="kv" style="margin: 0">
                 <div>infra</div>
                 <div>
-                  commit → <code>just release X.Y.Z</code> → OCI artifact on
+                  commit → <code>just release --patch</code> → OCI artifact on
                   GHCR → Flux applies it
                 </div>
                 <div>tier 1 apps</div>
@@ -2679,7 +2679,7 @@
           storage: "marimo-data 2Gi (rbpi nvme1, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
-            "Use Deploy in Hub or just deploy with a local notebook path.",
+            "Use Deploy in Hub or just publish with a local notebook path.",
             "The marimo-surprisal Job publishes /surprisal/ once on rbpi.",
           ],
         },
@@ -4199,6 +4199,10 @@ cluster/applications.yaml  (grouped by dependency)
       const DONE = [
         [
           "2026-12-29",
+          "One shape for all projects: the same just commands, flake, formatter, CI and AGENTS.md. just release takes --patch, --minor or --major. The mirror secrets are KNOT_DEPLOY_KEY and GITHUB_DEPLOY_KEY.",
+        ],
+        [
+          "2026-12-29",
           "The shop at shop.0xbf.ch comes from the knot repository 0xbf.ch/chauf. The framework is now called ladae.",
         ],
         [
@@ -5668,7 +5672,7 @@ kubectl get pods -A | where ($it | str contains "Running" | not $in)
 cd talos; topf kubeconfig | save -f ../kubeconfig
 
 # Release infra (gates: yamlfmt + kustomize build + CRD tag check)
-just release X.Y.Z
+just release --patch
 flux reconcile source oci flux-system
 flux reconcile kustomization flux-system
 

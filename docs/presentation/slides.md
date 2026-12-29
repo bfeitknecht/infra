@@ -282,7 +282,7 @@ Gitless GitOps: OCI artifacts only
 The cluster **never clones Git** and never reads a working tree.
 
 ```text
-  edit ─▶ commit ─▶ just release X.Y.Z
+  edit ─▶ commit ─▶ just release --patch
                        │ (yamlfmt + kustomize build + CRD tag check)
                        ▼ (atomic push HEAD + tag vX.Y.Z)
                     GitHub Actions
@@ -388,11 +388,11 @@ Three tiers of application delivery
 
 Not everything deserves a git tag in `infra`.
 
-| Tier                                         | Release trigger                 | How it updates                                                                        | Examples                                                       |
-| -------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **Tier 1** <span class="sky">Pinned</span>   | `just release X.Y.Z` in `infra` | Pinned image tags; Renovate PR → merge → tag                                          | Forgejo, authentik, Immich, Jellyfin, `*arr`, PDS, Atuin, ntfy |
-| **Tier 2** <span class="sage">Keel</span>    | Tag in app repo → `:latest`     | **Keel** polls registry digest & rolls Deployment; Flux `spec.ignore` on image        | `apex` (`0xbf.ch`), `glob` (`blog`), `exhib` (`gallery`)       |
-| **Tier 3** <span class="accent">Whims</span> | `kn service create`             | **Knative Serving** in `whimsy` ns (outside Flux!), scale-to-zero, zero git manifests | Instant `https://<name>.0xbf.ch` experiments                   |
+| Tier                                         | Release trigger                   | How it updates                                                                        | Examples                                                       |
+| -------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Tier 1** <span class="sky">Pinned</span>   | `just release --patch` in `infra` | Pinned image tags; Renovate PR → merge → tag                                          | Forgejo, authentik, Immich, Jellyfin, `*arr`, PDS, Atuin, ntfy |
+| **Tier 2** <span class="sage">Keel</span>    | Tag in app repo → `:latest`       | **Keel** polls registry digest & rolls Deployment; Flux `spec.ignore` on image        | `apex` (`0xbf.ch`), `glob` (`blog`), `exhib` (`gallery`)       |
+| **Tier 3** <span class="accent">Whims</span> | `kn service create`               | **Knative Serving** in `whimsy` ns (outside Flux!), scale-to-zero, zero git manifests | Instant `https://<name>.0xbf.ch` experiments                   |
 
 <!-- pause -->
 
