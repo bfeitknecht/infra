@@ -3235,14 +3235,6 @@
       // In the order to work through them, within each priority.
       const NEEDS = [
         {
-          id: "proxy-fix",
-          prio: 1,
-          cat: "manual",
-          t: "Remove the remaining kube-proxy DaemonSet",
-          d: "Talos now disables kube-proxy. Approve removal of the old DaemonSet, then check DNS and service access.",
-          svc: "cilium",
-        },
-        {
           id: "shop-source",
           prio: 1,
           cat: "manual",
@@ -4211,6 +4203,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-29",
+          "Removed the old kube-proxy DaemonSet after Talos disabled it. All three nodes passed the API, DNS and SMB checks with Cilium.",
+        ],
         [
           "2026-12-29",
           "Applied v1.144.6. All nodes match the Talos fingerprint. Verified both DNS servers, Knative node selectors and three Stalwart calendars. Moved the shop checkout below the root-owned mount.",
