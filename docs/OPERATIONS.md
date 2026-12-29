@@ -299,7 +299,7 @@ push. Never push to the copy: the next run overwrites it.
 | GitHub, no copy | template                                                             | none                                                                   | none                                |
 | GitHub          | apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
 | Knot            | bb, cv, guestbook, ladae, marimo, omni, placeholder, yap             | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
-| Knot, no copy   | shop                                                                 | none                                                                   | none                                |
+| Knot, no copy   | chauf                                                                | none                                                                   | none                                |
 
 The secret has the name of the forge that receives the push. There are no other mirror secrets.
 `KNOT_DEPLOY_KEY` is one mldsa44-ed25519 key on bf's Tangled profile. `GITHUB_DEPLOY_KEY` is one deploy
