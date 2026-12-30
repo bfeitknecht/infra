@@ -102,7 +102,7 @@ All three services use port `8080` in `whimsy`. Use `kubectl -n whimsy get ksvc`
 
 | Site                | Live on 30 December | Placement and data                                                                                                                                |
 | ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `guestbook.0xbf.ch` | v0.1.2              | rbpi, maximum one replica. SQLite on `guestbook-data` (5 GiB, `storage-nvme1`). No K8up schedule. It refuses a repeated long message for 30 days. |
+| `guestbook.0xbf.ch` | v0.1.2              | rbpi, maximum one replica. SQLite on `guestbook-data` (5 GiB, `storage-nvme0`). No K8up schedule. It refuses a repeated long message for 30 days. |
 | `yap.0xbf.ch`       | v0.1.1              | Speech demo. The amd64 selector selects rzbl. Maximum one replica.                                                                                |
 | `polyphony.0xbf.ch` | v0.1.0              | Browser playlist converter. No node selector or database. Shared links contain the tracks.                                                        |
 

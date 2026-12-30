@@ -509,18 +509,20 @@ Prometheus reported these sizes and free space in GiB. Device names can change a
 Check the serial, partition UUID, filesystem UUID and mount on anti before each move.
 Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 
-| Node | Mount under `/var`  | Device today | Size | Free | Contents                                    |
-| ---- | ------------------- | ------------ | ---- | ---- | ------------------------------------------- |
-| rbpi | `/var` itself       | mmcblk0p6    | 56   | 35   | EPHEMERAL, LAN state                        |
-| rbpi | `mnt/storage-nvme1` | nvme0n1p1    | 232  | 227  | knot, Marimo, guestbook (added 30 December) |
-| rbpi | `mnt/storage-nvme0` | nvme1n1p1    | 238  | 220  | other PVCs                                  |
-| rzbl | `/var` itself       | nvme0n1p1    | 99   | 46   | EPHEMERAL, LAN state                        |
-| rzbl | `mnt/storage-nvme0` | nvme0n1p2    | 831  | 807  | databases and app data                      |
-| rzbl | `mnt/storage-ssd0`  | sda1         | 3724 | 3175 | media, photos, files, Time Machine          |
+| Node | Mount under `/var`  | Device today | Size | Free | Contents                           |
+| ---- | ------------------- | ------------ | ---- | ---- | ---------------------------------- |
+| rbpi | `/var` itself       | mmcblk0p6    | 56   | 35   | EPHEMERAL, LAN state               |
+| rbpi | `mnt/storage-nvme1` | nvme0n1p1    | 232  | 227  | knot, Marimo                       |
+| rbpi | `mnt/storage-nvme0` | nvme1n1p1    | 238  | 220  | other PVCs, guestbook              |
+| rzbl | `/var` itself       | nvme0n1p1    | 99   | 46   | EPHEMERAL, LAN state               |
+| rzbl | `mnt/storage-nvme0` | nvme0n1p2    | 831  | 807  | databases and app data             |
+| rzbl | `mnt/storage-ssd0`  | sda1         | 3724 | 3175 | media, photos, files, Time Machine |
 
 **Unlock decision (owner, 2026-12-30): a key server on an ESP32-S3 at home.** The nodes
-then open their data volumes without WAN, and no port opens on oci. Keep the board away
-from the rack: a thief who takes both can open the disks. The fallback is the same
+then open their data volumes without WAN, and no port opens on oci. The board
+stands next to the router for now and is not locked (owner, 2026-12-30): no eFuse is
+burned. A thief who takes the board and a node can open the disks. A lock is permanent:
+ask the owner again first. The fallback is the same
 protocol on oci (`images/kms`), if the ESP32 fails the VM test. Limits to design around:
 
 - `STATE` cannot use this key. Talos needs the network before it opens `STATE`, and the
@@ -566,8 +568,9 @@ Kubernetes Secrets of running pods, logs and images. After a theft, rotate those
 - **Firmware:** `firmware/kms`. `kms.c` is the portable core: `just test` compares it with
   `images/kms`. The board has the fixed address `10.10.20.12:4050` and no gateway. Build with
   `docker run --rm -v $"($env.PWD)/firmware/kms:/p" -w /p espressif/idf:v5.5.7 idf.py build`.
-  Flash with `esptool write-flash @flash_args` in `build/`. Then run `setup.py` for the
-  settings. A complete board accepts no settings: erase its flash to start again.
+  Flash with `esptool write-flash @flash_args` in `build/`. Then run
+  `uv run firmware/kms/setup.py /dev/cu.usbmodem101`: it reads the keys from the clipboard.
+  A complete board accepts no settings: erase its flash to start again.
 - **ESP32:** an ESP32-S3FH4R2 (4 MB flash, 2 MB PSRAM, revision v0.2). No eFuse is burned.
   The VM test with Talos 1.14.9 passed on 2026-12-30: first boot, restart, board off (data
   `failed`, static pod runs), board back (opens without a restart), wrong address refused,
@@ -577,11 +580,28 @@ Kubernetes Secrets of running pods, logs and images. After a theft, rotate those
   ask. Accept only the two node addresses. rbpi hides tailnet clients behind its own address
   (subnet route), so they look like rbpi to the board. That is a weak check: the real protection is
   that the board stays at home.
-- **TLS:** a private P-384 CA in `TrustedRootsConfig` on both workers. Talos rejects SHA-1
-  signatures: sign with SHA-384. The OpenSSL of macOS needs `-sha384` and named curves.
+- **TLS:** one self-signed P-384 certificate, `firmware/kms/cert.pem`, in
+  `TrustedRootsConfig` on both workers. It is valid from 1970, because rbpi has no clock
+  battery and starts at 1970 until it reaches a time server.
 - **Offline copy of the master key:** Proton Pass (owner). It must open without the home
-  network and authentik. The owner makes the key, no agent sees it. Recovery: start
-  `images/kms` with this key at the address that the node expects.
+  network and authentik. The owner makes the keys with
+  `uv run firmware/kms/setup.py new` and no agent sees them. The note holds the master key
+  (first line), the TLS key and the certificate. Recovery: set up a new board with the
+  note, or start `images/kms` at the address that the node expects. `--tls-cert` and
+  `--tls-key` accept the whole note, `--master-key` needs a file with its first line.
+
+**A repeat with Talos 1.15.0 passed (2026-12-30).** `EPHEMERAL` used `nodeID` and the data
+volume used the server key, with `images/kms` and a certificate from `setup.py`. New cases:
+a power cut without WAN and a clock at 1970. The static pod starts in both cases. With the
+server on, the data volume opens. With the server off, it stays closed and opens without a
+restart when the server is back.
+
+**Apps must wait for a closed disk.** A volume of type `hostPath` makes a new empty directory
+on `/var` when the disk is not mounted, and the app starts without its data. The storage
+classes now make volumes of type `local`: the pod waits. Volumes keep their old type, so
+only encrypt a disk when all its claims are new. Kubernetes applies `fsGroup` to `local`
+volumes: it adds group rights to every file. Remove `fsGroup` from knot before its move,
+because SSH refuses host keys that a group can read. Test the wait with Marimo.
 
 **Before each cutover.** Confirm a recent error-free backup and restore the workload.
 Check available space in bytes, including the temporary copy. Keep an independent copy
@@ -599,16 +619,7 @@ for each disk by serial. Never use the device names in this table as wipe target
    Test a notebook and a knot clone. Keep writes paused until the tests pass.
    To roll back, point the workload at the original claim. If writes resumed, stop
    and reconcile changes first. Check the backup schedule covers the new claim.
-2. Move `whimsy/guestbook-data` separately. It has no K8up schedule. Do not change the
-   mount with `kn service update`: the old and the new pod run together for 20 seconds or
-   more, on two different databases. Record the image and the flags with
-   `kn service describe`. Then `kn service delete guestbook -n whimsy`: this blocks traffic
-   and stops the writer, and the claim stays. Wait until no guestbook pod runs. Copy the
-   database with its `-wal` and `-shm` files and verify an independent copy. Make a new
-   claim with class `local-path-nvme`. Restore to it and check integrity and entry counts.
-   Create the service again with the new claim, the rbpi selector and `--scale-max 1`.
-   Check the public page. To roll back, delete the service and create it with the original
-   claim. If the guestbook is empty, skip the copy.
+2. `whimsy/guestbook-data` is on `storage-nvme0` already. It has no backup (owner).
 3. Confirm no PV, pod or host process still needs `storage-nvme1` (XFS UUID
    `96f27bd1-0f92-4ed3-b86f-de8b690bf997`). Verify independent restores before
    giving up the original copies. XFS cannot shrink. Prepare a separate Talos change

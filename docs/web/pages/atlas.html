@@ -2104,12 +2104,12 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "256 GB",
-              use: "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart",
+              use: "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, guestbook (no backup)",
             },
             {
               path: "/var/mnt/storage-nvme1",
               size: "250 GB",
-              use: "knot, Marimo, guestbook (no backup)",
+              use: "knot, Marimo",
             },
           ],
           routing:
@@ -2334,7 +2334,7 @@
           deps: ["knative", "storage"],
           secrets: [],
           repo: "guestbook",
-          storage: "guestbook-data 5Gi (rbpi nvme1, no backup)",
+          storage: "guestbook-data 5Gi (rbpi nvme0, no backup)",
           notes: [
             "Keep one replica at most. One Bun process holds the live streams and rate limits. SQLite stores entries under /data.",
             "An update runs the old and the new pod together for a short time. Both open the same SQLite file.",
@@ -3319,7 +3319,7 @@
           prio: 1,
           cat: "gate",
           t: "Declare disk encryption in Talos",
-          d: "The ESP32-S3 key server passed the VM test. Prepare the real keys and offline recovery copy. Follow Operations section 9. Move Marimo, knot and guestbook before reusing storage-nvme1. Guestbook has no scheduled backup.",
+          d: "The ESP32-S3 key server passed the VM test. The owner makes the real keys with firmware/kms/setup.py. Follow Operations section 9. Move Marimo (branch marimo-move) and knot before reusing storage-nvme1.",
           svc: "storage",
         },
         {
@@ -3643,7 +3643,7 @@
       const PVS = [
         ["pds", "pds-data", "10Gi", "rbpi", "storage-nvme0", "live"],
         ["exhib", "exhib-data", "50Gi", "rbpi", "storage-nvme0", "live"],
-        ["whimsy", "guestbook-data", "5Gi", "rbpi", "storage-nvme1", "live"],
+        ["whimsy", "guestbook-data", "5Gi", "rbpi", "storage-nvme0", "live"],
         ["agh", "agh-data", "1Gi", "rbpi", "storage-nvme0", "live"],
         ["atuin", "atuin-data", "5Gi", "rbpi", "storage-nvme0", "live"],
         [
@@ -4263,6 +4263,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-30",
+          "Repeated the disk key server test with Talos 1.15.0, also without internet and with a clock at 1970. Added the command that makes the real keys. New volumes make an app wait while its disk is closed.",
+        ],
         [
           "2026-12-30",
           "Released exhib 0.8.0 on museum 0.1.0: all 32 pages of the gallery are the same as before. Repaired the museum mirror. Updated guestbook to 0.1.2. The migration plan now stops the guestbook before the copy.",
@@ -8004,7 +8008,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
             ["Mount", "/var/mnt/storage-nvme0 (xfs, by fs UUID)"],
             [
               "Serves",
-              "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart",
+              "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, guestbook (no backup)",
             ],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
