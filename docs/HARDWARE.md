@@ -194,7 +194,7 @@ Worker node rzbl (same tailnet / Talos cluster):
     ├─ Storage: M.2 NVMe PCIe 3.0 x4 + 2.5" SATA slot
     ├─ Network: GbE / Wi-Fi 5 (AC 9560). Joins over Tailscale
     ├─ Extensions: tailscale, intel-ucode, nvme-cli, nvidia-open-gpu-kernel-modules-lts, nvidia-container-toolkit-lts
-    └─ Role: AI/GPU workloads (NVIDIA device plugin), heavy compute
+    └─ Role: AI/GPU workloads (NVIDIA GPU Operator), heavy compute
 ```
 
 ## Provisioning

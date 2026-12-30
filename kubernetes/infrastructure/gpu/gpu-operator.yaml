@@ -1,0 +1,69 @@
+# Since Talos 1.15 the extension nvidia-container-toolkit-lts holds only the
+# driver files. The operator installs the container toolkit and adds the GPU to
+# containers through NRI. GPU pods set only the limit nvidia.com/gpu: 1.
+# https://github.com/siderolabs/extensions/tree/release-1.15/nvidia-gpu/nvidia-container-toolkit
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: nvidia
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: https://helm.ngc.nvidia.com/nvidia
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: gpu-operator
+  namespace: flux-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: gpu-operator
+      version: "v26.7.3"
+      sourceRef:
+        kind: HelmRepository
+        name: nvidia
+        namespace: flux-system
+  targetNamespace: gpu
+  releaseName: gpu-operator
+  values:
+    # The driver is in the Talos image.
+    driver:
+      enabled: false
+    hostPaths:
+      driverInstallDir: /usr/local
+    # Talos has a read-only root. Only /var is writable.
+    toolkit:
+      installDir: /var/lib/nvidia
+    cdi:
+      nriPluginEnabled: true
+    # Time-slicing: the one GPU shows as nvidia.com/gpu: 4, one slot each for
+    # Jellyfin, Ollama, Immich and the exporter. The slots share the memory.
+    devicePlugin:
+      config:
+        create: true
+        name: time-slicing
+        default: default
+        data:
+          default: |-
+            version: v1
+            sharing:
+              timeSlicing:
+                resources:
+                  - name: nvidia.com/gpu
+                    replicas: 4
+    # monitoring/gpu-exporter.yaml exports the metrics.
+    dcgmExporter:
+      enabled: false
+    # One GPU without MIG: no labels per GPU model, no partitions.
+    gfd:
+      enabled: false
+    migManager:
+      enabled: false
+    # The operator finds GPU nodes by the PCI labels. Only rzbl has a GPU.
+    node-feature-discovery:
+      worker:
+        nodeSelector:
+          kubernetes.io/hostname: rzbl

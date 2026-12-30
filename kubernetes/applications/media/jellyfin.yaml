@@ -23,7 +23,6 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: rzbl
       # GTX 1660 Ti for NVENC/NVDEC transcoding.
-      runtimeClassName: nvidia
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
@@ -231,10 +230,6 @@ spec:
           env:
             - name: TZ
               value: Europe/Zurich
-            - name: NVIDIA_VISIBLE_DEVICES
-              value: all
-            - name: NVIDIA_DRIVER_CAPABILITIES
-              value: all
           ports:
             - name: http
               containerPort: 8096

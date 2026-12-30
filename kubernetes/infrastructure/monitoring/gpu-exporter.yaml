@@ -1,7 +1,7 @@
 # GPU metrics for Grafana (dashboard 14574): nvidia_gpu_exporter 2 reads NVML
-# (libnvidia-ml). The RuntimeClass nvidia injects nvidia-smi and the driver libs;
-# the upstream chart mounts /usr/bin/nvidia-smi from the host, which Talos does
-# not have. No nvidia.com/gpu request: it only reads, so it takes no time slot.
+# (libnvidia-ml). The GPU slot makes the operator add nvidia-smi and the driver
+# libs; the upstream chart mounts /usr/bin/nvidia-smi from the host, which Talos
+# does not have.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,7 +21,6 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: rzbl
-      runtimeClassName: nvidia
       automountServiceAccountToken: false
       containers:
         - name: gpu-exporter
@@ -31,11 +30,6 @@ spec:
           # exporter panics on them.
           args:
             - --query-field-names=uuid,name,driver_version,pstate,temperature.gpu,utilization.gpu,utilization.memory,memory.total,memory.used,memory.free,power.draw,power.limit,fan.speed,clocks.current.graphics,clocks.current.sm,clocks.current.memory,clocks.max.graphics,encoder.stats.sessionCount,encoder.stats.averageFps
-          env:
-            - name: NVIDIA_VISIBLE_DEVICES
-              value: all
-            - name: NVIDIA_DRIVER_CAPABILITIES
-              value: utility
           ports:
             - name: metrics
               containerPort: 9835
@@ -50,6 +44,7 @@ spec:
               memory: 32Mi
             limits:
               memory: 128Mi
+              nvidia.com/gpu: 1
 ---
 apiVersion: v1
 kind: Service

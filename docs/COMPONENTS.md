@@ -286,7 +286,7 @@ kubernetes/
 │   ├── storage/        local-path-provisioner
 │   ├── backup/         k8up (restic to Garage S3 via egress relay)
 │   ├── egress/         tailscale-relay (user-owned egress for shared-in targets)
-│   ├── gpu/            nvidia device plugin (rzbl) + RuntimeClass nvidia
+│   ├── gpu/            NVIDIA GPU Operator (rzbl): container toolkit, device plugin
 │   ├── keel/           Keel updater for tier-2 :latest apps
 │   ├── knative/        Knative Operator and Serving (net-gateway-api)
 │   ├── monitoring/     kube-prometheus-stack + metrics-server + Gatus
