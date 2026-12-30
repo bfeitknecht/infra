@@ -82,6 +82,11 @@
             pkgs.kubectl
             pkgs.shellcheck
             pkgs.yq-go
+            # the host test of firmware/kms
+            pkgs.stdenv.cc
+            pkgs.pkg-config
+            pkgs.mbedtls
+            pkgs.nghttp2
           ];
         };
     in

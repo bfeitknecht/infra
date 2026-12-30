@@ -30,9 +30,20 @@ fmt check="":
     @just _fingerprint {{ if check == "" { "" } else { "--check" } }}
 
 # Check pins, the Flux payload and regressions.
-test: _pins _artifact
+test: _pins _artifact _firmware
     bun test tests
     cd images/kms && go vet ./... && go test ./...
+
+# Build the ESP32 key server core for this computer and compare it with images/kms.
+_firmware:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out="$(mktemp -d)"
+    trap 'rm -rf "${out}"' EXIT
+    read -ra flags <<< "$(pkg-config --cflags --libs libnghttp2 mbedtls mbedx509 mbedcrypto)"
+    cc -std=c11 -g -Wall -Wextra -Werror -Wno-deprecated-declarations -fsanitize=address,undefined \
+      firmware/kms/main/kms.c firmware/kms/test/host.c -o "${out}/host" "${flags[@]}"
+    cd images/kms && KMS_FIRMWARE="${out}/host" go test -count=1 -timeout 90s -run TestFirmware ./...
 
 # Everything CI runs: format, lint, tests, build. No cluster access.
 check: (fmt "--ci") _lint test build

@@ -1,0 +1,20 @@
+dependencies:
+  espressif/nghttp:
+    component_hash: e0429dc6ecf6fdfab077a52c3eb5846c1c4a4a6d969633e8d1227b438b78530a
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.69.0
+  idf:
+    source:
+      type: idf
+    version: 5.5.7
+direct_dependencies:
+- espressif/nghttp
+manifest_hash: 39ad3f6b4ae8e33c6a2eadbac8e82680a597cb21a65a293e8dcca9e5452ae947
+target: esp32s3
+version: 2.0.0

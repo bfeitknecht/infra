@@ -554,6 +554,11 @@ Kubernetes Secrets of running pods, logs and images. After a theft, rotate those
   the hardware UUID (`nodeKey`). An ESP32 must derive the same key, so either server can
   replace the other. It must refuse `Seal` for unknown nodes: the library of Sidero
   encrypts their disk with a random key that it forgets.
+- **Firmware:** `firmware/kms`. `kms.c` is the portable core: `just test` compares it with
+  `images/kms`. The board has the fixed address `10.10.20.12:4050` and no gateway. Build with
+  `docker run --rm -v $"($env.PWD)/firmware/kms:/p" -w /p espressif/idf:v5.5.7 idf.py build`.
+  Flash with `esptool write-flash @flash_args` in `build/`. Then run `setup.py` for the
+  settings. A complete board accepts no settings: erase its flash to start again.
 - **ESP32:** an ESP32-S3FH4R2 (4 MB flash, 2 MB PSRAM, revision v0.2). No eFuse is burned.
   Talos needs gRPC over HTTP/2 with TLS. Test that first.
 - **Login:** a UUID is not a secret. Anyone on the LAN who has the sealed data of a disk can
