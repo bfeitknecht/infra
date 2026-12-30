@@ -62,6 +62,6 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: marimo-data
+            claimName: marimo-files
         - name: tmp
           emptyDir: {}

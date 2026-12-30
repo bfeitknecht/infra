@@ -14,6 +14,18 @@ spec:
     requests:
       storage: 2Gi
 ---
+# Replaces marimo-data: storage-nvme1 gets encrypted (docs/OPERATIONS.md section 9).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: marimo-files
+spec:
+  storageClassName: local-path-nvme
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -42,6 +54,28 @@ spec:
         fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
+      # Remove this and marimo-data after the check of the new claim.
+      initContainers:
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: [sh, -ec]
+          args:
+            - |
+              [ -e /data/.moved ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: data
+              mountPath: /data
       containers:
         - name: marimo
           image: docker.io/library/caddy:2.11.9-alpine
@@ -105,6 +139,9 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: data
+          persistentVolumeClaim:
+            claimName: marimo-files
+        - name: old
           persistentVolumeClaim:
             claimName: marimo-data
 ---
