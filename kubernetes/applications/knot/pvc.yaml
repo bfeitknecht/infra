@@ -10,3 +10,17 @@ spec:
   resources:
     requests:
       storage: 20Gi
+---
+# Replaces knot-data: storage-nvme1 gets encrypted (docs/OPERATIONS.md section 9).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: knot-files
+  namespace: knot
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-nvme
+  resources:
+    requests:
+      storage: 20Gi
