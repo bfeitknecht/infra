@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/siderolabs/kms-client v0.2.0
 	go.uber.org/zap v1.28.0
-	google.golang.org/grpc v1.83.1
+	google.golang.org/grpc v1.83.2
 )
 
 require (
