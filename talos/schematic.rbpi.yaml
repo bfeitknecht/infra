@@ -5,8 +5,12 @@ overlay:
     configTxtAppend: |-
       dtparam=pciex1
       dtparam=pciex1_gen=3
-      dtoverlay=pcie-32bit-dma-pi5
+# No dtoverlay=pcie-32bit-dma-pi5: its interrupt controller has no MSI-X. The Samsung
+# NVMe then has one shared interrupt, loses signals and stalls for 30 s each time.
+# The other controller has 8 interrupts. pcie_ports=compat keeps them for the disks.
 customization:
+  extraKernelArgs:
+    - pcie_ports=compat
   systemExtensions:
     officialExtensions:
       - siderolabs/nvme-cli
