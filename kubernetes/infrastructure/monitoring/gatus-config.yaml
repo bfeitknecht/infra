@@ -37,6 +37,16 @@ endpoints:
   - {!!merge <<: *public, name: videos, url: 'https://videos.0xbf.ch/health'}
   - {!!merge <<: *public, name: photos, url: 'https://photos.0xbf.ch/api/server/ping'}
   - {!!merge <<: *public, name: places, url: 'https://places.0xbf.ch/api/v1/health'}
+  - &whim
+    # Whims scale to zero. Each check starts a pod: check rarely, and wait for the start.
+    !!merge <<: *public
+    name: guestbook
+    url: https://guestbook.0xbf.ch/health
+    interval: 30m
+    client:
+      timeout: 60s
+  - {!!merge <<: *whim, name: yap, url: 'https://yap.0xbf.ch'}
+  - {!!merge <<: *whim, name: polyphony, url: 'https://polyphony.0xbf.ch'}
   # copyparty answers 401/403 without login; any non-5xx is up.
   - name: files
     group: public
