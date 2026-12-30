@@ -653,6 +653,20 @@ needs `talos/talosconfig` (`cd talos; topf talosconfig`) and the tailnet.
 
 If a node stops the run, fix the cause and run `just talos` again.
 
+### Talos 1.15.0 (prepared 2026-12-30, not applied)
+
+The branch `talos-1.15` has Talos 1.15.0, topf 0.7.0 and the matching etcd backup image.
+Kubernetes stays on 1.37.4. The Image Factory has the images of all three nodes.
+
+1. Check that the last etcd backup passed. Be at home: rzbl and rbpi restart.
+2. `git switch talos-1.15`, then `just talos --dry-run`. The first run also adds new default
+   documents of Talos 1.15.
+3. `just talos`. rzbl goes first. Its NVIDIA driver goes from 580 to 620. Before you accept
+   rbpi, check Jellyfin and Ollama on the GPU.
+4. Merge the branch to `main`, then `just release --patch`.
+
+To go back on one node: `talosctl rollback -n <node-ip>`.
+
 ### Back up the Flux key (once, and after every new Flux key)
 
 Flux decrypts with the age key in Secret `sops-age`. Without a copy outside the cluster, a

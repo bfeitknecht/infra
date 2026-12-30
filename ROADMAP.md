@@ -49,7 +49,8 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [x] **Shop:** `shop.0xbf.ch` serves the `pages` branch of `0xbf.ch/chauf` (2026-12-29).
 - [x] Prepared Talos 1.14.9, the matching etcd backup image, AdGuard Home 1.0.3 and the Talos fingerprint (#127 and #128).
 - [x] **Talos 1.14.9** (2026-12-29): all three nodes ready on Kubernetes 1.37.4. Cilium, CoreDNS and HTTP checks passed. All 15 backups and prunes succeeded. Confirmed the Navidrome snapshot.
-- [ ] **Kubernetes 1.38** (#120): wait for a compatible Talos release. Talos 1.14.9 supports Kubernetes through 1.37.x.
+- [ ] **Talos 1.15.0:** prepared on branch `talos-1.15`. Steps: `docs/OPERATIONS.md` section 11.
+- [ ] **Kubernetes 1.38:** after Talos 1.15, when a Cilium release supports it.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).
 - [ ] **Failure tests** at home with the agent: router reboot, rbpi off, rzbl off, power cut, cold start without WAN (atlas `power-tests`).
