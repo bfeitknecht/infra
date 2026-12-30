@@ -40,7 +40,7 @@ spec:
       initContainers:
         # Native sidecar: starts first, runs for the pod lifetime.
         - name: gluetun
-          image: docker.io/qmcgaw/gluetun:v3.41.3
+          image: docker.io/qmcgaw/gluetun:v3.41.4
           restartPolicy: Always
           # Container restarts preserve pod routing rules. Remove stale rules
           # before Gluetun tries to add the same rule again.
@@ -167,7 +167,7 @@ spec:
               mountPath: /config
       containers:
         - name: qbittorrent
-          image: lscr.io/linuxserver/qbittorrent:5.3.1
+          image: lscr.io/linuxserver/qbittorrent:5.3.2
           env:
             - name: PUID
               value: "1000"
