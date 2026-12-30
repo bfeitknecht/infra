@@ -2746,7 +2746,7 @@
           ports: "HTTP 8080 (public), 8081 (private publisher)",
           deps: ["storage", "traefik", "k8up-crds"],
           secrets: [],
-          storage: "marimo-data 2Gi (rbpi nvme1, k8up)",
+          storage: "marimo-files 2Gi (rbpi nvme0, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "Use Deploy in Hub or just publish with a local notebook path.",
@@ -3675,7 +3675,7 @@
           "storage-nvme0",
           "live",
         ],
-        ["marimo", "marimo-data", "2Gi", "rbpi", "storage-nvme1", "live"],
+        ["marimo", "marimo-files", "2Gi", "rbpi", "storage-nvme0", "live"],
         [
           "marimohub",
           "marimohub-data",
