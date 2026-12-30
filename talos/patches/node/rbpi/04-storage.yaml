@@ -7,9 +7,20 @@ discovery:
   volumeSelector:
     match: volume.uuid == "e46d626f-c800-4169-92d6-7b17a117006d"
 ---
+# /var is on the Samsung NVMe, not on the microSD card. The key comes from the
+# hardware UUID: DHCP and DNS start without the disk key server.
+# A new disk: docs/OPERATIONS.md section 9.
 apiVersion: v1alpha1
-kind: ExistingVolumeConfig
-name: storage-nvme1
-discovery:
-  volumeSelector:
-    match: volume.uuid == "96f27bd1-0f92-4ed3-b86f-de8b690bf997"
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  diskSelector:
+    match: disk.serial == "S465NB0K827220H"
+  minSize: 64GiB
+  maxSize: 64GiB
+  grow: false
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      nodeID: {}

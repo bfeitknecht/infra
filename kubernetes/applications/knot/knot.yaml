@@ -30,26 +30,6 @@ spec:
       terminationGracePeriodSeconds: 60
       # The knot does not create its directories (upstream NixOS uses tmpfiles).
       initContainers:
-        # Remove this and knot-data after the check of the new claim.
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved ] && exit 0
-              cp -a /old/. /data/
-              diff -r /old /data
-              touch /data/.moved
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: ["ALL"]
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: data
-              mountPath: /data
         - name: dirs
           image: docker.io/busybox:1.38.0
           command: ["mkdir", "-p", "/data/repos", "/data/lfs", "/data/secrets"]
@@ -108,9 +88,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: knot-files
-        - name: old
-          persistentVolumeClaim:
-            claimName: knot-data
         - name: config
           configMap:
             name: knot-config
