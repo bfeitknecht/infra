@@ -1,0 +1,16 @@
+# The disk key server (firmware/kms). The certificate is firmware/kms/cert.pem.
+apiVersion: v1alpha1
+kind: TrustedRootsConfig
+name: disk-key-server
+certificates: |-
+  -----BEGIN CERTIFICATE-----
+  MIIBnDCCASKgAwIBAgIUCfT/NbrBPhKDdf9mXxcOd34ZOfYwCgYIKoZIzj0EAwMw
+  GjEYMBYGA1UEAwwPZGlzayBrZXkgc2VydmVyMCAXDTcwMDEwMTAwMDAwMFoYDzIw
+  NTYwMTAxMDAwMDAwWjAaMRgwFgYDVQQDDA9kaXNrIGtleSBzZXJ2ZXIwdjAQBgcq
+  hkjOPQIBBgUrgQQAIgNiAARtVvlsod+2u5cAEYjr+QjLrwJhUO0vzfZrw6ZI68L4
+  DzhrBUjZLOBEFK0hBRoDKQoyV3oUdzfvlAU5c1kCA3RJC63FCw8uYWRXWMc/8E1P
+  h3rjnmCCTc/gG7CUn3LtyOqjJzAlMA8GA1UdEQQIMAaHBAoKFAwwEgYDVR0TAQH/
+  BAgwBgEB/wIBADAKBggqhkjOPQQDAwNoADBlAjEAz3aqFylqYZMRZduGXSRXJn0O
+  cUBH7r33zCtvkY8TWv/+40fssG/tpgHzblYIczTFAjBa8IpQwC25g/FbpiqXBkFv
+  0UamYfc9xWnIlRmgRgjD3vrU7mY+xnEXmlfprsUtBl4=
+  -----END CERTIFICATE-----
