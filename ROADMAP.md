@@ -39,7 +39,7 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [ ] **rbpi `/var` to NVMe:** it is on the 64 GB microSD card, because only
       rzbl declares an `EPHEMERAL` volume. Both NVMe disks hold one full-size xfs
       partition each, and xfs cannot shrink. Do it with the disk encryption
-      item: move knot (branch `knot-move`) to `storage-nvme0`. Marimo and. guestbook is there. Verify independent
+      item: move knot (branch `knot-move`) to `storage-nvme0`. Marimo and guestbook are there. Verify independent
       restores before reusing `storage-nvme1` for encrypted `EPHEMERAL` and data volumes.
       Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
