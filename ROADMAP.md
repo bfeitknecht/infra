@@ -39,7 +39,7 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [ ] **rbpi `/var` to NVMe:** it is on the 64 GB microSD card, because only
       rzbl declares an `EPHEMERAL` volume. Both NVMe disks hold one full-size xfs
       partition each, and xfs cannot shrink. Do it with the disk encryption
-      item: move Marimo, knot and guestbook to `storage-nvme0`. Verify independent
+      item: move Marimo (branch `marimo-move`) and knot to `storage-nvme0`. guestbook is there. Verify independent
       restores before reusing `storage-nvme1` for encrypted `EPHEMERAL` and data volumes.
       Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
@@ -383,8 +383,8 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 
 | Node | Path                     | Disk          | Users                                                                                               |
 | ---- | ------------------------ | ------------- | --------------------------------------------------------------------------------------------------- |
-| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart                                        |
-| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot, Marimo, guestbook (no scheduled backup)                                                       |
+| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, guestbook (no backup)                 |
+| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot, Marimo                                                                                        |
 | rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/cache, dawarich, LiteLLM, MarimoHub, Tailscale relay |
 | rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`)                      |
 
