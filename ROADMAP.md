@@ -31,7 +31,7 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
       Declare encryption and key sources in Talos. Keep recovery material
       offline. The keys come from a key server on an ESP32-S3 at home
       (owner, 2026-12-30). oci is the fallback plan. The VM test of the
-      board passed. It has the real keys. Next: Marimo, then knot on rbpi. Only the data volumes
+      board passed. It has the real keys. Marimo moved. Next: knot (branch `knot-move`). Only the data volumes
       use it: `/var` keeps DHCP and DNS alive without it. Test unlock after a cold boot,
       the behavior without WAN and recovery on
       replacement hardware. Migrate one workload at a time to new encrypted
@@ -39,7 +39,7 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [ ] **rbpi `/var` to NVMe:** it is on the 64 GB microSD card, because only
       rzbl declares an `EPHEMERAL` volume. Both NVMe disks hold one full-size xfs
       partition each, and xfs cannot shrink. Do it with the disk encryption
-      item: move Marimo (branch `marimo-move`) and knot to `storage-nvme0`. guestbook is there. Verify independent
+      item: move knot (branch `knot-move`) to `storage-nvme0`. Marimo and. guestbook is there. Verify independent
       restores before reusing `storage-nvme1` for encrypted `EPHEMERAL` and data volumes.
       Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A

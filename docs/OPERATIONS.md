@@ -601,7 +601,8 @@ on `/var` when the disk is not mounted, and the app starts without its data. The
 classes now make volumes of type `local`: the pod waits. Volumes keep their old type, so
 only encrypt a disk when all its claims are new. Kubernetes applies `fsGroup` to `local`
 volumes: it adds group rights to every file. Remove `fsGroup` from knot before its move,
-because SSH refuses host keys that a group can read. Test the wait with Marimo.
+because SSH refuses host keys that a group can read. A test in a throwaway cluster proved the
+wait and the added group rights (2026-12-30).
 
 **Before each cutover.** Confirm a recent error-free backup and restore the workload.
 Check available space in bytes, including the temporary copy. Keep an independent copy
@@ -610,7 +611,8 @@ and the other LAN server. Save DHCP leases and DNS state from `/var/lib/lan-dhcp
 `/var/lib/lan-dns`. Keep console access and the old boot media. Get explicit approval
 for each disk by serial. Never use the device names in this table as wipe targets.
 
-1. Start with Marimo, then knot. The current PV paths are fixed and the reclaim policy
+1. Marimo moved on 2026-12-30 (v1.146.4): the checksums match and a backup of `marimo-files`
+   has no errors. Its old claim `marimo-data` stays until the owner agrees. Next is knot. The current PV paths are fixed and the reclaim policy
    is `Delete`. Keep the original claims. Use separate claims with class
    `local-path-nvme` (`storage-nvme0`) and verify the actual paths. Class `local-path` picks
    one of the two disks at random. Until `storage-nvme1` is free, new claims on rbpi must
