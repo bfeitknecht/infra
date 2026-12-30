@@ -10,3 +10,17 @@ spec:
   resources:
     requests:
       storage: 10Gi
+---
+# Replaces pds-data: storage-nvme1 is encrypted (docs/OPERATIONS.md section 9).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pds-files
+  namespace: pds
+spec:
+  storageClassName: local-path-nvme1
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi

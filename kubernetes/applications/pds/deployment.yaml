@@ -16,6 +16,27 @@ spec:
       labels:
         app: pds
     spec:
+      initContainers:
+        # Remove this and pds-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-nvme1 ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-nvme1
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: data
+              mountPath: /data
       containers:
         - name: pds
           image: ghcr.io/bluesky-social/pds:0.4.7001
@@ -55,5 +76,8 @@ spec:
             periodSeconds: 30
       volumes:
         - name: data
+          persistentVolumeClaim:
+            claimName: pds-files
+        - name: old
           persistentVolumeClaim:
             claimName: pds-data

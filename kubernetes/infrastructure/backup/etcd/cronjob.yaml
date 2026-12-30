@@ -45,7 +45,7 @@ spec:
           volumes:
             - name: data
               persistentVolumeClaim:
-                claimName: etcd-backup-data
+                claimName: etcd-backup-files
             - name: talos
               secret:
                 secretName: etcd-backup

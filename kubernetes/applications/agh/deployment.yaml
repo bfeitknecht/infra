@@ -17,6 +17,26 @@ spec:
         app: agh
     spec:
       initContainers:
+        # Remove this and agh-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-nvme1 ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-nvme1
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: data
+              mountPath: /data
         # Seed config on first boot only. AGH owns the file after that.
         # UI edits persist on PVC. Create both directories. Local-path does
         # not create subPath directories.
@@ -71,6 +91,9 @@ spec:
             periodSeconds: 30
       volumes:
         - name: data
+          persistentVolumeClaim:
+            claimName: agh-files
+        - name: old
           persistentVolumeClaim:
             claimName: agh-data
         - name: config-seed
