@@ -68,5 +68,12 @@
       matchManagers: ["github-actions"],
       matchUpdateTypes: ["minor", "patch", "digest", "pin", "pinDigest"],
     },
+    {
+      // Each commit on infra main is a new digest: one PR a month is enough.
+      groupName: "infra workflows",
+      matchPackageNames: ["bfeitknecht/infra"],
+      matchUpdateTypes: ["digest"],
+      schedule: ["* 0-5 1 * *"],
+    },
   ],
 }
