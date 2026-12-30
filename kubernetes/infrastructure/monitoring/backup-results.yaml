@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backup-results
-          image: docker.io/oven/bun:1.4.5-alpine
+          image: docker.io/oven/bun:1.5.0-alpine
           command: [bun, run, /app/backup-results.js]
           ports:
             - name: http
