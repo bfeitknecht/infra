@@ -10,6 +10,20 @@ spec:
     requests:
       storage: 1Gi
 ---
+# Replaces tailscale-relay-data: storage-nvme1 is encrypted (docs/OPERATIONS.md section 9).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tailscale-relay-files
+  namespace: egress
+spec:
+  storageClassName: local-path-nvme1
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -27,6 +41,27 @@ spec:
       labels:
         app: tailscale-relay
     spec:
+      initContainers:
+        # Remove this and tailscale-relay-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-nvme1 ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-nvme1
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: state
+              mountPath: /data
       containers:
         - name: tailscale
           image: ghcr.io/tailscale/tailscale:v1.106.6
@@ -84,6 +119,9 @@ spec:
               memory: 64Mi
       volumes:
         - name: state
+          persistentVolumeClaim:
+            claimName: tailscale-relay-files
+        - name: old
           persistentVolumeClaim:
             claimName: tailscale-relay-data
         - name: tun

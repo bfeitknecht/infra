@@ -97,11 +97,39 @@ spec:
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false
         ruleSelectorNilUsesHelmValues: false
+        # Remove initContainers and volumes after the check of the new claim.
+        initContainers:
+          - name: move
+            image: docker.io/busybox:1.38.0
+            command: ["sh", "-ec"]
+            args:
+              - |
+                [ -e /data/.moved-nvme1 ] && exit 0
+                cp -a /old/. /data/
+                diff -r /old /data
+                touch /data/.moved-nvme1
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            volumeMounts:
+              - name: old
+                mountPath: /old
+                readOnly: true
+              - name: prometheus-files
+                mountPath: /data
+        volumes:
+          - name: old
+            persistentVolumeClaim:
+              claimName: prometheus-monitoring-kube-prometheus-prometheus-db-prometheus-monitoring-kube-prometheus-prometheus-0
         storageSpec:
           disableMountSubPath: true
           volumeClaimTemplate:
+            metadata:
+              name: prometheus-files
             spec:
-              storageClassName: local-path-nvme
+              storageClassName: local-path-nvme1
               resources:
                 requests:
                   storage: 20Gi
@@ -157,17 +185,51 @@ spec:
           requests:
             cpu: 20m
             memory: 64Mi
+        # Remove initContainers and volumes after the check of the new claim.
+        initContainers:
+          - name: move
+            image: docker.io/busybox:1.38.0
+            command: ["sh", "-ec"]
+            args:
+              - |
+                [ -e /data/.moved-nvme1 ] && exit 0
+                cp -a /old/. /data/
+                diff -r /old /data
+                touch /data/.moved-nvme1
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            volumeMounts:
+              - name: old
+                mountPath: /old
+                readOnly: true
+              - name: alertmanager-files
+                mountPath: /data
+        volumes:
+          - name: old
+            persistentVolumeClaim:
+              claimName: alertmanager-monitoring-kube-prometheus-alertmanager-db-alertmanager-monitoring-kube-prometheus-alertmanager-0
         storage:
           disableMountSubPath: true
           volumeClaimTemplate:
+            metadata:
+              name: alertmanager-files
             spec:
-              storageClassName: local-path-nvme
+              storageClassName: local-path-nvme1
               resources:
                 requests:
                   storage: 1Gi
     grafana:
       nodeSelector:
         kubernetes.io/hostname: rbpi
+      # SQLite: never two pods on one database.
+      deploymentStrategy:
+        type: RollingUpdate
+        rollingUpdate:
+          maxSurge: 0
+          maxUnavailable: 1
       # The stock kube-prometheus dashboards are many and hard to read. A
       # curated set instead (below), plus the 0xbf home dashboard.
       defaultDashboardsEnabled: false
@@ -179,6 +241,8 @@ spec:
         enabled: true
         storageClassName: local-path-nvme
         size: 2Gi
+        annotations:
+          helm.sh/resource-policy: keep
       sidecar:
         dashboards:
           enabled: true

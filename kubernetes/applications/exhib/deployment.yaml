@@ -31,6 +31,26 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
+        # Remove this and exhib-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-nvme1 ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-nvme1
+          securityContext:
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: site
+              mountPath: /data
         - name: prepare-site-volume
           image: busybox:1.38.0
           command: ["sh", "-c", "mkdir -p /data/public /data/incoming /data/content /data/originals"]
@@ -87,5 +107,8 @@ spec:
               mountPath: /data
       volumes:
         - name: site
+          persistentVolumeClaim:
+            claimName: exhib-files
+        - name: old
           persistentVolumeClaim:
             claimName: exhib-data

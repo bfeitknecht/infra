@@ -12,6 +12,20 @@ spec:
     requests:
       storage: 1Gi
 ---
+# Replaces gatus-data: storage-nvme1 is encrypted (docs/OPERATIONS.md section 9).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gatus-files
+  namespace: monitoring
+spec:
+  storageClassName: local-path-nvme1
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,6 +33,12 @@ metadata:
   namespace: monitoring
 spec:
   replicas: 1
+  # SQLite: never two pods on one database.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: gatus
@@ -36,7 +56,31 @@ spec:
             name: gatus-config
         - name: data
           persistentVolumeClaim:
+            claimName: gatus-files
+        - name: old
+          persistentVolumeClaim:
             claimName: gatus-data
+      initContainers:
+        # Remove this and gatus-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-nvme1 ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-nvme1
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: data
+              mountPath: /data
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.38.0

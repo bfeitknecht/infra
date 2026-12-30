@@ -10,3 +10,17 @@ spec:
   resources:
     requests:
       storage: 50Gi
+---
+# Replaces exhib-data: storage-nvme1 is encrypted (docs/OPERATIONS.md section 9).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: exhib-files
+  namespace: exhib
+spec:
+  storageClassName: local-path-nvme1
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
