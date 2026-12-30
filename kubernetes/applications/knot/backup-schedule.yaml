@@ -4,7 +4,7 @@ metadata:
   name: knot-backup
   namespace: knot
 spec:
-  # knot-data: repos (git is the database), LFS, sealed keys, SSH host key.
+  # knot-files: repos (git is the database), LFS, sealed keys, SSH host key.
   # The sealed keys need KNOT_MASTER_KEY (sops + the owner's offline copy).
   backup:
     schedule: "15 3 * * *"

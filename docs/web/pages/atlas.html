@@ -2820,7 +2820,7 @@
           ports: "SSH 2222 (gitssh listener, WAN 22), HTTP 5555",
           deps: ["traefik", "storage"],
           secrets: ["knot/knot-secrets.sops.yaml"],
-          storage: "knot-data 20Gi (rbpi nvme1, k8up)",
+          storage: "knot-files 20Gi (rbpi nvme0, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "KNOT_MASTER_KEY unseals the key store: owner keeps an offline copy. New repos are SHA-256.",
@@ -3684,7 +3684,7 @@
           "storage-nvme0",
           "live",
         ],
-        ["knot", "knot-data", "20Gi", "rbpi", "storage-nvme1", "live"],
+        ["knot", "knot-files", "20Gi", "rbpi", "storage-nvme0", "live"],
         [
           "egress",
           "tailscale-relay-data",
@@ -3872,7 +3872,7 @@ cluster/applications.yaml  (grouped by dependency)
             {
               n: "04",
               t: "Tangled knot (rbpi)",
-              d: "Terminates SSH (host keys on knot-data) and checks the key from the user's PDS",
+              d: "Terminates SSH (host keys on knot-files) and checks the key from the user's PDS",
             },
           ],
           note: "Git stays off sshmux: the knot must authenticate each push by the user's own SSH key.",
