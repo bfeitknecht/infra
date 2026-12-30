@@ -30,18 +30,13 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
       and their databases. Inventory existing volumes and verify restores.
       Declare encryption and key sources in Talos. Keep recovery material
       offline. The keys come from a key server on an ESP32-S3 at home
-      (owner, 2026-12-30). oci is the fallback plan. The VM test of the
-      board passed. It has the real keys. Marimo moved. Next: knot (branch `knot-move`). Only the data volumes
+      (owner, 2026-12-30). oci is the fallback plan. rbpi `storage-nvme1` uses it since v1.146.7. A restart opened it. Next: move the rbpi claims from
+      `storage-nvme0` to it. Only the data volumes
       use it: `/var` keeps DHCP and DNS alive without it. Test unlock after a cold boot,
       the behavior without WAN and recovery on
       replacement hardware. Migrate one workload at a time to new encrypted
       storage. Verify the copy and rollback path before each cutover.
-- [ ] **rbpi `/var` to NVMe:** it is on the 64 GB microSD card, because only
-      rzbl declares an `EPHEMERAL` volume. Both NVMe disks hold one full-size xfs
-      partition each, and xfs cannot shrink. Do it with the disk encryption
-      item: move knot (branch `knot-move`) to `storage-nvme0`. Marimo and guestbook are there. Verify independent
-      restores before reusing `storage-nvme1` for encrypted `EPHEMERAL` and data volumes.
-      Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
+- [x] **rbpi `/var` to NVMe** (2026-12-30): encrypted, 64 GiB on the Samsung NVMe. The microSD card only boots the node and holds `STATE`.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
 - [x] **v1.144.6:** all three nodes report `3e5b9f0e7e74`. Cilium handles services. Both DNS servers resolve `placeholder.internal`. The Talos drift alerts cleared.
@@ -381,12 +376,12 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 
 ## PVC layout
 
-| Node | Path                     | Disk          | Users                                                                                               |
-| ---- | ------------------------ | ------------- | --------------------------------------------------------------------------------------------------- |
-| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, guestbook (no backup)                 |
-| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot, Marimo                                                                                        |
-| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/cache, dawarich, LiteLLM, MarimoHub, Tailscale relay |
-| rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`)                      |
+| Node | Path                     | Disk                   | Users                                                                                               |
+| ---- | ------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------- |
+| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB            | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)   |
+| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB, encrypted | empty (181 GB)                                                                                      |
+| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB            | media configs, authentik db, ollama, immich db/cache, dawarich, LiteLLM, MarimoHub, Tailscale relay |
+| rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB          | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`)                      |
 
 ## Conventions for every new application
 

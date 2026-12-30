@@ -2092,7 +2092,7 @@
           where: "Home",
           hw: "Raspberry Pi 5, 16 GB RAM, 52Pi PCIe Gen2 splitter, Dual M.2 NVMe + Penta SATA HAT",
           ip: "10.10.20.10",
-          ts: "100.123.51.123",
+          ts: "100.76.42.22",
           pub: "via Zyxel AX7501 NAT (31.164.81.63)",
           talos: META.talos,
           k8s: META.k8s,
@@ -2104,12 +2104,12 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "256 GB",
-              use: "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, guestbook (no backup)",
+              use: "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)",
             },
             {
               path: "/var/mnt/storage-nvme1",
               size: "250 GB",
-              use: "knot, Marimo",
+              use: "empty, encrypted (disk key server)",
             },
           ],
           routing:
@@ -3319,7 +3319,7 @@
           prio: 1,
           cat: "gate",
           t: "Declare disk encryption in Talos",
-          d: "The ESP32-S3 key server passed the VM test. The board has the real keys. Follow Operations section 9. Marimo moved. Move knot (branch knot-move) before reusing storage-nvme1.",
+          d: "rbpi storage-nvme1 is encrypted and opens with the ESP32 key server. Move the claims from storage-nvme0 to it. Then encrypt the Patriot NVMe and rzbl. Follow Operations section 9.",
           svc: "storage",
         },
         {
@@ -3581,7 +3581,7 @@
         ],
         [
           "rbpi",
-          "100.123.51.123",
+          "100.76.42.22",
           "tag:infra",
           "Advertises 10.10.10.0/24, 10.10.20.0/24; rules 5190 & 5200",
         ],
@@ -4263,6 +4263,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-30",
+          "Encrypted the Samsung NVMe of rbpi (v1.146.7): /var moved there from the microSD card, and the rest opens with the ESP32 key server. Fixed lost NVMe interrupts on the Pi. Moved the knot to storage-nvme0.",
+        ],
         [
           "2026-12-30",
           "The ESP32-S3 disk key server runs with the real keys. Moved the Marimo pages to storage-nvme0 (v1.146.4).",
@@ -8012,7 +8016,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
             ["Mount", "/var/mnt/storage-nvme0 (xfs, by fs UUID)"],
             [
               "Serves",
-              "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, guestbook (no backup)",
+              "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)",
             ],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
@@ -8022,7 +8026,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           what: "Second NVMe of rbpi.",
           rows: [
             ["Model", "Samsung SSD 970 EVO 250 GB (verified on node)"],
-            ["Mount", "/var/mnt/storage-nvme1 (xfs, by fs UUID)"],
+            ["Mount", "/var/mnt/storage-nvme1 (xfs, encrypted)"],
             ["Serves", "knot, Marimo, guestbook"],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],

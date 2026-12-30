@@ -509,14 +509,14 @@ Prometheus reported these sizes and free space in GiB. Device names can change a
 Check the serial, partition UUID, filesystem UUID and mount on anti before each move.
 Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 
-| Node | Mount under `/var`  | Device today | Size | Free | Contents                           |
-| ---- | ------------------- | ------------ | ---- | ---- | ---------------------------------- |
-| rbpi | `/var` itself       | mmcblk0p6    | 56   | 35   | EPHEMERAL, LAN state               |
-| rbpi | `mnt/storage-nvme1` | nvme0n1p1    | 232  | 227  | knot, Marimo                       |
-| rbpi | `mnt/storage-nvme0` | nvme1n1p1    | 238  | 220  | other PVCs, guestbook              |
-| rzbl | `/var` itself       | nvme0n1p1    | 99   | 46   | EPHEMERAL, LAN state               |
-| rzbl | `mnt/storage-nvme0` | nvme0n1p2    | 831  | 807  | databases and app data             |
-| rzbl | `mnt/storage-ssd0`  | sda1         | 3724 | 3175 | media, photos, files, Time Machine |
+| Node | Mount under `/var`  | Device today         | Size | Free | Contents                                   |
+| ---- | ------------------- | -------------------- | ---- | ---- | ------------------------------------------ |
+| rbpi | `/var` itself       | Samsung, partition 1 | 64   | 50   | EPHEMERAL, LAN state (encrypted, `nodeID`) |
+| rbpi | `mnt/storage-nvme1` | Samsung, partition 2 | 168  | 168  | empty (encrypted, key server)              |
+| rbpi | `mnt/storage-nvme0` | Patriot              | 238  | 219  | all rbpi PVCs                              |
+| rzbl | `/var` itself       | nvme0n1p1            | 99   | 46   | EPHEMERAL, LAN state                       |
+| rzbl | `mnt/storage-nvme0` | nvme0n1p2            | 831  | 807  | databases and app data                     |
+| rzbl | `mnt/storage-ssd0`  | sda1                 | 3724 | 3175 | media, photos, files, Time Machine         |
 
 **Unlock decision (owner, 2026-12-30): a key server on an ESP32-S3 at home.** The nodes
 then open their data volumes without WAN, and no port opens on oci. The board
@@ -611,25 +611,22 @@ and the other LAN server. Save DHCP leases and DNS state from `/var/lib/lan-dhcp
 `/var/lib/lan-dns`. Keep console access and the old boot media. Get explicit approval
 for each disk by serial. Never use the device names in this table as wipe targets.
 
-1. Marimo moved on 2026-12-30 (v1.146.4): the checksums match and a backup of `marimo-files`
-   has no errors. The old claim is gone (owner). The current PV paths are fixed and the reclaim policy
-   is `Delete`. Keep the original claims. Use separate claims with class
-   `local-path-nvme` (`storage-nvme0`) and verify the actual paths. Class `local-path` picks
-   one of the two disks at random. Until `storage-nvme1` is free, new claims on rbpi must
-   use `local-path-nvme`. Stop one writer at a time. Copy ownership, modes, ACLs,
-   xattrs and hard links. Compare checksums and metadata. Switch the workload in Git.
-   Test a notebook and a knot clone. Keep writes paused until the tests pass.
-   To roll back, point the workload at the original claim. If writes resumed, stop
-   and reconcile changes first. Check the backup schedule covers the new claim.
-2. `whimsy/guestbook-data` is on `storage-nvme0` already. It has no backup (owner).
-3. Confirm no PV, pod or host process still needs `storage-nvme1` (XFS UUID
-   `96f27bd1-0f92-4ed3-b86f-de8b690bf997`). Verify independent restores before
-   giving up the original copies. XFS cannot shrink. Prepare a separate Talos change
-   for an encrypted 64 GiB `EPHEMERAL` and an encrypted `UserVolumeConfig` on the
-   remaining space. Rehearse on spare media. Talos discovers an existing EPHEMERAL
-   label before provisioning. Keep the old microSD offline and use fresh boot media
-   for the switch. Check the boot target, mounts, LAN state, DNS and DHCP before
-   allowing workloads back. Boot the old card for rollback with the new disk isolated.
+1. Marimo and knot moved to `storage-nvme0` on 2026-12-30. An init container copied the files
+   with `cp -a` and checked them with `diff -r`. Use this pattern for the next claims: a new
+   claim in the same release, the old claim gone in a later one. First list the files with
+   `talosctl ls -l -r`: links and other owners need care.
+2. `whimsy/guestbook-data` has no backup (owner). It is outside Flux: stop the service first.
+3. The Samsung NVMe of rbpi is encrypted since 2026-12-30 (v1.146.7), without a spare card:
+   - Remove the old volume from `talos/` and add the encrypted `EPHEMERAL`. Run `just talos`.
+   - Drain the node. Wipe the old partition: `talosctl wipe disk <partition> --drop-partition`.
+     Find it by serial and filesystem UUID.
+   - `talosctl reset --system-labels-to-wipe EPHEMERAL --reboot --graceful=false`. The node
+     makes `/var` on the new disk. It needs a valid Tailscale key in
+     `talos/patches/all/02-tailscale.sops.yaml` (90 days at most) and gets a new tailnet IP.
+   - Add the encrypted `UserVolumeConfig` only after that: it takes all the free space.
+   - If the node is not ready, `topf` refuses to upgrade. Then use `talosctl upgrade`, with
+     `--namespace inmem` when `/var` is slow.
+   - A new `/var` on the microSD card is the way back. This is not tested.
 4. Move the remaining rbpi workloads to encrypted storage one at a time. Verify each
    restore and application before reclaiming `storage-nvme0`. Keep the backup relay
    and recovery tools accessible. Verify a cold boot without WAN and offline recovery.

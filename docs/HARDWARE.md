@@ -10,7 +10,8 @@ Home-lab Talos Linux Kubernetes cluster. One control plane `oci` in cloud. Two w
 - **System extensions are in image:** `tailscale`, `nvme-cli`. See `talos/schematic.rbpi.yaml` with `rpi_5` overlay. See Cluster topology below.
 - **NVMe support:** NVMe driver is in Talos kernel `CONFIG_BLK_DEV_NVME=y`. `nvme-cli` extension adds userspace tool. It is not a driver.
 - Talos on Pi 5 is community-tested. It is not officially supported. Example is `rpi_5` imager target and community talos-rpi5 builder.
-- Note: `dtparam=pciex1`, `dtparam=pciex1_gen=3`, `dtoverlay=pcie-32bit-dma-pi5` are Pi `config.txt` params. On Talos, bake them into image via imager `config.txt` mechanism or SBC overlay. Do not edit on running system.
+- Note: `dtparam=pciex1`, `dtparam=pciex1_gen=3` are Pi `config.txt` params. On Talos, bake them into image via imager `config.txt` mechanism or SBC overlay. Do not edit on running system.
+- **PCIe interrupts:** do not use `dtoverlay=pcie-32bit-dma-pi5` with the NVMe disks. It selects an interrupt controller without MSI-X. The Samsung 970 EVO then has one shared interrupt, loses signals and stalls (`timeout, completion polled` in `dmesg`, 30 s each, 2026-12-30). The default controller has 8 interrupts for all devices: `pcie_ports=compat` keeps them for the disks. Check: `dmesg` shows `4/0/0` and `2/0/0` queues. The SATA HAT (JMB585) needs the overlay: solve this conflict before you install it.
 
 ### PCIe topology note
 
@@ -151,7 +152,6 @@ Zyxel AX7501 (10 GbE plan; Pi caps at 1 GbE) ── Ethernet ── Raspberry Pi
                                       │  Boot: Imou 64GB microSD (UHS-I U3)
                                       │  config.txt params baked into Talos image:
                                       │    dtparam=pciex1, dtparam=pciex1_gen=3,
-                                      │    dtoverlay=pcie-32bit-dma-pi5
                                       │
                                       ├─ Cooling (CPU):
                                       │    Copper active cooler + acrylic plate
@@ -199,7 +199,7 @@ Worker node rzbl (same tailnet / Talos cluster):
 
 ## Provisioning
 
-1. **Talos (rbpi):** bake `dtparam=pciex1`, `dtparam=pciex1_gen=3`, `dtoverlay=pcie-32bit-dma-pi5` into image config.txt. Set machine config via boot medium. Install Tailscale extension. Use Talos disks/volumes for storage (NVMe + SATA). Fan control is automatic after tach is detected.
+1. **Talos (rbpi):** bake `dtparam=pciex1`, `dtparam=pciex1_gen=3` into image config.txt. Set machine config via boot medium. Install Tailscale extension. Use Talos disks/volumes for storage (NVMe + SATA). Fan control is automatic after tach is detected.
 2. **Worker provisioning (rzbl):** Boot generic Talos media on Blade to maintenance mode. Add node to `talos/topf.yaml` with `schematicId: "@schematic.rzbl.yaml"` and node patch dir `talos/patches/node/rzbl/` (with real NIC name and NVMe `disk.dev_path`). Run `topf apply`. NVIDIA open-source driver extensions and tailscale/intel-ucode/nvme-cli come from schematic. Schedule GPU workloads via NVIDIA device plugin.
 
 ## Case (rbpi)
