@@ -560,9 +560,13 @@ Kubernetes Secrets of running pods, logs and images. After a theft, rotate those
   Flash with `esptool write-flash @flash_args` in `build/`. Then run `setup.py` for the
   settings. A complete board accepts no settings: erase its flash to start again.
 - **ESP32:** an ESP32-S3FH4R2 (4 MB flash, 2 MB PSRAM, revision v0.2). No eFuse is burned.
-  Talos needs gRPC over HTTP/2 with TLS. Test that first.
+  The VM test with Talos 1.14.9 passed on 2026-12-30: first boot, restart, board off (data
+  `failed`, static pod runs), board back (opens without a restart), wrong address refused,
+  `images/kms` with the same master key as a replacement, and a fast restart. A TLS
+  connection takes about 1 s. The board needs about 11 s to join the Wi-Fi.
 - **Login:** a UUID is not a secret. Anyone on the LAN who has the sealed data of a disk can
-  ask. Accept only the two node addresses. That is a weak check: the real protection is
+  ask. Accept only the two node addresses. rbpi hides tailnet clients behind its own address
+  (subnet route), so they look like rbpi to the board. That is a weak check: the real protection is
   that the board stays at home.
 - **TLS:** a private P-384 CA in `TrustedRootsConfig` on both workers. Talos rejects SHA-1
   signatures: sign with SHA-384. The OpenSSL of macOS needs `-sha384` and named curves.

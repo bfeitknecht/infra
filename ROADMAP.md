@@ -27,7 +27,8 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
       and their databases. Inventory existing volumes and verify restores.
       Declare encryption and key sources in Talos. Keep recovery material
       offline. The keys come from a key server on an ESP32-S3 at home
-      (owner, 2026-12-30). oci is the fallback plan. Only the data volumes
+      (owner, 2026-12-30). oci is the fallback plan. The VM test of the
+      board passed. Next: real keys, then Marimo on rbpi. Only the data volumes
       use it: `/var` keeps DHCP and DNS alive without it. Test unlock after a cold boot,
       the behavior without WAN and recovery on
       replacement hardware. Migrate one workload at a time to new encrypted
