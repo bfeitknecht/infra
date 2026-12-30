@@ -304,16 +304,15 @@ Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 Each repository has one origin. A workflow copies all branches and tags to the other side on every
 push. Never push to the copy: the next run overwrites it.
 
-| Origin                 | Repositories                                                         | Workflow                                                               | Secret                              |
-| ---------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
-| GitHub, no copy        | template, ethz-vpn                                                   | none                                                                   | none                                |
-| GitHub, mirror pending | museum                                                               | `mirror.yaml` failed on `main` and `v0.1.0` on 30 December             | `KNOT_DEPLOY_KEY` in GitHub Actions |
-| GitHub                 | apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
-| Knot                   | bb, cv, guestbook, ladae, marimo, omni, placeholder, yap             | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
-| Knot, no copy          | chauf                                                                | none                                                                   | none                                |
+| Origin          | Repositories                                                                 | Workflow                                                               | Secret                              |
+| --------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
+| GitHub, no copy | template, ethz-vpn                                                           | none                                                                   | none                                |
+| GitHub          | apex, exhib, finma, glob, infra, museum, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
+| Knot            | bb, cv, guestbook, ladae, marimo, omni, placeholder, yap                     | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
+| Knot, no copy   | chauf                                                                        | none                                                                   | none                                |
 
 The secret has the name of the forge that receives the push. There are no other mirror secrets.
-`KNOT_DEPLOY_KEY` is one mldsa44-ed25519 key on bf's Tangled profile. `GITHUB_DEPLOY_KEY` is one deploy
+`KNOT_DEPLOY_KEY` is one mldsa44-ed25519 key on bf's Tangled profile. museum has a key of its own. `GITHUB_DEPLOY_KEY` is one deploy
 key for each repository, ECDSA P-384 for new ones: GitHub has no hybrid key type. CI, GHCR images, the
 Typst releases and Renovate run on GitHub.
 
@@ -329,7 +328,7 @@ open --raw key | tg secret add GITHUB_DEPLOY_KEY -R 0xbf.ch/NAME
 # origin is GitHub, the copy is on the knot
 nix shell nixpkgs#openssh^out -c ssh-keygen -t mldsa44-ed25519 -N '' -f key
 tg repo create NAME --knot knot.0xbf.ch
-tg ssh-key add key.pub
+tg ssh-key add key.pub -t "KNOT_DEPLOY_KEY (NAME mirror)"
 open --raw key | gh secret set KNOT_DEPLOY_KEY -R bfeitknecht/NAME
 ```
 
@@ -592,18 +591,24 @@ and the other LAN server. Save DHCP leases and DNS state from `/var/lib/lan-dhcp
 for each disk by serial. Never use the device names in this table as wipe targets.
 
 1. Start with Marimo, then knot. The current PV paths are fixed and the reclaim policy
-   is `Delete`. Keep the original claims. Use separate claims on rbpi `storage-nvme0`
-   and verify the actual paths. Stop one writer at a time. Copy ownership, modes, ACLs,
+   is `Delete`. Keep the original claims. Use separate claims with class
+   `local-path-nvme` (`storage-nvme0`) and verify the actual paths. Class `local-path` picks
+   one of the two disks at random. Until `storage-nvme1` is free, new claims on rbpi must
+   use `local-path-nvme`. Stop one writer at a time. Copy ownership, modes, ACLs,
    xattrs and hard links. Compare checksums and metadata. Switch the workload in Git.
    Test a notebook and a knot clone. Keep writes paused until the tests pass.
    To roll back, point the workload at the original claim. If writes resumed, stop
    and reconcile changes first. Check the backup schedule covers the new claim.
-2. Move `whimsy/guestbook-data` separately. It has no K8up schedule. Scale-to-zero
-   leaves the claim on disk. Block new traffic and stop the writer. Make and verify
-   an independent SQLite copy. Keep the original claim. Restore to a new claim on
-   `storage-nvme0` and check integrity and entry counts. Switch the mount with `kn`
-   in `whimsy`. Keep the rbpi selector and maximum of one replica. Check the public
-   page before reopening writes. Roll back to the original mount if the check fails.
+2. Move `whimsy/guestbook-data` separately. It has no K8up schedule. Do not change the
+   mount with `kn service update`: the old and the new pod run together for 20 seconds or
+   more, on two different databases. Record the image and the flags with
+   `kn service describe`. Then `kn service delete guestbook -n whimsy`: this blocks traffic
+   and stops the writer, and the claim stays. Wait until no guestbook pod runs. Copy the
+   database with its `-wal` and `-shm` files and verify an independent copy. Make a new
+   claim with class `local-path-nvme`. Restore to it and check integrity and entry counts.
+   Create the service again with the new claim, the rbpi selector and `--scale-max 1`.
+   Check the public page. To roll back, delete the service and create it with the original
+   claim. If the guestbook is empty, skip the copy.
 3. Confirm no PV, pod or host process still needs `storage-nvme1` (XFS UUID
    `96f27bd1-0f92-4ed3-b86f-de8b690bf997`). Verify independent restores before
    giving up the original copies. XFS cannot shrink. Prepare a separate Talos change

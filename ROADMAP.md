@@ -13,8 +13,8 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 
 ## NOW
 
-- [ ] **Museum mirror:** check the knot destination and GitHub Mirror workflow. The `main` and `v0.1.0` runs failed on 30 December. Verify both refs after repair.
-- [ ] **Published images:** guestbook v0.1.2 awaits a Knative update from v0.1.1. The gallery runs exhib v0.7.7. Its next release will use museum v0.1.0. Check the editor and gallery after that release.
+- [x] **Museum mirror** (2026-12-30): made the knot repository and a key. `main` and `v0.1.0` match on both sides.
+- [x] **Published images** (2026-12-30): guestbook v0.1.2 and exhib v0.8.0 (museum v0.1.0) are live. The pages of the gallery did not change.
 
 - [x] **Agent access:** the default `ai` context only reads the cluster and
       Prometheus. Changes need the 8 hour `ai-admin` token (2026-12-27).

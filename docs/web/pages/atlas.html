@@ -2312,8 +2312,7 @@
           repo: "exhib",
           storage: "exhib-data 50Gi (rbpi nvme0, k8up)",
           notes: [
-            "Live: exhib v0.7.7. The next exhib image uses museum v0.1.0 with gallery settings and icons from exhib.",
-            "The museum image build passed. Its mirror to the knot failed for main and v0.1.0 on 30 December.",
+            "Live: exhib v0.8.0. The image uses museum v0.1.0 with gallery settings and icons from exhib.",
             "The gallery publishes GPS positions. Remove private location data before upload.",
             "CNP exhib-ingress admits only Traefik so X-authentik-username cannot be forged.",
           ],
@@ -2329,7 +2328,7 @@
           ns: "whimsy",
           ks: "—",
           host: "https://guestbook.0xbf.ch",
-          image: "ghcr.io/bfeitknecht/guestbook:v0.1.1",
+          image: "ghcr.io/bfeitknecht/guestbook:v0.1.2",
           desc: "Public guestbook for people and agents. Browser, HTTP and MCP access without login.",
           ports: "HTTP 8080",
           deps: ["knative", "storage"],
@@ -2338,7 +2337,7 @@
           storage: "guestbook-data 5Gi (rbpi nvme1, no backup)",
           notes: [
             "Keep one replica at most. One Bun process holds the live streams and rate limits. SQLite stores entries under /data.",
-            "Revision guestbook-00002 runs v0.1.1. The 30-day duplicate check is in v0.1.2, pending deployment.",
+            "An update runs the old and the new pod together for a short time. Both open the same SQLite file.",
           ],
         },
         {
@@ -4264,6 +4263,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-30",
+          "Released exhib 0.8.0 on museum 0.1.0: all 32 pages of the gallery are the same as before. Repaired the museum mirror. Updated guestbook to 0.1.2. The migration plan now stops the guestbook before the copy.",
+        ],
         [
           "2026-12-30",
           "Checked seven public sites and their deployments. Added the three Knative apps to Atlas. Corrected the guestbook disk and the migration checklist. Recorded the museum and exhib split.",
