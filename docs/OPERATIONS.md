@@ -569,8 +569,8 @@ Kubernetes Secrets of running pods, logs and images. After a theft, rotate those
   `images/kms`. The board has the fixed address `10.10.20.12:4050` and no gateway. Build with
   `docker run --rm -v $"($env.PWD)/firmware/kms:/p" -w /p espressif/idf:v5.5.7 idf.py build`.
   Flash with `esptool write-flash @flash_args` in `build/`. Then run
-  `uv run firmware/kms/setup.py /dev/cu.usbmodem101`: it reads the keys from the clipboard.
-  A complete board accepts no settings: erase its flash to start again.
+  `uv run firmware/kms/setup.py /dev/cu.usbmodem101`: it erases the old settings and
+  asks for the Wi-Fi. The port name can differ: `ls /dev/cu.usbmodem*`.
 - **ESP32:** an ESP32-S3FH4R2 (4 MB flash, 2 MB PSRAM, revision v0.2). No eFuse is burned.
   The VM test with Talos 1.14.9 passed on 2026-12-30: first boot, restart, board off (data
   `failed`, static pod runs), board back (opens without a restart), wrong address refused,
@@ -584,11 +584,11 @@ Kubernetes Secrets of running pods, logs and images. After a theft, rotate those
   `TrustedRootsConfig` on both workers. It is valid from 1970, because rbpi has no clock
   battery and starts at 1970 until it reaches a time server.
 - **Offline copy of the master key:** Proton Pass (owner). It must open without the home
-  network and authentik. The owner makes the keys with
-  `uv run firmware/kms/setup.py new` and no agent sees them. The note holds the master key
-  (first line), the TLS key and the certificate. Recovery: set up a new board with the
-  note, or start `images/kms` at the address that the node expects. `--tls-cert` and
-  `--tls-key` accept the whole note, `--master-key` needs a file with its first line.
+  network and authentik. The first run of `setup.py` makes it and
+  shows it once. No agent sees it. The TLS key comes from it, so it is the only secret.
+  Recovery: run `setup.py` with a new board and enter the master key. Without a board, run
+  `setup.py files DIR` and start `images/kms` with these files at the address that the
+  node expects.
 
 **A repeat with Talos 1.15.0 passed (2026-12-30).** `EPHEMERAL` used `nodeID` and the data
 volume used the server key, with `images/kms` and a certificate from `setup.py`. New cases:

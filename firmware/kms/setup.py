@@ -1,16 +1,16 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["cryptography==46.0.3", "pyserial==3.5"]
+# dependencies = ["cryptography==51.0.1", "esptool==5.7.0", "pyserial==3.5"]
 # ///
-"""Make the keys of the disk key server, or set up a board with them.
+"""Set up a disk key server board, or recover without one.
 
-uv run setup.py new    Make new keys. They go to the clipboard: save them in Proton Pass.
-uv run setup.py PORT   Send the keys from the clipboard to an erased board over USB.
+uv run setup.py PORT        Erase the settings of the board and set it up over USB.
+uv run setup.py files DIR   Write the files for images/kms, when no board works.
 
-Copy the keys from Proton Pass for the second step. That proves that the saved copy works.
+The master key is the only secret. The first run makes it and shows it once: save it in
+Proton Pass. Later runs ask for it. The TLS key comes from the master key.
 """
 
-import re
 import secrets
 import subprocess
 import sys
@@ -24,6 +24,7 @@ import serial
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 # Public. The nodes trust this certificate.
 CERT = Path(__file__).with_name("cert.pem")
@@ -32,14 +33,27 @@ NODES = {
     "34303639-6433-3938-6437-333032356100": "10.10.20.10",  # rbpi
     "35366463-6632-3031-3535-643834646430": "10.10.20.11",  # rzbl
 }
+P384_ORDER = int(
+    "ffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf"
+    "581a0db248b0a77aecec196accc52973",
+    16,
+)
 
 
-def new() -> None:
-    if CERT.exists():
-        sys.exit(f"{CERT} exists: new keys cannot open disks that use the old ones")
-    key = ec.generate_private_key(ec.SECP384R1())
+def tls_key(master: str) -> ec.EllipticCurvePrivateKey:
+    """Derive the TLS key. This must never change: it belongs to cert.pem."""
+    seed = HKDF(hashes.SHA384(), 64, None, b"infra-kms/tls/v1").derive(
+        bytes.fromhex(master)
+    )
+    return ec.derive_private_key(
+        int.from_bytes(seed) % (P384_ORDER - 1) + 1, ec.SECP384R1()
+    )
+
+
+def make_cert(key: ec.EllipticCurvePrivateKey) -> str:
     name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "disk key server")])
-    cert = (
+    address = x509.SubjectAlternativeName([x509.IPAddress(ip_address(ADDRESS))])
+    return (
         x509.CertificateBuilder()
         .subject_name(name)
         .issuer_name(name)
@@ -48,53 +62,49 @@ def new() -> None:
         # A node without internet can start with a clock at 1970.
         .not_valid_before(datetime(1970, 1, 1, tzinfo=UTC))
         .not_valid_after(datetime(2056, 1, 1, tzinfo=UTC))
-        .add_extension(
-            x509.SubjectAlternativeName([x509.IPAddress(ip_address(ADDRESS))]),
-            critical=False,
-        )
+        .add_extension(address, critical=False)
         .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
         .sign(key, hashes.SHA384())
         .public_bytes(serialization.Encoding.PEM)
         .decode()
     )
-    key_pem = key.private_bytes(
-        serialization.Encoding.PEM,
-        serialization.PrivateFormat.PKCS8,
-        serialization.NoEncryption(),
-    ).decode()
-    subprocess.run(
-        ["pbcopy"],
-        input=f"{secrets.token_hex(32)}\n{key_pem}{cert}",
-        text=True,
-        check=True,
-    )
-    CERT.write_text(cert)
-    print("The keys are in the clipboard. Save them now as a note in Proton Pass.")
 
 
-def read_keys() -> dict[str, str]:
-    text = subprocess.run(
-        ["pbpaste"], capture_output=True, text=True, check=True
-    ).stdout
-    found = re.fullmatch(
-        r"\s*([0-9a-f]{64})\s+(-----BEGIN PRIVATE KEY-----.+-----END PRIVATE KEY-----)"
-        r"\s+(-----BEGIN CERTIFICATE-----.+-----END CERTIFICATE-----)\s*",
-        text.replace("\r", ""),
-        re.DOTALL,
-    )
-    if not found:
-        sys.exit(
-            "the clipboard does not hold the complete keys: copy the note from Proton Pass"
-        )
-    if found[3] != CERT.read_text().strip():
-        sys.exit(f"these keys do not belong to {CERT}")
-    return {"master": found[1], "key": found[2], "cert": found[3]}
+def get_master() -> str:
+    if CERT.exists():
+        master = getpass("master key from Proton Pass (hidden): ").strip().lower()
+        try:
+            key = tls_key(master)
+        except ValueError:
+            sys.exit("the master key must be 64 hexadecimal characters")
+        if (
+            key.public_key()
+            != x509.load_pem_x509_certificate(CERT.read_bytes()).public_key()
+        ):
+            sys.exit(f"this master key does not belong to {CERT}")
+        return master
+    master = secrets.token_hex(32)
+    print(f"New master key. Save it in Proton Pass now:\n\n{master}\n")
+    if input("Type 'saved' when it is there: ").strip() != "saved":
+        sys.exit("stopped: nothing changed")
+    # Remove the key from the screen and the scrollback.
+    print("\033[H\033[2J\033[3J", end="", flush=True)
+    CERT.write_text(make_cert(tls_key(master)))
+    return master
 
 
-def setup(port: str) -> None:
-    values = read_keys() | {
-        "nodes": ",".join(f"{uuid}={ip}" for uuid, ip in NODES.items())
-    }
+def write_files(values: dict[str, str], directory: Path) -> None:
+    directory.mkdir(mode=0o700)
+    for name in ("master", "key", "cert"):
+        (directory / name).write_text(values[name])
+    print(f"Wrote {directory}. Delete it after the recovery.")
+
+
+def set_up_board(values: dict[str, str], port: str) -> None:
+    # The nvs partition holds only the settings.
+    erase = ["-m", "esptool", "--port", port, "erase-region", "0x9000", "0x6000"]
+    subprocess.run([sys.executable, *erase], check=True, stdout=subprocess.DEVNULL)
+    time.sleep(4)
     asked = set()
     with serial.Serial(port, 115200, timeout=3) as board:
         board.write(b"\n")
@@ -104,8 +114,6 @@ def setup(port: str) -> None:
             if line.startswith("setup:"):
                 print(line)
             if line == "setup: complete":
-                subprocess.run(["pbcopy"], input="", text=True, check=True)
-                print("The clipboard is empty again.")
                 return
             if not line.startswith("setup: missing"):
                 continue
@@ -113,17 +121,38 @@ def setup(port: str) -> None:
             if name in asked:
                 sys.exit(f"the board refused {name}")
             asked.add(name)
-            value = values.get(name) or getpass(f"{name}: ")
             board.write(
-                f"{name} ".encode() + value.replace("\n", "\\n").encode() + b"\n"
+                f"{name} ".encode() + values[name].replace("\n", "\\n").encode() + b"\n"
             )
             deadline = time.monotonic() + 15
-    sys.exit("no answer: the board is not erased, or this is the wrong port")
+    sys.exit("no answer: flash the firmware first, or check the port")
 
 
-if len(sys.argv) != 2:
-    sys.exit(__doc__)
-if sys.argv[1] == "new":
-    new()
-else:
-    setup(sys.argv[1])
+def main() -> None:
+    files = len(sys.argv) == 3 and sys.argv[1] == "files"
+    if not files and (len(sys.argv) != 2 or not sys.argv[1].startswith("/dev/")):
+        sys.exit(__doc__)
+    if not files and not Path(sys.argv[1]).exists():
+        sys.exit(f"{sys.argv[1]} does not exist: connect the board")
+    master = get_master()
+    values = {
+        "master": master,
+        "key": tls_key(master)
+        .private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+        .decode(),
+        "cert": CERT.read_text(),
+        "nodes": ",".join(f"{uuid}={ip}" for uuid, ip in NODES.items()),
+    }
+    if files:
+        write_files(values, Path(sys.argv[2]))
+        return
+    values["ssid"] = input("Wi-Fi name: ")
+    values["password"] = getpass("Wi-Fi password (hidden): ")
+    set_up_board(values, sys.argv[1])
+
+
+main()
