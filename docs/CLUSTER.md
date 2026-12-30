@@ -74,6 +74,7 @@ One node failure must take down one role only.
 ## Git
 
 - **GitHub is the origin** (`bfeitknecht/<repo>`, again since 2026-12-17) for apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate. SHA-1, default branch `main`. On every push, the workflow `mirror.yaml` (reusable `.github/workflows/mirror-knot.yaml`) copies all branches and tags to the knot (`knot.0xbf.ch/0xbf.ch/<repo>`): never push to the knot copy, the next run overwrites it. A new GitHub-primary repo needs `mirror.yaml` and the secret `KNOT_DEPLOY_KEY`.
+- **Museum** uses GitHub as its origin. The mirror to the knot failed on 30 December. Check the destination and the Mirror workflow before relying on that copy. `ethz-vpn` is a local macOS helper on GitHub.
 - **Knot primary:** cv, omni and personal projects (`git@knot.0xbf.ch:0xbf.ch/<repo>`). For all of them except chauf, a workflow on Tangled's hosted spindle (`.tangled/workflows/mirror.yaml`, spindle secret `GITHUB_DEPLOY_KEY`) copies them to GitHub on every push: never push to their GitHub copy.
 - **Renovate** is the Mend GitHub App with the shared preset `renovate/default.json5`. The Mend account was deleted on 2026-12-17; bf installs the app again.
 
@@ -123,6 +124,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Tagged nodes cannot reach shared-in machines.** Use the untagged `tailscale-relay` (ns `egress`) for shared targets (Garage).
 - **devil:** a NixOS VM on VSOS since 2026-12-16 (omni `modules/hosts/devil.nix`), not in the cluster. ns `devil` holds only ai's RBAC (`rbac.yaml`): do not delete the namespace, that revokes `ai-token`. opencode on devil: Tailscale Serve `https://devil.tailac5960.ts.net/` or SSH `ai@devil`; no route in the cluster.
 - **Tier-2 (apex, glob, exhib):** `:latest` + Keel; the Kustomization must ignore the image field, or Flux reverts Keel. No Keel on tier 1, tier 3 or Knative.
+- **Knative storage:** include `whimsy` when checking the PV inventory. A service with zero pods can still hold data. `guestbook-data` uses rbpi `storage-nvme1` and has no K8up schedule.
 - **Knative:** all config in the `KnativeServing` CR `spec.config` (the operator overwrites ConfigMaps). Istio plugin disabled. Its PDBs block drains: `topf upgrade --delete-if-eviction-fails`. Whims (`whimsy` ns) are outside Flux: deploy with `kn`.
 - **Web client patches** (jellyfin, immich): initContainer `web` copies the image's web root and patches it with sed. Its image tag must equal the server's. After an upgrade, check its log for "did not match".
 - **Seeded configs** (AGH, jellyfin SSO) are copied only if absent; the app owns the file after. Configs from Secrets (copyparty) need a `0xbf.ch/config-rev` bump.

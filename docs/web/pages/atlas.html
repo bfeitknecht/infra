@@ -1879,10 +1879,10 @@
         <div class="note good">
           <b>Backup status:</b> Working since <code>2026-11-25</code> (NAS on
           <code>100.101.234.110:3900</code>). K8up has 15 schedules, including
-          Time Machine and Immich. The media library is excluded. Backups run as
-          root since <code>2026-12-18</code>. The PDS and etcd restore drill
-          passed on <code>2026-12-29</code>. Before importing family data, check
-          off-site capacity and encrypt the disks.
+          Time Machine and Immich. The media library and guestbook are excluded.
+          Backups run as root since <code>2026-12-18</code>. The PDS, etcd and
+          Stalwart restore drills passed on <code>2026-12-29</code>. Before
+          importing family data, check off-site capacity and encrypt the disks.
         </div>
         <div class="grid disk-grid" id="diskcards"></div>
         <h3>Storage Classes</h3>
@@ -2109,7 +2109,7 @@
             {
               path: "/var/mnt/storage-nvme1",
               size: "250 GB",
-              use: "knot, Marimo",
+              use: "knot, Marimo, guestbook (no backup)",
             },
           ],
           routing:
@@ -2125,6 +2125,7 @@
             "Atuin",
             "apex + apex-tui",
             "Marimo pages",
+            "guestbook (Knative, on demand)",
             "Stalwart (calendars, contacts)",
             "exhib",
             "cert-manager, Keel, tailscale-operator, local-path (preferred)",
@@ -2187,6 +2188,7 @@
             "Sonarr, Radarr, Prowlarr, Lidarr, Bazarr, Seerr, FlareSolverr",
             "qBittorrent + gluetun (Proton VPN)",
             "Navidrome",
+            "yap (Knative, amd64, on demand)",
             "Ollama (GPU)",
             "marimohub and notebook kernels",
             "LiteLLM (PG 19)",
@@ -2227,8 +2229,8 @@
           secrets: [],
           repo: "apex",
           notes: [
-            "v0.1.25 live; circle mark, Polyring, smooth touch scroll, ?plain static fallback.",
-            "Anubis v1.28.2 proof-of-work in front of /cv and /cv.pdf with custom monochrome stylesheet sidecar.",
+            "The site and SSH TUI run v0.1.43. The site links to the shop and lists ladae, museum, yap and polyphony.",
+            "Anubis v1.29.0 protects /cv and /cv.pdf. A sidecar serves the custom stylesheet.",
           ],
         },
         {
@@ -2267,7 +2269,7 @@
           deps: ["traefik", "keel"],
           secrets: [],
           repo: "glob",
-          notes: ["Typst Universe published thyme 0.2.0 in November 2026."],
+          notes: ["glob v0.1.12 imports thyme 0.6.0 from Typst Universe."],
         },
         {
           id: "shop",
@@ -2285,7 +2287,9 @@
           ports: "HTTP 8080",
           deps: ["traefik", "knot"],
           secrets: [],
+          repo: "chauf",
           notes: [
+            "Run just publish in chauf to publish the site. Run just update there to update ladae.",
             "git-sync fetches the pages branch of 0xbf.ch/chauf from the knot each minute.",
           ],
         },
@@ -2308,8 +2312,75 @@
           repo: "exhib",
           storage: "exhib-data 50Gi (rbpi nvme0, k8up)",
           notes: [
-            "Single container runs `exhib serve` supervising static-web-server, processor, and web editor.",
+            "Live: exhib v0.7.7. The next exhib image uses museum v0.1.0 with gallery settings and icons from exhib.",
+            "The museum image build passed. Its mirror to the knot failed for main and v0.1.0 on 30 December.",
+            "The gallery publishes GPS positions. Remove private location data before upload.",
             "CNP exhib-ingress admits only Traefik so X-authentik-username cannot be forged.",
+          ],
+        },
+        {
+          id: "guestbook",
+          name: "guestbook",
+          cat: "web",
+          status: "live",
+          exp: "public",
+          node: "rbpi",
+          tier: "3",
+          ns: "whimsy",
+          ks: "—",
+          host: "https://guestbook.0xbf.ch",
+          image: "ghcr.io/bfeitknecht/guestbook:v0.1.1",
+          desc: "Public guestbook for people and agents. Browser, HTTP and MCP access without login.",
+          ports: "HTTP 8080",
+          deps: ["knative", "storage"],
+          secrets: [],
+          repo: "guestbook",
+          storage: "guestbook-data 5Gi (rbpi nvme1, no backup)",
+          notes: [
+            "Keep one replica at most. One Bun process holds the live streams and rate limits. SQLite stores entries under /data.",
+            "Revision guestbook-00002 runs v0.1.1. The 30-day duplicate check is in v0.1.2, pending deployment.",
+          ],
+        },
+        {
+          id: "yap",
+          name: "yap",
+          cat: "web",
+          status: "live",
+          exp: "public",
+          node: "rzbl",
+          tier: "3",
+          ns: "whimsy",
+          ks: "—",
+          host: "https://yap.0xbf.ch",
+          image: "ghcr.io/bfeitknecht/yap:v0.1.1",
+          desc: "Web demo of the offline speech and translation CLI.",
+          ports: "HTTP 8080",
+          deps: ["knative"],
+          secrets: [],
+          repo: "yap",
+          notes: [
+            "The amd64 selector limits placement to rzbl. Maximum one replica.",
+          ],
+        },
+        {
+          id: "polyphony",
+          name: "polyphony",
+          cat: "web",
+          status: "live",
+          exp: "public",
+          node: "any",
+          tier: "3",
+          ns: "whimsy",
+          ks: "—",
+          host: "https://polyphony.0xbf.ch",
+          image: "ghcr.io/bfeitknecht/polyphony:v0.1.0",
+          desc: "Convert and share playlists in the browser. No server database.",
+          ports: "HTTP 8080",
+          deps: ["knative"],
+          secrets: [],
+          repo: "polyphony",
+          notes: [
+            "Shared links contain the track list. The browser can export CSV and Markdown.",
           ],
         },
         {
@@ -2729,7 +2800,7 @@
           storage: "stalwart-data 5Gi (rbpi nvme0, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
-            "Test data only. Mail stays on Proton. The account encryption setting covers email only.",
+            "The isolated restore returned the Personal test event on 29 December. The trial continues. Mail stays on Proton.",
             "calendars.sh creates Personal, Academia and Social for io@0xbf.ch on each start. Group family reads Academia and Social. Personal is private.",
             "Stalwart creates no default calendars. calendar.0xbf.ch is reserved for an own frontend.",
           ],
@@ -3099,8 +3170,8 @@
           deps: ["k8up-crds", "egress-tailscale"],
           secrets: ["backup/k8up/k8up-secrets.sops.yaml"],
           notes: [
-            "16 Schedules. Backups run as root since 2026-12-18. Older backups can miss files.",
-            "Never rotate restic repo password. PDS and etcd restore drill passed on 2026-12-29.",
+            "15 schedules. Guestbook has no scheduled backup. Backups run as root since 2026-12-18. Older backups can miss files.",
+            "Never rotate the restic repository password. PDS, etcd and Stalwart restore drills passed on 2026-12-29.",
             "Each volume reports its file errors to backup-results in monitoring. BackupFileErrors warns even when the job succeeds.",
           ],
         },
@@ -3249,7 +3320,7 @@
           prio: 1,
           cat: "gate",
           t: "Declare disk encryption in Talos",
-          d: "Choose the unlock method. Test recovery on spare media. Follow Operations section 9. On rbpi, storage-nvme1 holds Marimo and knot. Check its UUID before moving /var.",
+          d: "The ESP32-S3 key server passed the VM test. Prepare the real keys and offline recovery copy. Follow Operations section 9. Move Marimo, knot and guestbook before reusing storage-nvme1. Guestbook has no scheduled backup.",
           svc: "storage",
         },
         {
@@ -3573,7 +3644,7 @@
       const PVS = [
         ["pds", "pds-data", "10Gi", "rbpi", "storage-nvme0", "live"],
         ["exhib", "exhib-data", "50Gi", "rbpi", "storage-nvme0", "live"],
-        ["whimsy", "guestbook-data", "5Gi", "rbpi", "storage-nvme0", "live"],
+        ["whimsy", "guestbook-data", "5Gi", "rbpi", "storage-nvme1", "live"],
         ["agh", "agh-data", "1Gi", "rbpi", "storage-nvme0", "live"],
         ["atuin", "atuin-data", "5Gi", "rbpi", "storage-nvme0", "live"],
         [
@@ -3670,7 +3741,7 @@ cluster/infrastructure.yaml
        ▼
 cluster/applications.yaml  (grouped by dependency)
   dns · ddns · devil
-  traefik ─▶ apex · glob · sshmux
+  traefik ─▶ apex · glob · shop · sshmux
   storage + traefik ─▶ agh (+dns) · pds · atuin
   storage + traefik + k8up-crds ─▶ authentik · litellm · knot · exhib · dawarich
     copyparty · immich · marimo · media (+gpu) · stalwart (+authentik)
@@ -4193,6 +4264,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-30",
+          "Checked seven public sites and their deployments. Added the three Knative apps to Atlas. Corrected the guestbook disk and the migration checklist. Recorded the museum and exhib split.",
+        ],
         [
           "2026-12-30",
           "Built the disk key server for an ESP32-S3 (firmware/kms). It passed the Talos VM test: restart, board off, wrong address and replacement by images/kms.",
@@ -7725,7 +7800,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
         [
           "blade",
           "Razer Blade 15 Base",
-          "i7-9750H · 16 GB · Talos 1.14.8",
+          `i7-9750H · 16 GB · Talos ${META.talos}`,
           750,
           280,
           260,
@@ -7841,7 +7916,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           what: "The rbpi worker node itself.",
           rows: [
             ["Board", "Raspberry Pi 5, 16 GB RAM"],
-            ["OS", "Talos 1.14.8 (community port, rpi_5 overlay)"],
+            ["OS", `Talos ${META.talos} (community port, rpi_5 overlay)`],
             [
               "PCIe",
               "config.txt params baked into the image: pciex1, gen 3, 32-bit DMA",
@@ -7924,7 +7999,10 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           rows: [
             ["Model", "Patriot M.2 P300 256 GB (verified on node)"],
             ["Mount", "/var/mnt/storage-nvme0 (xfs, by fs UUID)"],
-            ["Serves", "agh, pds, atuin, exhib, monitoring"],
+            [
+              "Serves",
+              "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart",
+            ],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],
@@ -7934,7 +8012,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           rows: [
             ["Model", "Samsung SSD 970 EVO 250 GB (verified on node)"],
             ["Mount", "/var/mnt/storage-nvme1 (xfs, by fs UUID)"],
-            ["Serves", "knot"],
+            ["Serves", "knot, Marimo, guestbook"],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],
@@ -7945,7 +8023,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
             ["Model", "Razer Blade 15 Base (2019), RZ09-03009"],
             ["CPU", "i7-9750H, 6C/12T, 2.6/4.5 GHz, HM370"],
             ["RAM", "16 GB DDR4-2667 (2× 8 GB, max 32 GB)"],
-            ["OS", "Talos 1.14.8 from the SanDisk USB stick"],
+            ["OS", `Talos ${META.talos} from the SanDisk USB stick`],
             ["Network", "GbE / Wi-Fi 5 (AC 9560)"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],

@@ -1,17 +1,20 @@
 # Roadmap
 
-Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **web** (apex, glob, exhib, whims). Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you". See `README.md` for placement.
+Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **web** (apex, glob, exhib, shop, whims). Owner steps: `docs/OPERATIONS.md` and the atlas "Needs you". See `README.md` for placement.
 
 ## Where things stand
 
 - **Cluster:** 3 nodes, Talos 1.14.9 and K8s 1.37.4. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
-- **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors them, except chauf, to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
+- **Git:** see `docs/OPERATIONS.md` section 6 for each origin and mirror. GitHub runs CI, GHCR builds, Typst releases and Renovate. The hosted spindle mirrors personal repositories from the knot to GitHub, except chauf.
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch`, glob `blog.0xbf.ch`, exhib `gallery.0xbf.ch`, shop `shop.0xbf.ch`, the whims `yap`, `polyphony` and `guestbook`, knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU), litellm, marimohub.
-- **Backup:** 15 k8up schedules to Garage. The PDS and etcd restore drill passed on 2026-12-29 (Operations section 9).
+- **Backup:** 15 K8up schedules to Garage. The PDS, etcd and Stalwart restore drills passed on 2026-12-29 (Operations section 9). Guestbook has no scheduled backup.
 
 ## NOW
+
+- [ ] **Museum mirror:** check the knot destination and GitHub Mirror workflow. The `main` and `v0.1.0` runs failed on 30 December. Verify both refs after repair.
+- [ ] **Published images:** guestbook v0.1.2 awaits a Knative update from v0.1.1. The gallery runs exhib v0.7.7. Its next release will use museum v0.1.0. Check the editor and gallery after that release.
 
 - [x] **Agent access:** the default `ai` context only reads the cluster and
       Prometheus. Changes need the 8 hour `ai-admin` token (2026-12-27).
@@ -36,9 +39,9 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [ ] **rbpi `/var` to NVMe:** it is on the 64 GB microSD card, because only
       rzbl declares an `EPHEMERAL` volume. Both NVMe disks hold one full-size xfs
       partition each, and xfs cannot shrink. Do it with the disk encryption
-      item, after the restore drill: move knot and marimo to `storage-nvme0`,
-      wipe `storage-nvme1`, then declare encrypted `EPHEMERAL` and data volumes
-      there. Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
+      item: move Marimo, knot and guestbook to `storage-nvme0`. Verify independent
+      restores before reusing `storage-nvme1` for encrypted `EPHEMERAL` and data volumes.
+      Save `/var/lib/lan-dhcp` and `/var/lib/lan-dns` first.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
 - [x] **v1.144.6:** all three nodes report `3e5b9f0e7e74`. Cilium handles services. Both DNS servers resolve `placeholder.internal`. The Talos drift alerts cleared.
@@ -365,11 +368,11 @@ XMPP (Prosody), Mumble, I2P, Yggdrasil, Reticulum, Meshtastic, wasmCloud, opengi
 
 ## Whims workflow (standing)
 
-Trying a language or framework is tier-3 whim. No git manifests, no planning, registry push = deploy:
+Use `kn` for tier-3 apps. After publication, select the new image explicitly in `whimsy`:
 
 ```nu
 kn service create <name> --image ghcr.io/bfeitknecht/<name>:<tag> --port <port> -n whimsy
-kn service update <name> --image ghcr.io/bfeitknecht/<name>:<new-tag>   # use SHA/version tags, not :latest
+kn service update <name> -n whimsy --image ghcr.io/bfeitknecht/<name>:<new-tag>
 ```
 
 Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets are on namespace default SA. Candidates: idea tracker, blog backend, any framework itch.
@@ -379,7 +382,7 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 | Node | Path                     | Disk          | Users                                                                                               |
 | ---- | ------------------------ | ------------- | --------------------------------------------------------------------------------------------------- |
 | rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB   | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart                                        |
-| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot, Marimo                                                                                        |
+| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB   | knot, Marimo, guestbook (no scheduled backup)                                                       |
 | rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB   | media configs, authentik db, ollama, immich db/cache, dawarich, LiteLLM, MarimoHub, Tailscale relay |
 | rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`)                      |
 

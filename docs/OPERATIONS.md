@@ -207,10 +207,19 @@ By hand, in the *arr apps:
 - **Gallery editor** (`exhib.internal`, LAN or Tailscale, only you): the `just new` editor in the
   browser. Open any item or make a new one, add or delete files, set order, cover, crop,
   captions; **save** keeps a draft, **publish** puts it live (deleted files go to a trash
-  folder). Monthly album: kind collection, sort "date". More: the exhib manual section 1.1.
+  folder). Monthly album: kind collection, sort "date". The gallery publishes GPS positions.
+  Check EXIF and XMP before upload. See the [exhib commands](https://github.com/bfeitknecht/exhib)
+  and the [museum manual](https://github.com/bfeitknecht/museum/blob/main/docs/manual.md).
+- **Shop** (`shop.0xbf.ch`): in `chauf`, use `just serve` to preview and `just publish`
+  to update `pages`. Allow one minute for git-sync. `just update` changes the ladae
+  version. `just generate --zines` needs the local artwork under `zine/art/`.
 - **Time Machine** for another Mac: as in section 2, step 1.
 
 ## 5. Remote development (devil, Rex, agents)
+
+On anti, `omni` supplies OpenConnect for the ETH VPN. The
+[ethz-vpn](https://github.com/bfeitknecht/ethz-vpn) helper uses the macOS Keychain.
+Keep the VPN password and TOTP seed out of repository files and agent sessions.
 
 devil runs NixOS on VSOS outside the cluster. It reaches the cluster API
 and `*.internal` over Tailscale. See `omni/docs/devil.md` for recovery.
@@ -295,12 +304,13 @@ Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 Each repository has one origin. A workflow copies all branches and tags to the other side on every
 push. Never push to the copy: the next run overwrites it.
 
-| Origin          | Repositories                                                         | Workflow                                                               | Secret                              |
-| --------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
-| GitHub, no copy | template                                                             | none                                                                   | none                                |
-| GitHub          | apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
-| Knot            | bb, cv, guestbook, ladae, marimo, omni, placeholder, yap             | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
-| Knot, no copy   | chauf                                                                | none                                                                   | none                                |
+| Origin                 | Repositories                                                         | Workflow                                                               | Secret                              |
+| ---------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
+| GitHub, no copy        | template, ethz-vpn                                                   | none                                                                   | none                                |
+| GitHub, mirror pending | museum                                                               | `mirror.yaml` failed on `main` and `v0.1.0` on 30 December             | `KNOT_DEPLOY_KEY` in GitHub Actions |
+| GitHub                 | apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
+| Knot                   | bb, cv, guestbook, ladae, marimo, omni, placeholder, yap             | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
+| Knot, no copy          | chauf                                                                | none                                                                   | none                                |
 
 The secret has the name of the forge that receives the push. There are no other mirror secrets.
 `KNOT_DEPLOY_KEY` is one mldsa44-ed25519 key on bf's Tangled profile. `GITHUB_DEPLOY_KEY` is one deploy
@@ -500,14 +510,14 @@ Prometheus reported these sizes and free space in GiB. Device names can change a
 Check the serial, partition UUID, filesystem UUID and mount on anti before each move.
 Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 
-| Node | Mount under `/var`  | Device today | Size | Free | Contents                           |
-| ---- | ------------------- | ------------ | ---- | ---- | ---------------------------------- |
-| rbpi | `/var` itself       | mmcblk0p6    | 56   | 35   | EPHEMERAL, LAN state               |
-| rbpi | `mnt/storage-nvme1` | nvme0n1p1    | 232  | 227  | knot, Marimo                       |
-| rbpi | `mnt/storage-nvme0` | nvme1n1p1    | 238  | 220  | other PVCs                         |
-| rzbl | `/var` itself       | nvme0n1p1    | 99   | 46   | EPHEMERAL, LAN state               |
-| rzbl | `mnt/storage-nvme0` | nvme0n1p2    | 831  | 807  | databases and app data             |
-| rzbl | `mnt/storage-ssd0`  | sda1         | 3724 | 3175 | media, photos, files, Time Machine |
+| Node | Mount under `/var`  | Device today | Size | Free | Contents                                    |
+| ---- | ------------------- | ------------ | ---- | ---- | ------------------------------------------- |
+| rbpi | `/var` itself       | mmcblk0p6    | 56   | 35   | EPHEMERAL, LAN state                        |
+| rbpi | `mnt/storage-nvme1` | nvme0n1p1    | 232  | 227  | knot, Marimo, guestbook (added 30 December) |
+| rbpi | `mnt/storage-nvme0` | nvme1n1p1    | 238  | 220  | other PVCs                                  |
+| rzbl | `/var` itself       | nvme0n1p1    | 99   | 46   | EPHEMERAL, LAN state                        |
+| rzbl | `mnt/storage-nvme0` | nvme0n1p2    | 831  | 807  | databases and app data                      |
+| rzbl | `mnt/storage-ssd0`  | sda1         | 3724 | 3175 | media, photos, files, Time Machine          |
 
 **Unlock decision (owner, 2026-12-30): a key server on an ESP32-S3 at home.** The nodes
 then open their data volumes without WAN, and no port opens on oci. Keep the board away
@@ -588,7 +598,13 @@ for each disk by serial. Never use the device names in this table as wipe target
    Test a notebook and a knot clone. Keep writes paused until the tests pass.
    To roll back, point the workload at the original claim. If writes resumed, stop
    and reconcile changes first. Check the backup schedule covers the new claim.
-2. Confirm no PV, pod or host process still needs `storage-nvme1` (XFS UUID
+2. Move `whimsy/guestbook-data` separately. It has no K8up schedule. Scale-to-zero
+   leaves the claim on disk. Block new traffic and stop the writer. Make and verify
+   an independent SQLite copy. Keep the original claim. Restore to a new claim on
+   `storage-nvme0` and check integrity and entry counts. Switch the mount with `kn`
+   in `whimsy`. Keep the rbpi selector and maximum of one replica. Check the public
+   page before reopening writes. Roll back to the original mount if the check fails.
+3. Confirm no PV, pod or host process still needs `storage-nvme1` (XFS UUID
    `96f27bd1-0f92-4ed3-b86f-de8b690bf997`). Verify independent restores before
    giving up the original copies. XFS cannot shrink. Prepare a separate Talos change
    for an encrypted 64 GiB `EPHEMERAL` and an encrypted `UserVolumeConfig` on the
@@ -596,16 +612,16 @@ for each disk by serial. Never use the device names in this table as wipe target
    label before provisioning. Keep the old microSD offline and use fresh boot media
    for the switch. Check the boot target, mounts, LAN state, DNS and DHCP before
    allowing workloads back. Boot the old card for rollback with the new disk isolated.
-3. Move the remaining rbpi workloads to encrypted storage one at a time. Verify each
+4. Move the remaining rbpi workloads to encrypted storage one at a time. Verify each
    restore and application before reclaiming `storage-nvme0`. Keep the backup relay
    and recovery tools accessible. Verify a cold boot without WAN and offline recovery.
-4. Resolve the rzbl power issue first. Stage the NVMe data on independent encrypted
+5. Resolve the rzbl power issue first. Stage the NVMe data on independent encrypted
    storage. Its two partitions share a disk. Restore Postgres from tested dumps.
    Migrate the SATA SSD separately. Reserve space for all files, including the
    excluded media library. Do not count free space on the disk being replaced.
    Verify Time Machine, file access and photos before retiring the old copy.
 
-After each move, check a fresh backup, a restore, Flux and application access.
+After each move, check a fresh backup, a restore, the controller (Flux or Knative) and application access.
 Do not retire the rollback copy until all four pass.
 
 ## 10. Workspace conventions
