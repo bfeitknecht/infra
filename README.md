@@ -115,7 +115,8 @@ is infrastructure, zone 20 is the nodes. Load balancer addresses are in
 
 k8up (restic) writes to an off-site NAS each night: atuin, authentik, copyparty,
 dawarich, etcd, exhib, guestbook, immich, knot, litellm, marimo, marimohub, media configs,
-pds, samba and stalwart. The media library has no backup. No restore is proven yet.
+pds, samba and stalwart. The media library has no backup.
+Restores of the PDS, etcd and Stalwart passed on 2026-12-29. The others are not tested.
 
 ## Secrets
 

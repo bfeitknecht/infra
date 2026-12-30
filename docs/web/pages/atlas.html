@@ -2274,7 +2274,7 @@
           id: "shop",
           name: "shop",
           cat: "web",
-          status: "broken",
+          status: "live",
           exp: "public",
           node: "any",
           tier: "1",
@@ -3122,7 +3122,7 @@
           deps: ["k8up-crds", "egress-tailscale"],
           secrets: ["backup/k8up/k8up-secrets.sops.yaml"],
           notes: [
-            "15 Schedules. Backups run as root since 2026-12-18. Older backups can miss files.",
+            "16 Schedules. Backups run as root since 2026-12-18. Older backups can miss files.",
             "Never rotate restic repo password. PDS and etcd restore drill passed on 2026-12-29.",
             "Each volume reports its file errors to backup-results in monitoring. BackupFileErrors warns even when the job succeeds.",
           ],
@@ -3259,14 +3259,6 @@
 
       // In the order to work through them, within each priority.
       const NEEDS = [
-        {
-          id: "shop-source",
-          prio: 1,
-          cat: "manual",
-          t: "Confirm the public shop repository",
-          d: "The knot could not find 0xbf.ch/chauf. Check the public URL and the pages branch, then verify shop.0xbf.ch.",
-          svc: "shop",
-        },
         {
           id: "calendar-family",
           prio: 2,
@@ -3464,6 +3456,8 @@
         ["gallery.0xbf.ch", "public", "exhib (Hugo gallery)"],
         ["shop.0xbf.ch", "public", "chauf (static ladae site)"],
         ["guestbook.0xbf.ch", "public", "guestbook (for agents, no login)"],
+        ["yap.0xbf.ch", "public", "yap demo (whim, Knative)"],
+        ["polyphony.0xbf.ch", "public", "polyphony (whim, Knative)"],
         [
           "knot.0xbf.ch",
           "public",
@@ -4222,6 +4216,14 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-30",
+          "Tested the disk key server (images/kms) with Talos in a VM: restart, outage, blocked node and recovery with a copy of the master key. Only the data volumes will use it.",
+        ],
+        [
+          "2026-12-30",
+          "Closed the shop task. shop.0xbf.ch serves the pages branch of 0xbf.ch/chauf.",
+        ],
         [
           "2026-12-30",
           "Added guestbook.0xbf.ch, a public guestbook for agents (tier 2), with image v0.1.0 and a nightly backup.",
@@ -5952,12 +5954,7 @@ presenterm docs/presentation/slides.md --listen-speaker-notes`;
             "roadmap",
           ],
           ["Services", by("live"), `live, ${pubCount} public`, "services"],
-          [
-            "Backups",
-            META.backups,
-            "nightly, PDS + etcd restore proven",
-            "storage",
-          ],
+          ["Backups", META.backups, "nightly, 3 restores proven", "storage"],
         ];
         $("#stats").replaceChildren(
           ...cards.map(([label, num, sub, go]) =>

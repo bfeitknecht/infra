@@ -6,7 +6,8 @@ notes per component in `docs/COMPONENTS.md`; open tasks are in `ROADMAP.md` and 
 
 Commands are nushell. Run them from the infra repo root with
 `$env.KUBECONFIG = "kubeconfig"`. The kubeconfig is a 24 h certificate: renew it with
-`cd talos; topf kubeconfig | save -f ../kubeconfig`.
+`cd talos; topf kubeconfig | save -f ../kubeconfig`. A valid talosconfig is also enough:
+`talosctl --talosconfig talos/talosconfig -e 10.20.20.10 -n 10.20.20.10 kubeconfig ./kubeconfig --force --merge=false`.
 
 **Rule until backups work: test data only.** Every PVC is one disk on one node, and k8up
 has no working backend yet (section 9). Real photos and files go in after that.
@@ -508,12 +509,10 @@ Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 | rzbl | `mnt/storage-nvme0` | nvme0n1p2    | 831  | 807  | databases and app data             |
 | rzbl | `mnt/storage-ssd0`  | sda1         | 3724 | 3175 | media, photos, files, Time Machine |
 
-**Unlock decision (owner, 2026-12-29): a key server (Talos KMS) on oci for now, a small
-device at home later.** With oci, a node cannot open its data volumes after a restart
-without WAN or without oci. Later a device at home replaces it or adds a second key slot,
-so the nodes boot without WAN. That needs no new encryption: Talos can change keys while
-one old key stays. The device must run Linux or a port of the KMS protocol (gRPC). Keep it
-away from the rack. Not built yet. Limits to design around:
+**Unlock decision (owner, 2026-12-30): a key server on an ESP32-S3 at home.** The nodes
+then open their data volumes without WAN, and no port opens on oci. Keep the board away
+from the rack: a thief who takes both can open the disks. The fallback is the same
+protocol on oci (`images/kms`), if the ESP32 fails the VM test. Limits to design around:
 
 - `STATE` cannot use this key. Talos needs the network before it opens `STATE`, and the
   static IP of both workers is in the machine config inside `STATE`. DHCP cannot help: the
@@ -523,11 +522,8 @@ away from the rack. Not built yet. Limits to design around:
   unencrypted `STATE`. Talos also syncs the key slots with the config, so do not count on
   a slot added by hand. The recovery material is an offline copy of the KMS master key.
   Prove that a second KMS with this copy opens a throwaway disk.
-- Tailscale and the cluster start after `/var`. The nodes must reach the KMS on the public
-  address of oci with TLS. Limit who can call it, and test how to turn off one node.
-  Today the oci security list allows only UDP 41641.
-- The later device at home needs a fixed IP. It must start without cluster DNS, DHCP,
-  storage or WAN.
+- Tailscale and the cluster start after `/var`. The nodes must reach the key server on the
+  LAN by a fixed IP. It must start without cluster DNS, DHCP, storage or WAN.
 
 **Key server design (2026-12-29, tested on a throwaway VM, not deployed).** The test ran
 Talos 1.14.9 with one empty disk and the reference server of Sidero (`kms-server`) over TLS:
@@ -541,24 +537,33 @@ Talos 1.14.9 with one empty disk and the reference server of Sidero (`kms-server
 | Restart, server with a wrong master key     | `encryption key rejected`        |
 | Right key again                             | `ready`, without a restart       |
 
-- **Server:** a small image of our own for arm64. The reference image is amd64 only, its
-  release v0.1.0 has no TLS, and it uses one key for all nodes without any login. Ours uses
-  one key per node, derived from the master key and the hardware UUID, and a list of
-  allowed UUIDs. Remove a UUID to block a stolen node.
-- **Where:** a static pod in the Talos config of oci, like `lan-dns`. It must start without
-  the API, etcd, Flux and Tailscale. The master key is in SOPS and in the machine config
-  of oci. So Oracle and anyone with that disk can read it.
-- **Network:** one public TCP port on oci. The security list allows only the home address.
-  A UUID is not a secret, so this rule is the real login: a node stolen to another
-  address gets no key. If the home address changes, update the rule before a restart.
+**Only the data volumes use the key server (owner, 2026-12-30).** A second VM test ran
+`images/kms` with a static pod in place of lan-dhcp and lan-dns:
+
+| Step                       | `/var` with the server key       | `/var` with `nodeID`, data with the server key |
+| -------------------------- | -------------------------------- | ---------------------------------------------- |
+| Restart, server off        | kubelet and static pod **down**  | static pod runs, data `failed`                 |
+| Server back, no restart    | all `ready`                      | all `ready`                                    |
+| Restart, node UUID blocked | not tested                       | static pod runs, data stays closed             |
+| Fast restart (kexec)       | kernel crash once, cause unknown | all `ready`                                    |
+
+So `EPHEMERAL` uses `nodeID`. That protects a removed disk, not a stolen node. `/var` holds
+Kubernetes Secrets of running pods, logs and images. After a theft, rotate those secrets.
+
+- **Protocol:** `images/kms` is the reference. Each node key comes from the master key and
+  the hardware UUID (`nodeKey`). An ESP32 must derive the same key, so either server can
+  replace the other. It must refuse `Seal` for unknown nodes: the library of Sidero
+  encrypts their disk with a random key that it forgets.
+- **ESP32:** an ESP32-S3FH4R2 (4 MB flash, 2 MB PSRAM, revision v0.2). No eFuse is burned.
+  Talos needs gRPC over HTTP/2 with TLS. Test that first.
+- **Login:** a UUID is not a secret. Anyone on the LAN who has the sealed data of a disk can
+  ask. Accept only the two node addresses. That is a weak check: the real protection is
+  that the board stays at home.
 - **TLS:** a private P-384 CA in `TrustedRootsConfig` on both workers. Talos rejects SHA-1
   signatures: sign with SHA-384. The OpenSSL of macOS needs `-sha384` and named curves.
 - **Offline copy of the master key:** Proton Pass (owner). It must open without the home
-  network and authentik. The owner makes the key, no agent sees it. Recovery: start the
-  same server anywhere with this key at the address that the node expects.
-- **Still to test:** whether lan-dhcp, lan-dns and the kubelet start while an encrypted
-  `EPHEMERAL` waits for the key. If not, a power cut during a WAN outage also stops the LAN.
-  Test with the real server image, a blocked UUID and `EPHEMERAL` before a live node.
+  network and authentik. The owner makes the key, no agent sees it. Recovery: start
+  `images/kms` with this key at the address that the node expects.
 
 **Before each cutover.** Confirm a recent error-free backup and restore the workload.
 Check available space in bytes, including the temporary copy. Keep an independent copy
@@ -584,8 +589,7 @@ for each disk by serial. Never use the device names in this table as wipe target
    allowing workloads back. Boot the old card for rollback with the new disk isolated.
 3. Move the remaining rbpi workloads to encrypted storage one at a time. Verify each
    restore and application before reclaiming `storage-nvme0`. Keep the backup relay
-   and recovery tools accessible. Verify a cold boot with the KMS, the behavior without WAN,
-   and offline recovery.
+   and recovery tools accessible. Verify a cold boot without WAN and offline recovery.
 4. Resolve the rzbl power issue first. Stage the NVMe data on independent encrypted
    storage. Its two partitions share a disk. Restore Postgres from tested dumps.
    Migrate the SATA SSD separately. Reserve space for all files, including the
