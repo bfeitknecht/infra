@@ -50,7 +50,7 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [x] Prepared Talos 1.14.9, the matching etcd backup image, AdGuard Home 1.0.3 and the Talos fingerprint (#127 and #128).
 - [x] **Talos 1.14.9** (2026-12-29): all three nodes ready on Kubernetes 1.37.4. Cilium, CoreDNS and HTTP checks passed. All 15 backups and prunes succeeded. Confirmed the Navidrome snapshot.
 - [x] **Talos 1.15.0** (2026-12-30): all three nodes. The NVIDIA GPU Operator replaces the runtime of the old extension.
-- [ ] **Post-quantum Talos API:** Talos 1.15 can move the CA of the Talos API to ML-DSA (`talosctl rotate-ca --with-pqc`). etcd and Kubernetes support only ECDSA P-384. The new keys must go into `talos/secrets.sops.yaml`, so the owner runs it. `topf` and `talosctl` in the flake use Go 1.27, which ML-DSA needs.
+- [x] **New cluster keys** (2026-12-30): the CA of the Talos API is ML-DSA-65 (post-quantum). The CAs of Kubernetes and etcd are ECDSA P-384, because they do not support ML-DSA yet. Steps: OPERATIONS.md section 11.
 - [ ] **Kubernetes 1.38:** after Talos 1.15, when a Cilium release supports it.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).

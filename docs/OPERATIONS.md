@@ -666,6 +666,18 @@ If a node stops the run, fix the cause and run `just talos` again.
 
 To go back on one node: `talosctl rollback -n <node-ip>`.
 
+### Rotate the cluster keys
+
+Done on 2026-12-30. First make an etcd snapshot. Rotate one CA at a time, and store each new CA before the next one.
+
+1. Run `talosctl rotate-ca` with `--dry-run=false`, `--with-docs=false`, `--with-examples=false`, `--control-plane-nodes` and
+   `--worker-nodes`. Talos API: `--with-pqc --kubernetes=false`. Kubernetes: `--talos=false`. etcd: `--talos=false --kubernetes=false --etcd`.
+2. Get the new bundle: `talosctl gen secrets --from-controlplane-config` with the machine config of oci.
+   Pipe `certs.os`, `certs.k8s` or `certs.etcd` as JSON to `sops set --value-stdin talos/secrets.sops.yaml`. Delete the clear files.
+3. Make `talos/talosconfig` and `kubeconfig` again. The old files do not work any more.
+4. After the Kubernetes CA, restart Cilium, then each workload that has its own service account.
+5. `topf apply --dry-run` must show no changes. Then `just fmt`, commit, `just talos`, release.
+
 ### Back up the Flux key (once, and after every new Flux key)
 
 Flux decrypts with the age key in Secret `sops-age`. Without a copy outside the cluster, a
