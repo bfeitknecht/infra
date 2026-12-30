@@ -4,7 +4,7 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 
 ## Where things stand
 
-- **Cluster:** 3 nodes, Talos 1.14.9 and K8s 1.37.4. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
+- **Cluster:** 3 nodes, Talos 1.15.0 and K8s 1.37.4. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
 - **Git:** see `docs/OPERATIONS.md` section 6 for each origin and mirror. GitHub runs CI, GHCR builds, Typst releases and Renovate. The hosted spindle mirrors personal repositories from the knot to GitHub, except chauf.
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
 - **Public:** apex `0xbf.ch`, glob `blog.0xbf.ch`, exhib `gallery.0xbf.ch`, shop `shop.0xbf.ch`, the whims `yap`, `polyphony` and `guestbook`, knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
@@ -49,7 +49,8 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [x] **Shop:** `shop.0xbf.ch` serves the `pages` branch of `0xbf.ch/chauf` (2026-12-29).
 - [x] Prepared Talos 1.14.9, the matching etcd backup image, AdGuard Home 1.0.3 and the Talos fingerprint (#127 and #128).
 - [x] **Talos 1.14.9** (2026-12-29): all three nodes ready on Kubernetes 1.37.4. Cilium, CoreDNS and HTTP checks passed. All 15 backups and prunes succeeded. Confirmed the Navidrome snapshot.
-- [ ] **Talos 1.15.0:** prepared on branch `talos-1.15`. Steps: `docs/OPERATIONS.md` section 11.
+- [x] **Talos 1.15.0** (2026-12-30): all three nodes. The NVIDIA GPU Operator replaces the runtime of the old extension.
+- [ ] **Post-quantum Talos API:** Talos 1.15 can move the CA of the Talos API to ML-DSA (`talosctl rotate-ca --with-pqc`). etcd and Kubernetes support only ECDSA P-384. The new keys must go into `talos/secrets.sops.yaml`, so the owner runs it. `topf` and `talosctl` in the flake use Go 1.27, which ML-DSA needs.
 - [ ] **Kubernetes 1.38:** after Talos 1.15, when a Cilium release supports it.
 - [x] **Discord replaces ntfy** (2026-12-18): Alertmanager, Gatus, Sonarr, Radarr, Lidarr, Prowlarr and Seerr post to Discord; ntfy removed (v1.138.0).
 - [x] **Dawarich:** iPhone paired by QR. Owner checked point sync and authentik sign-in (2026-12-26).

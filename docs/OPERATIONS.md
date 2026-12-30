@@ -658,8 +658,9 @@ If a node stops the run, fix the cause and run `just talos` again.
 - Read the release notes of the extensions too (`siderolabs/extensions`). The NVIDIA extension
   lost its container runtime in 1.15, and the Talos notes do not say so. The GPU Operator
   replaces it (`kubernetes/infrastructure/gpu/`).
-- `topf` can wait forever on a connection from before the reboot. Then the node runs the new
-  version but stays cordoned. Stop `topf`, run `kubectl uncordon <node>`, run `just talos` again.
+- `topf` 0.7.0 hangs on workers with static pods: it waits for a status that Talos has only on
+  control planes. The flake patches it. Check this line at the next `topf` update.
+- `talosctl` must have the version of the nodes. The flake pins it until nixpkgs has 1.15.
 - The Knative `activator` and `webhook` budgets block the drain (one replica each). Delete these
   two pods; they start on another node.
 

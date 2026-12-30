@@ -53,6 +53,13 @@
 
           vendorHash = "sha256-JK1QvB1gZuQ4wfgEnt94i9DiKgr5j47CDzCdS2/95vY=";
 
+          # 0.7.0 waits for the StaticPodStatus of static pods, but Talos has it only on
+          # control planes: `just talos` hung on rzbl and rbpi (lan-dns, lan-dhcp).
+          postPatch = ''
+            substituteInPlace internal/topf/staticpods.go \
+              --replace-fail 'pending = append(pending, manifest.Name+": not started")' ""
+          '';
+
           subPackages = [ "cmd/topf" ];
           env.CGO_ENABLED = 0;
           ldflags = [
@@ -68,6 +75,22 @@
             mainProgram = "topf";
           };
         });
+      # The official binary: nixpkgs has 1.14.8, which refuses nodes with Talos 1.15.
+      # Remove when the nixpkgs pin has 1.15 (pkgs.talosctl).
+      talosctl =
+        pkgs:
+        pkgs.runCommand "talosctl-1.15.0" {
+          src = pkgs.fetchurl {
+            url = "https://github.com/siderolabs/talos/releases/download/v1.15.0/talosctl-${pkgs.go.GOOS}-${pkgs.go.GOARCH}";
+            sha256 =
+              {
+                aarch64-darwin = "09128abdc02211ad46ff4061fddb35e677f899b01cb4d27eb88029a0a9fe88e6";
+                aarch64-linux = "039f7b831dabb96a7811d9e7330a974e9cbf16d6e6f81406a54b1a47ec146399";
+                x86_64-linux = "609de34d0484df86edd70c75b6718e5de7260f11ca7b55cd68bc629d8fccd8da";
+              }
+              .${pkgs.stdenv.hostPlatform.system};
+          };
+        } "install -Dm755 $src $out/bin/talosctl";
       # What `just check` needs. CI uses only this shell.
       ci =
         pkgs:
@@ -100,7 +123,7 @@
           inputsFrom = [ (ci pkgs) ];
           packages = [
             (topf pkgs)
-            pkgs.talosctl
+            (talosctl pkgs)
             pkgs.kubernetes-helm
             pkgs.kn
             pkgs.cilium-cli
