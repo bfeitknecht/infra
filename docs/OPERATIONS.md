@@ -612,7 +612,7 @@ and the other LAN server. Save DHCP leases and DNS state from `/var/lib/lan-dhcp
 for each disk by serial. Never use the device names in this table as wipe targets.
 
 1. Marimo moved on 2026-12-30 (v1.146.4): the checksums match and a backup of `marimo-files`
-   has no errors. Its old claim `marimo-data` stays until the owner agrees. Next is knot. The current PV paths are fixed and the reclaim policy
+   has no errors. The old claim is gone (owner). The current PV paths are fixed and the reclaim policy
    is `Delete`. Keep the original claims. Use separate claims with class
    `local-path-nvme` (`storage-nvme0`) and verify the actual paths. Class `local-path` picks
    one of the two disks at random. Until `storage-nvme1` is free, new claims on rbpi must
