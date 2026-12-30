@@ -7,9 +7,9 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - **Cluster:** 3 nodes, Talos 1.14.9 and K8s 1.37.4. DHCP and DNS run as Talos static pods on rbpi and rzbl (topf, not Flux). Both nodes have static addresses and resolve via the router at boot.
 - **Git:** GitHub is the origin for apex, exhib, finma, glob, infra, polyphony, spicky, syndicate, thyme: push, CI, GHCR, Typst releases, Renovate (Mend GitHub App, shared preset `renovate/default.json5`, reinstalled 2026-12-17, on all 8). On every push, the workflow `mirror.yaml` (reusable `mirror-knot.yaml` in infra) copies them to the Tangled knot `knot.0xbf.ch`. cv, omni and personal projects have the knot as origin; a workflow on Tangled's hosted spindle mirrors them, except chauf, to GitHub. Forgejo is gone (2026-12-16). One formatter for every file: treefmt (`just fmt`, CI gate).
 - **Machines:** anti (MacBook, nix-darwin) is the daily driver. devil (NixOS VM on VSOS at ETH, not in the cluster) is the dev box: Tailscale SSH `ssh bf@devil`, Rex over `ssh://devil`, the agents run there. Forge CLIs (`gh`, `tea`, `glab`) logged in on both.
-- **Public:** apex `0xbf.ch`, glob `blog.0xbf.ch`, exhib `gallery.0xbf.ch`, shop `shop.0xbf.ch`, guestbook `guestbook.0xbf.ch`, the whims `yap` and `polyphony`, knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
+- **Public:** apex `0xbf.ch`, glob `blog.0xbf.ch`, exhib `gallery.0xbf.ch`, shop `shop.0xbf.ch`, the whims `yap`, `polyphony` and `guestbook`, knot (Tangled), pds, atuin, jellyfin `videos`, immich `photos`, copyparty `files`, navidrome `music`, dawarich `places`, stalwart `cal`, marimo `marimo`, authentik. sshmux on WAN 2222: any username reaches apex.
 - **Internal:** AGH, knot/kresd, *arr, qBittorrent (Proton VPN), Time Machine, ollama (GPU), litellm, marimohub.
-- **Backup:** 16 k8up schedules to Garage. The PDS and etcd restore drill passed on 2026-12-29 (Operations section 9).
+- **Backup:** 15 k8up schedules to Garage. The PDS and etcd restore drill passed on 2026-12-29 (Operations section 9).
 
 ## NOW
 
@@ -17,9 +17,9 @@ Status as of 2026-12-29. Three lanes: **infra** (this repo), **omni** (Nix), **w
       Prometheus. Changes need the 8 hour `ai-admin` token (2026-12-27).
 - [x] **GHCR package `devil`** (image of the old Kata devil): deleted by the owner (2026-12-26). The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
-- [x] **Backup coverage:** 16 K8up schedules include Time Machine, Immich files and media configs. The media library is excluded. Rehearsed the PDS and etcd restore commands with test data.
+- [x] **Backup coverage:** 15 K8up schedules include Time Machine, Immich files and media configs. The media library is excluded. Rehearsed the PDS and etcd restore commands with test data.
 - [x] **Restore drill** (2026-12-29): restored the PDS and etcd snapshots of that night to an encrypted image on anti. All checks passed. Results: `docs/OPERATIONS.md` section 9.
-- [x] **Backup file errors** (2026-12-29): `BackupFileErrors` and `BackupResultMissing` cover all 16 schedules. Live since v1.144.8.
+- [x] **Backup file errors** (2026-12-29): `BackupFileErrors` and `BackupResultMissing` cover all 15 schedules. Live since v1.144.8.
 - [ ] **Backup budget:** set an off-site budget for Immich that includes the space Time Machine already uses. Track devil `/home` in `omni/ROADMAP.md`.
 - [x] Recorded the worker disk inventory, migration order and rollback gates in [Operations](docs/OPERATIONS.md#worker-disk-migration-plan-2026-12-29-not-applied).
 - [ ] **Declarative disk encryption:** protect the Talos data volumes on

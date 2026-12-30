@@ -44,7 +44,7 @@ kubernetes/
 └── applications/     one directory = one namespace = one Flux Kustomization
 ```
 
-Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), shop (`shop`), guestbook (`guestbook`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (ns + RBAC only: the agents' cluster access; devil itself is a VM on VSOS, omni), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), stalwart (DAV at `cal`, `stalwart.internal`), marimo (`marimo`), marimohub (`marimohub.internal`), marimo-kernels (notebook pods).
+Apps: apex (`0xbf.ch` + SSH TUI), glob (`blog`), exhib (`gallery`), shop (`shop`), atuin, pds, immich (`photos`), authentik (`auth`), agh, ddns, dns, media (jellyfin `videos`, *arr, navidrome `music`, seerr, bazarr, flaresolverr), qbittorrent (ns media), ollama, litellm (model gateway, `litellm.internal`), copyparty (`files`), dawarich (`places`), samba (Time Machine), devil (ns + RBAC only: the agents' cluster access; devil itself is a VM on VSOS, omni), sshmux (sshpiper on WAN 2222), knot (Tangled git server, `knot.0xbf.ch`, WAN 22), stalwart (DAV at `cal`, `stalwart.internal`), marimo (`marimo`), marimohub (`marimohub.internal`), marimo-kernels (notebook pods).
 
 ## Naming conventions
 
@@ -93,7 +93,7 @@ apps: most depend on storage and traefik
 agh +dns; media, ollama +gpu; devil: none
 qbittorrent +media; authentik +k8up-crds
 sshmux +traefik
-litellm, knot, exhib, guestbook, dawarich, copyparty, media, samba +k8up-crds
+litellm, knot, exhib, dawarich, copyparty, media, samba +k8up-crds
 stalwart +authentik +k8up-crds
 marimo +k8up-crds; marimo-kernels depends on cilium only
 marimohub +authentik +k8up-crds +marimo-kernels
@@ -122,13 +122,13 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Home node DNS:** rbpi/rzbl must resolve via the router, not DHCP/AGH: `ResolverConfig` `10.10.10.1` in `talos/patches/node/*/05-resolver.yaml`. AGH `10.10.20.153` is a Cilium LB IP that needs kubelet+cilium up; kubelet waits for NTP which needs DNS — circular, the node never boots (rzbl stuck "Waiting for time sync", 2026-11-30).
 - **Tagged nodes cannot reach shared-in machines.** Use the untagged `tailscale-relay` (ns `egress`) for shared targets (Garage).
 - **devil:** a NixOS VM on VSOS since 2026-12-16 (omni `modules/hosts/devil.nix`), not in the cluster. ns `devil` holds only ai's RBAC (`rbac.yaml`): do not delete the namespace, that revokes `ai-token`. opencode on devil: Tailscale Serve `https://devil.tailac5960.ts.net/` or SSH `ai@devil`; no route in the cluster.
-- **Tier-2 (apex, glob, exhib, guestbook):** `:latest` + Keel; the Kustomization must ignore the image field, or Flux reverts Keel. No Keel on tier 1, tier 3 or Knative.
+- **Tier-2 (apex, glob, exhib):** `:latest` + Keel; the Kustomization must ignore the image field, or Flux reverts Keel. No Keel on tier 1, tier 3 or Knative.
 - **Knative:** all config in the `KnativeServing` CR `spec.config` (the operator overwrites ConfigMaps). Istio plugin disabled. Its PDBs block drains: `topf upgrade --delete-if-eviction-fails`. Whims (`whimsy` ns) are outside Flux: deploy with `kn`.
 - **Web client patches** (jellyfin, immich): initContainer `web` copies the image's web root and patches it with sed. Its image tag must equal the server's. After an upgrade, check its log for "did not match".
 - **Seeded configs** (AGH, jellyfin SSO) are copied only if absent; the app owns the file after. Configs from Secrets (copyparty) need a `0xbf.ch/config-rev` bump.
 - **Services:** a Service named like an app can inject `<NAME>_PORT` env and break images (pds, atuin): use `enableServiceLinks: false` or another name.
 - **authentik:** rename blueprint objects in the blueprint, never in the GUI (a GUI rename ends in a duplicate).
-- **Header trust:** apps that trust `X-authentik-*` (navidrome, copyparty, exhib upload) need a CNP that admits only Traefik. guestbook has one too: it trusts the last `X-Forwarded-For` address.
+- **Header trust:** apps that trust `X-authentik-*` (navidrome, copyparty, exhib upload) need a CNP that admits only Traefik.
 - **sshmux:** any username goes to apex, no prompt; a new SSH TUI = a name in `routes.lua`, never a new WAN port. The apps must be public. Git is not on the mux.
 - **Tangled:** the knot hostname is its identity (`did:web:knot.0xbf.ch`): never rename it. `KNOT_MASTER_KEY` unseals its keys: never rotate or lose it. The image comes from `images/flake.nix` (no public upstream image).
 - **Binary files:** Flux drops `*.png`, `*.jpg`, `*.gif`, `*.zip` and more. `just test` detects omissions. Ship PNGs as `binaryData` in a plain ConfigMap YAML (`*-branding-png.yaml`: jellyfin, immich). v1.95.0 broke media and immich this way.
