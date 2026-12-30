@@ -1,20 +1,6 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: agh-data
-  namespace: agh
-spec:
-  storageClassName: local-path
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 1Gi
----
-# Replaces agh-data: storage-nvme1 is encrypted (docs/OPERATIONS.md section 9).
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
   name: agh-files
   namespace: agh
 spec:

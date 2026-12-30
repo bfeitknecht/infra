@@ -97,32 +97,6 @@ spec:
         podMonitorSelectorNilUsesHelmValues: false
         probeSelectorNilUsesHelmValues: false
         ruleSelectorNilUsesHelmValues: false
-        # Remove initContainers and volumes after the check of the new claim.
-        initContainers:
-          - name: move
-            image: docker.io/busybox:1.38.0
-            command: ["sh", "-ec"]
-            args:
-              - |
-                [ -e /data/.moved-nvme1 ] && exit 0
-                cp -a /old/. /data/
-                diff -r /old /data
-                touch /data/.moved-nvme1
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop: [ALL]
-            volumeMounts:
-              - name: old
-                mountPath: /old
-                readOnly: true
-              - name: prometheus-files
-                mountPath: /data
-        volumes:
-          - name: old
-            persistentVolumeClaim:
-              claimName: prometheus-monitoring-kube-prometheus-prometheus-db-prometheus-monitoring-kube-prometheus-prometheus-0
         storageSpec:
           disableMountSubPath: true
           volumeClaimTemplate:
@@ -185,32 +159,6 @@ spec:
           requests:
             cpu: 20m
             memory: 64Mi
-        # Remove initContainers and volumes after the check of the new claim.
-        initContainers:
-          - name: move
-            image: docker.io/busybox:1.38.0
-            command: ["sh", "-ec"]
-            args:
-              - |
-                [ -e /data/.moved-nvme1 ] && exit 0
-                cp -a /old/. /data/
-                diff -r /old /data
-                touch /data/.moved-nvme1
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop: [ALL]
-            volumeMounts:
-              - name: old
-                mountPath: /old
-                readOnly: true
-              - name: alertmanager-files
-                mountPath: /data
-        volumes:
-          - name: old
-            persistentVolumeClaim:
-              claimName: alertmanager-monitoring-kube-prometheus-alertmanager-db-alertmanager-monitoring-kube-prometheus-alertmanager-0
         storage:
           disableMountSubPath: true
           volumeClaimTemplate:
@@ -240,32 +188,6 @@ spec:
       persistence:
         enabled: true
         existingClaim: grafana-files
-      # Remove both after the check of the new claim.
-      extraInitContainers:
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved-nvme1 ] && exit 0
-              cp -a /old/. /data/
-              diff -r /old /data
-              touch /data/.moved-nvme1
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: [ALL]
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: storage
-              mountPath: /data
-      extraContainerVolumes:
-        - name: old
-          persistentVolumeClaim:
-            claimName: monitoring-kube-prometheus-stack-grafana
       sidecar:
         dashboards:
           enabled: true
