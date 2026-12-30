@@ -53,7 +53,7 @@ One rule per kind. New resources must follow them.
 - **Namespace = app directory name.** Platform parts use their component name (`ingress`, `egress`, `gpu`).
 - **Workload and Service = `<app>`**; helpers `<app>-<role>` (`<app>-db`, `<app>-redis`, `<app>-<component>`). File names match the role.
 - **PVC = `<app>-<role>`**, role: `data` (state, SQLite), `db` (Postgres), `files` (bulk user content), `cache` (rebuildable). Shared volumes use the namespace as `<app>`.
-- **StorageClass by role:** `data`/`db`/`cache` on `local-path-nvme`, `files` on `local-path-ssd` (rzbl). rbpi apps use `local-path`.
+- **StorageClass by role:** `data`/`db`/`cache` on `local-path-nvme`, `files` on `local-path-ssd` (rzbl). rbpi apps use `local-path-nvme1` (encrypted).
 - **Secret = `<app>-secrets`** (env keys) or `<app>-config` (whole config file). **File = `<secret-name>.sops.yaml`.** Exception: GHCR pull secret `dockerconfigjson` in `ghcr.sops.yaml`.
 - **ConfigMap = `<app>-config`** (`configMapGenerator`, hash suffix).
 - **Hostnames:** public services by **purpose** (`git`, `auth`, `blog`, `gallery`, `shop`, `videos`, `files`, `photos`, `places`, `music`, `cal`). `calendar` is reserved for an own calendar frontend. The authentik launcher shows them as `Purpose (Software)`, e.g. `Photos (Immich)`. Avoid names with two meanings. Internal tools by **software**: `<app>.internal`. Every new `*.internal` name goes into the `internal-hosts` certificate `dnsNames` in the same PR.

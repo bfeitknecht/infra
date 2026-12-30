@@ -19,6 +19,27 @@ spec:
       # Service atuin creates ATUIN_PORT service-link variable. Atuin ignores
       # this variable. Set explicit env to remove ambiguity.
       enableServiceLinks: false
+      initContainers:
+        # Remove this and atuin-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-nvme1 ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-nvme1
+          securityContext:
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: data
+              mountPath: /data
       containers:
         - name: atuin
           image: ghcr.io/atuinsh/atuin:18.30.0
@@ -53,5 +74,8 @@ spec:
             periodSeconds: 30
       volumes:
         - name: data
+          persistentVolumeClaim:
+            claimName: atuin-files
+        - name: old
           persistentVolumeClaim:
             claimName: atuin-data

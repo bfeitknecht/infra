@@ -279,6 +279,13 @@ Rotate old credentials above even where the algorithm already meets policy.
 
 ## NEXT
 
+- [ ] **Samsung 870 SSDs on rbpi, next to both NVMe disks** (owner: February 2027). The Radxa
+      SATA HAT (JMB585) needs `dtoverlay=pcie-32bit-dma-pi5`. With this overlay the Samsung
+      970 EVO loses interrupts and stalls ([Hardware](docs/HARDWARE.md)). All disks share one
+      PCIe lane and one interrupt controller, so both must work with one setting. Test on a
+      spare boot card before any data moves. Options to test, in this order: 1. The HAT without the overlay on the current Talos kernel. 2. The overlay, with an NVMe that has more than one MSI vector in place of the 970 EVO.
+      The Patriot P300 has them and ran without errors under the overlay. 3. A SATA adapter with 64-bit DMA (for example ASM1166) in place of the JMB585.
+      Then encrypt the SSDs with the disk key server and plan the move of the rzbl files.
 - [x] **rbpi case:** v9 CAD checks, drawings, fit test model and assembly instructions complete (2026-12-28).
 - [ ] **rbpi case:** measure the Pi cooler and NVMe heatsink. Print and check `fit-test.3mf` before the full print and assembly. See `docs/CASE.md` open items.
 - [ ] **Off-site media node** (~30 TB usable, family): research in `docs/HARDWARE.md` (Aoostar WTR MAX, Minisforum N5 Pro, UGREEN DXP6800 Pro, DIY N355). Takes the media stack off rzbl. Open: site upload bandwidth, disk budget, remote power cycle.

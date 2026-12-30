@@ -153,6 +153,19 @@ parameters:
 volumeBindingMode: WaitForFirstConsumer
 reclaimPolicy: Delete
 ---
+# rbpi only. Encrypted: it opens with the disk key server (firmware/kms).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-path-nvme1
+  annotations:
+    defaultVolumeType: local
+provisioner: rancher.io/local-path
+parameters:
+  nodePath: /var/mnt/storage-nvme1
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Delete
+---
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
