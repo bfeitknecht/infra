@@ -43,6 +43,27 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: gatus-files
+      initContainers:
+        # After a reboot of rbpi, Gatus started before Traefik: all checks failed, and
+        # the whims stayed red until their next check, 30 minutes later. Wait for the
+        # edge, but only about 5 minutes: Gatus must report a real failure.
+        - name: wait-for-edge
+          image: docker.io/library/busybox:1.38.0
+          command:
+            - sh
+            - -c
+            - |
+              for _ in $(seq 60); do
+                nc -z -w 2 0xbf.ch 443 && exit 0
+                sleep 3
+              done
+              echo "the edge does not answer, start Gatus anyway"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 8Mi
+            limits:
+              memory: 32Mi
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.38.0
