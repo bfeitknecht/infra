@@ -1,12 +1,4 @@
-# Mount the existing xfs partitions. No wipe. Data stays in place.
-# Mount path is /var/mnt/<name>. Old machine.disks path was /var/mnt/storage/nvme0|1.
-apiVersion: v1alpha1
-kind: ExistingVolumeConfig
-name: storage-nvme0
-discovery:
-  volumeSelector:
-    match: volume.uuid == "e46d626f-c800-4169-92d6-7b17a117006d"
----
+# Mount path of a user volume: /var/mnt/<name>.
 # /var is on the Samsung NVMe, not on the microSD card. The key comes from the
 # hardware UUID: DHCP and DNS start without the disk key server.
 # A new disk: docs/OPERATIONS.md section 9.
