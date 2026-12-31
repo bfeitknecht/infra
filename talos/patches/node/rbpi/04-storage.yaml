@@ -34,3 +34,21 @@ encryption:
     - slot: 0
       kms:
         endpoint: https://10.10.20.12:4050
+---
+# The Patriot NVMe. It opens only with the disk key server.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: storage-nvme0
+provisioning:
+  diskSelector:
+    match: disk.serial == "P300ABBB22111805952"
+  minSize: 100GiB
+  grow: true
+filesystem:
+  type: xfs
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      kms:
+        endpoint: https://10.10.20.12:4050
