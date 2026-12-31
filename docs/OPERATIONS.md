@@ -304,15 +304,15 @@ Clone: `git clone git@knot.0xbf.ch:0xbf.ch/<repo>`.
 Each repository has one origin. A workflow copies all branches and tags to the other side on every
 push. Never push to the copy: the next run overwrites it.
 
-| Origin          | Repositories                                                                 | Workflow                                                               | Secret                              |
-| --------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
-| GitHub, no copy | template, ethz-vpn                                                           | none                                                                   | none                                |
-| GitHub          | apex, exhib, finma, glob, infra, museum, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
-| Knot            | bb, cv, guestbook, ladae, marimo, omni, placeholder, yap                     | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
-| Knot, no copy   | chauf                                                                        | none                                                                   | none                                |
+| Origin          | Repositories                                                                        | Workflow                                                               | Secret                              |
+| --------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
+| GitHub, no copy | template, ethz-vpn                                                                  | none                                                                   | none                                |
+| GitHub          | apex, datum, exhib, finma, glob, infra, museum, polyphony, spicky, syndicate, thyme | `.github/workflows/mirror.yaml` (reusable `mirror-knot.yaml` in infra) | `KNOT_DEPLOY_KEY` in GitHub Actions |
+| Knot            | bb, cv, guestbook, ladae, marimo, omni, placeholder, yap                            | `.tangled/workflows/mirror.yaml` on the hosted spindle                 | `GITHUB_DEPLOY_KEY` in Tangled      |
+| Knot, no copy   | chauf                                                                               | none                                                                   | none                                |
 
 The secret has the name of the forge that receives the push. There are no other mirror secrets.
-`KNOT_DEPLOY_KEY` is one mldsa44-ed25519 key on bf's Tangled profile. museum has a key of its own. `GITHUB_DEPLOY_KEY` is one deploy
+`KNOT_DEPLOY_KEY` is one mldsa44-ed25519 key on bf's Tangled profile. datum and museum each have a key of their own. `GITHUB_DEPLOY_KEY` is one deploy
 key for each repository, ECDSA P-384 for new ones: GitHub has no hybrid key type. CI, GHCR images, the
 Typst releases and Renovate run on GitHub.
 
