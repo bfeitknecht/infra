@@ -30,8 +30,8 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
       and their databases. Inventory existing volumes and verify restores.
       Declare encryption and key sources in Talos. Keep recovery material
       offline. The keys come from a key server on an ESP32-S3 at home
-      (owner, 2026-12-30). oci is the fallback plan. rbpi `storage-nvme1` uses it since v1.146.7. A restart opened it. All rbpi claims are on it since v1.146.12 (2026-12-31). Next: erase and encrypt the
-      Patriot NVMe (`storage-nvme0`, no live data), then rzbl. Only the data volumes
+      (owner, 2026-12-30). oci is the fallback plan. rbpi `storage-nvme1` uses it since v1.146.7. A restart opened it. All rbpi claims are on it since v1.146.12 (2026-12-31). The
+      Patriot NVMe (`storage-nvme0`, empty) is encrypted too. Next: rzbl. Only the data volumes
       use it: `/var` keeps DHCP and DNS alive without it. Test unlock after a cold boot,
       the behavior without WAN and recovery on
       replacement hardware. Migrate one workload at a time to new encrypted
@@ -385,7 +385,7 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 
 | Node | Path                     | Disk                   | Users                                                                                               |
 | ---- | ------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------- |
-| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB            | no live data, not encrypted                                                                         |
+| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB            | empty, encrypted                                                                                    |
 | rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB, encrypted | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)   |
 | rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB            | media configs, authentik db, ollama, immich db/cache, dawarich, LiteLLM, MarimoHub, Tailscale relay |
 | rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB          | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`)                      |

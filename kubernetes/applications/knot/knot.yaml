@@ -42,7 +42,7 @@ spec:
               mountPath: /data
       containers:
         - name: knot
-          image: ghcr.io/bfeitknecht/knot:1.20.2
+          image: ghcr.io/bfeitknecht/knot:1.21.0
           args: ["--config", "/etc/knot/config.toml"]
           env:
             - name: KNOT_MASTER_KEY

@@ -2104,7 +2104,7 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "256 GB",
-              use: "no live data",
+              use: "empty. Encrypted (disk key server)",
             },
             {
               path: "/var/mnt/storage-nvme1",
@@ -2815,7 +2815,7 @@
           ns: "knot",
           ks: "knot",
           host: "https://knot.0xbf.ch · git@knot.0xbf.ch",
-          image: "ghcr.io/bfeitknecht/knot:1.20.2 (images/flake.nix)",
+          image: "ghcr.io/bfeitknecht/knot:1.21.0 (images/flake.nix)",
           desc: "Tangled git server (knot2): repos over SSH (WAN 22) and HTTPS, did:web:knot.0xbf.ch.",
           ports: "SSH 2222 (gitssh listener, WAN 22), HTTP 5555",
           deps: ["traefik", "storage"],
@@ -3319,7 +3319,7 @@
           prio: 1,
           cat: "gate",
           t: "Declare disk encryption in Talos",
-          d: "rbpi storage-nvme1 is encrypted and opens with the ESP32 key server. All rbpi claims are on it. Next: encrypt the Patriot NVMe (no live data), then rzbl. Follow Operations section 9.",
+          d: "Both NVMe disks of rbpi are encrypted and open with the ESP32 key server. Next: rzbl. Follow Operations section 9.",
           svc: "storage",
         },
         {
@@ -3621,12 +3621,12 @@
         [
           "local-path",
           "Random path from nodePathMap",
-          "rbpi: nvme1 · rzbl: nvme0|ssd0",
+          "rbpi: nvme0|nvme1 · rzbl: nvme0|ssd0",
         ],
         [
           "local-path-nvme",
           "/var/mnt/storage-nvme0",
-          "rzbl nvme0 (DBs, configs, caches)",
+          "rzbl nvme0 (DBs, configs, caches); rbpi nvme0 (free)",
         ],
         [
           "local-path-nvme1",
@@ -4268,6 +4268,14 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-31",
+          "Knot 1.21.0 with private repositories. Renovate also watches the knot, Jellyfin plugins, Grafana dashboards, Lix and the ESP32 library.",
+        ],
+        [
+          "2026-12-31",
+          "Encrypted the Patriot NVMe of rbpi with the ESP32 key server. All data disks of rbpi are encrypted now.",
+        ],
         [
           "2026-12-31",
           "Moved all rbpi apps to the encrypted Samsung NVMe (v1.146.8 to v1.146.12). Restored the backups as a test. The Patriot NVMe has no live data.",
@@ -8022,8 +8030,8 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           what: "Second NVMe of rbpi.",
           rows: [
             ["Model", "Patriot M.2 P300 256 GB (verified on node)"],
-            ["Mount", "/var/mnt/storage-nvme0 (xfs, by fs UUID)"],
-            ["Serves", "no live data, not encrypted yet"],
+            ["Mount", "/var/mnt/storage-nvme0 (xfs, encrypted)"],
+            ["Serves", "empty, encrypted (disk key server)"],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],

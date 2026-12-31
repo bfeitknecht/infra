@@ -342,6 +342,10 @@ is an issue in each repo. Left for you: revoke the GitHub tokens that only the o
 CronJob used (push mirror token in `.private/github-mirror-token.sops.yaml`, Renovate's
 `GITHUB_COM_TOKEN`) in GitHub > Settings > Developer settings > Personal access tokens.
 
+Some updates need work by hand (a hash, or a flash of the ESP32): Jellyfin plugins, the Stalwart
+CLI, Lix, topf and the ESP32 library. Approve them in the Dependency Dashboard first. Not watched:
+the Allowance plugin (no releases) and the Stalwart web interface (`v2` moves by itself).
+
 ## 7. Secrets
 
 SOPS + age; Flux decrypts. Rules: `docs/CLUSTER.md`, Secrets. Full list: `docs/COMPONENTS.md`, Secrets. Patterns:
@@ -513,7 +517,7 @@ Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 | ---- | ------------------- | -------------------- | ---- | ---- | ------------------------------------------ |
 | rbpi | `/var` itself       | Samsung, partition 1 | 64   | 50   | EPHEMERAL, LAN state (encrypted, `nodeID`) |
 | rbpi | `mnt/storage-nvme1` | Samsung, partition 2 | 168  | 148  | all rbpi PVCs (encrypted, key server)      |
-| rbpi | `mnt/storage-nvme0` | Patriot              | 238  | 236  | no live data                               |
+| rbpi | `mnt/storage-nvme0` | Patriot              | 238  | 236  | empty (encrypted, key server)              |
 | rzbl | `/var` itself       | nvme0n1p1            | 99   | 46   | EPHEMERAL, LAN state                       |
 | rzbl | `mnt/storage-nvme0` | nvme0n1p2            | 831  | 807  | databases and app data                     |
 | rzbl | `mnt/storage-ssd0`  | sda1                 | 3724 | 3175 | media, photos, files, Time Machine         |
@@ -635,9 +639,10 @@ for each disk by serial. Never use the device names in this table as wipe target
    - If the node is not ready, `topf` refuses to upgrade. Then use `talosctl upgrade`, with
      `--namespace inmem` when `/var` is slow.
    - A new `/var` on the microSD card is the way back. This is not tested.
-4. The Patriot NVMe (`storage-nvme0`) has no live data. It keeps old copies of PDS, AdGuard and
-   atuin (`Retain`, volumes `Released`): delete these volumes. Erase the disk after approval by
-   serial, then encrypt it with the key server. Verify a cold boot without WAN and offline recovery.
+4. The Patriot NVMe (`storage-nvme0`) is encrypted with the key server since 2026-12-31. The order:
+   remove the volume from `talos/`, `just talos`, check the serial and the filesystem UUID, wipe,
+   add the encrypted `UserVolumeConfig`, `just talos`. No restart was necessary.
+   Still open: a cold boot without WAN and offline recovery.
 5. Resolve the rzbl power issue first. Stage the NVMe data on independent encrypted
    storage. Its two partitions share a disk. Restore Postgres from tested dumps.
    Migrate the SATA SSD separately. Reserve space for all files, including the
