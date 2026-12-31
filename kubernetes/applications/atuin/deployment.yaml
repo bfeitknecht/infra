@@ -21,7 +21,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: atuin
-          image: ghcr.io/atuinsh/atuin:18.30.0
+          image: ghcr.io/atuinsh/atuin:18.30.1
           # Entrypoint is atuin-server. Args start runs the server.
           args: ["start"]
           envFrom:
