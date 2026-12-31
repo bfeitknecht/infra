@@ -3,18 +3,21 @@
   # release tag. Upstream has no public image: the knot image on atcr.io needs
   # an ATProto login to pull. CI (.github/workflows/publish-tangled.yaml)
   # pushes it to GHCR.
-  # Bump: change the tag in tangled.url, `nix flake lock`, and `version`.
+  # Bump: Renovate changes the tag in tangled.url. Then run `nix flake lock ./images`
+  # in the pull request. The image tag comes from the locked ref.
   description = "Tangled knot image";
 
   inputs = {
-    tangled.url = "git+https://tangled.org/tangled.org/core?ref=refs/tags/v1.20.2";
+    tangled.url = "git+https://tangled.org/tangled.org/core?ref=refs/tags/knot-v1.21.0";
     nixpkgs.follows = "tangled/nixpkgs";
   };
 
   outputs =
     { tangled, nixpkgs, ... }:
     let
-      version = "1.20.2";
+      # "refs/tags/knot-v1.21.0" -> "1.21.0"
+      lock = builtins.fromJSON (builtins.readFile ./flake.lock);
+      version = nixpkgs.lib.removePrefix "refs/tags/knot-v" lock.nodes.tangled.original.ref;
       forSystems = nixpkgs.lib.genAttrs [
         "x86_64-linux"
         "aarch64-linux"
