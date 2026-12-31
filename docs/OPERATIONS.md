@@ -491,7 +491,7 @@ right date. To repeat it:
 
 1. Restore the newest `stalwart` snapshot to the encrypted image, as in steps 1 to 3 above.
 2. Run the Stalwart image of the cluster with `docker run --network none`. Mount the restored
-   `stalwart-data` at `/var/lib/stalwart` and `config.json` at `/etc/stalwart`. Set
+   `stalwart-files` at `/var/lib/stalwart` and `config.json` at `/etc/stalwart`. Set
    `STALWART_RECOVERY_MODE=1`, `STALWART_RECOVERY_MODE_BIND=127.0.0.1` and a one-time
    `STALWART_RECOVERY_ADMIN`. This mode opens one loopback port and sends no mail.
 3. Wait about 30 seconds: without a network, the download of the web UI must time out first.
@@ -512,8 +512,8 @@ Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 | Node | Mount under `/var`  | Device today         | Size | Free | Contents                                   |
 | ---- | ------------------- | -------------------- | ---- | ---- | ------------------------------------------ |
 | rbpi | `/var` itself       | Samsung, partition 1 | 64   | 50   | EPHEMERAL, LAN state (encrypted, `nodeID`) |
-| rbpi | `mnt/storage-nvme1` | Samsung, partition 2 | 168  | 168  | empty (encrypted, key server)              |
-| rbpi | `mnt/storage-nvme0` | Patriot              | 238  | 219  | all rbpi PVCs                              |
+| rbpi | `mnt/storage-nvme1` | Samsung, partition 2 | 168  | 148  | all rbpi PVCs (encrypted, key server)      |
+| rbpi | `mnt/storage-nvme0` | Patriot              | 238  | 236  | no live data                               |
 | rzbl | `/var` itself       | nvme0n1p1            | 99   | 46   | EPHEMERAL, LAN state                       |
 | rzbl | `mnt/storage-nvme0` | nvme0n1p2            | 831  | 807  | databases and app data                     |
 | rzbl | `mnt/storage-ssd0`  | sda1                 | 3724 | 3175 | media, photos, files, Time Machine         |
@@ -611,11 +611,19 @@ and the other LAN server. Save DHCP leases and DNS state from `/var/lib/lan-dhcp
 `/var/lib/lan-dns`. Keep console access and the old boot media. Get explicit approval
 for each disk by serial. Never use the device names in this table as wipe targets.
 
-1. Marimo and knot moved to `storage-nvme0` on 2026-12-30. An init container copied the files
-   with `cp -a` and checked them with `diff -r`. Use this pattern for the next claims: a new
-   claim in the same release, the old claim gone in a later one. First list the files with
-   `talosctl ls -l -r`: links and other owners need care.
-2. `whimsy/guestbook-data` has no backup (owner). It is outside Flux: stop the service first.
+1. All rbpi claims moved to `storage-nvme1` on 2026-12-31 (v1.146.8 to v1.146.12). The pattern:
+   - Release 1: a new claim, and an init container that copies the files with `cp -a`, checks
+     them with `diff -r` and writes a marker file. `git show v1.146.9` has an example.
+   - Start a K8up `Backup`. Restore it to a temporary claim and compare the files.
+     The gallery (6.3 GiB) needs more than 80 minutes to restore from the NAS.
+   - Release 2: remove the init container and the old claim. Finished backup pods keep the
+     old claim in `Terminating`: delete these pods.
+   - Check first on which node the volume is (`kubectl get pv`). The annotation
+     `selected-node` can be wrong: the Tailscale relay is on rzbl.
+   - Prometheus and Alertmanager: a new `volumeClaimTemplate.metadata.name` makes a new claim.
+   - Grafana: set `helm.sh/resource-policy: keep` on the old claim one release earlier.
+2. `whimsy/guestbook-files` has no backup (owner). It is outside Flux: a job copied it, then
+   `kn service update guestbook --mount /data=pvc:guestbook-files`.
 3. The Samsung NVMe of rbpi is encrypted since 2026-12-30 (v1.146.7), without a spare card:
    - Remove the old volume from `talos/` and add the encrypted `EPHEMERAL`. Run `just talos`.
    - Drain the node. Wipe the old partition: `talosctl wipe disk <partition> --drop-partition`.
@@ -627,9 +635,9 @@ for each disk by serial. Never use the device names in this table as wipe target
    - If the node is not ready, `topf` refuses to upgrade. Then use `talosctl upgrade`, with
      `--namespace inmem` when `/var` is slow.
    - A new `/var` on the microSD card is the way back. This is not tested.
-4. Move the remaining rbpi workloads to encrypted storage one at a time. Verify each
-   restore and application before reclaiming `storage-nvme0`. Keep the backup relay
-   and recovery tools accessible. Verify a cold boot without WAN and offline recovery.
+4. The Patriot NVMe (`storage-nvme0`) has no live data. It keeps old copies of PDS, AdGuard and
+   atuin (`Retain`, volumes `Released`): delete these volumes. Erase the disk after approval by
+   serial, then encrypt it with the key server. Verify a cold boot without WAN and offline recovery.
 5. Resolve the rzbl power issue first. Stage the NVMe data on independent encrypted
    storage. Its two partitions share a disk. Restore Postgres from tested dumps.
    Migrate the SATA SSD separately. Reserve space for all files, including the

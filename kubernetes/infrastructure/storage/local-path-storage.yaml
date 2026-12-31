@@ -140,7 +140,7 @@ reclaimPolicy: Delete
 
 ---
 # nodePath selects one path from nodePathMap. Class local-path picks at random.
-# storage-nvme0 exists on rbpi and rzbl. storage-ssd0 exists on rzbl only.
+# storage-nvme0 and storage-ssd0: rzbl. storage-nvme1: rbpi.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
@@ -190,7 +190,7 @@ data:
             "nodePathMap":[
             {
                     "node":"rbpi",
-                    "paths": ["/var/mnt/storage-nvme0", "/var/mnt/storage-nvme1"]
+                    "paths": ["/var/mnt/storage-nvme1"]
             },
             {
                     "node":"rzbl",

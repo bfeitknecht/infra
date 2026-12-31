@@ -124,7 +124,7 @@ Each line broke something once. Details in `docs/COMPONENTS.md`.
 - **Tagged nodes cannot reach shared-in machines.** Use the untagged `tailscale-relay` (ns `egress`) for shared targets (Garage).
 - **devil:** a NixOS VM on VSOS since 2026-12-16 (omni `modules/hosts/devil.nix`), not in the cluster. ns `devil` holds only ai's RBAC (`rbac.yaml`): do not delete the namespace, that revokes `ai-token`. opencode on devil: Tailscale Serve `https://devil.tailac5960.ts.net/` or SSH `ai@devil`; no route in the cluster.
 - **Tier-2 (apex, glob, exhib):** `:latest` + Keel; the Kustomization must ignore the image field, or Flux reverts Keel. No Keel on tier 1, tier 3 or Knative.
-- **Knative storage:** include `whimsy` when checking the PV inventory. A service with zero pods can still hold data. `guestbook-data` uses rbpi `storage-nvme0` and has no K8up schedule.
+- **Knative storage:** include `whimsy` when checking the PV inventory. A service with zero pods can still hold data. `guestbook-files` uses rbpi `storage-nvme1` and has no K8up schedule.
 - **Knative:** all config in the `KnativeServing` CR `spec.config` (the operator overwrites ConfigMaps). Istio plugin disabled. Its PDBs block drains: `topf upgrade --delete-if-eviction-fails`. Whims (`whimsy` ns) are outside Flux: deploy with `kn`.
 - **Web client patches** (jellyfin, immich): initContainer `web` copies the image's web root and patches it with sed. Its image tag must equal the server's. After an upgrade, check its log for "did not match".
 - **Seeded configs** (AGH, jellyfin SSO) are copied only if absent; the app owns the file after. Configs from Secrets (copyparty) need a `0xbf.ch/config-rev` bump.

@@ -2104,12 +2104,12 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "256 GB",
-              use: "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)",
+              use: "no live data",
             },
             {
               path: "/var/mnt/storage-nvme1",
               size: "250 GB",
-              use: "empty, encrypted (disk key server)",
+              use: "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup). Encrypted (disk key server)",
             },
           ],
           routing:
@@ -2310,7 +2310,7 @@
           deps: ["traefik", "storage", "keel", "k8up-crds"],
           secrets: [],
           repo: "exhib",
-          storage: "exhib-data 50Gi (rbpi nvme0, k8up)",
+          storage: "exhib-files 50Gi (rbpi nvme1, k8up)",
           notes: [
             "Live: exhib v0.8.0. The image uses museum v0.1.0 with gallery settings and icons from exhib.",
             "The gallery publishes GPS positions. Remove private location data before upload.",
@@ -2334,7 +2334,7 @@
           deps: ["knative", "storage"],
           secrets: [],
           repo: "guestbook",
-          storage: "guestbook-data 5Gi (rbpi nvme0, no backup)",
+          storage: "guestbook-files 5Gi (rbpi nvme1, no backup)",
           notes: [
             "Keep one replica at most. One Bun process holds the live streams and rate limits. SQLite stores entries under /data.",
             "An update runs the old and the new pod together for a short time. Both open the same SQLite file.",
@@ -2398,7 +2398,7 @@
           ports: "HTTP 3000 (Service pds-http)",
           deps: ["traefik", "storage"],
           secrets: ["pds/pds-secrets.sops.yaml"],
-          storage: "pds-data 10Gi (rbpi nvme0)",
+          storage: "pds-files 10Gi (rbpi nvme1)",
           notes: [
             "Dedicated websecure-pds listener + LE cert *.pds.0xbf.ch.",
             "Proton SMTP enabled (noreply@0xbf.ch); nightly k8up backup green.",
@@ -2420,7 +2420,7 @@
           ports: "HTTP 8888",
           deps: ["traefik", "storage"],
           secrets: [],
-          storage: "atuin-data 5Gi (rbpi nvme0)",
+          storage: "atuin-files 5Gi (rbpi nvme1)",
           notes: [
             "enableServiceLinks: false avoids ATUIN_PORT collision. Nightly k8up backup green.",
           ],
@@ -2746,7 +2746,7 @@
           ports: "HTTP 8080 (public), 8081 (private publisher)",
           deps: ["storage", "traefik", "k8up-crds"],
           secrets: [],
-          storage: "marimo-files 2Gi (rbpi nvme0, k8up)",
+          storage: "marimo-data 2Gi (rbpi nvme1, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "Use Deploy in Hub or just publish with a local notebook path.",
@@ -2796,7 +2796,7 @@
           ports: "HTTP 8081",
           deps: ["traefik", "storage", "authentik", "k8up-crds"],
           secrets: ["stalwart/stalwart-secrets.sops.yaml"],
-          storage: "stalwart-data 5Gi (rbpi nvme0, k8up)",
+          storage: "stalwart-files 5Gi (rbpi nvme1, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "The isolated restore returned the Personal test event on 29 December. The trial continues. Mail stays on Proton.",
@@ -2820,7 +2820,7 @@
           ports: "SSH 2222 (gitssh listener, WAN 22), HTTP 5555",
           deps: ["traefik", "storage"],
           secrets: ["knot/knot-secrets.sops.yaml"],
-          storage: "knot-files 20Gi (rbpi nvme0, k8up)",
+          storage: "knot-data 20Gi (rbpi nvme1, k8up)",
           runbook: "docs/OPERATIONS.md",
           notes: [
             "KNOT_MASTER_KEY unseals the key store: owner keeps an offline copy. New repos are SHA-256.",
@@ -2938,7 +2938,7 @@
           ports: "DNS 53 (LB .153), UI 80",
           deps: ["dns", "storage"],
           secrets: ["agh/agh-config.sops.yaml"],
-          storage: "agh-data 1Gi (rbpi nvme0)",
+          storage: "agh-files 1Gi (rbpi nvme1)",
           notes: [
             "The lan-dns static pods use the same version. lan-dhcp and Tailscale split DNS point to .153.",
           ],
@@ -3319,7 +3319,7 @@
           prio: 1,
           cat: "gate",
           t: "Declare disk encryption in Talos",
-          d: "rbpi storage-nvme1 is encrypted and opens with the ESP32 key server. Move the claims from storage-nvme0 to it. Then encrypt the Patriot NVMe and rzbl. Follow Operations section 9.",
+          d: "rbpi storage-nvme1 is encrypted and opens with the ESP32 key server. All rbpi claims are on it. Next: encrypt the Patriot NVMe (no live data), then rzbl. Follow Operations section 9.",
           svc: "storage",
         },
         {
@@ -3621,12 +3621,17 @@
         [
           "local-path",
           "Random path from nodePathMap",
-          "rbpi: nvme0|nvme1 · rzbl: nvme0|ssd0",
+          "rbpi: nvme1 · rzbl: nvme0|ssd0",
         ],
         [
           "local-path-nvme",
           "/var/mnt/storage-nvme0",
-          "rbpi nvme0, rzbl nvme0 (DBs, configs, caches)",
+          "rzbl nvme0 (DBs, configs, caches)",
+        ],
+        [
+          "local-path-nvme1",
+          "/var/mnt/storage-nvme1",
+          "rbpi nvme1, encrypted, opens with the disk key server",
         ],
         [
           "local-path-ssd",
@@ -3641,17 +3646,17 @@
       ];
 
       const PVS = [
-        ["pds", "pds-data", "10Gi", "rbpi", "storage-nvme0", "live"],
-        ["exhib", "exhib-data", "50Gi", "rbpi", "storage-nvme0", "live"],
-        ["whimsy", "guestbook-data", "5Gi", "rbpi", "storage-nvme0", "live"],
-        ["agh", "agh-data", "1Gi", "rbpi", "storage-nvme0", "live"],
-        ["atuin", "atuin-data", "5Gi", "rbpi", "storage-nvme0", "live"],
+        ["pds", "pds-files", "10Gi", "rbpi", "storage-nvme1", "live"],
+        ["exhib", "exhib-files", "50Gi", "rbpi", "storage-nvme1", "live"],
+        ["whimsy", "guestbook-files", "5Gi", "rbpi", "storage-nvme1", "live"],
+        ["agh", "agh-files", "1Gi", "rbpi", "storage-nvme1", "live"],
+        ["atuin", "atuin-files", "5Gi", "rbpi", "storage-nvme1", "live"],
         [
           "monitoring",
           "Prometheus / Grafana / Alertmanager / Gatus",
           "20Gi / 2Gi / 1Gi / 1Gi",
           "rbpi",
-          "storage-nvme0",
+          "storage-nvme1",
           "live",
         ],
         ["authentik", "authentik-db", "10Gi", "rzbl", "storage-nvme0", "live"],
@@ -3669,13 +3674,13 @@
         ["litellm", "litellm-db", "5Gi", "rzbl", "storage-nvme0", "live"],
         [
           "etcd-backup",
-          "etcd-backup-data",
+          "etcd-backup-files",
           "1Gi",
           "rbpi",
-          "storage-nvme0",
+          "storage-nvme1",
           "live",
         ],
-        ["marimo", "marimo-files", "2Gi", "rbpi", "storage-nvme0", "live"],
+        ["marimo", "marimo-data", "2Gi", "rbpi", "storage-nvme1", "live"],
         [
           "marimohub",
           "marimohub-data",
@@ -3684,7 +3689,7 @@
           "storage-nvme0",
           "live",
         ],
-        ["knot", "knot-files", "20Gi", "rbpi", "storage-nvme0", "live"],
+        ["knot", "knot-data", "20Gi", "rbpi", "storage-nvme1", "live"],
         [
           "egress",
           "tailscale-relay-data",
@@ -3718,7 +3723,7 @@
           "live",
         ],
         ["samba", "timemachine-files", "1Ti", "rzbl", "storage-ssd0", "live"],
-        ["stalwart", "stalwart-data", "5Gi", "rbpi", "storage-nvme0", "live"],
+        ["stalwart", "stalwart-files", "5Gi", "rbpi", "storage-nvme1", "live"],
       ];
 
       const KS_TREE = `cluster/crds.yaml  (pinned upstream GitRepositories, prune: false)
@@ -3872,7 +3877,7 @@ cluster/applications.yaml  (grouped by dependency)
             {
               n: "04",
               t: "Tangled knot (rbpi)",
-              d: "Terminates SSH (host keys on knot-files) and checks the key from the user's PDS",
+              d: "Terminates SSH (host keys on knot-data) and checks the key from the user's PDS",
             },
           ],
           note: "Git stays off sshmux: the knot must authenticate each push by the user's own SSH key.",
@@ -4263,6 +4268,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2026-12-31",
+          "Moved all rbpi apps to the encrypted Samsung NVMe (v1.146.8 to v1.146.12). Restored the backups as a test. The Patriot NVMe has no live data.",
+        ],
         [
           "2026-12-30",
           "Encrypted the Samsung NVMe of rbpi (v1.146.7): /var moved there from the microSD card, and the rest opens with the ESP32 key server. Fixed lost NVMe interrupts on the Pi. Moved the knot to storage-nvme0.",
@@ -8010,24 +8019,24 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           docs: [["HARDWARE.md", "../hardware"]],
         },
         nvme0: {
-          what: "Main storage of rbpi.",
+          what: "Second NVMe of rbpi.",
           rows: [
             ["Model", "Patriot M.2 P300 256 GB (verified on node)"],
             ["Mount", "/var/mnt/storage-nvme0 (xfs, by fs UUID)"],
-            [
-              "Serves",
-              "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)",
-            ],
+            ["Serves", "no live data, not encrypted yet"],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],
         },
         nvme1: {
-          what: "Second NVMe of rbpi.",
+          what: "Main storage of rbpi.",
           rows: [
             ["Model", "Samsung SSD 970 EVO 250 GB (verified on node)"],
             ["Mount", "/var/mnt/storage-nvme1 (xfs, encrypted)"],
-            ["Serves", "knot, Marimo, guestbook"],
+            [
+              "Serves",
+              "agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)",
+            ],
             ["Cooling", "6 mm heatsink with thermal pad"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],
