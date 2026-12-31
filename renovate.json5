@@ -71,7 +71,109 @@
       datasourceTemplate: "github-releases",
       depNameTemplate: "google/yamlfmt",
     },
+    {
+      // Tangled knot source (images/flake.nix). Run `nix flake lock ./images`
+      // in the pull request. After the merge CI builds the image, and a second
+      // pull request moves the image tag in the Deployment.
+      customType: "regex",
+      managerFilePatterns: ["/^images/flake\\.nix$/"],
+      matchStrings: ["\\?ref=refs/tags/(?<currentValue>knot-v[0-9.]+)"],
+      datasourceTemplate: "git-tags",
+      depNameTemplate: "tangled knot",
+      packageNameTemplate: "https://tangled.org/tangled.org/core",
+      versioningTemplate: "regex:^knot-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+    },
+    {
+      // GitHub release files with a hash next to them: Jellyfin plugins, the
+      // Stalwart CLI and talosctl. Change the hash by hand in the pull request.
+      customType: "regex",
+      managerFilePatterns: [
+        "/^flake\\.nix$/",
+        "/^kubernetes/applications/(media/jellyfin|stalwart/stalwart)\\.yaml$/",
+      ],
+      matchStrings: [
+        "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>[^/\\s]+)/[^/\\s]+[\\s;]",
+      ],
+      datasourceTemplate: "github-releases",
+      versioningTemplate: "loose",
+    },
+    {
+      // Intro Skipper tags carry the Jellyfin version: 12.0/v12.0.8.0.
+      customType: "regex",
+      managerFilePatterns: [
+        "/^kubernetes/applications/media/jellyfin\\.yaml$/",
+      ],
+      matchStrings: [
+        "https://github\\.com/(?<depName>intro-skipper/intro-skipper)/releases/download/(?<currentValue>[0-9.]+/v[0-9.]+)/",
+      ],
+      datasourceTemplate: "github-releases",
+      versioningTemplate: "regex:^(?<compatibility>[0-9.]+)/v\\d{2}\\.(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+    },
+    {
+      // Jellyfish theme, pinned to a commit. Each file has a hash.
+      customType: "regex",
+      managerFilePatterns: [
+        "/^kubernetes/applications/media/jellyfin\\.yaml$/",
+      ],
+      matchStrings: ["\\sref=(?<currentDigest>[a-f0-9]{40})\\s"],
+      currentValueTemplate: "main",
+      datasourceTemplate: "git-refs",
+      depNameTemplate: "n00bcodr/Jellyfish",
+      packageNameTemplate: "https://github.com/n00bcodr/Jellyfish",
+    },
+    {
+      // Grafana dashboards by id and revision.
+      customType: "regex",
+      managerFilePatterns: ["/kube-prometheus-stack\\.yaml$/"],
+      matchStrings: [
+        "(?<depName>[\\w-]+):\\s+gnetId: (?<packageName>\\d+)\\s+revision: (?<currentValue>\\d+)",
+      ],
+      datasourceTemplate: "custom.grafana",
+      versioningTemplate: "regex:^(?<major>\\d+)$",
+    },
+    {
+      // Flux dashboards, pinned to a commit.
+      customType: "regex",
+      managerFilePatterns: ["/kube-prometheus-stack\\.yaml$/"],
+      matchStrings: [
+        "githubusercontent\\.com/fluxcd/flux2-monitoring-example/(?<currentDigest>[a-f0-9]{40})/",
+      ],
+      currentValueTemplate: "main",
+      datasourceTemplate: "git-refs",
+      depNameTemplate: "fluxcd/flux2-monitoring-example",
+      packageNameTemplate: "https://github.com/fluxcd/flux2-monitoring-example",
+    },
+    {
+      // Lix in CI: change both hashes by hand (see the file).
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/actions/lix/action\\.yaml$/"],
+      matchStrings: ["VERSION: (?<currentValue>[0-9.]+)"],
+      datasourceTemplate: "git-tags",
+      depNameTemplate: "lix",
+      packageNameTemplate: "https://git.lix.systems/lix-project/lix",
+      versioningTemplate: "semver",
+    },
+    {
+      // ESP-IDF components of the disk key server.
+      customType: "regex",
+      managerFilePatterns: ["/idf_component\\.yml$/"],
+      matchStrings: ['(?<depName>espressif/[\\w-]+): "(?<currentValue>[^"]+)"'],
+      datasourceTemplate: "custom.espressif",
+      versioningTemplate: "loose",
+    },
   ],
+  customDatasources: {
+    grafana: {
+      defaultRegistryUrlTemplate: "https://grafana.com/api/dashboards/{{packageName}}/revisions",
+      transformTemplates: [
+        '{"releases": items.{"version": $string(revision)}}',
+      ],
+    },
+    espressif: {
+      defaultRegistryUrlTemplate: "https://components.espressif.com/api/components/{{packageName}}",
+      transformTemplates: ['{"releases": versions.{"version": version}}'],
+    },
+  },
   packageRules: [
     // The pinned CRD GitRepository tags (cluster/crds.yaml) carry the chart
     // name as a prefix: without this versioning Renovate skips them.
@@ -139,8 +241,39 @@
       ],
     },
     {
-      matchPackageNames: ["postfinance/topf"],
+      // Needs work by hand (hashes, or a flash of the ESP32): the dashboard
+      // shows the update, and a pull request opens after approval.
+      matchDepNames: [
+        "postfinance/topf",
+        "stalwartlabs/cli",
+        "K0lin/jellyfin-plugin-sso",
+        "n00bcodr/**",
+        "intro-skipper/intro-skipper",
+        "IAmParadox27/**",
+        "shemanaev/jellyfin-plugin-media-cleaner",
+        "lix",
+        "espressif/**",
+      ],
+      groupName: null,
       dependencyDashboardApproval: true,
+    },
+    {
+      // Our own knot image (images/flake.nix). The shared preset ignores own
+      // images, because Keel rolls the ones with the tag latest.
+      matchPackageNames: ["ghcr.io/bfeitknecht/knot"],
+      enabled: true,
+    },
+    {
+      matchDepNames: ["tangled knot", "ghcr.io/bfeitknecht/knot"],
+      groupName: null,
+    },
+    {
+      groupName: "grafana dashboards",
+      matchDepNames: ["fluxcd/flux2-monitoring-example"],
+    },
+    {
+      groupName: "grafana dashboards",
+      matchDatasources: ["custom.grafana"],
     },
     {
       // Database majors need a dump and restore (or pg_upgrade): by hand.
