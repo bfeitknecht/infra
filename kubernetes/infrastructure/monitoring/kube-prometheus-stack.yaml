@@ -236,11 +236,11 @@ spec:
         curated:
           k8s-global:
             gnetId: 15757
-            revision: 43
+            revision: 47
             datasource: Prometheus
           k8s-namespaces:
             gnetId: 15758
-            revision: 46
+            revision: 48
             datasource: Prometheus
           k8s-nodes:
             gnetId: 15759
@@ -248,7 +248,7 @@ spec:
             datasource: Prometheus
           k8s-pods:
             gnetId: 15760
-            revision: 41
+            revision: 43
             datasource: Prometheus
           node-exporter:
             gnetId: 1860
@@ -260,7 +260,7 @@ spec:
             datasource: Prometheus
           gpu:
             gnetId: 14574
-            revision: 19
+            revision: 21
             datasource: Prometheus
           flux-cluster:
             url: https://raw.githubusercontent.com/fluxcd/flux2-monitoring-example/7ab65dc8b90f7a6751d88f18bbb4e1bee33bf334/monitoring/configs/dashboards/cluster.json
