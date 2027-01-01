@@ -29,6 +29,20 @@ spec:
     requests:
       storage: 20Gi
 ---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-data-ssd
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
+  resources:
+    requests:
+      storage: 20Gi
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -38,6 +52,20 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: local-path-nvme
+  resources:
+    requests:
+      storage: 2Gi
+---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sonarr-data-ssd
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
   resources:
     requests:
       storage: 2Gi
@@ -55,6 +83,20 @@ spec:
     requests:
       storage: 2Gi
 ---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: radarr-data-ssd
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
+  resources:
+    requests:
+      storage: 2Gi
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -64,6 +106,20 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: local-path-nvme
+  resources:
+    requests:
+      storage: 2Gi
+---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lidarr-data-ssd
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
   resources:
     requests:
       storage: 2Gi
@@ -81,6 +137,20 @@ spec:
     requests:
       storage: 1Gi
 ---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prowlarr-data-ssd
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -90,6 +160,20 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: local-path-nvme
+  resources:
+    requests:
+      storage: 2Gi
+---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: navidrome-data-ssd
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
   resources:
     requests:
       storage: 2Gi

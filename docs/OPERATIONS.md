@@ -685,7 +685,7 @@ for each disk by serial. Never use the device names in this table as wipe target
 After each move, check a fresh backup, a restore, the controller (Flux or Knative) and application access.
 Do not retire the rollback copy until all four pass.
 
-### rzbl encryption plan (2027-01-01, not started)
+### rzbl encryption plan (2027-01-01, step 1 started)
 
 rzbl has two disks without encryption. Each disk has room for the data of the other, so the apps stay on rzbl and
 no new disk is necessary.
@@ -702,12 +702,11 @@ All 22 claims on rzbl have the old type `hostPath`. Each move makes a new claim 
 **Gates before step 1**
 
 - `just talos` and the release of the cluster login are done. The key server answers.
-- A cold boot of rbpi opens both data disks.
-- rzbl has AC and a full battery. The cause of the AC loss on 28 December is unknown: change the plug or the
-  adapter first ([Hardware](HARDWARE.md)).
+- Skipped (owner, 2027-01-01): a cold boot of rbpi opens both data disks. Not tested.
+- rzbl has AC and a full battery. The cause of the AC loss on 28 December is unknown. The owner
+  skips the change of the plug and the adapter ([Hardware](HARDWARE.md)).
 - The last K8up backup of each app has no errors, and one restore of each Postgres dump works.
-- **Owner decision:** `media-files` is not in K8up. Copy it to an external disk, or accept that one copy
-  exists during steps 5 and 6.
+- `media-files` is not in K8up. The owner accepts that one copy exists during steps 4 and 5 (2027-01-01).
 
 **Steps**
 
@@ -715,16 +714,16 @@ All 22 claims on rzbl have the old type `hostPath`. Each move makes a new claim 
 | ---- | ------------------------------------------------------------------------------------------------ | ------------------------- | ------ |
 | 1    | Move the NVMe claims to `local-path-ssd`, one app for each release                               | that app, during its copy | remote |
 | 2    | Encrypt the NVMe: `/var` and `storage-nvme0`                                                     | all of rzbl, whims        | home   |
-| 3    | Move the claims back to `local-path-nvme`                                                        | that app, during its copy | remote |
-| 4    | Move the SSD claims to `local-path-nvme`. The NVMe then holds about 585 of 831 GiB               | that app, during its copy | remote |
-| 5    | Encrypt the SSD                                                                                  | none                      | home   |
-| 6    | Move the files back to `local-path-ssd`. Check photos, files, Time Machine and the media library | that app, during its copy | remote |
+| 3    | Move all claims on the SSD to `local-path-nvme`. The NVMe then holds about 585 of 831 GiB        | that app, during its copy | remote |
+| 4    | Encrypt the SSD                                                                                  | none                      | home   |
+| 5    | Move the files back to `local-path-ssd`. Check photos, files, Time Machine and the media library | that app, during its copy | remote |
 
-- **Order in steps 1 and 3:** Ollama (no copy: pull the models again), media configs, MarimoHub, Tailscale relay,
+- **Names:** the temporary claims of step 1 end in `-ssd`. Step 3 uses the old names again.
+- **Order in step 1:** Ollama, media configs and MarimoHub together, then Tailscale relay,
   LiteLLM, Dawarich, Immich, and authentik last. Backups use the relay: do not move it during a backup.
 - **Each move** uses the two releases of the rbpi pattern (number 1 in the list above). Stop Postgres before the copy.
 - **Time Machine, photos and files** change all the time. Stop the app, copy, compare, then start it on the new claim.
-- **Free space in step 4:** pause qBittorrent and the *arr apps, so that the NVMe does not fill.
+- **Free space in step 3:** pause qBittorrent and the *arr apps, so that the NVMe does not fill.
 
 **Step 2 in detail.** authentik is down during this step: use the kubeconfig on anti.
 
@@ -738,10 +737,10 @@ All 22 claims on rzbl have the old type `hostPath`. Each move makes a new claim 
 6. Add the encrypted `storage-nvme0` with the key server. Run `just talos`.
 7. Restart rzbl once. Check that both volumes open, then uncordon it.
 
-**Step 5** is the order of the Patriot disk (number 4 in the list above), again with approval by serial.
+**Step 4** is the order of the Patriot disk (number 4 in the list above), again with approval by serial.
 
 **Way back:** the old copy stays until the checks of the new one pass. After the wipe in step 2 the SSD holds the
-app data, and after the wipe in step 5 the NVMe holds the files. K8up is the second copy of everything except
+app data, and after the wipe in step 4 the NVMe holds the files. K8up is the second copy of everything except
 `media-files`, the Ollama models and the state of the Tailscale relay (the relay can log in again).
 
 ## 10. Workspace conventions

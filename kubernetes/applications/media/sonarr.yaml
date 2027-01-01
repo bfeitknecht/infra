@@ -24,6 +24,27 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        # Remove this and sonarr-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-ssd ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-ssd
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: config
+              mountPath: /data
       containers:
         - name: sonarr
           # linuxserver image starts as root (s6 init), then drops to PUID/PGID.
@@ -64,6 +85,9 @@ spec:
               mountPath: /data
       volumes:
         - name: config
+          persistentVolumeClaim:
+            claimName: sonarr-data-ssd
+        - name: old
           persistentVolumeClaim:
             claimName: sonarr-data
         - name: library

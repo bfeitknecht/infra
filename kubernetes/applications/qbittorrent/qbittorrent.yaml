@@ -11,6 +11,20 @@ spec:
     requests:
       storage: 1Gi
 ---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qbittorrent-data-ssd
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
+  resources:
+    requests:
+      storage: 1Gi
+---
 # Namespace media (not qbittorrent): the pod shares media-files with the *arr apps.
 # All torrent traffic leaves through gluetun (Proton VPN WireGuard). Kill switch:
 # gluetun's firewall drops everything outside the tunnel.
@@ -38,6 +52,26 @@ spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
       initContainers:
+        # Remove this and qbittorrent-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-ssd ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-ssd
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: config
+              mountPath: /data
         # Native sidecar: starts first, runs for the pod lifetime.
         - name: gluetun
           image: docker.io/qmcgaw/gluetun:v3.41.4
@@ -211,6 +245,9 @@ spec:
               mountPath: /data
       volumes:
         - name: config
+          persistentVolumeClaim:
+            claimName: qbittorrent-data-ssd
+        - name: old
           persistentVolumeClaim:
             claimName: qbittorrent-data
         - name: files

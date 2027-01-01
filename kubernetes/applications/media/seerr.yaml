@@ -15,6 +15,20 @@ spec:
     requests:
       storage: 1Gi
 ---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: seerr-data-ssd
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -46,6 +60,28 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        # Remove this and seerr-data after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-ssd ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-ssd
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: config
+              mountPath: /data
       containers:
         - name: seerr
           image: ghcr.io/seerr-team/seerr:v3.5.2
@@ -78,6 +114,9 @@ spec:
               mountPath: /app/config
       volumes:
         - name: config
+          persistentVolumeClaim:
+            claimName: seerr-data-ssd
+        - name: old
           persistentVolumeClaim:
             claimName: seerr-data
 ---
