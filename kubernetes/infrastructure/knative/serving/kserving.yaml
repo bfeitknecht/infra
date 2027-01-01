@@ -18,7 +18,7 @@ spec:
     features:
       # Single-architecture whims pin their node with kn --node-selector.
       kubernetes.podspec-nodeselector: "enabled"
-      # A whim can keep data on a volume (kn --mount /data=pvc:<name>).
+      # A whim can keep data on a volume (kn --label data=true, operator/whimsy-data.yaml).
       kubernetes.podspec-persistent-volume-claim: "enabled"
       kubernetes.podspec-persistent-volume-write: "enabled"
     # External domain suffix. Routes get <name>.0xbf.ch (domainTemplate);

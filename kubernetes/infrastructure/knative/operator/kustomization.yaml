@@ -6,3 +6,4 @@ resources:
   - operator.yaml
   - ghcr.sops.yaml
   - whimsy-rbac.yaml
+  - whimsy-data.yaml

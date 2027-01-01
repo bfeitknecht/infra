@@ -33,7 +33,7 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
       Declare encryption and key sources in Talos. Keep recovery material
       offline. The keys come from a key server on an ESP32-S3 at home
       (owner, 2026-12-30). oci is the fallback plan. rbpi `storage-nvme1` uses it since v1.146.7. A restart opened it. All rbpi claims are on it since v1.146.12 (2026-12-31). The
-      Patriot NVMe (`storage-nvme0`, empty) is encrypted too. Next: rzbl. Only the data volumes
+      Patriot NVMe (`storage-nvme0`, empty) is encrypted too. Next: rzbl, [plan](docs/OPERATIONS.md#rzbl-encryption-plan-2027-01-01-not-started). Only the data volumes
       use it: `/var` keeps DHCP and DNS alive without it. Test unlock after a cold boot,
       the behavior without WAN and recovery on
       replacement hardware. Migrate one workload at a time to new encrypted
@@ -380,6 +380,8 @@ Use `kn` for tier-3 apps. After publication, select the new image explicitly in 
 kn service create <name> --image ghcr.io/bfeitknecht/<name>:<tag> --port <port> -n whimsy
 kn service update <name> -n whimsy --image ghcr.io/bfeitknecht/<name>:<new-tag>
 ```
+
+A whim that keeps data gets `--label data=true` once. It then has a persistent `/data`.
 
 Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets are on namespace default SA. Candidates: idea tracker, blog backend, any framework itch.
 

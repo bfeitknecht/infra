@@ -1,0 +1,68 @@
+# The data of all whims. A whim with the label data=true (kn --label data=true)
+# gets its own folder of this volume at /data. Whims without it do not change.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: whimsy-data
+  namespace: whimsy
+  annotations:
+    # Make the volume at once, on rbpi. Without this the claim is Pending until
+    # a whim uses it, and Flux waits for it.
+    volume.kubernetes.io/selected-node: rbpi
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-nvme1
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: whimsy-data
+spec:
+  failurePolicy: Fail
+  reinvocationPolicy: Never
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [serving.knative.dev]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [services]
+  matchConditions:
+    # A whim keeps the volumes that it already has.
+    - name: no-volume
+      expression: "!has(object.spec.template.spec.volumes)"
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          [
+            JSONPatch{op: "add", path: "/spec/template/spec/volumes",
+              value: [{"name": dyn("data"), "persistentVolumeClaim": dyn({"claimName": "whimsy-data"})}]},
+            JSONPatch{op: "add", path: "/spec/template/spec/containers/0/volumeMounts",
+              value: [{"name": "data", "mountPath": "/data", "subPath": string(object.metadata.name)}]}
+          ]
+    # One replica: SQLite has one writer. kn always sends the annotations map.
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          [JSONPatch{op: "add",
+            path: "/spec/template/metadata/annotations/" + jsonpatch.escapeKey("autoscaling.knative.dev/max-scale"),
+            value: "1"}]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: whimsy-data
+spec:
+  policyName: whimsy-data
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: whimsy
+    objectSelector:
+      matchLabels:
+        data: "true"
