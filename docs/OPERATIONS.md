@@ -685,7 +685,7 @@ for each disk by serial. Never use the device names in this table as wipe target
 After each move, check a fresh backup, a restore, the controller (Flux or Knative) and application access.
 Do not retire the rollback copy until all four pass.
 
-### rzbl encryption plan (2027-01-01, step 1 started)
+### rzbl encryption plan
 
 rzbl has two disks without encryption. Each disk has room for the data of the other, so the apps stay on rzbl and
 no new disk is necessary.
