@@ -12,22 +12,6 @@ spec:
     requests:
       storage: 1Ti
 ---
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: immich-db
-  namespace: immich
-  annotations:
-    # Dumped (db) or rebuildable (cache): not in the backup.
-    k8up.io/backup: "false"
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path-nvme
-  resources:
-    requests:
-      storage: 20Gi
----
 # For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -41,22 +25,6 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: local-path-ssd
-  resources:
-    requests:
-      storage: 20Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: immich-cache
-  namespace: immich
-  annotations:
-    # Dumped (db) or rebuildable (cache): not in the backup.
-    k8up.io/backup: "false"
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path-nvme
   resources:
     requests:
       storage: 20Gi

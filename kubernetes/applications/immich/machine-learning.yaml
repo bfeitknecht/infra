@@ -24,27 +24,6 @@ spec:
       # GPU: one time-slice of the GTX 1660 Ti (4 slots, 6 GB VRAM shared with
       # jellyfin and ollama, no isolation).
       enableServiceLinks: false
-      initContainers:
-        # Remove this and immich-cache after the check of the new claim.
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved-ssd ] && exit 0
-              # No compare: Immich can make these files again.
-              cp -a /old/. /data/
-              touch /data/.moved-ssd
-          securityContext:
-            runAsUser: 0
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: cache
-              mountPath: /data
       containers:
         - name: machine-learning
           image: ghcr.io/immich-app/immich-machine-learning:v4.0.1-cuda
@@ -67,9 +46,6 @@ spec:
         - name: cache
           persistentVolumeClaim:
             claimName: immich-cache-ssd
-        - name: old
-          persistentVolumeClaim:
-            claimName: immich-cache
 ---
 apiVersion: v1
 kind: Service

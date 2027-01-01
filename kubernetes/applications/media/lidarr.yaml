@@ -25,27 +25,6 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        # Remove this and lidarr-data after the check of the new claim.
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved-ssd ] && exit 0
-              cp -a /old/. /data/
-              diff -r /old /data
-              touch /data/.moved-ssd
-          securityContext:
-            runAsUser: 0
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: config
-              mountPath: /data
       containers:
         - name: lidarr
           # linuxserver image starts as root (s6 init), then drops to PUID/PGID.
@@ -88,9 +67,6 @@ spec:
         - name: config
           persistentVolumeClaim:
             claimName: lidarr-data-ssd
-        - name: old
-          persistentVolumeClaim:
-            claimName: lidarr-data
         - name: library
           persistentVolumeClaim:
             claimName: media-files

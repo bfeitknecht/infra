@@ -32,28 +32,6 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        # Remove this and navidrome-data after the check of the new claim.
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved-ssd ] && exit 0
-              cp -a /old/. /data/
-              diff -r /old /data
-              touch /data/.moved-ssd
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: [ALL]
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: data
-              mountPath: /data
       containers:
         - name: navidrome
           image: docker.io/deluan/navidrome:0.66.0
@@ -106,9 +84,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: navidrome-data-ssd
-        - name: old
-          persistentVolumeClaim:
-            claimName: navidrome-data
         - name: library
           persistentVolumeClaim:
             claimName: media-files

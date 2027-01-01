@@ -33,27 +33,6 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # Remove this and jellyfin-data after the check of the new claim.
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved-ssd ] && exit 0
-              cp -a /old/. /data/
-              diff -r /old /data
-              touch /data/.moved-ssd
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: [ALL]
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: config
-              mountPath: /data
         # Startup replaces dashboard edits to branding, Media Cleaner, Media Bar,
         # the server name and Trickplay settings.
         - name: settings
@@ -308,9 +287,6 @@ spec:
         - name: config
           persistentVolumeClaim:
             claimName: jellyfin-data-ssd
-        - name: old
-          persistentVolumeClaim:
-            claimName: jellyfin-data
         - name: cache
           emptyDir: {}
         - name: library

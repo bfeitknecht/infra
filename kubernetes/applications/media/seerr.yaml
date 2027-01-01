@@ -1,20 +1,3 @@
-# Seerr: the request backend; it sends requests to Sonarr/Radarr. People request
-# inside Jellyfin (Jellyfin Enhanced plugin), already signed in through
-# authentik. Seerr itself stays internal: no OIDC yet, so no public route.
-# seerr.internal is for the admin (setup wizard, approvals).
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: seerr-data
-  namespace: media
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: local-path-nvme
-  resources:
-    requests:
-      storage: 1Gi
----
 # For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -60,28 +43,6 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        # Remove this and seerr-data after the check of the new claim.
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved-ssd ] && exit 0
-              cp -a /old/. /data/
-              diff -r /old /data
-              touch /data/.moved-ssd
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: [ALL]
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: config
-              mountPath: /data
       containers:
         - name: seerr
           image: ghcr.io/seerr-team/seerr:v3.5.2
@@ -116,9 +77,6 @@ spec:
         - name: config
           persistentVolumeClaim:
             claimName: seerr-data-ssd
-        - name: old
-          persistentVolumeClaim:
-            claimName: seerr-data
 ---
 apiVersion: v1
 kind: Service

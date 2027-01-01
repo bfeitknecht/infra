@@ -8,17 +8,6 @@ kind: ServiceAccount
 metadata:
   name: marimohub
 ---
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: marimohub-data
-spec:
-  storageClassName: local-path-nvme
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests:
-      storage: 10Gi
----
 # For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -60,27 +49,6 @@ spec:
           type: RuntimeDefault
       # The upstream server loads the Kubernetes adapter from /app/node_modules.
       initContainers:
-        # Remove this and marimohub-data after the check of the new claim.
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved-ssd ] && exit 0
-              cp -a /old/. /data/
-              diff -r /old /data
-              touch /data/.moved-ssd
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: [ALL]
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: data
-              mountPath: /data
         - name: kubernetes-client
           image: ghcr.io/marimo-team/marimohub:0.7.8
           workingDir: /deps
@@ -144,9 +112,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: marimohub-data-ssd
-        - name: old
-          persistentVolumeClaim:
-            claimName: marimohub-data
         - name: tmp
           emptyDir: {}
         - name: config

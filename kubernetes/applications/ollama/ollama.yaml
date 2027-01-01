@@ -20,27 +20,6 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: rzbl
       enableServiceLinks: false
-      initContainers:
-        # Remove this and ollama-cache after the check of the new claim.
-        - name: move
-          image: docker.io/busybox:1.38.0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              [ -e /data/.moved-ssd ] && exit 0
-              cp -a /old/. /data/
-              diff -r /old /data
-              touch /data/.moved-ssd
-          securityContext:
-            runAsUser: 0
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-          volumeMounts:
-            - name: old
-              mountPath: /old
-              readOnly: true
-            - name: models
-              mountPath: /data
       containers:
         - name: ollama
           image: docker.io/ollama/ollama:0.40.26
@@ -76,9 +55,6 @@ spec:
         - name: models
           persistentVolumeClaim:
             claimName: ollama-cache-ssd
-        - name: old
-          persistentVolumeClaim:
-            claimName: ollama-cache
 ---
 # Cluster-internal only. No HTTPRoute: Ollama has no auth.
 apiVersion: v1
