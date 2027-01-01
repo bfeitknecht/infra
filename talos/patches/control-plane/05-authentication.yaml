@@ -1,0 +1,38 @@
+# bf signs in to the API through authentik (omni docs/ai.md). Two levels, each
+# with its own client: kube-deploy and kube-admin. RBAC binds the group, never
+# the user: one name covers both levels.
+# This document replaces the Talos default: keep the anonymous health checks.
+apiVersion: v1alpha1
+kind: KubeAuthenticationConfig
+configuration:
+  anonymous:
+    enabled: true
+    conditions:
+      - path: /livez
+      - path: /readyz
+      - path: /healthz
+  jwt:
+    - issuer:
+        url: https://auth.0xbf.ch/application/o/kube-deploy/
+        audiences: [kube-deploy]
+      claimValidationRules:
+        - claim: sub
+          requiredValue: bf
+      claimMappings:
+        username:
+          claim: sub
+          prefix: "authentik:"
+        groups:
+          expression: "['authentik:kube-deploy']"
+    - issuer:
+        url: https://auth.0xbf.ch/application/o/kube-admin/
+        audiences: [kube-admin]
+      claimValidationRules:
+        - claim: sub
+          requiredValue: bf
+      claimMappings:
+        username:
+          claim: sub
+          prefix: "authentik:"
+        groups:
+          expression: "['authentik:kube-admin']"
