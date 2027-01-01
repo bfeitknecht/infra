@@ -1,27 +1,21 @@
-# /var (EPHEMERAL) is 100 GiB on the NVMe, not on the USB system stick.
-# Rest of the NVMe and the whole SATA SSD are xfs user volumes for local-path.
-# Disks must be empty first: talosctl wipe disk nvme0n1 sda.
-# Mounts at /var/mnt/<name>.
+# Mount path of a user volume: /var/mnt/<name>.
+# /var is on the Samsung NVMe, not on the USB system stick. The key comes from the
+# hardware UUID: DHCP and DNS start without the disk key server.
+# A new disk: docs/OPERATIONS.md section 9.
 apiVersion: v1alpha1
 kind: VolumeConfig
 name: EPHEMERAL
 provisioning:
   diskSelector:
-    match: disk.transport == "nvme"
+    match: disk.serial == "S5GXNS0RC03599V"
   minSize: 100GiB
   maxSize: 100GiB
   grow: false
----
-apiVersion: v1alpha1
-kind: UserVolumeConfig
-name: storage-nvme0
-provisioning:
-  diskSelector:
-    match: disk.transport == "nvme"
-  minSize: 100GiB
-  grow: true
-filesystem:
-  type: xfs
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      nodeID: {}
 ---
 apiVersion: v1alpha1
 kind: UserVolumeConfig
