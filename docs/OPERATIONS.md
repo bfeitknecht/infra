@@ -555,8 +555,8 @@ Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 | rbpi | `/var` itself       | Samsung, partition 1 | 64   | 50   | EPHEMERAL, LAN state (encrypted, `nodeID`) |
 | rbpi | `mnt/storage-nvme1` | Samsung, partition 2 | 168  | 148  | all rbpi PVCs (encrypted, key server)      |
 | rbpi | `mnt/storage-nvme0` | Patriot              | 238  | 236  | empty (encrypted, key server)              |
-| rzbl | `/var` itself       | nvme0n1p1            | 99   | 46   | EPHEMERAL, LAN state                       |
-| rzbl | `mnt/storage-nvme0` | nvme0n1p2            | 831  | 807  | databases and app data                     |
+| rzbl | `/var` itself       | nvme0n1p1            | 99   | 46   | EPHEMERAL, LAN state (encrypted, `nodeID`) |
+| rzbl | `mnt/storage-nvme0` | nvme0n1p2            | 831  | 831  | empty (encrypted, key server)              |
 | rzbl | `mnt/storage-ssd0`  | sda1                 | 3724 | 3175 | media, photos, files, Time Machine         |
 
 **Unlock decision (owner, 2026-12-30): a key server on an ESP32-S3 at home.** The nodes
@@ -687,7 +687,10 @@ Do not retire the rollback copy until all four pass.
 
 ### rzbl encryption plan
 
-rzbl has two disks without encryption. Each disk has room for the data of the other, so the apps stay on rzbl and
+**Status 2027-01-02: steps 1 and 2 are done** (v1.147.1 to v1.147.3). Both NVMe volumes opened by themselves after a
+restart. rzbl was down for about 15 minutes. Step 3 is next.
+
+rzbl had two disks without encryption. Each disk has room for the data of the other, so the apps stay on rzbl and
 no new disk is necessary.
 
 | Disk             | Volume          | Used (GiB) | Size (GiB) | Key        |
@@ -724,6 +727,14 @@ All 22 claims on rzbl have the old type `hostPath`. Each move makes a new claim 
 - **Each move** uses the two releases of the rbpi pattern (number 1 in the list above). Stop Postgres before the copy.
 - **Time Machine, photos and files** change all the time. Stop the app, copy, compare, then start it on the new claim.
 - **Free space in step 3:** pause qBittorrent and the *arr apps, so that the NVMe does not fill.
+
+**Traps of step 2:**
+
+- `just talos` waits for Flux, and Flux waits for the apps of a drained node. Apply only the node then, in `talos/`:
+  `topf --nodes-filter '^rzbl$' apply`. Run `just talos` after the uncordon.
+- Six K8up backups at the same time cut one dump off. Run them one at a time and check the end of each dump.
+- Stop K8up during the work: `flux suspend kustomization backup`, then scale `k8up/k8up-k8up` to 0. Flux does not
+  scale it back: do that by hand after the resume.
 
 **Step 2 in detail.** authentik is down during this step: use the kubeconfig on anti.
 

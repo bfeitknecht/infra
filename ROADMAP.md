@@ -38,7 +38,7 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
       Declare encryption and key sources in Talos. Keep recovery material
       offline. The keys come from a key server on an ESP32-S3 at home
       (owner, 2026-12-30). oci is the fallback plan. rbpi `storage-nvme1` uses it since v1.146.7. A restart opened it. All rbpi claims are on it since v1.146.12 (2026-12-31). The
-      Patriot NVMe (`storage-nvme0`, empty) is encrypted too. Started: rzbl, [plan](docs/OPERATIONS.md#rzbl-encryption-plan). Only the data volumes
+      Patriot NVMe (`storage-nvme0`, empty) is encrypted too. The NVMe of rzbl is encrypted since 2027-01-02, its SSD is next: [plan](docs/OPERATIONS.md#rzbl-encryption-plan). Only the data volumes
       use it: `/var` keeps DHCP and DNS alive without it. Test unlock after a cold boot,
       the behavior without WAN and recovery on
       replacement hardware. Migrate one workload at a time to new encrypted
@@ -392,12 +392,12 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 
 ## PVC layout
 
-| Node | Path                     | Disk                   | Users                                                                                               |
-| ---- | ------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------- |
-| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB            | empty, encrypted                                                                                    |
-| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB, encrypted | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)   |
-| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB            | media configs, authentik db, ollama, immich db/cache, dawarich, LiteLLM, MarimoHub, Tailscale relay |
-| rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB          | media library, immich photos, copyparty, Time Machine (class `local-path-ssd`)                      |
+| Node | Path                     | Disk                   | Users                                                                                                  |
+| ---- | ------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB            | empty, encrypted                                                                                       |
+| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB, encrypted | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)      |
+| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB, encrypted | empty until step 3 of the encryption plan                                                              |
+| rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB          | media library, immich photos, copyparty, Time Machine; for now also all app data and databases of rzbl |
 
 ## Conventions for every new application
 
