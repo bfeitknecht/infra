@@ -160,8 +160,7 @@ Before the first 0.66.0 start, confirm a recent `navidrome-data` backup. The upg
   Removing it revokes the `ai` service account token. See [remote development](OPERATIONS.md#5-remote-development-devil-rex-agents)
   for Rex, SSH and OpenCode access.
 - **Cluster permissions:** [RBAC](../kubernetes/applications/devil/rbac.yaml) grants
-  `ai` read access and Prometheus queries. `ai-admin` has no stored token.
-  The owner can grant eight hours of admin access with `agent kube admin` on anti.
+  `ai` read access and Prometheus queries. For changes, `bf` approves a link in authentik.
   See [cluster access](#cluster-access) before automating operations.
 
 - **litellm v1.108.32-lts** (`applications/litellm/`, rzbl, 2026-12-15): the one model gateway (omni plan `ai.md`, step 1). Image `ghcr.io/berriai/litellm-database` (runs the Prisma migrations at start), Postgres 19 `litellm-db` (PVC `litellm-db` 5Gi nvme, k8up takes a `pg_dump` only). **Endpoint:** `https://litellm.internal` (HTTPRoute on `websecure-internal`, `internal-allowlist` from the shared base: LAN, tailnet, pods; owner 2026-12-15, the first draft used a Tailscale operator Ingress). devil uses the same URL over the tailnet (omni puts the internal CA into devil's trust store). **Auth:** `LITELLM_MASTER_KEY` (admin, UI login `admin`) and one virtual key `clients` (in the database, budget 180 USD / 30 d) for every client; agents get no admin rights. The client key has no `models` list: a key that lists only the aliases may not call their fallbacks ("skipped because the caller is not authorized", tested 2026-12-15). `LITELLM_SALT_KEY` encrypts values in the database: never change it. **Models** (`config.yaml`, ConfigMap `litellm-config`): aliases `fast` (GLM 5.3 Flash on Mistral, `zai-glm-5-3-flash` -> OpenRouter Gemini 3.8 Flash), `cheap` (GLM 5.3 on Mistral, `zai-glm-5-3` -> OpenRouter GLM 5.3), `smart` (Anthropic Claude Opus 5.5 -> OpenRouter Gemini 4 Carbon -> Gemini 4 Neon), as `router_settings.fallbacks`. Mistral is the main provider (owner: the cheapest prices). Each deployment has its price per token: a model without a price counts as free in the budgets. `provider_budget_config` (owner 2026-12-15: mistral 150, anthropic 20, openrouter 10 USD / 30 d) is in memory (no Redis): a restart resets it, so the hard caps are the provider key limits and the client key budget. `1mo` is not parsed (reset date in 2083); `30d` works, `/provider/budgets` still shows a far reset date until the first spend. **Logs:** `turn_off_message_logging`, `store_prompts_in_spend_logs: false`: logs and `LiteLLM_SpendLogs` keep metadata only (checked with a `pg_dump`, 2026-12-15). Provider keys (`MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`) are in `litellm-secrets`, seeded as `unset`; the owner sets them (`docs/OPERATIONS.md` section 5). envFrom does not roll the pod: restart it after a key change. Gatus checks `/health/liveliness` in the cluster.
@@ -332,9 +331,18 @@ See [cluster naming rules and exceptions](CLUSTER.md#naming-conventions). A PVC 
 ## Cluster access
 
 The default `view` context of `ai@devil` only reads: no writes, no Secrets.
-A restart or `flux reconcile` needs the `admin` context: the owner runs
-`agent kube admin` on anti (8 hours). Without it, Flux applies a new tag at
-its next interval. Keep the `admin` context out of unattended tasks.
+For changes `kubectl` prints an authentik link, and `bf` approves it in any browser:
+
+| Context  | authentik client | Rights                                    | Time    |
+| -------- | ---------------- | ----------------------------------------- | ------- |
+| `deploy` | `kube-deploy`    | `view`, and create or update whims        | 8 hours |
+| `admin`  | `kube-admin`     | cluster-admin: restarts, `flux reconcile` | 1 hour  |
+
+- Every process of `ai` can use an approved login until it expires. Keep `admin` out of unattended tasks.
+- The API server checks the tokens (`talos/patches/control-plane/05-authentication.yaml`).
+  It cannot revoke one early. To stop admin access at once, suspend the `devil` Kustomization
+  and delete the ClusterRoleBinding `kube-admin`.
+- If authentik is down, use the kubeconfig on anti.
 
 - Metrics: `kubectl get --raw "/api/v1/namespaces/monitoring/services/monitoring-kube-prometheus-prometheus:9090/proxy/api/v1/query?query=up"`.
 

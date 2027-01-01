@@ -872,6 +872,121 @@ data:
           name: Welcome to 0xbf
           title: Welcome to 0xbf
           designation: authentication
+  kubernetes.yaml: |
+    # bf signs in to the Kubernetes API from a terminal (device code). The API
+    # server trusts both clients: talos/patches/control-plane/05-authentication.yaml.
+    # No refresh tokens: access ends with the token.
+    version: 1
+    metadata:
+      name: 0xbf kubernetes
+    entries:
+      # /device answers 404 without this flow.
+      - model: authentik_flows.flow
+        id: flow-device
+        identifiers:
+          slug: device-code
+        attrs:
+          name: Device code
+          title: Device code
+          designation: stage_configuration
+          authentication: require_authenticated
+      - model: authentik_brands.brand
+        identifiers:
+          domain: authentik-default
+        attrs:
+          flow_device_code: !KeyOf flow-device
+      # The default consent is remembered for weeks. Here a link must never
+      # grant access without a click.
+      - model: authentik_flows.flow
+        id: flow-consent
+        identifiers:
+          slug: kubernetes-consent
+        attrs:
+          name: Kubernetes access
+          title: Kubernetes access
+          designation: authorization
+          authentication: require_authenticated
+      - model: authentik_stages_consent.consentstage
+        id: stage-consent
+        identifiers:
+          name: kubernetes-consent
+        attrs:
+          mode: always_require
+      - model: authentik_flows.flowstagebinding
+        identifiers:
+          target: !KeyOf flow-consent
+          stage: !KeyOf stage-consent
+          order: 0
+      - model: authentik_providers_oauth2.oauth2provider
+        id: provider-kube-deploy
+        identifiers:
+          name: kube-deploy
+        attrs:
+          client_type: public
+          grant_types: ["urn:ietf:params:oauth:grant-type:device_code"]
+          client_id: kube-deploy
+          authorization_flow: !KeyOf flow-consent
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+          redirect_uris: []
+          # The API server reads the user name from sub.
+          sub_mode: user_username
+          issuer_mode: per_provider
+          # The link works for 10 minutes (default: 1).
+          access_code_validity: minutes=10
+          access_token_validity: hours=8
+          property_mappings:
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+          signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      - model: authentik_core.application
+        id: app-kube-deploy
+        identifiers:
+          slug: kube-deploy
+        attrs:
+          name: "Kubernetes: deploy whims (8 hours)"
+          provider: !KeyOf provider-kube-deploy
+          # No page to open: hide it in the launcher.
+          meta_launch_url: blank://blank
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf app-kube-deploy
+          user: !Find [authentik_core.user, [username, bf]]
+        attrs:
+          order: 0
+      - model: authentik_providers_oauth2.oauth2provider
+        id: provider-kube-admin
+        identifiers:
+          name: kube-admin
+        attrs:
+          client_type: public
+          grant_types: ["urn:ietf:params:oauth:grant-type:device_code"]
+          client_id: kube-admin
+          authorization_flow: !KeyOf flow-consent
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+          redirect_uris: []
+          # The API server reads the user name from sub.
+          sub_mode: user_username
+          issuer_mode: per_provider
+          # The link works for 10 minutes (default: 1).
+          access_code_validity: minutes=10
+          access_token_validity: hours=1
+          property_mappings:
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+          signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      - model: authentik_core.application
+        id: app-kube-admin
+        identifiers:
+          slug: kube-admin
+        attrs:
+          name: "Kubernetes: full admin (1 hour)"
+          provider: !KeyOf provider-kube-admin
+          # No page to open: hide it in the launcher.
+          meta_launch_url: blank://blank
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf app-kube-admin
+          user: !Find [authentik_core.user, [username, bf]]
+        attrs:
+          order: 0
   grafana.yaml: |
     # Grafana at grafana.internal (group developers). Public client with PKCE:
     # Grafana holds no secret. authentik Admins get the Grafana Admin role

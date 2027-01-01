@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - operator.yaml
   - ghcr.sops.yaml
+  - whimsy-rbac.yaml

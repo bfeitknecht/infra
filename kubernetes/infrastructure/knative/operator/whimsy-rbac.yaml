@@ -1,0 +1,25 @@
+# The deploy level of bf (authentik client kube-deploy): create and update whims.
+# Deleting one needs the admin level. Reading comes from devil/rbac.yaml.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kube-deploy
+  namespace: whimsy
+rules:
+  - apiGroups: [serving.knative.dev]
+    resources: [services]
+    verbs: [get, list, watch, create, update, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kube-deploy
+  namespace: whimsy
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kube-deploy
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: authentik:kube-deploy

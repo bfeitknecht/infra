@@ -1,8 +1,7 @@
 # ai, the account of the coding agents on devil (omni/docs/ai.md).
 # ai reads the cluster with a long-lived token (Secret ai-token; delete the
-# Secret to revoke it): no writes, no Secrets. Every change, also a restart or
-# `flux reconcile`, needs a short token for ai-admin from the owner
-# (`agent kube admin` on anti, 8 hours).
+# Secret to revoke it): no writes, no Secrets. For changes bf signs in through
+# authentik: kube-deploy (8 hours, whims only) or kube-admin (1 hour).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -28,6 +27,9 @@ subjects:
   - kind: ServiceAccount
     name: ai
     namespace: devil
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: authentik:kube-deploy
 ---
 # view leaves out the cluster-scoped objects and the Gateway API routes
 apiVersion: rbac.authorization.k8s.io/v1
@@ -68,21 +70,19 @@ subjects:
   - kind: ServiceAccount
     name: ai
     namespace: devil
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: ai-admin
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: authentik:kube-deploy
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: ai-admin
+  name: kube-admin
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: cluster-admin
 subjects:
-  - kind: ServiceAccount
-    name: ai-admin
-    namespace: devil
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: authentik:kube-admin
