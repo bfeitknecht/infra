@@ -17,6 +17,24 @@ encryption:
     - slot: 0
       nodeID: {}
 ---
+# The rest of the Samsung NVMe. It opens only with the disk key server.
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: storage-nvme0
+provisioning:
+  diskSelector:
+    match: disk.serial == "S5GXNS0RC03599V"
+  minSize: 100GiB
+  grow: true
+filesystem:
+  type: xfs
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      kms:
+        endpoint: https://10.10.20.12:4050
+---
 apiVersion: v1alpha1
 kind: UserVolumeConfig
 name: storage-ssd0
