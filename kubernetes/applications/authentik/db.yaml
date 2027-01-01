@@ -1,8 +1,7 @@
-# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: authentik-db-ssd
+  name: authentik-db
   namespace: authentik
   annotations:
     # k8up takes a pg_dump (below), not the data files.
@@ -10,7 +9,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-path-ssd
+  storageClassName: local-path-nvme
   resources:
     requests:
       storage: 10Gi
@@ -78,7 +77,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: authentik-db-ssd
+            claimName: authentik-db
 ---
 apiVersion: v1
 kind: Service

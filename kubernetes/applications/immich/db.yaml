@@ -64,7 +64,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: immich-db-ssd
+            claimName: immich-db
         - name: shm
           emptyDir:
             medium: Memory

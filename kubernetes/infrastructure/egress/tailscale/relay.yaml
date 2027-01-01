@@ -1,12 +1,11 @@
-# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: tailscale-relay-data-ssd
+  name: tailscale-relay-data
   namespace: egress
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: local-path-ssd
+  storageClassName: local-path-nvme
   resources:
     requests:
       storage: 1Gi
@@ -86,7 +85,7 @@ spec:
       volumes:
         - name: state
           persistentVolumeClaim:
-            claimName: tailscale-relay-data-ssd
+            claimName: tailscale-relay-data
         - name: tun
           hostPath:
             path: /dev/net/tun

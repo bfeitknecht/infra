@@ -113,7 +113,7 @@ spec:
       volumes:
         - name: storage
           persistentVolumeClaim:
-            claimName: dawarich-data-ssd
+            claimName: dawarich-data
 ---
 apiVersion: v1
 kind: Service

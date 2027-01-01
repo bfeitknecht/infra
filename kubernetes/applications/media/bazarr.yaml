@@ -1,13 +1,18 @@
-# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+# Bazarr: fetches and syncs subtitles for the Sonarr/Radarr libraries. It
+# writes .srt files next to the media (rw on media-files) and talks to the
+# Sonarr/Radarr APIs (cluster-local). Subtitle providers (opensubtitles.org
+# etc.) are plain HTTPS egress. No default-deny in ns media, so no CNP.
+# Config is Bazarr's own (its login is the wall; the authentik forward auth
+# on the route is the second). bazarr.internal is for the admin.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: bazarr-data-ssd
+  name: bazarr-data
   namespace: media
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-path-ssd
+  storageClassName: local-path-nvme
   resources:
     requests:
       storage: 2Gi
@@ -74,7 +79,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: bazarr-data-ssd
+            claimName: bazarr-data
         - name: library
           persistentVolumeClaim:
             claimName: media-files

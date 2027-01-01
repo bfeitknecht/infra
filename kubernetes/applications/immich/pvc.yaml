@@ -12,11 +12,10 @@ spec:
     requests:
       storage: 1Ti
 ---
-# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-db-ssd
+  name: immich-db
   namespace: immich
   annotations:
     # Dumped (db) or rebuildable (cache): not in the backup.
@@ -24,16 +23,15 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-path-ssd
+  storageClassName: local-path-nvme
   resources:
     requests:
       storage: 20Gi
 ---
-# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-cache-ssd
+  name: immich-cache
   namespace: immich
   annotations:
     # Dumped (db) or rebuildable (cache): not in the backup.
@@ -41,7 +39,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-path-ssd
+  storageClassName: local-path-nvme
   resources:
     requests:
       storage: 20Gi

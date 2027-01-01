@@ -59,7 +59,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: dawarich-db-ssd
+            claimName: dawarich-db
         - name: shm
           emptyDir:
             medium: Memory

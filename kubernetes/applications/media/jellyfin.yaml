@@ -286,7 +286,7 @@ spec:
                   name: jellyfin-branding-png
         - name: config
           persistentVolumeClaim:
-            claimName: jellyfin-data-ssd
+            claimName: jellyfin-data
         - name: cache
           emptyDir: {}
         - name: library

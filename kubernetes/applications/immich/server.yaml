@@ -117,7 +117,7 @@ spec:
       volumes:
         - name: cache
           persistentVolumeClaim:
-            claimName: immich-cache-ssd
+            claimName: immich-cache
         - name: web
           emptyDir:
             sizeLimit: 512Mi

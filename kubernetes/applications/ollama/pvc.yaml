@@ -1,13 +1,12 @@
-# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: ollama-cache-ssd
+  name: ollama-cache
   namespace: ollama
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-path-ssd
+  storageClassName: local-path-nvme
   resources:
     requests:
       storage: 100Gi

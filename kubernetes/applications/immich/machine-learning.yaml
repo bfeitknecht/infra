@@ -45,7 +45,7 @@ spec:
       volumes:
         - name: cache
           persistentVolumeClaim:
-            claimName: immich-cache-ssd
+            claimName: immich-cache
 ---
 apiVersion: v1
 kind: Service

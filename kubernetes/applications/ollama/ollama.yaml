@@ -54,7 +54,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: ollama-cache-ssd
+            claimName: ollama-cache
 ---
 # Cluster-internal only. No HTTPRoute: Ollama has no auth.
 apiVersion: v1

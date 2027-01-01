@@ -58,7 +58,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: litellm-db-ssd
+            claimName: litellm-db
 ---
 apiVersion: v1
 kind: Service

@@ -83,7 +83,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: navidrome-data-ssd
+            claimName: navidrome-data
         - name: library
           persistentVolumeClaim:
             claimName: media-files

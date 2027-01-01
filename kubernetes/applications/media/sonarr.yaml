@@ -65,7 +65,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: sonarr-data-ssd
+            claimName: sonarr-data
         - name: library
           persistentVolumeClaim:
             claimName: media-files

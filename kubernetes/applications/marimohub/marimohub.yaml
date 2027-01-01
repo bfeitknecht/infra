@@ -8,13 +8,12 @@ kind: ServiceAccount
 metadata:
   name: marimohub
 ---
-# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: marimohub-data-ssd
+  name: marimohub-data
 spec:
-  storageClassName: local-path-ssd
+  storageClassName: local-path-nvme
   accessModes: [ReadWriteOnce]
   resources:
     requests:
@@ -111,7 +110,7 @@ spec:
           emptyDir: {}
         - name: data
           persistentVolumeClaim:
-            claimName: marimohub-data-ssd
+            claimName: marimohub-data
         - name: tmp
           emptyDir: {}
         - name: config

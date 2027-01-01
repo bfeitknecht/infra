@@ -1,13 +1,12 @@
-# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qbittorrent-data-ssd
+  name: qbittorrent-data
   namespace: media
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: local-path-ssd
+  storageClassName: local-path-nvme
   resources:
     requests:
       storage: 1Gi
@@ -213,7 +212,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: qbittorrent-data-ssd
+            claimName: qbittorrent-data
         - name: files
           persistentVolumeClaim:
             claimName: media-files

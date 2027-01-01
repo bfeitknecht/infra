@@ -2172,7 +2172,7 @@
             {
               path: "/var/mnt/storage-nvme0",
               size: "893 GB",
-              use: "local-path-nvme: DBs, configs, models",
+              use: "LUKS2, ESP32: databases, settings, models, relay",
             },
             {
               path: "/var/mnt/storage-ssd0",
@@ -4269,6 +4269,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2027-01-02",
+          "Encrypted both volumes of the Samsung NVMe on rzbl. Tested automatic unlock after a restart. The app claims use local-path-nvme, including the Tailscale relay.",
+        ],
         [
           "2027-01-01",
           "Whims keep data with one label: kn --label data=true mounts an own folder of the shared volume whimsy-data (rbpi, encrypted) at /data. A built-in admission policy does it. Live after the next release. Plan for the encryption of both rzbl disks.",
@@ -8093,7 +8097,10 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           what: "Main storage of rzbl.",
           rows: [
             ["Model", "Samsung SSD 980 PRO 1 TB (verified on node)"],
-            ["Mounts", "EPHEMERAL /var (100 GiB) + /var/mnt/storage-nvme0"],
+            [
+              "Mounts",
+              "LUKS2: /var (100 GiB, nodeID) + /var/mnt/storage-nvme0 (ESP32)",
+            ],
           ],
           docs: [["HARDWARE.md", "../hardware"]],
         },

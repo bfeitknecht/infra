@@ -65,7 +65,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: radarr-data-ssd
+            claimName: radarr-data
         - name: library
           persistentVolumeClaim:
             claimName: media-files

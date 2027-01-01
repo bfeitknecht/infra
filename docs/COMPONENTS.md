@@ -269,6 +269,7 @@ Placement per app (target state):
 Monitoring sits on rbpi so it can report a failing rzbl. Authentik runs on rzbl. If rzbl fails, SSO and the backup relay become unavailable. Grafana still accepts its local admin login.
 
 - Stateful apps follow their PVC. local-path PVs are node-bound: moving an app means moving data.
+- On rzbl, `/var` uses LUKS2 with `nodeID`. The ESP32 opens the rest of the NVMe for databases, app settings, models and the Tailscale relay. The four file claims use the SATA SSD.
 
 ## Layout
 
