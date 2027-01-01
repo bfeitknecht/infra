@@ -68,7 +68,7 @@ just release --patch          # tag the next version: --patch, --minor or --majo
 | Tier | Image     | Deploy                                             |
 | ---- | --------- | -------------------------------------------------- |
 | 1    | pinned    | tag this repository                                |
-| 2    | `:latest` | Keel follows the digest (apex, glob, exhib)        |
+| 2    | `:latest` | Keel follows the digest (apex, glob, vault, exhib) |
 | 3    | any       | `kn` in namespace `whimsy`, not in this repository |
 
 Talos machine config does not go through Flux. `topf` applies it from `talos/`.

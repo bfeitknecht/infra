@@ -2272,6 +2272,27 @@
           notes: ["glob v0.1.12 imports thyme 0.6.0 from Typst Universe."],
         },
         {
+          id: "vault",
+          name: "vault",
+          cat: "web",
+          status: "planned",
+          exp: "public",
+          node: "any",
+          tier: "2",
+          ns: "vault",
+          ks: "vault",
+          host: "https://cs.0xbf.ch",
+          image: "ghcr.io/bfeitknecht/vault:latest (Keel)",
+          desc: "Public part of the study notes, a Quartz site.",
+          ports: "HTTP 8080",
+          deps: ["traefik", "keel"],
+          secrets: [],
+          repo: "vault",
+          notes: [
+            "`just release` in the vault builds the image locally, because the repository is private.",
+          ],
+        },
+        {
           id: "shop",
           name: "shop",
           cat: "web",
@@ -3501,6 +3522,7 @@
         ["0xbf.ch", "public", "apex (Ratatui WASM + Anubis on /cv)"],
         ["0xbf.ch:2222", "public", "sshmux → apex SSH TUI"],
         ["blog.0xbf.ch", "public", "glob (Typst blog)"],
+        ["cs.0xbf.ch", "public", "vault (study notes, Quartz)"],
         ["gallery.0xbf.ch", "public", "exhib (Hugo gallery)"],
         ["shop.0xbf.ch", "public", "chauf (static ladae site)"],
         ["guestbook.0xbf.ch", "public", "guestbook (whim, Knative)"],
@@ -3746,7 +3768,7 @@ cluster/infrastructure.yaml
        ▼
 cluster/applications.yaml  (grouped by dependency)
   dns · ddns · devil
-  traefik ─▶ apex · glob · shop · sshmux
+  traefik ─▶ apex · glob · vault · shop · sshmux
   storage + traefik ─▶ agh (+dns) · pds · atuin
   storage + traefik + k8up-crds ─▶ authentik · litellm · knot · exhib · dawarich
     copyparty · immich · marimo · media (+gpu) · stalwart (+authentik)
@@ -4269,6 +4291,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2027-01-01",
+          "vault, tier 2: the study notes at cs.0xbf.ch. Manifests, Gatus check and docs are ready. Live after the first image and the next release.",
+        ],
         [
           "2027-01-01",
           "Whims keep data with one label: kn --label data=true mounts an own folder of the shared volume whimsy-data (rbpi, encrypted) at /data. A built-in admission policy does it. Live after the next release. Plan for the encryption of both rzbl disks.",
