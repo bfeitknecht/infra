@@ -331,7 +331,8 @@ See [cluster naming rules and exceptions](CLUSTER.md#naming-conventions). A PVC 
 ## Cluster access
 
 The default `view` context of `ai@devil` only reads: no writes, no Secrets.
-For changes `kubectl` prints an authentik link, and `bf` approves it in any browser:
+For changes `kubectl` prints an authentik link, and `bf` approves it in any browser
+(not live yet: [rollout](OPERATIONS.md#cluster-login-from-devil-authentik)):
 
 | Context  | authentik client | Rights                                    | Time    |
 | -------- | ---------------- | ----------------------------------------- | ------- |

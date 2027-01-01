@@ -17,7 +17,9 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [x] **Published images** (2026-12-30): guestbook v0.1.2 and exhib v0.8.0 (museum v0.1.0) are live. The pages of the gallery did not change.
 
 - [x] **Agent access:** the default `ai` context only reads the cluster and
-      Prometheus. Changes need an authentik login of `bf`: `deploy` or `admin` (2027-01-01).
+      Prometheus (2026-12-27).
+- [ ] **Cluster login through authentik:** the levels `deploy` and `admin` for `ai@devil` are on `main`, not live.
+      Roll them out at home: [steps](docs/OPERATIONS.md#cluster-login-from-devil-authentik).
 - [x] **GHCR package `devil`** (image of the old Kata devil): deleted by the owner (2026-12-26). The rest of the devil move is done (v1.130.1: rzbl without Kata).
 - [x] **Postgres rollbacks deleted** (2026-12-16): authentik and immich `pgdata/` and dumps, Prowlarr 2.7 copy; Forgejo is gone.
 - [x] **Backup coverage:** 15 K8up schedules include Time Machine, Immich files and media configs. The media library is excluded. Rehearsed the PDS and etcd restore commands with test data.
