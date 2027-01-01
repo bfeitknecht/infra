@@ -14,6 +14,23 @@ spec:
     requests:
       storage: 20Gi
 ---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dawarich-db-ssd
+  namespace: dawarich
+  annotations:
+    # k8up takes a pg_dump (db.yaml), not the data files.
+    k8up.io/backup: "false"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
+  resources:
+    requests:
+      storage: 20Gi
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -23,6 +40,20 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: local-path-nvme
+  resources:
+    requests:
+      storage: 20Gi
+---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dawarich-data-ssd
+  namespace: dawarich
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
   resources:
     requests:
       storage: 20Gi

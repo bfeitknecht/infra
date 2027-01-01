@@ -25,6 +25,16 @@ spec:
         kubernetes.io/hostname: rzbl
       enableServiceLinks: false
       initContainers:
+        # Remove this with immich-cache. machine-learning copies the cache.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-c", "until [ -e /data/.moved-ssd ]; do sleep 2; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: cache
+              mountPath: /data
         # Patch a copy of the server image’s web client. Keep the tags in sync.
         # Remove compressed copies of changed files because sirv prefers them.
         - name: web
@@ -117,7 +127,7 @@ spec:
       volumes:
         - name: cache
           persistentVolumeClaim:
-            claimName: immich-cache
+            claimName: immich-cache-ssd
         - name: web
           emptyDir:
             sizeLimit: 512Mi

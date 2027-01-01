@@ -28,6 +28,23 @@ spec:
     requests:
       storage: 20Gi
 ---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-db-ssd
+  namespace: immich
+  annotations:
+    # Dumped (db) or rebuildable (cache): not in the backup.
+    k8up.io/backup: "false"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
+  resources:
+    requests:
+      storage: 20Gi
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -40,6 +57,23 @@ spec:
   accessModes:
     - ReadWriteOnce
   storageClassName: local-path-nvme
+  resources:
+    requests:
+      storage: 20Gi
+---
+# For the encryption of the NVMe (docs/OPERATIONS.md section 9). The data returns to it after that.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-cache-ssd
+  namespace: immich
+  annotations:
+    # Dumped (db) or rebuildable (cache): not in the backup.
+    k8up.io/backup: "false"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path-ssd
   resources:
     requests:
       storage: 20Gi

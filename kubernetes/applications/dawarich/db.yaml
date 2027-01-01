@@ -24,6 +24,27 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: rzbl
       enableServiceLinks: false
+      initContainers:
+        # Remove this and dawarich-db after the check of the new claim.
+        - name: move
+          image: docker.io/busybox:1.38.0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              [ -e /data/.moved-ssd ] && exit 0
+              cp -a /old/. /data/
+              diff -r /old /data
+              touch /data/.moved-ssd
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: data
+              mountPath: /data
       containers:
         - name: postgres
           image: docker.io/postgis/postgis:17-3.5-alpine
@@ -58,6 +79,9 @@ spec:
               mountPath: /dev/shm
       volumes:
         - name: data
+          persistentVolumeClaim:
+            claimName: dawarich-db-ssd
+        - name: old
           persistentVolumeClaim:
             claimName: dawarich-db
         - name: shm
