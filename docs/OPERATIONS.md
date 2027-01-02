@@ -739,7 +739,8 @@ All 22 claims on rzbl changed from `hostPath` to `local`.
 
 - `just talos` waits for Flux, and Flux waits for the apps of a drained node. Apply only the node then, in `talos/`:
   `topf --nodes-filter '^rzbl$' apply`. Run `just talos` after the uncordon.
-- One dump ended early while six K8up backups ran. The cause is unknown. Run them one at a time and check the end of each dump.
+- A dump can lose its end when the upload is slow, and K8up still reports success (kubernetes/kubernetes#142376).
+  The backup commands wait 60 seconds after `pg_dump` for this reason. Check the end of a dump before you depend on it.
 - Stop K8up during the work: `flux suspend kustomization backup`, then scale `k8up/k8up-k8up` to 0. Flux does not
   scale it back: do that by hand after the resume.
 

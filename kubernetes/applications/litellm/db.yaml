@@ -18,7 +18,8 @@ spec:
         app.kubernetes.io/name: litellm-db
       # k8up backs up a pg_dump stream, not the live data files.
       annotations:
-        k8up.io/backupcommand: sh -c 'pg_dump -U litellm litellm'
+        # The wait keeps the end of the dump: kubernetes/kubernetes#142376.
+        k8up.io/backupcommand: sh -c 'pg_dump -U litellm litellm && sleep 60'
         k8up.io/file-extension: .sql
     spec:
       nodeSelector:

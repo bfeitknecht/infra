@@ -38,7 +38,8 @@ spec:
         app.kubernetes.io/name: authentik-db
       # k8up backs up a pg_dump stream, not the live data files.
       annotations:
-        k8up.io/backupcommand: sh -c 'pg_dump -U authentik authentik'
+        # The wait keeps the end of the dump: kubernetes/kubernetes#142376.
+        k8up.io/backupcommand: sh -c 'pg_dump -U authentik authentik && sleep 60'
         k8up.io/file-extension: .sql
     spec:
       nodeSelector:

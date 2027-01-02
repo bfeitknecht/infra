@@ -25,11 +25,11 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
 - [x] **Backup coverage:** 15 K8up schedules include Time Machine, Immich files and media configs. The media library is excluded. Rehearsed the PDS and etcd restore commands with test data.
 - [x] **Restore drill** (2026-12-29): restored the PDS and etcd snapshots of that night to an encrypted image on anti. All checks passed. Results: `docs/OPERATIONS.md` section 9.
 - [x] **Backup file errors** (2026-12-29): `BackupFileErrors` and `BackupResultMissing` cover all 15 schedules. Live since v1.144.8.
-- [ ] **Check that each database dump is complete.** On 2027-01-01 K8up cut the end off an authentik dump
-      (102 of 105 MB) and reported success. Six backups ran at that time. The 11 daily dumps before it were complete.
+- [ ] **Check that each database dump is complete.** A slow upload can cut the end off a dump, and K8up reports
+      success (kubernetes/kubernetes#142376, k8up-io/k8up#1286). It hit authentik on 2027-01-01, and authentik and
+      dawarich on 2027-01-02. The backup commands now wait 60 seconds after `pg_dump`: this is a workaround.
       After each backup, read the dump from the store and look for `PostgreSQL database dump complete`.
       Raise an alert if it is missing. Then restore each dump into an empty Postgres once per week and compare the row counts.
-      First look for a fix in a newer K8up.
 - [ ] **Backup budget:** set an off-site budget for Immich that includes the space Time Machine already uses. Track devil `/home` in `omni/ROADMAP.md`.
 - [x] Recorded the worker disk inventory, migration order and rollback gates in [Operations](docs/OPERATIONS.md#worker-disk-migration-plan-2026-12-29-not-applied).
 - [x] **Declarative disk encryption** (2027-01-02): Talos uses LUKS2 on both workers.
