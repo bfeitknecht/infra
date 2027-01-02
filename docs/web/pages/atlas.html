@@ -2372,7 +2372,7 @@
           ns: "whimsy",
           ks: "—",
           host: "https://polyphony.0xbf.ch",
-          image: "ghcr.io/bfeitknecht/polyphony:v0.4.2",
+          image: "ghcr.io/bfeitknecht/polyphony:v0.4.3",
           desc: "Share, convert and import playlists. SQLite keeps the share links.",
           ports: "HTTP 8080",
           deps: ["knative", "storage"],
@@ -4271,6 +4271,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2027-01-02",
+          "Released museum 0.2.0, exhib 0.8.3 and polyphony 0.4.3. The gallery reads and publishes mixtapes with short links. The QR code holds only the link.",
+        ],
         [
           "2027-01-02",
           "Verified all 22 copies on the encrypted NVMe of rzbl. Encrypted the 4 TB SATA SSD with the ESP32 key server and moved media, photos, files and Time Machine back to it (v1.147.5).",
