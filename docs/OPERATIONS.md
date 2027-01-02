@@ -101,28 +101,7 @@ browser, sign in as `bf` and approve. Approve only a link that you asked for.
 
 Every process of `ai` can use an approved login until it expires. How it works: [cluster access](COMPONENTS.md#cluster-access).
 
-**Not live yet (2027-01-01).** `just talos` needs the key server, so do this at home:
-
-1. On anti, check that the key server answers. Then apply Talos and release infra. The API server restarts for a short time.
-   ```nu
-   cd ~/Projects/infra
-   git pull --ff-only
-   just talos --dry-run
-   just talos
-   just release --minor
-   ```
-2. On devil as `bf`, activate omni. This also installs the new Kubernetes CA: until then `kubectl` of `ai` fails.
-   ```nu
-   cd ~/Projects/omni
-   git pull --ff-only
-   nh os switch .#devil
-   ```
-3. As `ai`, run `kubectl --context deploy auth whoami` and approve the link. The name must be `authentik:bf`
-   and the group `authentik:kube-deploy`. Do the same with `admin`.
-4. Remove this list and check the task in `ROADMAP.md`.
-
-Step 2 works alone and before step 1: it repairs `view`. If you release infra before `just talos`, the alert
-`TalosConfigDrift` fires and the new logins do not work. Nothing else changes.
+The `deploy` login is live since 2 January 2027. The `admin` login is not tested yet.
 If authentik is down, use the kubeconfig on anti.
 
 ### Passkey trouble: get back in and make it solid

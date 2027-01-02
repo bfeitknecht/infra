@@ -100,11 +100,11 @@ Keep `KubeProxyConfig` with `enabled: false`. If the document is absent, Talos 1
 
 All three services use port `8080` in `whimsy`. Use `kubectl -n whimsy get ksvc` to check the ready revision. A published tag alone does not change the running revision.
 
-| Site                | Live on 30 December | Placement and data                                                                                                                                            |
-| ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `guestbook.0xbf.ch` | v0.1.2              | rbpi, maximum one replica. SQLite on `guestbook-files` (5 GiB, `storage-nvme1`, encrypted). No K8up schedule. It refuses a repeated long message for 30 days. |
-| `yap.0xbf.ch`       | v0.1.1              | Speech demo. The amd64 selector selects rzbl. Maximum one replica.                                                                                            |
-| `polyphony.0xbf.ch` | v0.1.0              | Browser playlist converter. No node selector or database. Shared links contain the tracks.                                                                    |
+| Site                | Live on 30 December | Placement and data                                                                                                                                                         |
+| ------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `guestbook.0xbf.ch` | v0.1.2              | rbpi, maximum one replica. SQLite on `guestbook-files` (5 GiB, `storage-nvme1`, encrypted). No K8up schedule. It refuses a repeated long message for 30 days.              |
+| `yap.0xbf.ch`       | v0.1.1              | Speech demo. The amd64 selector selects rzbl. Maximum one replica.                                                                                                         |
+| `polyphony.0xbf.ch` | v0.3.0 (2 January)  | rbpi (label `data=true`), maximum one replica. Playlist sharing and conversion. SQLite share links in `whimsy-data/polyphony`, no backup. It calls Soundiiz for an import. |
 
 ### Jellyfin
 
@@ -263,7 +263,7 @@ Placement per app (target state):
 | oci      | control plane, DNS              | kube-apiserver/etcd, Flux, one CoreDNS                                                                                                                                                              |
 | rbpi     | edge, always-on core, observers | Traefik, AGH, `dns` (kresd + knotd), cert-manager, Flux, Keel, tailscale operator, local-path; knot, pds, atuin, apex, exhib, stalwart, marimo, guestbook; Prometheus, Alertmanager, Grafana, Gatus |
 | rzbl     | heavy, GPU, bulk storage        | jellyfin, *arr, qbittorrent, ollama, immich (+ ML on GPU), copyparty, Time Machine, dawarich, authentik (+ Postgres), litellm, marimohub, GPU exporter, yap                                         |
-| floating | stateless, cheap                | knative-serving, metrics-server, ddns, glob, shop, polyphony                                                                                                                                        |
+| floating | stateless, cheap                | knative-serving, metrics-server, ddns, glob, shop                                                                                                                                                   |
 | rzbl     | backup relay                    | tailscale-relay (bound PVC)                                                                                                                                                                         |
 
 Monitoring sits on rbpi so it can report a failing rzbl. Authentik runs on rzbl. If rzbl fails, SSO and the backup relay become unavailable. Grafana still accepts its local admin login.
@@ -332,8 +332,7 @@ See [cluster naming rules and exceptions](CLUSTER.md#naming-conventions). A PVC 
 ## Cluster access
 
 The default `view` context of `ai@devil` only reads: no writes, no Secrets.
-For changes `kubectl` prints an authentik link, and `bf` approves it in any browser
-(not live yet: [rollout](OPERATIONS.md#cluster-login-from-devil-authentik)):
+For changes `kubectl` prints an authentik link, and `bf` approves it in any browser:
 
 | Context  | authentik client | Rights                                    | Time    |
 | -------- | ---------------- | ----------------------------------------- | ------- |
