@@ -34,14 +34,3 @@ encryption:
     - slot: 0
       kms:
         endpoint: https://10.10.20.12:4050
----
-apiVersion: v1alpha1
-kind: UserVolumeConfig
-name: storage-ssd0
-provisioning:
-  diskSelector:
-    match: disk.transport == "sata" && !disk.rotational
-  minSize: 1TiB
-  grow: true
-filesystem:
-  type: xfs
