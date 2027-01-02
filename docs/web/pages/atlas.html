@@ -3627,7 +3627,7 @@
         [
           "local-path-nvme",
           "/var/mnt/storage-nvme0",
-          "rzbl nvme0 (DBs, configs, caches); rbpi nvme0 (free)",
+          "Encrypted: rzbl nvme0 (databases, settings, caches); rbpi nvme0 (free)",
         ],
         [
           "local-path-nvme1",
@@ -3637,7 +3637,7 @@
         [
           "local-path-ssd",
           "/var/mnt/storage-ssd0",
-          "rzbl 4 TB SATA SSD (media, photos, files, Time Machine)",
+          "Encrypted: rzbl 4 TB SATA SSD (media, photos, files, Time Machine)",
         ],
         [
           "local-path-zfs (planned)",
@@ -4271,7 +4271,7 @@ cluster/applications.yaml  (grouped by dependency)
       const DONE = [
         [
           "2027-01-02",
-          "Verified all 22 copies on the encrypted NVMe of rzbl. Configured LUKS2 on the 4 TB SATA SSD with the ESP32 key server.",
+          "Verified all 22 copies on the encrypted NVMe of rzbl. Encrypted the 4 TB SATA SSD with the ESP32 key server and moved media, photos, files and Time Machine back to it (v1.147.5).",
         ],
         [
           "2027-01-02",

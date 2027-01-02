@@ -556,8 +556,8 @@ Use `talosctl get disks` and `talosctl get discoveredvolumes` for each node.
 | rbpi | `mnt/storage-nvme1` | Samsung, partition 2 | 168  | 148  | all rbpi PVCs (encrypted, key server)      |
 | rbpi | `mnt/storage-nvme0` | Patriot              | 238  | 236  | empty (encrypted, key server)              |
 | rzbl | `/var` itself       | nvme0n1p1            | 99   | 46   | EPHEMERAL, LAN state (encrypted, `nodeID`) |
-| rzbl | `mnt/storage-nvme0` | nvme0n1p2            | 831  | 831  | empty (encrypted, key server)              |
-| rzbl | `mnt/storage-ssd0`  | sda1                 | 3724 | 3175 | media, photos, files, Time Machine         |
+| rzbl | `mnt/storage-nvme0` | nvme0n1p2            | 831  | —    | 18 app claims (encrypted, key server)      |
+| rzbl | `mnt/storage-ssd0`  | sda1                 | 3724 | —    | 4 file claims (encrypted, key server)      |
 
 **Unlock decision (owner, 2026-12-30): a key server on an ESP32-S3 at home.** The nodes
 then open their data volumes without WAN, and no port opens on oci. The board
@@ -680,15 +680,18 @@ for each disk by serial. Never use the device names in this table as wipe target
    remove the volume from `talos/`, `just talos`, check the serial and the filesystem UUID, wipe,
    add the encrypted `UserVolumeConfig`, `just talos`. No restart was necessary.
    Still open: a cold boot without WAN and offline recovery.
-5. rzbl is next: see the plan below.
+5. Both rzbl disks use LUKS2 since 2027-01-02. See the migration below.
 
 After each move, check a fresh backup, a restore, the controller (Flux or Knative) and application access.
 Do not retire the rollback copy until all four pass.
 
 ### rzbl encryption plan
 
-**Status 2027-01-02: steps 1 and 2 are done** (v1.147.1 to v1.147.3). Both NVMe volumes opened by themselves after a
-restart. rzbl was down for about 15 minutes. Step 3 is next.
+**2027-01-02 (v1.147.1 to v1.147.5).** Both NVMe volumes opened after a restart.
+Talos made and opened the new SATA volume without a restart. Its unlock after a restart is not tested.
+The verified copies `*-files-nvme` stay on the NVMe until that test passes: `media-files` has no other second copy.
+Then delete these four claims.
+The four Postgres restores passed, including the replacement authentik dump `f610aa9f` (242 tables).
 
 rzbl had two disks without encryption. Each disk has room for the data of the other, so the apps stay on rzbl and
 no new disk is necessary.
@@ -700,7 +703,7 @@ no new disk is necessary.
 | SATA SSD 870 4TB | `storage-ssd0`  | 562        | 3724       | key server |
 
 The NVMe is first: its data is small, and the large files then go only to an encrypted disk.
-All 22 claims on rzbl have the old type `hostPath`. Each move makes a new claim of type `local`.
+All 22 claims on rzbl changed from `hostPath` to `local`.
 
 **Gates before step 1**
 
@@ -718,13 +721,17 @@ All 22 claims on rzbl have the old type `hostPath`. Each move makes a new claim 
 | 1    | Move the NVMe claims to `local-path-ssd`, one app for each release                               | that app, during its copy | remote |
 | 2    | Encrypt the NVMe: `/var` and `storage-nvme0`                                                     | all of rzbl, whims        | home   |
 | 3    | Move all claims on the SSD to `local-path-nvme`. The NVMe then holds about 585 of 831 GiB        | that app, during its copy | remote |
-| 4    | Encrypt the SSD                                                                                  | none                      | home   |
+| 4    | Encrypt the SSD                                                                                  | file apps                 | home   |
 | 5    | Move the files back to `local-path-ssd`. Check photos, files, Time Machine and the media library | that app, during its copy | remote |
 
 - **Names:** the temporary claims of step 1 end in `-ssd`. Step 3 uses the old names again.
 - **Order in step 1:** Ollama, media configs and MarimoHub together, then Tailscale relay,
   LiteLLM, Dawarich, Immich, and authentik last. Backups use the relay: do not move it during a backup.
-- **Each move** uses the two releases of the rbpi pattern (number 1 in the list above). Stop Postgres before the copy.
+- **Steps 3 to 5:** suspend Flux for each affected app. Stop writers, including Postgres.
+  Mount the source read-only. Copy with `rsync -aHAXS --numeric-ids`. Check with
+  `rsync -aHAXnc --numeric-ids --delete --out-format='%i'` (dry run). Require exit 0 and no changes.
+  Check the PV paths and node before removing old claims. Keep the four file apps down until the
+  return copies pass. Exclude temporary claims from K8up.
 - **Time Machine, photos and files** change all the time. Stop the app, copy, compare, then start it on the new claim.
 - **Free space in step 3:** pause qBittorrent and the *arr apps, so that the NVMe does not fill.
 
@@ -732,7 +739,7 @@ All 22 claims on rzbl have the old type `hostPath`. Each move makes a new claim 
 
 - `just talos` waits for Flux, and Flux waits for the apps of a drained node. Apply only the node then, in `talos/`:
   `topf --nodes-filter '^rzbl$' apply`. Run `just talos` after the uncordon.
-- Six K8up backups at the same time cut one dump off. Run them one at a time and check the end of each dump.
+- One dump ended early while six K8up backups ran. The cause is unknown. Run them one at a time and check the end of each dump.
 - Stop K8up during the work: `flux suspend kustomization backup`, then scale `k8up/k8up-k8up` to 0. Flux does not
   scale it back: do that by hand after the resume.
 

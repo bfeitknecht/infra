@@ -32,17 +32,11 @@ Status as of 2026-12-30. Three lanes: **infra** (this repo), **omni** (Nix), **w
       First look for a fix in a newer K8up.
 - [ ] **Backup budget:** set an off-site budget for Immich that includes the space Time Machine already uses. Track devil `/home` in `omni/ROADMAP.md`.
 - [x] Recorded the worker disk inventory, migration order and rollback gates in [Operations](docs/OPERATIONS.md#worker-disk-migration-plan-2026-12-29-not-applied).
-- [ ] **Declarative disk encryption:** protect the Talos data volumes on
-      rbpi and rzbl before bulk imports. Include Stalwart, Immich, Dawarich
-      and their databases. Inventory existing volumes and verify restores.
-      Declare encryption and key sources in Talos. Keep recovery material
-      offline. The keys come from a key server on an ESP32-S3 at home
-      (owner, 2026-12-30). oci is the fallback plan. rbpi `storage-nvme1` uses it since v1.146.7. A restart opened it. All rbpi claims are on it since v1.146.12 (2026-12-31). The
-      Patriot NVMe (`storage-nvme0`, empty) is encrypted too. The NVMe of rzbl is encrypted since 2027-01-02, its SSD is next: [plan](docs/OPERATIONS.md#rzbl-encryption-plan). Only the data volumes
-      use it: `/var` keeps DHCP and DNS alive without it. Test unlock after a cold boot,
-      the behavior without WAN and recovery on
-      replacement hardware. Migrate one workload at a time to new encrypted
-      storage. Verify the copy and rollback path before each cutover.
+- [x] **Declarative disk encryption** (2027-01-02): Talos uses LUKS2 on both workers.
+      The ESP32 opens the data volumes. `nodeID` opens `/var` so DHCP and DNS can start
+      without the ESP32. See the [rzbl migration](docs/OPERATIONS.md#rzbl-encryption-plan).
+- [ ] **Test disk recovery on hardware.** Cold boot each worker without WAN. Check that
+      all volumes open. Test a replacement key server with the offline recovery material.
 - [x] **rbpi `/var` to NVMe** (2026-12-30): encrypted, 64 GiB on the Samsung NVMe. The microSD card only boots the node and holds `STATE`.
 - [x] **oci network traffic** (2026-12-27): normal, 55 KB/s out, about 5 GB per day. A
       dashboard summed loopback and tunnels. node-exporter now reports the physical NIC only.
@@ -392,12 +386,12 @@ Domain template is `{{.Name}}.0xbf.ch`. KSvc name sets subdomain. Pull secrets a
 
 ## PVC layout
 
-| Node | Path                     | Disk                   | Users                                                                                                  |
-| ---- | ------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB            | empty, encrypted                                                                                       |
-| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB, encrypted | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup)      |
-| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB, encrypted | empty until step 3 of the encryption plan                                                              |
-| rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB          | media library, immich photos, copyparty, Time Machine; for now also all app data and databases of rzbl |
+| Node | Path                     | Disk                     | Users                                                                                             |
+| ---- | ------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------- |
+| rbpi | `/var/mnt/storage-nvme0` | NVMe 256 GB              | empty, encrypted                                                                                  |
+| rbpi | `/var/mnt/storage-nvme1` | NVMe 250 GB, encrypted   | agh, pds, atuin, exhib, monitoring, etcd snapshots, Stalwart, knot, Marimo, guestbook (no backup) |
+| rzbl | `/var/mnt/storage-nvme0` | NVMe 893 GB, encrypted   | databases, app settings, models, cache and Tailscale relay                                        |
+| rzbl | `/var/mnt/storage-ssd0`  | SATA SSD 4 TB, encrypted | media library, Immich photos, Copyparty and Time Machine                                          |
 
 ## Conventions for every new application
 
