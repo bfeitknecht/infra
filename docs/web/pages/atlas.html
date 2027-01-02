@@ -2177,7 +2177,7 @@
             {
               path: "/var/mnt/storage-ssd0",
               size: "4 TB SATA",
-              use: "local-path-ssd: media, photos, files, Time Machine",
+              use: "LUKS2, ESP32: media, photos, files, Time Machine",
             },
           ],
           routing:
@@ -4269,6 +4269,10 @@ cluster/applications.yaml  (grouped by dependency)
       ];
 
       const DONE = [
+        [
+          "2027-01-02",
+          "Verified all 22 copies on the encrypted NVMe of rzbl. Configured LUKS2 on the 4 TB SATA SSD with the ESP32 key server.",
+        ],
         [
           "2027-01-02",
           "Encrypted both volumes of the Samsung NVMe on rzbl. Tested automatic unlock after a restart. The app claims use local-path-nvme, including the Tailscale relay.",
@@ -8108,7 +8112,7 @@ ${c.exts.map((e) => `      - ${e}`).join("\n")}`;
           what: "Bulk storage of rzbl.",
           rows: [
             ["Model", "Samsung SSD 870 4 TB (verified on node)"],
-            ["Mount", "/var/mnt/storage-ssd0 — media-files, bulk content"],
+            ["Mount", "/var/mnt/storage-ssd0 (LUKS2, ESP32)"],
           ],
           docs: [["HARDWARE.md", "../hardware"]],
         },

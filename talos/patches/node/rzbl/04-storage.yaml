@@ -34,3 +34,20 @@ encryption:
     - slot: 0
       kms:
         endpoint: https://10.10.20.12:4050
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: storage-ssd0
+provisioning:
+  diskSelector:
+    match: disk.serial == "S6BCNX0T100603T"
+  minSize: 1TiB
+  grow: true
+filesystem:
+  type: xfs
+encryption:
+  provider: luks2
+  keys:
+    - slot: 0
+      kms:
+        endpoint: https://10.10.20.12:4050
