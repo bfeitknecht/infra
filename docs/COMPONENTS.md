@@ -104,7 +104,7 @@ All three services use port `8080` in `whimsy`. Use `kubectl -n whimsy get ksvc`
 | ------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `guestbook.0xbf.ch` | v0.1.2              | rbpi, maximum one replica. SQLite on `guestbook-files` (5 GiB, `storage-nvme1`, encrypted). No K8up schedule. It refuses a repeated long message for 30 days.              |
 | `yap.0xbf.ch`       | v0.1.1              | Speech demo. The amd64 selector selects rzbl. Maximum one replica.                                                                                                         |
-| `polyphony.0xbf.ch` | v0.4.0 (2 January)  | rbpi (label `data=true`), maximum one replica. Playlist sharing and conversion. SQLite share links in `whimsy-data/polyphony`, no backup. It calls Soundiiz for an import. |
+| `polyphony.0xbf.ch` | v0.4.2 (2 January)  | rbpi (label `data=true`), maximum one replica. Playlist sharing and conversion. SQLite share links in `whimsy-data/polyphony`, no backup. It calls Soundiiz for an import. |
 
 ### Jellyfin
 
